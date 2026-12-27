@@ -1,0 +1,32 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "luci:grupo_flor_luna"
+    },
+    "places_feature": "luci:flor_luna",
+    "iterations": 36,
+    "coordinate_eval_order": "xzy",
+    "x": {
+      "distribution": "gaussian",
+      "extent": [
+        -4,
+        4
+      ]
+    },
+    "z": {
+      "distribution": "gaussian",
+      "extent": [
+        -4,
+        4
+      ]
+    },
+    "y": {
+      "distribution": "uniform",
+      "extent": [
+        -1,
+        1
+      ]
+    }
+  }
+}

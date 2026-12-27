@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+**Corregido**
+- TypeScript: si el `.js` de un script ya existía, el programa no volvía a convertir el `.ts` y decía «TypeScript no generó nada». La 1.5.0 tiene este fallo.
+- El botón «Estado» del editor de controladores salía en español en todos los idiomas.
+
+**Addon de ejemplo**
+- [Luciérnagas](ejemplos/luciernagas/README.md): criatura, objetos, bloques, partículas, misiones y scripts, probado dentro de Minecraft.
+
+**Guía**
+- [Todo lo que puedes hacer](docs/FUNCIONES.md), en español y en inglés.
+
 **Texturas de partículas**
 - Creador nuevo: 17 formas, dos colores, bordes, irregularidad y siete animaciones por fotogramas, con vista previa en movimiento.
 - También admite tu propia imagen (PNG, JPG, WebP o TGA), aunque traiga varios fotogramas en una hoja. Puede reducirla y quitarle el fondo.
@@ -13,6 +23,7 @@
 - Los ajustes tienen copia: si el archivo se daña, se usa la anterior.
 - Al cerrar un modelo se cierran también la textura y las animaciones que abrió él, si no tienen cambios.
 - Exportar avisa de dos archivos que solo se distinguen en las mayúsculas, y es más rápido con addons grandes.
+
 **Modelar y pintar (rediseñado)**
 - La textura y el UV tienen su propia columna a la izquierda, que se puede ensanchar u ocultar. Las propiedades, el color y la lista de piezas quedan a la derecha.
 - Rejilla de píxeles: al pintar se ve la división de cada píxel en la textura y sobre cada pieza del modelo, y el hueco exacto que tocará el pincel.
@@ -20,6 +31,7 @@
 - Herramienta «Zona» para pintar solo dentro, copiar y borrar; «Sello» para pegar lo copiado; elipses y formas sin relleno.
 - Opciones del pincel sobre la vista, campos de tono, saturación, brillo y opacidad, y una paleta propia que se conserva.
 - Pestañas para elegir la cara y contorno de la pieza que hay bajo el puntero.
+
 **Instalar y actualizar (nuevo)**
 - Instalador opcional, además del ZIP. No pide permisos de administrador y no toca la carpeta `data`, ni al actualizar ni al desinstalar.
 - El programa puede buscar versiones nuevas en GitHub. Está apagado hasta que lo enciendas, y se abre desde el número de versión, arriba a la derecha.

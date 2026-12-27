@@ -1,0 +1,48 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.luci_luciernaga.alas": {
+      "loop": true,
+      "bones": {
+        "ala_izq": {
+          "rotation": [
+            0,
+            0,
+            "-20 + 45 * math.sin(query.life_time * 1800)"
+          ]
+        },
+        "ala_der": {
+          "rotation": [
+            0,
+            0,
+            "20 - 45 * math.sin(query.life_time * 1800)"
+          ]
+        }
+      }
+    },
+    "animation.luci_luciernaga.flotar": {
+      "loop": true,
+      "bones": {
+        "raiz": {
+          "position": [
+            0,
+            "0.8 * math.sin(query.life_time * 160)",
+            0
+          ],
+          "rotation": [
+            "-8 + 4 * math.sin(query.life_time * 110)",
+            0,
+            0
+          ]
+        },
+        "cola": {
+          "rotation": [
+            "12 + 6 * math.sin(query.life_time * 160)",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,8 @@
 # Funis Addon Creator: manual
 
-Editor de addons para Minecraft Bedrock en Windows. Versión 1.5.0.
+Editor de addons para Minecraft Bedrock en Windows. Este manual describe la próxima versión; [Todo lo que puedes hacer](FUNCIONES.md) marca lo que aún no está en la 1.5.0.
+
+¿Prefieres aprender con algo hecho? Abre el addon de ejemplo [Luciérnagas](../ejemplos/luciernagas/README.md).
 
 ## Abrir el programa
 
@@ -155,6 +157,19 @@ El panel **Extras** instala complementos `.js` o crea uno de ejemplo para empeza
 El panel **Partículas** muestra las de tu addon y las de Minecraft. **Nueva** crea una a partir de un preajuste (fuego, humo, chispas, magia, explosión, nieve, lluvia…) con su propia textura. Las de Minecraft son de solo lectura: **Copiar a mi addon** crea una copia que puedes editar.
 
 Al abrir una partícula se reproduce en 3D junto a un panel para cambiar ritmo, forma, movimiento, tamaño, textura, flipbook, colores, curvas y eventos. Cada cambio se escribe en el JSON sin tocar el resto y se puede deshacer. **Código** muestra el JSON al lado.
+
+### La textura de la partícula
+
+En **Tamaño y textura**, pulsa **Crear textura** (o **Crear otra textura**). También puedes abrirla con el botón de imagen, junto a **Nueva**.
+
+- **Dibujar:** 17 formas, dos colores, borde difuminado, irregularidad, giro y acabado suave o de píxeles. **Otra variación** cambia el dibujo sin tocar tus ajustes.
+- **Animación:** crece, se encoge, gira, se desvanece, se deshace, parpadea o se mueve por dentro. Se guarda como una tira de fotogramas y la partícula queda configurada para reproducirla.
+- **Mi imagen:** PNG, JPG, WebP o TGA de tu equipo. Si es una hoja con varios fotogramas, indica columnas y filas. Puedes reducirla y quitarle el fondo. El original no cambia.
+- **Crear y pintar a mano** la abre después en el editor de texturas, que enseña la animación mientras pintas.
+
+Lo que dejes en blanco toma el color del apartado **Color** de la partícula.
+
+### Vista previa
 
 - **Valores de prueba:** variables y consultas que en el juego da un script, una animación o la entidad.
 - **Vista:** velocidad, suelo, altura y movimiento del emisor. No cambian el archivo.

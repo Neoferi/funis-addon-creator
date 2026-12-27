@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.luci_luciernaga": {
+      "arrays": {
+        "textures": {
+          "Array.colores": [
+            "Texture.amarilla",
+            "Texture.verde",
+            "Texture.azul"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.colores[query.property('luci:color')]"
+      ]
+    }
+  }
+}

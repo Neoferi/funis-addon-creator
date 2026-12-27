@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "luci:antorcha_luz_receta"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "L",
+      "S"
+    ],
+    "key": {
+      "L": {
+        "item": "luci:polvo_luz"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "luci:polvo_luz"
+      }
+    ],
+    "result": {
+      "item": "minecraft:torch",
+      "count": 6
+    }
+  }
+}

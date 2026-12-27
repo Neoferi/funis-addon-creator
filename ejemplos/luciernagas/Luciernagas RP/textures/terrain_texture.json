@@ -1,0 +1,17 @@
+{
+  "resource_pack_name": "luciernagas",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "luci_farol": {
+      "textures": "textures/blocks/luci_farol"
+    },
+    "luci_farol_apagado": {
+      "textures": "textures/blocks/luci_farol_apagado"
+    },
+    "luci_flor_luna": {
+      "textures": "textures/blocks/luci_flor_luna"
+    }
+  }
+}

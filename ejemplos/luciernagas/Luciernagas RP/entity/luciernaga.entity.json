@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "luci:luciernaga",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "amarilla": "textures/entity/luciernaga_amarilla",
+        "verde": "textures/entity/luciernaga_verde",
+        "azul": "textures/entity/luciernaga_azul"
+      },
+      "geometry": {
+        "default": "geometry.luci_luciernaga"
+      },
+      "animations": {
+        "alas": "animation.luci_luciernaga.alas",
+        "flotar": "animation.luci_luciernaga.flotar",
+        "brillo": "controller.animation.luci_luciernaga.brillo"
+      },
+      "particle_effects": {
+        "destello": "luci:destello"
+      },
+      "scripts": {
+        "scale": "1.6",
+        "animate": [
+          "alas",
+          "flotar",
+          "brillo"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.luci_luciernaga"
+      ],
+      "spawn_egg": {
+        "base_color": "#2b2430",
+        "overlay_color": "#ffd84a"
+      }
+    }
+  }
+}
