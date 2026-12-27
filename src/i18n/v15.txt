@@ -1,0 +1,1694 @@
+# Diseñador de interfaces (1.5.0)
+Formulario para rellenar
+Form to fill in
+Modulo da compilare
+供玩家填写的表单
+入力フォーム
+Formulário para preencher
+
+Siempre en pantalla (HUD)
+Always on screen (HUD)
+Sempre sullo schermo (HUD)
+始终显示在屏幕上（HUD）
+常に表示（HUD）
+Sempre na tela (HUD)
+
+Panel
+Panel
+Pannello
+面板
+パネル
+Painel
+
+Botón
+Button
+Pulsante
+按钮
+ボタン
+Botão
+
+Barra
+Bar
+Barra
+进度条
+バー
+Barra
+
+Campos
+Fields
+Campi
+字段
+入力欄
+Campos
+
+Clásico
+Classic
+Classico
+经典
+クラシック
+Clássico
+
+Con borde
+Bordered
+Con bordo
+带边框
+枠付き
+Com borda
+
+Hueco
+Sunken
+Incassato
+凹陷
+くぼみ
+Rebaixado
+
+Pergamino
+Parchment
+Pergamena
+羊皮纸
+羊皮紙
+Pergaminho
+
+Joya
+Gem
+Gemma
+宝石
+宝石
+Joia
+
+Solo borde
+Border only
+Solo bordo
+仅边框
+枠のみ
+Só a borda
+
+Abrir otra interfaz
+Open another interface
+Apri un'altra interfaccia
+打开另一个界面
+別の画面を開く
+Abrir outra interface
+
+Ejecutar un comando
+Run a command
+Esegui un comando
+执行命令
+コマンドを実行
+Executar um comando
+
+Comprar un objeto
+Buy an item
+Compra un oggetto
+购买物品
+アイテムを買う
+Comprar um item
+
+Vender un objeto
+Sell an item
+Vendi un oggetto
+出售物品
+アイテムを売る
+Vender um item
+
+Mostrar u ocultar un HUD
+Show or hide a HUD
+Mostra o nascondi un HUD
+显示或隐藏 HUD
+HUDの表示・非表示
+Mostrar ou ocultar um HUD
+
+Avisar a mi script
+Notify my script
+Avvisa il mio script
+通知我的脚本
+自分のスクリプトに通知
+Avisar meu script
+
+Sí o no
+Yes or no
+Sì o no
+是或否
+はい・いいえ
+Sim ou não
+
+Número con deslizador
+Number slider
+Numero con cursore
+数字滑块
+数値スライダー
+Número com controle deslizante
+
+Lista de opciones
+List of options
+Elenco di opzioni
+选项列表
+選択肢リスト
+Lista de opções
+
+Ordenador
+Computer
+Computer
+电脑
+パソコン
+Computador
+
+Teléfono
+Phone
+Telefono
+手机
+スマートフォン
+Celular
+
+Pequeña
+Small
+Piccolo
+小屏幕
+小さい画面
+Pequena
+
+El diseño no es válido
+The design is not valid
+Il progetto non è valido
+设计无效
+デザインが正しくありません
+O design não é válido
+
+El identificador de la interfaz solo admite minúsculas, números y _
+The interface identifier can only have lowercase letters, numbers and _
+L'identificatore dell'interfaccia ammette solo minuscole, numeri e _
+界面标识符只能使用小写字母、数字和 _
+画面の識別子に使えるのは小文字、数字、_ だけです
+O identificador da interface só aceita minúsculas, números e _
+
+El prefijo de la interfaz solo admite minúsculas, números y _
+The interface prefix can only have lowercase letters, numbers and _
+Il prefisso dell'interfaccia ammette solo minuscole, numeri e _
+界面前缀只能使用小写字母、数字和 _
+画面の接頭辞に使えるのは小文字、数字、_ だけです
+O prefixo da interface só aceita minúsculas, números e _
+
+No tienes suficiente
+You don't have enough
+Non ne hai abbastanza
+你的余额不足
+足りません
+Você não tem o suficiente
+
+No tienes ese objeto
+You don't have that item
+Non hai quell'oggetto
+你没有该物品
+そのアイテムを持っていません
+Você não tem esse item
+
+Campo
+Field
+Campo
+字段
+入力欄
+Campo
+
+Una interfaz admite hasta {0} elementos
+An interface can have up to {0} elements
+Un'interfaccia ammette fino a {0} elementi
+一个界面最多可有 {0} 个元素
+1つの画面に置ける要素は {0} 個までです
+Uma interface aceita até {0} elementos
+
+Tipo de elemento desconocido: «{0}». Hay: {1}
+Unknown element type: “{0}”. Available: {1}
+Tipo di elemento sconosciuto: «{0}». Disponibili: {1}
+未知的元素类型：“{0}”。可用：{1}
+不明な要素の種類:「{0}」。使えるもの: {1}
+Tipo de elemento desconhecido: “{0}”. Existem: {1}
+
+El archivo del diseño no es un JSON válido
+The design file is not valid JSON
+Il file del progetto non è un JSON valido
+设计文件不是有效的 JSON
+デザインファイルのJSONが正しくありません
+O arquivo do design não é um JSON válido
+
+«{0}» tiene errores. Corrígelo antes de guardar la interfaz.
+“{0}” has errors. Fix it before saving the interface.
+«{0}» contiene errori. Correggilo prima di salvare l'interfaccia.
+“{0}”有错误。请先修正再保存界面。
+「{0}」にエラーがあります。画面を保存する前に直してください。
+“{0}” tem erros. Corrija antes de salvar a interface.
+
+Hay dos interfaces con el identificador «{0}»
+There are two interfaces with the identifier “{0}”
+Ci sono due interfacce con l'identificatore «{0}»
+有两个界面使用标识符“{0}”
+識別子「{0}」の画面が2つあります
+Há duas interfaces com o identificador “{0}”
+
+Todas las interfaces de un addon deben usar el mismo prefijo
+All the interfaces of an addon must use the same prefix
+Tutte le interfacce di un addon devono usare lo stesso prefisso
+同一附加包的所有界面必须使用相同前缀
+アドオンの画面はすべて同じ接頭辞にする必要があります
+Todas as interfaces de um addon devem usar o mesmo prefixo
+
+«{0}» no lo creó el diseñador de interfaces. Cámbiale el nombre para poder continuar.
+“{0}” was not created by the interface designer. Rename it to continue.
+«{0}» non è stato creato dal designer di interfacce. Rinominalo per continuare.
+“{0}”不是由界面设计器创建的。请重命名后继续。
+「{0}」は画面デザイナーが作ったものではありません。続けるには名前を変えてください。
+“{0}” não foi criado pelo designer de interfaces. Renomeie para continuar.
+
+Falta el manifest.json del behavior pack
+The behavior pack's manifest.json is missing
+Manca il manifest.json del behavior pack
+行为包缺少 manifest.json
+ビヘイビアーパックの manifest.json がありません
+Falta o manifest.json do behavior pack
+
+La interfaz está vacía.
+The interface is empty.
+L'interfaccia è vuota.
+界面是空的。
+画面が空です。
+A interface está vazia.
+
+se sale de la pantalla.
+goes off the screen.
+esce dallo schermo.
+超出屏幕。
+画面からはみ出しています。
+sai da tela.
+
+se sale de la ventana.
+goes outside the window.
+esce dalla finestra.
+超出窗口。
+ウィンドウからはみ出しています。
+sai da janela.
+
+no tiene imagen.
+has no image.
+non ha un'immagine.
+没有图片。
+画像がありません。
+não tem imagem.
+
+no se encuentra «{0}».
+“{0}” was not found.
+«{0}» non è stato trovato.
+找不到“{0}”。
+「{0}」が見つかりません。
+“{0}” não foi encontrado.
+
+el texto no cabe en su caja.
+the text does not fit in its box.
+il testo non entra nel riquadro.
+文字超出其框。
+文字が枠に収まりません。
+o texto não cabe na caixa.
+
+en un formulario los datos no se actualizan; usa un menú.
+data does not update in a form; use a menu.
+in un modulo i dati non si aggiornano; usa un menu.
+表单中的数据不会更新；请使用菜单。
+フォームではデータが更新されません。メニューを使ってください。
+em um formulário os dados não são atualizados; use um menu.
+
+en un HUD no se puede pulsar.
+cannot be pressed in a HUD.
+in un HUD non si può premere.
+在 HUD 中无法点击。
+HUDでは押せません。
+não pode ser pressionado em um HUD.
+
+en un formulario solo puede cerrar; lo demás lo hace el botón de enviar.
+in a form it can only close; the submit button does the rest.
+in un modulo può solo chiudere; il resto lo fa il pulsante di invio.
+在表单中只能关闭；其余由提交按钮完成。
+フォームでは閉じることしかできません。ほかは送信ボタンが行います。
+em um formulário só pode fechar; o resto é feito pelo botão de enviar.
+
+no existe la interfaz «{0}».
+the interface “{0}” does not exist.
+l'interfaccia «{0}» non esiste.
+界面“{0}”不存在。
+画面「{0}」はありません。
+a interface “{0}” não existe.
+
+falta elegir qué interfaz abre.
+choose which interface it opens.
+manca la scelta dell'interfaccia da aprire.
+需要选择要打开的界面。
+開く画面を選んでください。
+falta escolher qual interface abre.
+
+falta elegir el HUD.
+choose the HUD.
+manca la scelta dell'HUD.
+需要选择 HUD。
+HUDを選んでください。
+falta escolher o HUD.
+
+falta el comando.
+the command is missing.
+manca il comando.
+缺少命令。
+コマンドがありません。
+falta o comando.
+
+falta el nombre del aviso.
+the notification name is missing.
+manca il nome dell'avviso.
+缺少通知名称。
+通知の名前がありません。
+falta o nome do aviso.
+
+el identificador del objeto no es válido.
+the item identifier is not valid.
+l'identificatore dell'oggetto non è valido.
+物品标识符无效。
+アイテムの識別子が正しくありません。
+o identificador do item não é válido.
+
+el texto no cabe.
+the text does not fit.
+il testo non ci sta.
+文字放不下。
+文字が収まりません。
+o texto não cabe.
+
+se monta sobre «{0}».
+overlaps “{0}”.
+si sovrappone a «{0}».
+与“{0}”重叠。
+「{0}」と重なっています。
+fica por cima de “{0}”.
+
+Falta la zona de campos: sin ella no se puede rellenar ni enviar.
+The fields area is missing: without it the form can't be filled in or sent.
+Manca l'area dei campi: senza non si può compilare né inviare.
+缺少字段区域：没有它就无法填写或提交。
+入力欄の領域がありません。これがないと入力も送信もできません。
+Falta a área de campos: sem ela não dá para preencher nem enviar.
+
+El formulario no tiene ningún campo.
+The form has no fields.
+Il modulo non ha campi.
+表单没有任何字段。
+フォームに入力欄がありません。
+O formulário não tem nenhum campo.
+
+No hay ningún botón para cerrar. En el móvil hará falta uno.
+There is no close button. Players on phones will need one.
+Non c'è un pulsante per chiudere. Sul telefono servirà.
+没有关闭按钮。手机玩家会需要它。
+閉じるボタンがありません。スマートフォンでは必要です。
+Não há botão para fechar. No celular será necessário um.
+
+La ventana es grande: en un teléfono puede salirse de la pantalla.
+The window is large: on a phone it may go off the screen.
+La finestra è grande: su un telefono può uscire dallo schermo.
+窗口较大：在手机上可能超出屏幕。
+ウィンドウが大きいため、スマートフォンでは画面からはみ出すことがあります。
+A janela é grande: em um celular pode sair da tela.
+
+No existe el elemento «{0}». Hay: {1}
+The element “{0}” does not exist. Available: {1}
+L'elemento «{0}» non esiste. Disponibili: {1}
+元素“{0}”不存在。现有：{1}
+要素「{0}」はありません。あるもの: {1}
+O elemento “{0}” não existe. Existem: {1}
+
+Falta decir qué elementos
+No elements were given
+Mancano gli elementi
+未指定元素
+要素が指定されていません
+Falta dizer quais elementos
+
+Ya existe el elemento «{0}»
+The element “{0}” already exists
+L'elemento «{0}» esiste già
+元素“{0}”已存在
+要素「{0}」はすでにあります
+O elemento “{0}” já existe
+
+Menú principal
+Main menu
+Menu principale
+主菜单
+メインメニュー
+Menu principal
+
+Una lista de botones para ir a otros sitios.
+A list of buttons to go to other places.
+Un elenco di pulsanti per andare altrove.
+用于前往其他位置的按钮列表。
+ほかの場所へ進むボタンの一覧。
+Uma lista de botões para ir a outros lugares.
+
+Ir al inicio
+Go to spawn
+Vai all'inizio
+返回出生点
+スタート地点へ
+Ir ao início
+
+Ver mis datos
+See my stats
+Vedi i miei dati
+查看我的数据
+自分の情報を見る
+Ver meus dados
+
+Ayuda
+Help
+Aiuto
+帮助
+ヘルプ
+Ajuda
+
+Jugador: {player}\nNivel: {level}
+Player: {player}\nLevel: {level}
+Giocatore: {player}\nLivello: {level}
+玩家：{player}\n等级：{level}
+プレイヤー: {player}\nレベル: {level}
+Jogador: {player}\nNível: {level}
+
+Tienda
+Shop
+Negozio
+商店
+ショップ
+Loja
+
+Cuadrícula de objetos con precio y tus monedas a la vista.
+A grid of priced items with your coins in view.
+Griglia di oggetti con prezzo e le tue monete in vista.
+带价格的物品网格，并显示你的金币。
+値段付きアイテムの一覧と所持コイン。
+Grade de itens com preço e suas moedas à vista.
+
+Pan
+Bread
+Pane
+面包
+パン
+Pão
+
+Manzana
+Apple
+Mela
+苹果
+リンゴ
+Maçã
+
+Hierro
+Iron
+Ferro
+铁锭
+鉄
+Ferro
+
+Oro
+Gold
+Oro
+金锭
+金
+Ouro
+
+Diamante
+Diamond
+Diamante
+钻石
+ダイヤモンド
+Diamante
+
+Esmeralda
+Emerald
+Smeraldo
+绿宝石
+エメラルド
+Esmeralda
+
+Diálogo con un personaje
+Character dialogue
+Dialogo con un personaggio
+角色对话
+キャラクターとの会話
+Diálogo com um personagem
+
+Retrato, nombre, lo que dice y respuestas.
+Portrait, name, what they say and replies.
+Ritratto, nome, ciò che dice e risposte.
+头像、姓名、对白和回答。
+顔、名前、セリフと返事。
+Retrato, nome, o que diz e respostas.
+
+Hola, {player}. ¿Me ayudas con una misión?
+Hi, {player}. Can you help me with a quest?
+Ciao, {player}. Mi aiuti con una missione?
+你好，{player}。能帮我完成一个任务吗？
+やあ、{player}。クエストを手伝ってくれる?
+Olá, {player}. Você me ajuda com uma missão?
+
+Sí, cuenta conmigo
+Yes, count me in
+Sì, conta su di me
+好，算我一个
+うん、任せて
+Sim, conte comigo
+
+¿Quién eres?
+Who are you?
+Chi sei?
+你是谁？
+あなたは誰?
+Quem é você?
+
+Confirmación
+Confirmation
+Conferma
+确认
+確認
+Confirmação
+
+Una pregunta con sí y no.
+A yes or no question.
+Una domanda con sì e no.
+是或否的提问。
+はい・いいえの質問。
+Uma pergunta com sim e não.
+
+¿Seguro que quieres hacerlo?
+Are you sure you want to do it?
+Vuoi davvero farlo?
+确定要这样做吗？
+本当に実行しますか?
+Tem certeza de que quer fazer isso?
+
+Sí
+Yes
+Sì
+是
+はい
+Sim
+
+Libro o información
+Book or information
+Libro o informazioni
+书本或信息
+本・お知らせ
+Livro ou informação
+
+Texto largo sobre pergamino: reglas, historia o ayuda.
+Long text on parchment: rules, story or help.
+Testo lungo su pergamena: regole, storia o aiuto.
+羊皮纸上的长文字：规则、故事或帮助。
+羊皮紙に長い文章: ルール、物語、ヘルプ。
+Texto longo sobre pergaminho: regras, história ou ajuda.
+
+Escribe aquí tu texto. Puedes usar varios renglones.\n\nCada interfaz puede abrir otras, así que también sirve para hacer páginas.
+Write your text here. You can use several lines.\n\nEach interface can open others, so you can also make pages.
+Scrivi qui il tuo testo. Puoi usare più righe.\n\nOgni interfaccia può aprirne altre, quindi puoi anche creare pagine.
+在这里写下你的文字，可以分成多行。\n\n每个界面都能打开其他界面，因此也可以用来制作多页内容。
+ここに文章を書きます。複数行も使えます。\n\n画面から別の画面を開けるので、ページも作れます。
+Escreva aqui seu texto. Você pode usar várias linhas.\n\nCada interface pode abrir outras, então também serve para fazer páginas.
+
+Ficha del jugador
+Player profile
+Scheda del giocatore
+玩家资料
+プレイヤー情報
+Ficha do jogador
+
+Vida, nivel y puntos del jugador.
+The player's health, level and points.
+Vita, livello e punti del giocatore.
+玩家的生命、等级和分数。
+プレイヤーの体力、レベル、ポイント。
+Vida, nível e pontos do jogador.
+
+Vida
+Health
+Vita
+生命
+体力
+Vida
+
+Nivel
+Level
+Livello
+等级
+レベル
+Nível
+
+Monedas
+Coins
+Monete
+金币
+コイン
+Moedas
+
+Formulario
+Form
+Modulo
+表单
+フォーム
+Formulário
+
+Textos, interruptores, números y listas que rellena el jugador.
+Texts, switches, numbers and lists for the player to fill in.
+Testi, interruttori, numeri ed elenchi che compila il giocatore.
+由玩家填写的文字、开关、数字和列表。
+プレイヤーが入力する文字、スイッチ、数値、リスト。
+Textos, interruptores, números e listas que o jogador preenche.
+
+Escribe aquí
+Type here
+Scrivi qui
+在此输入
+ここに入力
+Escreva aqui
+
+Avisar a todos
+Tell everyone
+Avvisa tutti
+通知所有人
+全員に知らせる
+Avisar a todos
+
+HUD de vida y monedas
+Health and coins HUD
+HUD di vita e monete
+生命与金币 HUD
+体力とコインのHUD
+HUD de vida e moedas
+
+Barra de vida, nivel y puntos en una esquina.
+Health bar, level and points in a corner.
+Barra della vita, livello e punti in un angolo.
+角落里的生命条、等级和分数。
+体力バー、レベル、ポイントを隅に表示。
+Barra de vida, nível e pontos em um canto.
+
+Objetivo de misión
+Quest objective
+Obiettivo della missione
+任务目标
+クエストの目標
+Objetivo da missão
+
+Qué hay que hacer y cuánto falta, a la derecha.
+What to do and how much is left, on the right.
+Cosa fare e quanto manca, a destra.
+右侧显示要做什么以及还差多少。
+やることと残りを右側に表示。
+O que fazer e quanto falta, à direita.
+
+Consigue 10 diamantes
+Get 10 diamonds
+Ottieni 10 diamanti
+获得 10 颗钻石
+ダイヤモンドを10個集める
+Consiga 10 diamantes
+
+En blanco
+Blank
+Vuota
+空白
+空白
+Em branco
+
+Una ventana vacía para empezar de cero.
+An empty window to start from scratch.
+Una finestra vuota per partire da zero.
+从零开始的空窗口。
+一から作るための空のウィンドウ。
+Uma janela vazia para começar do zero.
+
+Nombre del jugador
+Player name
+Nome del giocatore
+玩家名称
+プレイヤー名
+Nome do jogador
+
+Vida máxima
+Maximum health
+Vita massima
+最大生命
+最大体力
+Vida máxima
+
+Posición X
+X position
+Posizione X
+X 坐标
+X座標
+Posição X
+
+Posición Y
+Y position
+Posizione Y
+Y 坐标
+Y座標
+Posição Y
+
+Posición Z
+Z position
+Posizione Z
+Z 坐标
+Z座標
+Posição Z
+
+Jugadores conectados
+Players online
+Giocatori connessi
+在线玩家
+接続中のプレイヤー
+Jogadores conectados
+
+Hora del mundo
+World time
+Ora del mondo
+世界时间
+ワールドの時刻
+Hora do mundo
+
+Puntos de un marcador
+Scoreboard points
+Punti di un tabellone
+记分板分数
+スコアボードの点数
+Pontos de um placar
+
+Dato de mi script
+Value from my script
+Dato del mio script
+我的脚本数据
+自分のスクリプトの値
+Dado do meu script
+
+Diseño de interfaz
+Interface design
+Progetto di interfaccia
+界面设计
+画面デザイン
+Design de interface
+
+Arriba a la izquierda
+Top left
+In alto a sinistra
+左上
+左上
+Em cima à esquerda
+
+Arriba a la derecha
+Top right
+In alto a destra
+右上
+右上
+Em cima à direita
+
+A la izquierda
+Left
+A sinistra
+左侧
+左
+À esquerda
+
+En el centro
+Centre
+Al centro
+中央
+中央
+No centro
+
+A la derecha
+Right
+A destra
+右侧
+右
+À direita
+
+Abajo a la izquierda
+Bottom left
+In basso a sinistra
+左下
+左下
+Embaixo à esquerda
+
+Abajo a la derecha
+Bottom right
+In basso a destra
+右下
+右下
+Embaixo à direita
+
+Interfaz
+Interface
+Interfaccia
+界面
+画面
+Interface
+
+Capas
+Layers
+Livelli
+图层
+レイヤー
+Camadas
+
+Traer al frente
+Bring to front
+Porta in primo piano
+置于顶层
+最前面へ
+Trazer para a frente
+
+Enviar al fondo
+Send to back
+Porta in fondo
+置于底层
+最背面へ
+Enviar para o fundo
+
+Bloquear
+Lock
+Blocca
+锁定
+ロック
+Bloquear
+
+Haz clic para añadirlo o arrástralo a su sitio
+Click to add it, or drag it into place
+Fai clic per aggiungerlo o trascinalo al suo posto
+点击添加，或拖到所需位置
+クリックで追加、またはドラッグして配置
+Clique para adicionar ou arraste para o lugar
+
+Pantalla
+Screen
+Schermo
+屏幕
+画面サイズ
+Tela
+
+Tamaño de pantalla con el que se ve
+Screen size used for the view
+Dimensione dello schermo usata per la vista
+预览使用的屏幕大小
+表示に使う画面サイズ
+Tamanho de tela usado na visualização
+
+Probar
+Try it
+Prova
+试用
+試す
+Testar
+
+Ver cómo responde al pasar el cursor y al pulsar
+See how it responds to hovering and pressing
+Guarda come risponde al passaggio del cursore e al clic
+查看悬停和点击时的反应
+カーソルを重ねたときや押したときの動きを見る
+Ver como responde ao passar o cursor e ao clicar
+
+Alinear al arrastrar (Alt lo evita)
+Snap while dragging (Alt disables it)
+Allinea durante il trascinamento (Alt lo evita)
+拖动时对齐（按住 Alt 取消）
+ドラッグ時に整列（Altで無効）
+Alinhar ao arrastar (Alt evita)
+
+Quitar guía
+Remove guide
+Rimuovi guida
+移除参考图
+ガイドを外す
+Remover guia
+
+Imagen de guía
+Guide image
+Immagine guida
+参考图
+ガイド画像
+Imagem de guia
+
+Pone una imagen encima, medio transparente, para calcarla. No se guarda en el addon.
+Puts a see-through image on top so you can trace it. It is not saved in the addon.
+Mette sopra un'immagine semitrasparente da ricalcare. Non viene salvata nell'addon.
+在上方放一张半透明图片供描摹，不会保存到附加包。
+半透明の画像を上に重ねてなぞれます。アドオンには保存されません。
+Coloca uma imagem semitransparente por cima para decalcar. Não é salva no addon.
+
+Alejar
+Zoom out
+Riduci
+缩小
+縮小
+Afastar
+
+Acercar
+Zoom in
+Ingrandisci
+放大
+拡大
+Aproximar
+
+Pedir cambios al asistente
+Ask the assistant for changes
+Chiedi modifiche all'assistente
+让助手进行修改
+アシスタントに変更を頼む
+Pedir mudanças ao assistente
+
+Desbloquear
+Unlock
+Sblocca
+解锁
+ロック解除
+Desbloquear
+
+Elegir imagen
+Choose image
+Scegli immagine
+选择图片
+画像を選ぶ
+Escolher imagem
+
+Añadir dato:
+Add value:
+Aggiungi dato:
+添加数据：
+値を追加:
+Adicionar dado:
+
+Alineación
+Alignment
+Allineamento
+对齐方式
+揃え
+Alinhamento
+
+Centro
+Centre
+Centro
+居中
+中央
+Centro
+
+Tamaño de letra
+Text size
+Dimensione del testo
+文字大小
+文字の大きさ
+Tamanho da letra
+
+Sombra
+Shadow
+Ombra
+阴影
+影
+Sombra
+
+Icono
+Icon
+Icona
+图标
+アイコン
+Ícone
+
+¿Qué hace al pulsarlo?
+What does it do when pressed?
+Cosa fa quando viene premuto?
+点击后做什么？
+押すとどうなる?
+O que faz ao clicar?
+
+Mantener la interfaz abierta
+Keep the interface open
+Mantieni aperta l'interfaccia
+保持界面打开
+画面を開いたままにする
+Manter a interface aberta
+
+Tamaño original
+Original size
+Dimensione originale
+原始大小
+元のサイズ
+Tamanho original
+
+Qué mide
+What it measures
+Cosa misura
+显示的数值
+何を表すか
+O que mede
+
+Valor cuando está llena
+Value when full
+Valore quando è piena
+满格时的数值
+満タンのときの値
+Valor quando está cheia
+
+Un dato como health o score:monedas, o un número.
+A value such as health or score:monedas, or a number.
+Un dato come health o score:monedas, oppure un numero.
+可用 health 或 score:monedas 之类的数据，或一个数字。
+health や score:monedas などの値、または数字。
+Um dado como health ou score:monedas, ou um número.
+
+Tramos
+Segments
+Segmenti
+分段
+区切り数
+Segmentos
+
+Estilo
+Style
+Stile
+样式
+スタイル
+Estilo
+
+Color del texto
+Text colour
+Colore del testo
+文字颜色
+文字の色
+Cor do texto
+
+Posición y tamaño
+Position and size
+Posizione e dimensione
+位置和大小
+位置とサイズ
+Posição e tamanho
+
+Enganchado a
+Anchored to
+Ancorato a
+锚定到
+基準の位置
+Ancorado em
+
+Nombre de la capa
+Layer name
+Nome del livello
+图层名称
+レイヤー名
+Nome da camada
+
+Alinear y ordenar
+Align and arrange
+Allinea e ordina
+对齐和排列
+整列と重なり順
+Alinhar e ordenar
+
+Medio
+Middle
+Metà
+垂直居中
+上下中央
+Meio
+
+Al frente
+To front
+In primo piano
+顶层
+最前面
+Para a frente
+
+Bajar
+Down
+Giù
+下移
+下げる
+Descer
+
+Al fondo
+To back
+In fondo
+底层
+最背面
+Para o fundo
+
+{0} elementos
+{0} elements
+{0} elementi
+{0} 个元素
+{0} 個の要素
+{0} elementos
+
+Columnas
+Columns
+Colonne
+列数
+列数
+Colunas
+
+Separación
+Spacing
+Spaziatura
+间距
+間隔
+Espaçamento
+
+Poner en cuadrícula
+Arrange in a grid
+Disponi in griglia
+按网格排列
+格子状に並べる
+Organizar em grade
+
+Acción
+Action
+Azione
+动作
+動作
+Ação
+
+Qué hacer
+What to do
+Cosa fare
+执行操作
+すること
+O que fazer
+
+Mostrarlo
+Show it
+Mostralo
+显示
+表示する
+Mostrar
+
+Ocultarlo
+Hide it
+Nascondilo
+隐藏
+隠す
+Ocultar
+
+Uno por línea. @s es quien pulsa. Puedes usar datos como {player}.
+One per line. @s is whoever presses it. You can use values such as {player}.
+Uno per riga. @s è chi preme. Puoi usare dati come {player}.
+每行一个。@s 是点击的玩家。可以使用 {player} 之类的数据。
+1行に1つ。@s は押した人です。{player} などの値も使えます。
+Um por linha. @s é quem clica. Você pode usar dados como {player}.
+
+Objeto
+Item
+Oggetto
+物品
+アイテム
+Item
+
+Precio
+Price
+Prezzo
+价格
+値段
+Preço
+
+Marcador con el dinero
+Scoreboard with the money
+Tabellone con i soldi
+记录金钱的记分板
+お金のスコアボード
+Placar com o dinheiro
+
+Es un scoreboard: se crea solo si no existe. Para dar dinero: /scoreboard players add @s monedas 100
+It is a scoreboard: it is created automatically if missing. To give money: /scoreboard players add @s monedas 100
+È uno scoreboard: se non esiste viene creato da solo. Per dare soldi: /scoreboard players add @s monedas 100
+这是一个记分板：不存在时会自动创建。给予金钱：/scoreboard players add @s monedas 100
+スコアボードです。なければ自動で作られます。お金を渡すには: /scoreboard players add @s monedas 100
+É um scoreboard: é criado sozinho se não existir. Para dar dinheiro: /scoreboard players add @s monedas 100
+
+Nombre del aviso
+Notification name
+Nome dell'avviso
+通知名称
+通知の名前
+Nome do aviso
+
+En tu script: ui.on("{0}", "{1}", (player) => { … })
+In your script: ui.on("{0}", "{1}", (player) => { … })
+Nel tuo script: ui.on("{0}", "{1}", (player) => { … })
+在你的脚本中：ui.on("{0}", "{1}", (player) => { … })
+スクリプトで: ui.on("{0}", "{1}", (player) => { … })
+No seu script: ui.on("{0}", "{1}", (player) => { … })
+
+Lo que rellena el jugador, de arriba abajo.
+What the player fills in, from top to bottom.
+Ciò che compila il giocatore, dall'alto in basso.
+玩家从上到下填写的内容。
+プレイヤーが上から順に入力する内容。
+O que o jogador preenche, de cima para baixo.
+
+Su respuesta se usa como {field:{0}}
+Use the answer as {field:{0}}
+La risposta si usa come {field:{0}}
+用 {field:{0}} 使用其回答
+回答は {field:{0}} で使えます
+A resposta é usada como {field:{0}}
+
+Texto de ayuda
+Hint text
+Testo di aiuto
+提示文字
+ヒントの文字
+Texto de ajuda
+
+Activado al empezar
+On at the start
+Attivo all'inizio
+初始为开启
+最初からオン
+Ativado no início
+
+Mínimo
+Minimum
+Minimo
+最小值
+最小
+Mínimo
+
+Inicial
+Initial
+Iniziale
+初始值
+初期値
+Inicial
+
+Opciones, una por línea
+Options, one per line
+Opzioni, una per riga
+选项，每行一个
+選択肢（1行に1つ）
+Opções, uma por linha
+
+¿Qué hace al enviarlo?
+What does it do when sent?
+Cosa fa quando viene inviato?
+提交后做什么？
+送信するとどうなる?
+O que faz ao enviar?
+
+Título
+Title
+Titolo
+标题
+タイトル
+Título
+
+Oscurecer lo de detrás
+Darken the background
+Scurisci lo sfondo
+使背景变暗
+背景を暗くする
+Escurecer o fundo
+
+Mostrar al entrar en el mundo
+Show when joining the world
+Mostra quando si entra nel mondo
+进入世界时显示
+ワールドに入ったら表示
+Mostrar ao entrar no mundo
+
+Opacidad de la guía
+Guide opacity
+Opacità della guida
+参考图不透明度
+ガイドの不透明度
+Opacidade da guia
+
+Editar los campos
+Edit the fields
+Modifica i campi
+编辑字段
+入力欄を編集
+Editar os campos
+
+¿Cómo se abre?
+How is it opened?
+Come si apre?
+如何打开？
+どうやって開く?
+Como se abre?
+
+Al usar estos objetos
+When using these items
+Usando questi oggetti
+使用这些物品时
+これらのアイテムを使ったとき
+Ao usar estes itens
+
+Al tocar estas criaturas
+When interacting with these mobs
+Toccando queste creature
+与这些生物互动时
+これらのモブに触れたとき
+Ao tocar nestas criaturas
+
+Al tocar estos bloques
+When interacting with these blocks
+Toccando questi blocchi
+与这些方块互动时
+これらのブロックに触れたとき
+Ao tocar nestes blocos
+
+Para probarla en el juego
+To try it in the game
+Per provarla nel gioco
+在游戏中测试
+ゲームで試すには
+Para testar no jogo
+
+Guarda, entra en un mundo con el addon y los trucos activados, y escribe:
+Save, join a world with the addon and cheats on, and type:
+Salva, entra in un mondo con l'addon e i trucchi attivi e scrivi:
+保存后，进入启用了附加包和作弊的世界，然后输入：
+保存して、アドオンとチートが有効なワールドに入り、次を入力:
+Salve, entre em um mundo com o addon e os cheats ativados e escreva:
+
+Desde tus scripts:
+From your scripts:
+Dai tuoi script:
+在你的脚本中：
+スクリプトから:
+Nos seus scripts:
+
+Mensajes de compra y venta
+Buying and selling messages
+Messaggi di acquisto e vendita
+买卖提示
+売買のメッセージ
+Mensagens de compra e venda
+
+Al completarla
+When it goes through
+A operazione riuscita
+成功时
+成功したとき
+Ao concluir
+
+Si falta dinero
+If there isn't enough money
+Se mancano soldi
+金钱不足时
+お金が足りないとき
+Se faltar dinheiro
+
+Si falta el objeto
+If the item is missing
+Se manca l'oggetto
+缺少物品时
+アイテムがないとき
+Se faltar o item
+
+Empezar desde otra plantilla
+Start from another template
+Parti da un altro modello
+从其他模板开始
+別のテンプレートから始める
+Começar com outro modelo
+
+Cambiar de plantilla
+Change template
+Cambia modello
+更换模板
+テンプレートを変える
+Trocar de modelo
+
+Se sustituye todo lo que hay en esta interfaz. Puedes deshacerlo.
+Everything in this interface will be replaced. You can undo it.
+Tutto ciò che c'è in questa interfaccia verrà sostituito. Puoi annullare.
+此界面中的所有内容都将被替换。可以撤销。
+この画面の内容がすべて置き換わります。元に戻せます。
+Tudo o que há nesta interface será substituído. Você pode desfazer.
+
+Sustituir
+Replace
+Sostituisci
+替换
+置き換える
+Substituir
+
+Usa el JSON UI de Minecraft. Mojang lo está sustituyendo poco a poco: una versión futura del juego podría cambiar cómo se ve.
+It uses Minecraft's JSON UI. Mojang is gradually replacing it: a future version of the game could change how it looks.
+Usa il JSON UI di Minecraft. Mojang lo sta sostituendo poco a poco: una versione futura del gioco potrebbe cambiarne l'aspetto.
+它使用 Minecraft 的 JSON UI。Mojang 正在逐步替换它：未来的游戏版本可能会改变其外观。
+MinecraftのJSON UIを使います。Mojangが少しずつ置き換えているため、将来のバージョンで見た目が変わることがあります。
+Usa o JSON UI do Minecraft. A Mojang está substituindo aos poucos: uma versão futura do jogo pode mudar a aparência.
+
+No está en UTF-8
+It is not in UTF-8
+Non è in UTF-8
+不是 UTF-8 编码
+UTF-8ではありません
+Não está em UTF-8
+
+«{0}» no está en UTF-8: conviértelo antes de continuar
+“{0}” is not in UTF-8: convert it before continuing
+«{0}» non è in UTF-8: convertilo prima di continuare
+“{0}”不是 UTF-8 编码：请先转换再继续
+「{0}」はUTF-8ではありません。変換してから続けてください
+“{0}” não está em UTF-8: converta antes de continuar
+
+Crea una interfaz para\s
+Create an interface for\s
+Crea un'interfaccia per\s
+创建一个界面，用于\s
+次の用途の画面を作って:\s
+Crie uma interface para\s
+
+Las interfaces van en el resource pack y este proyecto no tiene
+Interfaces go in the resource pack and this project has none
+Le interfacce stanno nel resource pack e questo progetto non ne ha uno
+界面放在资源包中，而此项目没有资源包
+画面はリソースパックに入りますが、このプロジェクトにはありません
+As interfaces ficam no resource pack e este projeto não tem
+
+Nueva interfaz
+New interface
+Nuova interfaccia
+新建界面
+新しい画面
+Nova interface
+
+El asistente la crea a partir de lo que le cuentes o de una imagen
+The assistant creates it from what you describe or from an image
+L'assistente la crea da ciò che descrivi o da un'immagine
+助手根据你的描述或图片创建
+説明や画像からアシスタントが作ります
+O assistente cria a partir do que você descrever ou de uma imagem
+
+Con una imagen o descripción
+From an image or description
+Da un'immagine o descrizione
+根据图片或描述
+画像や説明から
+Com uma imagem ou descrição
+
+El identificador solo admite minúsculas, números y _
+The identifier can only have lowercase letters, numbers and _
+L'identificatore ammette solo minuscole, numeri e _
+标识符只能使用小写字母、数字和 _
+識別子に使えるのは小文字、数字、_ だけです
+O identificador só aceita minúsculas, números e _
+
+Ya existe una interfaz con ese identificador
+An interface with that identifier already exists
+Esiste già un'interfaccia con quell'identificatore
+已有使用该标识符的界面
+その識別子の画面はすでにあります
+Já existe uma interface com esse identificador
+
+¿Para qué es? Elige lo más parecido: después podrás mover y cambiar todo.
+What is it for? Choose the closest match: you can move and change everything later.
+A cosa serve? Scegli la più simile: poi potrai spostare e cambiare tutto.
+用途是什么？选择最接近的：之后可以移动和修改一切。
+何に使いますか? 一番近いものを選んでください。あとで全部動かしたり変えたりできます。
+Para que serve? Escolha o mais parecido: depois você poderá mover e mudar tudo.
+
+Este proyecto no tiene behavior pack: se creará el diseño, pero hace falta un script para abrirlo en el juego.
+This project has no behavior pack: the design will be created, but a script is needed to open it in the game.
+Questo progetto non ha un behavior pack: il progetto verrà creato, ma serve uno script per aprirlo nel gioco.
+此项目没有行为包：会创建设计，但需要脚本才能在游戏中打开。
+このプロジェクトにはビヘイビアーパックがありません。デザインは作られますが、ゲームで開くにはスクリプトが必要です。
+Este projeto não tem behavior pack: o design será criado, mas é preciso um script para abri-lo no jogo.
+
+Buscar imagen, como diamond
+Search for an image, such as diamond
+Cerca un'immagine, come diamond
+搜索图片，例如 diamond
+画像を検索（例: diamond）
+Buscar imagem, como diamond
+
+Hay {0} más: escribe para encontrarlas.
+There are {0} more: type to find them.
+Ce ne sono altre {0}: scrivi per trovarle.
+还有 {0} 张：输入文字查找。
+あと {0} 件あります。入力して探してください。
+Há mais {0}: escreva para encontrá-las.
+
+Traer del equipo
+Bring from computer
+Importa dal computer
+从电脑导入
+パソコンから取り込む
+Trazer do computador
+
+Sin imagen
+No image
+Nessuna immagine
+无图片
+画像なし
+Sem imagem
+
+Nombre de la imagen
+Image name
+Nome dell'immagine
+图片名称
+画像の名前
+Nome da imagem
+
+Se guarda en textures/ui
+It is saved in textures/ui
+Si salva in textures/ui
+保存到 textures/ui
+textures/ui に保存されます
+É salva em textures/ui
+
+Usa minúsculas, números y _
+Use lowercase letters, numbers and _
+Usa minuscole, numeri e _
+请使用小写字母、数字和 _
+小文字、数字、_ を使ってください
+Use minúsculas, números e _
+
+Ya existe una imagen con ese nombre
+An image with that name already exists
+Esiste già un'immagine con quel nome
+已有同名图片
+その名前の画像はすでにあります
+Já existe uma imagem com esse nome
+
+Interfaces
+Interfaces
+Interfacce
+界面
+画面
+Interfaces
+
+Crear con el asistente
+Create with the assistant
+Crea con l'assistente
+用助手创建
+アシスタントで作る
+Criar com o assistente
+
+Diseña menús, tiendas, diálogos, formularios y pantallas de información sin programar.
+Design menus, shops, dialogues, forms and information screens without coding.
+Progetta menu, negozi, dialoghi, moduli e schermate informative senza programmare.
+无需编程即可设计菜单、商店、对话、表单和信息界面。
+メニュー、ショップ、会話、フォーム、情報画面をプログラミングなしで作れます。
+Crie menus, lojas, diálogos, formulários e telas de informação sem programar.
+
+Elige un tipo, mueve los elementos y di qué hace cada botón.
+Choose a type, move the elements and say what each button does.
+Scegli un tipo, sposta gli elementi e indica cosa fa ogni pulsante.
+选择类型，移动元素，并设定每个按钮的作用。
+種類を選び、要素を動かし、各ボタンの動作を決めます。
+Escolha um tipo, mova os elementos e diga o que cada botão faz.
+
+Diseño
+Design
+Progetto
+设计
+デザイン
+Design
+
+El diseño se guardó, pero no los archivos del juego: {0}
+The design was saved, but not the game files: {0}
+Il progetto è stato salvato, ma non i file del gioco: {0}
+设计已保存，但游戏文件未保存：{0}
+デザインは保存しましたが、ゲーム用のファイルは保存できませんでした: {0}
+O design foi salvo, mas não os arquivos do jogo: {0}
+
+Diseña una tienda medieval con monedas y seis objetos
+Design a medieval shop with coins and six items
+Progetta un negozio medievale con monete e sei oggetti
+设计一个中世纪商店，带金币和六件物品
+コインと6つのアイテムがある中世風のショップを作って
+Crie uma loja medieval com moedas e seis itens
+
+Estudia la interfaz
+Studies the interface
+Studia l'interfaccia
+研究界面
+画面を調べる
+Estuda a interface
+
+Diseña la interfaz
+Designs the interface
+Progetta l'interfaccia
+设计界面
+画面をデザイン
+Cria a interface
+
+Fotografía la interfaz
+Photographs the interface
+Fotografa l'interfaccia
+拍摄界面
+画面を撮影
+Fotografa a interface
+
+Un último paso
+One last step
+Un ultimo passo
+最后一步
+最後のステップ
+Um último passo
+
+Para ayudarte mientras editas, el programa necesita los datos y las texturas de Minecraft. Se descargan una sola vez desde Mojang, Microsoft y Blockception.
+To help you while you edit, the program needs Minecraft's data and textures. They are downloaded once from Mojang, Microsoft and Blockception.
+Per aiutarti mentre modifichi, il programma ha bisogno dei dati e delle texture di Minecraft. Si scaricano una sola volta da Mojang, Microsoft e Blockception.
+为了在编辑时提供帮助，程序需要 Minecraft 的数据和纹理。它们只需从 Mojang、Microsoft 和 Blockception 下载一次。
+編集を手助けするために、Minecraftのデータとテクスチャが必要です。Mojang、Microsoft、Blockceptionから一度だけダウンロードします。
+Para ajudar enquanto você edita, o programa precisa dos dados e das texturas do Minecraft. São baixados uma única vez da Mojang, da Microsoft e da Blockception.
+
+Hace falta internet y puede tardar un par de minutos. Sin ellos podrás abrir tus addons, pero sin sugerencias, revisiones ni modelos de Minecraft.
+It needs internet and may take a couple of minutes. Without them you can open your addons, but with no suggestions, checks or Minecraft models.
+Serve internet e può richiedere un paio di minuti. Senza potrai aprire i tuoi addon, ma senza suggerimenti, controlli né modelli di Minecraft.
+需要联网，可能要花几分钟。没有它们也能打开附加包，但没有建议、检查和 Minecraft 模型。
+インターネットが必要で、数分かかることがあります。なくてもアドオンは開けますが、候補、チェック、Minecraftのモデルは使えません。
+É preciso internet e pode levar alguns minutos. Sem eles você poderá abrir seus addons, mas sem sugestões, revisões nem modelos do Minecraft.
+
+Descargar
+Download
+Scarica
+下载
+ダウンロード
+Baixar
+
+No se pudo descargar:\s
+Could not download:\s
+Impossibile scaricare:\s
+无法下载：\s
+ダウンロードできませんでした:\s
+Não foi possível baixar:\s
+
+Todo listo
+All set
+Tutto pronto
+一切就绪
+準備ができました
+Tudo pronto

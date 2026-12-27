@@ -1,0 +1,72 @@
+# Cambios
+
+## 1.5.0 — 27/12/2026
+
+**Interfaces (nuevo)**
+- Diseñador visual de menús, tiendas, diálogos, formularios y HUD, sin programar.
+- Diez plantillas, alineación automática, capas, cuadrícula, imagen de guía y modo «Probar».
+- Botones que cierran, abren otra interfaz, ejecutan comandos, compran, venden o avisan a tus scripts.
+- Se abren con un objeto, una criatura, un bloque o un comando.
+- El asistente las diseña a partir de una descripción o una imagen, y las revisa ya dibujadas.
+
+**Descarga**
+- La versión pública descarga los datos de Minecraft de sus fuentes oficiales la primera vez que se abre.
+
+**Corregido**
+- La respuesta final del asistente podía no verse si llegaba muy rápido.
+- El asistente podía no encontrar un archivo que acababa de crear.
+- Deshacer una interfaz creada por el asistente podía mostrar un error de archivo no encontrado.
+- Una compilación fallida dejaba el programa de desarrollo sin poder abrirse («Cannot find module dist\main.cjs»).
+
+## 1.4.0 — 27/12/2026
+
+**Modelado y animación**
+- Elegir varias piezas, alinearlas, repartirlas y unir vértices.
+- Arrastrar la punta de una pata o un brazo y que los demás huesos se doblen solos.
+- Curvas de aceleración, retraso en cadena, papel cebolla y recorrido del hueso.
+- Convertir expresiones en claves y quitar las que sobran.
+- Reproducir varias animaciones a la vez y guardar en GIF.
+- Controladores de animación en un diagrama, con revisión y simulación.
+
+**Vista previa**
+- Materiales transparentes, brillantes y aditivos, también los de archivos `.material`.
+- Día, atardecer, noche y cueva.
+- Tinte, daño, caja de colisión, asientos y jugador para comparar.
+- Sonidos y partículas que lanza la animación.
+
+**Programación**
+- Panel Problemas para todo el addon.
+- Panel Juego: registro en directo y depurador.
+- TypeScript, `import` automáticos, 15 plantillas `mc-` y cambio de nombre en todo el addon.
+- Buscar y reemplazar, dos editores a la vez e historial de versiones.
+
+**Aspecto**
+- Taller 3D rehecho: modos con color, brújula, números que se arrastran, cuadro de color grande y atajos a la vista.
+
+## 1.3.0 — 26/12/2026
+
+- Asistente de IA con plan, permisos, deshacer e imágenes de referencia.
+- Taller 3D: modelar, pintar, animar y mostrar. Importa y exporta `.bbmodel`.
+- Complementos aislados.
+- Seis idiomas: español, inglés, italiano, chino, japonés y portugués.
+- Claude conectado con las mismas herramientas que el asistente.
+
+## 1.2.1 — 26/12/2026
+
+- Revisión general de errores.
+
+## 1.2.0 — 26/12/2026
+
+- Ventana «Nuevo archivo» al estilo de bridge., con 85 preajustes.
+
+## 1.1.0 — 26/12/2026
+
+- Crear proyectos con packs, experimentos y archivos iniciales.
+- Partículas: vista 3D en vivo, editor visual y 11 preajustes.
+
+## Primera versión — 26/12/2026
+
+- Detección de packs, gestor de archivos y editor con sugerencias.
+- Visores de entidades, bloques, estructuras y texturas.
+- Librerías de Bedrock actualizables.
+- Botón para encender o apagar la conexión con Claude.

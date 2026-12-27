@@ -1,0 +1,2134 @@
+# Versión 1.4: animación avanzada, controladores, vista previa, taller 3D y programación
+
+# ---------- Depurador (proceso principal) ----------
+
+El juego no está conectado
+The game is not connected
+Il gioco non è connesso
+游戏未连接
+ゲームが接続されていません
+O jogo não está conectado
+
+El juego no respondió
+The game did not respond
+Il gioco non ha risposto
+游戏没有响应
+ゲームが応答しませんでした
+O jogo não respondeu
+
+El juego se desconectó
+The game disconnected
+Il gioco si è disconnesso
+游戏已断开连接
+ゲームが切断されました
+O jogo se desconectou
+
+El puerto tiene que estar entre 1024 y 65535
+The port must be between 1024 and 65535
+La porta deve essere tra 1024 e 65535
+端口必须在 1024 到 65535 之间
+ポートは 1024 から 65535 の間にしてください
+A porta precisa estar entre 1024 e 65535
+
+El puerto {0} ya lo usa otro programa
+Port {0} is already used by another program
+La porta {0} è già usata da un altro programma
+端口 {0} 已被其他程序占用
+ポート {0} は別のプログラムが使用中です
+A porta {0} já está sendo usada por outro programa
+
+No se pudo abrir el puerto:\s
+Could not open the port:\s
+Impossibile aprire la porta:\s
+无法打开端口：
+ポートを開けませんでした:\s
+Não foi possível abrir a porta:\s
+
+El servidor no respondió
+The server did not respond
+Il server non ha risposto
+服务器没有响应
+サーバーが応答しませんでした
+O servidor não respondeu
+
+No hay ningún servidor esperando en el puerto {0}. Escribe «script debugger listen {1}» en su consola.
+No server is waiting on port {0}. Type “script debugger listen {1}” in its console.
+Nessun server in attesa sulla porta {0}. Scrivi «script debugger listen {1}» nella sua console.
+端口 {0} 上没有等待中的服务器。请在其控制台输入“script debugger listen {1}”。
+ポート {0} で待機しているサーバーがありません。コンソールに「script debugger listen {1}」と入力してください。
+Nenhum servidor está esperando na porta {0}. Digite «script debugger listen {1}» no console dele.
+
+Lo que se conectó no es el depurador de Minecraft
+What connected is not the Minecraft debugger
+Ciò che si è connesso non è il debugger di Minecraft
+连接的不是 Minecraft 调试器
+接続してきたのは Minecraft のデバッガーではありません
+O que se conectou não é o depurador do Minecraft
+
+El juego envió un mensaje demasiado grande
+The game sent a message that is too large
+Il gioco ha inviato un messaggio troppo grande
+游戏发送的消息过大
+ゲームから大きすぎるメッセージが届きました
+O jogo enviou uma mensagem grande demais
+
+Todavía no hay ningún registro del juego
+There is no game log yet
+Non c'è ancora nessun registro del gioco
+还没有游戏日志
+ゲームのログはまだありません
+Ainda não há nenhum registro do jogo
+
+Versión no válida
+Invalid version
+Versione non valida
+版本无效
+無効なバージョンです
+Versão inválida
+
+Esa versión ya no está guardada
+That version is no longer saved
+Quella versione non è più salvata
+该版本已不再保存
+そのバージョンはもう保存されていません
+Essa versão não está mais salva
+
+# ---------- Barra lateral y puntos ----------
+
+Problemas
+Problems
+Problemi
+问题
+問題
+Problemas
+
+Juego
+Game
+Gioco
+游戏
+ゲーム
+Jogo
+
+Punto de interrupción
+Breakpoint
+Punto di interruzione
+断点
+ブレークポイント
+Ponto de interrupção
+
+Poner o quitar punto de interrupción
+Toggle breakpoint
+Aggiungi o togli punto di interruzione
+切换断点
+ブレークポイントの切り替え
+Colocar ou tirar ponto de interrupção
+
+# ---------- Scripts ----------
+
+No se pudo leer
+Could not be read
+Impossibile leggere
+无法读取
+読み込めませんでした
+Não foi possível ler
+
+línea {0}: {1}
+line {0}: {1}
+riga {0}: {1}
+第 {0} 行：{1}
+{0} 行目: {1}
+linha {0}: {1}
+
+TypeScript no generó nada
+TypeScript produced nothing
+TypeScript non ha generato nulla
+TypeScript 没有生成任何内容
+TypeScript は何も生成しませんでした
+O TypeScript não gerou nada
+
+«{0}» no se convirtió a JavaScript, {1}
+“{0}” was not converted to JavaScript, {1}
+«{0}» non è stato convertito in JavaScript, {1}
+“{0}”未转换为 JavaScript，{1}
+「{0}」は JavaScript に変換されませんでした。{1}
+«{0}» não foi convertido para JavaScript, {1}
+
+«{0}» ya existe y no lo creó este programa, así que no se reemplaza. Bórralo o cámbiale el nombre para generar el nuevo.
+“{0}” already exists and was not created by this program, so it is not replaced. Delete or rename it to generate the new one.
+«{0}» esiste già e non è stato creato da questo programma, quindi non viene sostituito. Eliminalo o rinominalo per generare quello nuovo.
+“{0}”已存在且不是由本程序创建的，因此不会被替换。请删除或重命名它以生成新文件。
+「{0}」はすでに存在し、このプログラムが作成したものではないため置き換えません。新しく生成するには削除するか名前を変えてください。
+«{0}» já existe e não foi criado por este programa, então não é substituído. Apague-o ou renomeie-o para gerar o novo.
+
+«{0}» cambió mientras se generaba; vuelve a guardar.
+“{0}” changed while it was being generated; save again.
+«{0}» è cambiato durante la generazione; salva di nuovo.
+“{0}”在生成过程中发生了变化，请重新保存。
+生成中に「{0}」が変更されました。もう一度保存してください。
+«{0}» mudou enquanto era gerado; salve de novo.
+
+Aquí no hay un nombre que se pueda cambiar
+There is no name here that can be changed
+Qui non c'è un nome che si possa cambiare
+这里没有可以更改的名称
+ここには変更できる名前がありません
+Aqui não há um nome que possa ser mudado
+
+Ese nombre es de la API de Minecraft y no se puede cambiar
+That name belongs to the Minecraft API and cannot be changed
+Quel nome appartiene all'API di Minecraft e non si può cambiare
+该名称属于 Minecraft API，无法更改
+その名前は Minecraft の API のものなので変更できません
+Esse nome é da API do Minecraft e não pode ser mudado
+
+Nombre nuevo
+New name
+Nuovo nome
+新名称
+新しい名前
+Nome novo
+
+Se cambia en todos los scripts del addon que lo usan.
+It changes in every script of the add-on that uses it.
+Cambia in tutti gli script dell'addon che lo usano.
+将在附加包中所有使用它的脚本里更改。
+それを使っているアドオン内のすべてのスクリプトで変更されます。
+Muda em todos os scripts do addon que o usam.
+
+Usa letras, números y _, sin espacios
+Use letters, numbers and _, without spaces
+Usa lettere, numeri e _, senza spazi
+请使用字母、数字和 _，不要有空格
+文字、数字、_ を使い、空白は入れないでください
+Use letras, números e _, sem espaços
+
+Cambiado en {0} archivos. Revísalos y guárdalos con Ctrl+Shift+S.
+Changed in {0} files. Review them and save them with Ctrl+Shift+S.
+Cambiato in {0} file. Controllali e salvali con Ctrl+Shift+S.
+已在 {0} 个文件中更改。请检查并用 Ctrl+Shift+S 保存。
+{0} 個のファイルで変更しました。確認して Ctrl+Shift+S で保存してください。
+Alterado em {0} arquivos. Revise-os e salve com Ctrl+Shift+S.
+
+Cambiado en {0} sitios
+Changed in {0} places
+Cambiato in {0} punti
+已在 {0} 处更改
+{0} か所を変更しました
+Alterado em {0} lugares
+
+Añade la importación
+Adds the import
+Aggiunge l'importazione
+自动添加导入
+インポートを追加します
+Adiciona a importação
+
+El juego no lee archivos .ts: importa el .js o quita la extensión.
+The game does not read .ts files: import the .js or remove the extension.
+Il gioco non legge i file .ts: importa il .js o togli l'estensione.
+游戏不读取 .ts 文件：请导入 .js 或去掉扩展名。
+ゲームは .ts ファイルを読みません。.js をインポートするか拡張子を外してください。
+O jogo não lê arquivos .ts: importe o .js ou tire a extensão.
+
+No existe «{0}» en el addon.
+“{0}” does not exist in the add-on.
+«{0}» non esiste nell'addon.
+附加包中不存在“{0}”。
+「{0}」はアドオンにありません。
+«{0}» não existe no addon.
+
+«{0}» no está en «dependencies» del manifest: el juego no cargará los scripts.
+“{0}” is not in the manifest's “dependencies”: the game will not load the scripts.
+«{0}» non è in «dependencies» del manifest: il gioco non caricherà gli script.
+“{0}”不在 manifest 的“dependencies”中：游戏不会加载脚本。
+「{0}」が manifest の「dependencies」にありません。ゲームはスクリプトを読み込みません。
+«{0}» não está em «dependencies» do manifest: o jogo não vai carregar os scripts.
+
+«{0}» no viene con el juego: hay que copiar su código dentro del addon.
+“{0}” does not come with the game: its code has to be copied into the add-on.
+«{0}» non è incluso nel gioco: bisogna copiare il suo codice nell'addon.
+“{0}”不随游戏提供：需要把它的代码复制到附加包中。
+「{0}」はゲームに含まれていません。コードをアドオン内にコピーする必要があります。
+«{0}» não vem com o jogo: é preciso copiar o código dele para dentro do addon.
+
+El juego no conoce el módulo «{0}».
+The game does not know the module “{0}”.
+Il gioco non conosce il modulo «{0}».
+游戏无法识别模块“{0}”。
+ゲームはモジュール「{0}」を認識しません。
+O jogo não conhece o módulo «{0}».
+
+Hay scripts, pero el manifest no tiene un módulo «script» con su «entry»: el juego no los ejecutará.
+There are scripts, but the manifest has no “script” module with its “entry”: the game will not run them.
+Ci sono script, ma il manifest non ha un modulo «script» con il suo «entry»: il gioco non li eseguirà.
+存在脚本，但 manifest 中没有带“entry”的“script”模块：游戏不会运行它们。
+スクリプトはありますが、manifest に「entry」付きの「script」モジュールがないため、ゲームは実行しません。
+Há scripts, mas o manifest não tem um módulo «script» com seu «entry»: o jogo não vai executá-los.
+
+El manifest arranca «{0}», pero ese archivo no existe.
+The manifest starts “{0}”, but that file does not exist.
+Il manifest avvia «{0}», ma quel file non esiste.
+manifest 指定启动“{0}”，但该文件不存在。
+manifest は「{0}」を起動しますが、そのファイルは存在しません。
+O manifest inicia «{0}», mas esse arquivo não existe.
+
+Ningún script lo importa: el juego no lo ejecutará.
+No script imports it: the game will not run it.
+Nessuno script lo importa: il gioco non lo eseguirà.
+没有脚本导入它：游戏不会运行它。
+どのスクリプトもインポートしていないため、ゲームは実行しません。
+Nenhum script o importa: o jogo não vai executá-lo.
+
+# ---------- Plantillas de código ----------
+
+Repetir algo cada cierto tiempo
+Repeat something every so often
+Ripetere qualcosa ogni tanto
+每隔一段时间重复执行
+一定時間ごとに繰り返す
+Repetir algo de tempos em tempos
+
+Hacer algo después de un tiempo
+Do something after a while
+Fare qualcosa dopo un po'
+一段时间后执行
+しばらくしてから実行する
+Fazer algo depois de um tempo
+
+Cuando un jugador entra
+When a player joins
+Quando entra un giocatore
+当玩家进入时
+プレイヤーが参加したとき
+Quando um jogador entra
+
+Cuando se usa un ítem
+When an item is used
+Quando si usa un oggetto
+当使用物品时
+アイテムを使ったとき
+Quando um item é usado
+
+Cuando un jugador rompe un bloque
+When a player breaks a block
+Quando un giocatore rompe un blocco
+当玩家破坏方块时
+プレイヤーがブロックを壊したとき
+Quando um jogador quebra um bloco
+
+Cuando una entidad golpea a otra
+When an entity hits another
+Quando un'entità ne colpisce un'altra
+当实体攻击另一个实体时
+エンティティが別のエンティティを攻撃したとき
+Quando uma entidade acerta outra
+
+Cuando muere una entidad
+When an entity dies
+Quando muore un'entità
+当实体死亡时
+エンティティが倒れたとき
+Quando uma entidade morre
+
+Guardar y leer un dato de un jugador
+Save and read a player's data
+Salvare e leggere un dato di un giocatore
+保存和读取玩家数据
+プレイヤーのデータを保存して読み込む
+Salvar e ler um dado de um jogador
+
+Menú con botones
+Menu with buttons
+Menu con pulsanti
+带按钮的菜单
+ボタン付きメニュー
+Menu com botões
+
+Formulario con campos
+Form with fields
+Modulo con campi
+带字段的表单
+入力欄付きフォーム
+Formulário com campos
+
+Componente propio de ítem
+Custom item component
+Componente oggetto personalizzato
+自定义物品组件
+カスタムアイテムコンポーネント
+Componente próprio de item
+
+Componente propio de bloque
+Custom block component
+Componente blocco personalizzato
+自定义方块组件
+カスタムブロックコンポーネント
+Componente próprio de bloco
+
+Comando propio
+Custom command
+Comando personalizzato
+自定义命令
+カスタムコマンド
+Comando próprio
+
+Mostrar una partícula y un sonido
+Show a particle and play a sound
+Mostrare una particella e un suono
+显示粒子并播放声音
+パーティクルと音を出す
+Mostrar uma partícula e um som
+
+Proteger un trozo de código y avisar si falla
+Protect a piece of code and warn if it fails
+Proteggere un pezzo di codice e avvisare se fallisce
+保护一段代码并在出错时提示
+コードを保護し、失敗したら知らせる
+Proteger um trecho de código e avisar se falhar
+
+# ---------- Controladores de animación ----------
+
+Estados y transiciones
+States and transitions
+Stati e transizioni
+状态与过渡
+ステートと遷移
+Estados e transições
+
+Falta «animation_controllers».
+“animation_controllers” is missing.
+Manca «animation_controllers».
+缺少“animation_controllers”。
+「animation_controllers」がありません。
+Falta «animation_controllers».
+
+Nuevo estado
+New state
+Nuovo stato
+新建状态
+新しいステート
+Novo estado
+
+Ya existe un estado con ese nombre
+A state with that name already exists
+Esiste già uno stato con quel nome
+已存在同名状态
+その名前のステートはすでにあります
+Já existe um estado com esse nome
+
+Estado inicial
+Initial state
+Stato iniziale
+初始状态
+初期ステート
+Estado inicial
+
+Arrastra hasta otro estado para crear una transición
+Drag to another state to create a transition
+Trascina fino a un altro stato per creare una transizione
+拖到另一个状态以创建过渡
+別のステートまでドラッグすると遷移を作成します
+Arraste até outro estado para criar uma transição
+
+Controlador
+Controller
+Controller
+控制器
+コントローラー
+Controlador
+
+Añadir un estado
+Add a state
+Aggiungi uno stato
+添加状态
+ステートを追加
+Adicionar um estado
+
+Simular
+Simulate
+Simula
+模拟
+シミュレート
+Simular
+
+Ordenar y encuadrar
+Arrange and fit
+Ordina e inquadra
+整理并适应视图
+整列して全体表示
+Organizar e enquadrar
+
+Elige un estado para editarlo. Arrastra el círculo de su borde hasta otro estado para crear una transición. La rueda acerca y aleja.
+Choose a state to edit it. Drag the circle on its edge to another state to create a transition. The wheel zooms in and out.
+Scegli uno stato per modificarlo. Trascina il cerchio sul suo bordo fino a un altro stato per creare una transizione. La rotella avvicina e allontana.
+选择一个状态进行编辑。将其边缘的圆点拖到另一个状态即可创建过渡。滚轮可缩放。
+ステートを選ぶと編集できます。端の丸を別のステートまでドラッグすると遷移を作成します。ホイールで拡大・縮小します。
+Escolha um estado para editá-lo. Arraste o círculo da borda até outro estado para criar uma transição. A roda aproxima e afasta.
+
+Revisión
+Review
+Controllo
+检查
+チェック
+Revisão
+
+Nombre del estado
+State name
+Nome dello stato
+状态名称
+ステート名
+Nome do estado
+
+Es el estado inicial
+This is the initial state
+È lo stato iniziale
+这是初始状态
+初期ステートです
+É o estado inicial
+
+Hacer inicial
+Make initial
+Rendi iniziale
+设为初始
+初期にする
+Tornar inicial
+
+Eliminar estado
+Delete state
+Elimina stato
+删除状态
+ステートを削除
+Eliminar estado
+
+Se quitará «{0}» y las transiciones que llevan a él. Puedes deshacerlo.
+“{0}” and the transitions leading to it will be removed. You can undo this.
+Verranno rimossi «{0}» e le transizioni che vi portano. Puoi annullare.
+将移除“{0}”以及通向它的过渡。可以撤销。
+「{0}」とそこへ向かう遷移を削除します。元に戻せます。
+Serão removidos «{0}» e as transições que levam a ele. Você pode desfazer.
+
+Transiciones
+Transitions
+Transizioni
+过渡
+遷移
+Transições
+
+Se miran en orden: gana la primera que se cumple.
+They are checked in order: the first one that is met wins.
+Si controllano in ordine: vince la prima che si verifica.
+按顺序检查：第一个满足的生效。
+上から順に調べ、最初に成立したものが使われます。
+São vistas em ordem: ganha a primeira que se cumpre.
+
+Pasa a
+Goes to
+Passa a
+转到
+移動先
+Passa para
+
+Subir
+Move up
+Sposta su
+上移
+上へ
+Subir
+
+Añadir transición
+Add transition
+Aggiungi transizione
+添加过渡
+遷移を追加
+Adicionar transição
+
+Nombres cortos que declara la entidad. La segunda casilla es opcional: un peso o una condición.
+Short names declared by the entity. The second box is optional: a weight or a condition.
+Nomi brevi dichiarati dall'entità. La seconda casella è facoltativa: un peso o una condizione.
+实体声明的短名称。第二个框可选：权重或条件。
+エンティティが宣言する短い名前です。2 つ目の欄は任意で、重みまたは条件を入れます。
+Nomes curtos que a entidade declara. A segunda caixa é opcional: um peso ou uma condição.
+
+Peso o condición
+Weight or condition
+Peso o condizione
+权重或条件
+重みまたは条件
+Peso ou condição
+
+Añadir animación
+Add animation
+Aggiungi animazione
+添加动画
+アニメーションを追加
+Adicionar animação
+
+Nombre corto
+Short name
+Nome breve
+短名称
+短い名前
+Nome curto
+
+Tiempo que tarda en mezclarse con el estado siguiente al salir de este
+Time it takes to blend into the next state when leaving this one
+Tempo per fondersi con lo stato successivo quando si esce da questo
+离开此状态时与下一状态混合所需的时间
+このステートを出るとき次のステートへ混ざるまでの時間
+Tempo que leva para se misturar com o estado seguinte ao sair deste
+
+Mezcla al salir (s)
+Blend on exit (s)
+Fusione in uscita (s)
+退出混合（秒）
+終了時ブレンド (秒)
+Mistura ao sair (s)
+
+Al mezclar, los giros van por el lado más corto
+When blending, rotations take the shortest way
+Nella fusione, le rotazioni seguono il lato più breve
+混合时旋转走最短路径
+ブレンド時に回転は最短側を通ります
+Ao misturar, os giros vão pelo lado mais curto
+
+Girar por el camino más corto
+Rotate the shortest way
+Ruota per la via più breve
+按最短路径旋转
+最短経路で回転
+Girar pelo caminho mais curto
+
+Sonidos al entrar
+Sounds on entry
+Suoni all'ingresso
+进入时的声音
+開始時のサウンド
+Sons ao entrar
+
+Partículas al entrar
+Particles on entry
+Particelle all'ingresso
+进入时的粒子
+開始時のパーティクル
+Partículas ao entrar
+
+Localizador
+Locator
+Localizzatore
+定位器
+ロケーター
+Localizador
+
+Al entrar
+On entry
+All'ingresso
+进入时
+開始時
+Ao entrar
+
+Al salir
+On exit
+All'uscita
+退出时
+終了時
+Ao sair
+
+Una instrucción Molang por línea.
+One Molang statement per line.
+Un'istruzione Molang per riga.
+每行一条 Molang 语句。
+1 行に 1 つの Molang 文。
+Uma instrução Molang por linha.
+
+Una por línea: un comando con /, un evento con @s o una instrucción Molang.
+One per line: a command with /, an event with @s or a Molang statement.
+Una per riga: un comando con /, un evento con @s o un'istruzione Molang.
+每行一条：以 / 开头的命令、带 @s 的事件或 Molang 语句。
+1 行に 1 つ: / 付きのコマンド、@s 付きのイベント、または Molang 文。
+Uma por linha: um comando com /, um evento com @s ou uma instrução Molang.
+
+Simulación
+Simulation
+Simulazione
+模拟
+シミュレーション
+Simulação
+
+Las condiciones no leen ninguna consulta que se pueda cambiar aquí.
+The conditions do not read any query that can be changed here.
+Le condizioni non leggono nessuna query modificabile qui.
+这些条件没有读取可在此更改的查询。
+条件はここで変更できるクエリを読んでいません。
+As condições não leem nenhuma consulta que possa ser mudada aqui.
+
+Ese estado ya no existe
+That state no longer exists
+Quello stato non esiste più
+该状态已不存在
+そのステートはもう存在しません
+Esse estado não existe mais
+
+El controlador no tiene estados.
+The controller has no states.
+Il controller non ha stati.
+控制器没有状态。
+コントローラーにステートがありません。
+O controlador não tem estados.
+
+El estado inicial «{0}» no existe.
+The initial state “{0}” does not exist.
+Lo stato iniziale «{0}» non esiste.
+初始状态“{0}”不存在。
+初期ステート「{0}」は存在しません。
+O estado inicial «{0}» não existe.
+
+Falta el estado inicial: sin él el juego busca uno que se llame «default».
+The initial state is missing: without it the game looks for one called “default”.
+Manca lo stato iniziale: senza, il gioco ne cerca uno chiamato «default».
+缺少初始状态：没有它时游戏会寻找名为“default”的状态。
+初期ステートがありません。ない場合、ゲームは「default」という名前のものを探します。
+Falta o estado inicial: sem ele o jogo procura um chamado «default».
+
+«{0}» pasa a «{1}», que no existe.
+“{0}” goes to “{1}”, which does not exist.
+«{0}» passa a «{1}», che non esiste.
+“{0}”转到“{1}”，但后者不存在。
+「{0}」は存在しない「{1}」へ移ります。
+«{0}» passa para «{1}», que não existe.
+
+Nunca se llega a «{0}».
+“{0}” is never reached.
+Non si arriva mai a «{0}».
+永远不会到达“{0}”。
+「{0}」に到達することはありません。
+Nunca se chega a «{0}».
+
+Diagrama
+Diagram
+Diagramma
+图表
+ダイアグラム
+Diagrama
+
+# ---------- Registro y depurador ----------
+
+Filtrar mensajes
+Filter messages
+Filtra messaggi
+筛选消息
+メッセージを絞り込む
+Filtrar mensagens
+
+Importancia
+Severity
+Importanza
+重要性
+重要度
+Importância
+
+Errores y avisos
+Errors and warnings
+Errori e avvisi
+错误和警告
+エラーと警告
+Erros e avisos
+
+Solo errores
+Errors only
+Solo errori
+仅错误
+エラーのみ
+Só erros
+
+Solo este addon
+This add-on only
+Solo questo addon
+仅此附加包
+このアドオンのみ
+Só este addon
+
+Vaciar la lista
+Clear the list
+Svuota l'elenco
+清空列表
+リストを消去
+Esvaziar a lista
+
+Mostrar el archivo en el Explorador de Windows
+Show the file in Windows Explorer
+Mostra il file in Esplora file di Windows
+在 Windows 资源管理器中显示文件
+Windows エクスプローラーでファイルを表示
+Mostrar o arquivo no Explorador do Windows
+
+Leyendo {0}
+Reading {0}
+Lettura di {0}
+正在读取 {0}
+{0} を読み込み中
+Lendo {0}
+
+El juego todavía no ha creado un registro. Actívalo en Minecraft: Ajustes › Creador › «Registro de contenido».
+The game has not created a log yet. Turn it on in Minecraft: Settings › Creator › “Content Log”.
+Il gioco non ha ancora creato un registro. Attivalo in Minecraft: Impostazioni › Creatore › «Registro contenuti».
+游戏尚未创建日志。请在 Minecraft 中启用：设置 › 创作者 › “内容日志”。
+ゲームはまだログを作成していません。Minecraft の 設定 › クリエイター › 「コンテンツログ」で有効にしてください。
+O jogo ainda não criou um registro. Ative-o no Minecraft: Configurações › Criador › «Registro de conteúdo».
+
+Veces que se repitió
+Times it was repeated
+Volte che si è ripetuto
+重复次数
+繰り返された回数
+Vezes que se repetiu
+
+Nada que mostrar con este filtro.
+Nothing to show with this filter.
+Niente da mostrare con questo filtro.
+此筛选条件下没有可显示的内容。
+このフィルターで表示できるものはありません。
+Nada para mostrar com este filtro.
+
+Sin mensajes por ahora.
+No messages for now.
+Nessun messaggio per ora.
+暂无消息。
+今のところメッセージはありません。
+Sem mensagens por enquanto.
+
+El juego no aceptó algún punto de interrupción: ponlo en una línea con código que se ejecute.
+The game did not accept one of the breakpoints: put it on a line with code that runs.
+Il gioco non ha accettato un punto di interruzione: mettilo su una riga con codice che viene eseguito.
+游戏未接受某个断点：请将其放在会执行的代码行上。
+ゲームがブレークポイントの一部を受け付けませんでした。実行されるコードの行に置いてください。
+O jogo não aceitou algum ponto de interrupção: coloque-o em uma linha com código que seja executado.
+
+Vacío
+Empty
+Vuoto
+空
+空
+Vazio
+
+Parado por un error
+Stopped by an error
+Fermo per un errore
+因错误暂停
+エラーで停止中
+Parado por um erro
+
+Parado en un punto de interrupción
+Stopped at a breakpoint
+Fermo a un punto di interruzione
+在断点处暂停
+ブレークポイントで停止中
+Parado em um ponto de interrupção
+
+Parado
+Stopped
+Fermo
+已暂停
+停止中
+Parado
+
+Clave del servidor
+Server passcode
+Codice del server
+服务器密码
+サーバーのパスコード
+Senha do servidor
+
+Clave que pide el depurador del juego
+Passcode requested by the game's debugger
+Codice richiesto dal debugger del gioco
+游戏调试器要求的密码
+ゲームのデバッガーが求めるパスコード
+Senha que o depurador do jogo pede
+
+Conectado al juego.
+Connected to the game.
+Connesso al gioco.
+已连接到游戏。
+ゲームに接続しました。
+Conectado ao jogo.
+
+El juego se desconectó.
+The game disconnected.
+Il gioco si è disconnesso.
+游戏已断开连接。
+ゲームが切断されました。
+O jogo se desconectou.
+
+Detén tus scripts en la línea que quieras y mira el valor de cada variable mientras juegas.
+Stop your scripts on any line and see the value of each variable while you play.
+Ferma i tuoi script alla riga che vuoi e guarda il valore di ogni variabile mentre giochi.
+在任意行暂停脚本，并在游戏时查看每个变量的值。
+好きな行でスクリプトを止め、プレイ中に各変数の値を確認できます。
+Pare seus scripts na linha que quiser e veja o valor de cada variável enquanto joga.
+
+Haz clic a la izquierda del número de una línea para poner un punto rojo.
+Click to the left of a line number to place a red dot.
+Fai clic a sinistra del numero di una riga per mettere un punto rosso.
+单击行号左侧以放置红点。
+行番号の左をクリックすると赤い点が付きます。
+Clique à esquerda do número de uma linha para colocar um ponto vermelho.
+
+Pulsa «Empezar a depurar».
+Press “Start debugging”.
+Premi «Inizia il debug».
+点击“开始调试”。
+「デバッグを開始」を押します。
+Clique em «Começar a depurar».
+
+En un mundo con trucos, escribe el comando que aparecerá aquí.
+In a world with cheats, type the command that will appear here.
+In un mondo con i trucchi, scrivi il comando che apparirà qui.
+在启用作弊的世界中输入此处显示的命令。
+チートが有効なワールドで、ここに表示されるコマンドを入力します。
+Em um mundo com trapaças, digite o comando que vai aparecer aqui.
+
+El servidor tiene que estar esperando: «script debugger listen».
+The server must be waiting: “script debugger listen”.
+Il server deve essere in attesa: «script debugger listen».
+服务器必须处于等待状态：“script debugger listen”。
+サーバーが待機している必要があります: 「script debugger listen」
+O servidor precisa estar esperando: «script debugger listen».
+
+Dónde se ejecuta
+Where it runs
+Dove viene eseguito
+运行位置
+実行場所
+Onde é executado
+
+Minecraft en este equipo
+Minecraft on this computer
+Minecraft su questo computer
+此电脑上的 Minecraft
+このパソコンの Minecraft
+Minecraft neste computador
+
+Servidor dedicado en este equipo
+Dedicated server on this computer
+Server dedicato su questo computer
+此电脑上的专用服务器
+このパソコンの専用サーバー
+Servidor dedicado neste computador
+
+Puerto
+Port
+Porta
+端口
+ポート
+Porta
+
+Empezar a depurar
+Start debugging
+Inizia il debug
+开始调试
+デバッグを開始
+Começar a depurar
+
+Esperando al juego…
+Waiting for the game…
+In attesa del gioco…
+正在等待游戏…
+ゲームを待っています…
+Esperando o jogo…
+
+Escribe esto en el chat de Minecraft, en un mundo con los trucos activados:
+Type this in the Minecraft chat, in a world with cheats enabled:
+Scrivi questo nella chat di Minecraft, in un mondo con i trucchi attivi:
+在启用作弊的世界中，将以下内容输入 Minecraft 聊天栏：
+チートが有効なワールドで、Minecraft のチャットに次を入力してください:
+Digite isto no chat do Minecraft, em um mundo com as trapaças ativadas:
+
+Si el juego dice que no puede conectarse, la guía de Microsoft explica qué permiso falta.
+If the game says it cannot connect, Microsoft's guide explains which permission is missing.
+Se il gioco dice che non può connettersi, la guida di Microsoft spiega quale permesso manca.
+如果游戏提示无法连接，微软的指南会说明缺少哪项权限。
+ゲームが接続できないと表示する場合は、Microsoft のガイドに不足している許可の説明があります。
+Se o jogo disser que não consegue se conectar, o guia da Microsoft explica qual permissão falta.
+
+Abrir la guía de Microsoft
+Open Microsoft's guide
+Apri la guida di Microsoft
+打开微软指南
+Microsoft のガイドを開く
+Abrir o guia da Microsoft
+
+Elige el addon que quieres depurar:
+Choose the add-on you want to debug:
+Scegli l'addon di cui fare il debug:
+选择要调试的附加包：
+デバッグするアドオンを選んでください:
+Escolha o addon que você quer depurar:
+
+Continuar (F5)
+Continue (F5)
+Continua (F5)
+继续 (F5)
+続行 (F5)
+Continuar (F5)
+
+Siguiente línea (F10)
+Next line (F10)
+Riga successiva (F10)
+下一行 (F10)
+次の行 (F10)
+Próxima linha (F10)
+
+Entrar en la función (F11)
+Step into the function (F11)
+Entra nella funzione (F11)
+进入函数 (F11)
+関数に入る (F11)
+Entrar na função (F11)
+
+Salir de la función (Mayús+F11)
+Step out of the function (Shift+F11)
+Esci dalla funzione (Maiusc+F11)
+跳出函数 (Shift+F11)
+関数から出る (Shift+F11)
+Sair da função (Shift+F11)
+
+En marcha
+Running
+In esecuzione
+运行中
+実行中
+Em execução
+
+Terminar
+Finish
+Termina
+结束
+終了
+Terminar
+
+Llamadas
+Call stack
+Chiamate
+调用堆栈
+呼び出し履歴
+Chamadas
+
+(anónima)
+(anonymous)
+(anonima)
+（匿名）
+(無名)
+(anônima)
+
+Variables
+Variables
+Variabili
+变量
+変数
+Variáveis
+
+Cargando…
+Loading…
+Caricamento…
+正在加载…
+読み込み中…
+Carregando…
+
+Puntos de interrupción ({0})
+Breakpoints ({0})
+Punti di interruzione ({0})
+断点（{0}）
+ブレークポイント ({0})
+Pontos de interrupção ({0})
+
+Parar también cuando haya un error
+Also stop when there is an error
+Fermati anche quando c'è un errore
+出错时也暂停
+エラー時にも停止する
+Parar também quando houver um erro
+
+Escribe una expresión y pulsa Intro
+Type an expression and press Enter
+Scrivi un'espressione e premi Invio
+输入表达式并按回车
+式を入力して Enter を押す
+Digite uma expressão e pressione Enter
+
+Para calcular algo, el juego tiene que estar parado
+To evaluate something, the game must be stopped
+Per calcolare qualcosa, il gioco deve essere fermo
+要计算表达式，游戏必须处于暂停状态
+計算するにはゲームが停止している必要があります
+Para calcular algo, o jogo precisa estar parado
+
+Registro
+Log
+Registro
+日志
+ログ
+Registro
+
+Depurador
+Debugger
+Debugger
+调试器
+デバッガー
+Depurador
+
+# ---------- Historial ----------
+
+Historial de versiones…
+Version history…
+Cronologia versioni…
+版本历史…
+バージョン履歴…
+Histórico de versões…
+
+Historial de versiones
+Version history
+Cronologia versioni
+版本历史
+バージョン履歴
+Histórico de versões
+
+«{0}» todavía no tiene versiones anteriores. Se guarda una cada vez que lo cambias.
+“{0}” has no previous versions yet. One is saved each time you change it.
+«{0}» non ha ancora versioni precedenti. Se ne salva una ogni volta che lo modifichi.
+“{0}”还没有以前的版本。每次更改时都会保存一个。
+「{0}」にはまだ以前のバージョンがありません。変更するたびに 1 つ保存されます。
+«{0}» ainda não tem versões anteriores. Uma é salva cada vez que você o altera.
+
+Historial de «{0}»
+History of “{0}”
+Cronologia di «{0}»
+“{0}”的历史
+「{0}」の履歴
+Histórico de «{0}»
+
+Este archivo no se puede comparar a la vista, pero sí restaurar.
+This file cannot be compared visually, but it can be restored.
+Questo file non si può confrontare visivamente, ma si può ripristinare.
+此文件无法直观比较，但可以恢复。
+このファイルは見た目で比較できませんが、復元はできます。
+Este arquivo não pode ser comparado visualmente, mas pode ser restaurado.
+
+Versión guardada
+Saved version
+Versione salvata
+已保存的版本
+保存されたバージョン
+Versão salva
+
+Ahora
+Now
+Adesso
+现在
+現在
+Agora
+
+Restaurar esta versión
+Restore this version
+Ripristina questa versione
+恢复此版本
+このバージョンを復元
+Restaurar esta versão
+
+A la izquierda, la versión guardada; a la derecha, lo que tienes ahora. Las versiones se conservan 14 días.
+On the left, the saved version; on the right, what you have now. Versions are kept for 14 days.
+A sinistra la versione salvata, a destra quella attuale. Le versioni si conservano per 14 giorni.
+左侧是已保存的版本，右侧是当前内容。版本保留 14 天。
+左が保存されたバージョン、右が現在の内容です。バージョンは 14 日間保存されます。
+À esquerda, a versão salva; à direita, o que você tem agora. As versões são mantidas por 14 dias.
+
+Las versiones se conservan 14 días.
+Versions are kept for 14 days.
+Le versioni si conservano per 14 giorni.
+版本保留 14 天。
+バージョンは 14 日間保存されます。
+As versões são mantidas por 14 dias.
+
+Versión restaurada en el editor. Guarda para conservarla o deshaz con Ctrl+Z.
+Version restored in the editor. Save to keep it or undo with Ctrl+Z.
+Versione ripristinata nell'editor. Salva per tenerla o annulla con Ctrl+Z.
+版本已在编辑器中恢复。保存以保留，或用 Ctrl+Z 撤销。
+エディターにバージョンを復元しました。保存すると残り、Ctrl+Z で元に戻せます。
+Versão restaurada no editor. Salve para mantê-la ou desfaça com Ctrl+Z.
+
+Versión restaurada
+Version restored
+Versione ripristinata
+版本已恢复
+バージョンを復元しました
+Versão restaurada
+
+# ---------- Problemas ----------
+
+No está guardado en UTF-8: el juego puede leer mal los acentos.
+It is not saved as UTF-8: the game may misread accented letters.
+Non è salvato in UTF-8: il gioco può leggere male gli accenti.
+未以 UTF-8 保存：游戏可能会错误读取特殊字符。
+UTF-8 で保存されていないため、ゲームが文字を正しく読めないことがあります。
+Não está salvo em UTF-8: o jogo pode ler mal os acentos.
+
+Volver a revisar
+Check again
+Controlla di nuovo
+重新检查
+もう一度チェック
+Verificar de novo
+
+Revisar todo el addon
+Check the whole add-on
+Controlla tutto l'addon
+检查整个附加包
+アドオン全体をチェック
+Verificar o addon inteiro
+
+{0} errores
+{0} errors
+{0} errori
+{0} 个错误
+エラー {0} 件
+{0} erros
+
+{0} avisos
+{0} warnings
+{0} avvisi
+{0} 个警告
+警告 {0} 件
+{0} avisos
+
+Opciones de scripts
+Script options
+Opzioni degli script
+脚本选项
+スクリプトの設定
+Opções de scripts
+
+Revisar los tipos en los .js
+Check types in .js files
+Controlla i tipi nei .js
+检查 .js 文件中的类型
+.js の型をチェックする
+Verificar os tipos nos .js
+
+Avisa de propiedades que no existen, argumentos de más y otros fallos sin ejecutar el juego
+Warns about properties that do not exist, extra arguments and other mistakes without running the game
+Avvisa di proprietà inesistenti, argomenti in più e altri errori senza avviare il gioco
+无需运行游戏即可提示不存在的属性、多余的参数等错误
+存在しないプロパティや余分な引数などのミスを、ゲームを動かさずに知らせます
+Avisa de propriedades que não existem, argumentos a mais e outras falhas sem executar o jogo
+
+Reglas estrictas
+Strict rules
+Regole rigorose
+严格规则
+厳密なルール
+Regras estritas
+
+Obliga a comprobar los valores que pueden faltar (undefined)
+Requires checking values that may be missing (undefined)
+Obbliga a controllare i valori che possono mancare (undefined)
+要求检查可能缺失的值 (undefined)
+欠けている可能性のある値 (undefined) の確認を必須にします
+Obriga a verificar os valores que podem faltar (undefined)
+
+Convertir los .ts a .js al guardar
+Convert .ts to .js on save
+Converti i .ts in .js al salvataggio
+保存时将 .ts 转换为 .js
+保存時に .ts を .js に変換する
+Converter os .ts para .js ao salvar
+
+Si el addon tiene tsconfig.json se respeta su propio sistema y no se convierte solo
+If the add-on has a tsconfig.json, its own system is respected and nothing is converted automatically
+Se l'addon ha un tsconfig.json si rispetta il suo sistema e non si converte da solo
+如果附加包有 tsconfig.json，则遵循其自身的系统，不会自动转换
+アドオンに tsconfig.json がある場合は独自の仕組みを尊重し、自動変換しません
+Se o addon tiver tsconfig.json, o sistema próprio dele é respeitado e nada é convertido sozinho
+
+Convertir todos los .ts ahora
+Convert all .ts now
+Converti tutti i .ts adesso
+立即转换所有 .ts
+すべての .ts を今すぐ変換
+Converter todos os .ts agora
+
+{0} de {1} archivos convertidos
+{0} of {1} files converted
+{0} di {1} file convertiti
+已转换 {0}/{1} 个文件
+{1} 個中 {0} 個のファイルを変換しました
+{0} de {1} arquivos convertidos
+
+Mostrar también {0} notas
+Also show {0} notes
+Mostra anche {0} note
+同时显示 {0} 条提示
+{0} 件のメモも表示
+Mostrar também {0} notas
+
+y {0} más
+and {0} more
+e altri {0}
+还有 {0} 个
+ほか {0} 件
+e mais {0}
+
+Revisando…
+Checking…
+Controllo in corso…
+正在检查…
+チェック中…
+Verificando…
+
+Todo en orden: no hay errores ni avisos.
+All good: no errors or warnings.
+Tutto a posto: nessun errore né avviso.
+一切正常：没有错误或警告。
+問題ありません。エラーも警告もありません。
+Tudo em ordem: não há erros nem avisos.
+
+Revisa de una vez todos los JSON y los scripts, también los que no tienes abiertos.
+Check every JSON file and script at once, including the ones you do not have open.
+Controlla in una volta tutti i JSON e gli script, anche quelli che non hai aperti.
+一次检查所有 JSON 和脚本，包括未打开的文件。
+開いていないものも含め、すべての JSON とスクリプトをまとめてチェックします。
+Verifique de uma vez todos os JSON e os scripts, inclusive os que não estão abertos.
+
+# ---------- Buscar y reemplazar ----------
+
+Reemplazar por
+Replace with
+Sostituisci con
+替换为
+置換後
+Substituir por
+
+Reemplazar todo
+Replace all
+Sostituisci tutto
+全部替换
+すべて置換
+Substituir tudo
+
+Distinguir mayúsculas
+Match case
+Maiuscole/minuscole
+区分大小写
+大文字と小文字を区別
+Diferenciar maiúsculas
+
+Solo palabras completas
+Whole words only
+Solo parole intere
+仅整个单词
+単語単位のみ
+Só palavras inteiras
+
+Reemplazar solo en este archivo
+Replace only in this file
+Sostituisci solo in questo file
+仅在此文件中替换
+このファイルのみ置換
+Substituir só neste arquivo
+
+Reemplazar
+Replace
+Sostituisci
+替换
+置換
+Substituir
+
+Reemplazar en el addon
+Replace in the add-on
+Sostituisci nell'addon
+在附加包中替换
+アドオン内を置換
+Substituir no addon
+
+Se cambiará «{0}» por «{1}» {2} veces en {3} archivos. Antes de cada cambio se guarda una copia en el historial del archivo.
+“{0}” will be replaced with “{1}” {2} times in {3} files. Before each change a copy is saved in the file's history.
+«{0}» verrà sostituito con «{1}» {2} volte in {3} file. Prima di ogni modifica si salva una copia nella cronologia del file.
+将把“{0}”替换为“{1}”，共 {2} 处，涉及 {3} 个文件。每次更改前都会在文件历史中保存副本。
+「{0}」を「{1}」に {2} か所、{3} 個のファイルで置換します。変更の前にファイルの履歴へコピーを保存します。
+«{0}» será trocado por «{1}» {2} vezes em {3} arquivos. Antes de cada mudança uma cópia é salva no histórico do arquivo.
+
+Se borrará «{0}» {1} veces en {2} archivos. Antes de cada cambio se guarda una copia en el historial del archivo.
+“{0}” will be deleted {1} times in {2} files. Before each change a copy is saved in the file's history.
+«{0}» verrà eliminato {1} volte in {2} file. Prima di ogni modifica si salva una copia nella cronologia del file.
+将删除“{0}”，共 {1} 处，涉及 {2} 个文件。每次更改前都会在文件历史中保存副本。
+「{0}」を {1} か所、{2} 個のファイルから削除します。変更の前にファイルの履歴へコピーを保存します。
+«{0}» será apagado {1} vezes em {2} arquivos. Antes de cada mudança uma cópia é salva no histórico do arquivo.
+
+solo lectura
+read-only
+sola lettura
+只读
+読み取り専用
+somente leitura
+
+no se guardó
+was not saved
+non salvato
+未保存
+保存されませんでした
+não foi salvo
+
+no está en UTF-8
+is not UTF-8
+non è in UTF-8
+不是 UTF-8
+UTF-8 ではありません
+não está em UTF-8
+
+cambió en el disco
+changed on disk
+cambiato sul disco
+磁盘上已更改
+ディスク上で変更されました
+mudou no disco
+
+Reemplazado en {0} archivos
+Replaced in {0} files
+Sostituito in {0} file
+已在 {0} 个文件中替换
+{0} 個のファイルで置換しました
+Substituído em {0} arquivos
+
+No se pudo cambiar:\s
+Could not change:\s
+Impossibile modificare:\s
+无法更改：
+変更できませんでした:\s
+Não foi possível alterar:\s
+
+# ---------- Editor ----------
+
+Cambiar un nombre en todo el addon
+Rename across the whole add-on
+Cambiare un nome in tutto l'addon
+在整个附加包中重命名
+アドオン全体で名前を変更
+Mudar um nome no addon inteiro
+
+Cambiar nombre en todo el addon
+Rename across the add-on
+Cambia nome in tutto l'addon
+在整个附加包中重命名
+アドオン全体で名前を変更
+Mudar nome no addon inteiro
+
+«{0}» cambió mientras tanto; inténtalo de nuevo.
+“{0}” changed in the meantime; try again.
+«{0}» è cambiato nel frattempo; riprova.
+“{0}”在此期间发生了变化，请重试。
+その間に「{0}」が変更されました。もう一度お試しください。
+«{0}» mudou nesse meio-tempo; tente de novo.
+
+Abrir al lado
+Open to the side
+Apri a lato
+在旁边打开
+横に開く
+Abrir ao lado
+
+Cerrar el editor de al lado
+Close the side editor
+Chiudi l'editor a lato
+关闭侧边编辑器
+横のエディターを閉じる
+Fechar o editor ao lado
+
+Ir a una parte del archivo (Ctrl+Shift+O)
+Go to a part of the file (Ctrl+Shift+O)
+Vai a una parte del file (Ctrl+Shift+O)
+转到文件的某个部分 (Ctrl+Shift+O)
+ファイルの特定の場所へ移動 (Ctrl+Shift+O)
+Ir para uma parte do arquivo (Ctrl+Shift+O)
+
+Editor de al lado (Ctrl+Shift+D)
+Side editor (Ctrl+Shift+D)
+Editor a lato (Ctrl+Shift+D)
+侧边编辑器 (Ctrl+Shift+D)
+横のエディター (Ctrl+Shift+D)
+Editor ao lado (Ctrl+Shift+D)
+
+# ---------- Vista previa ----------
+
+Estudio
+Studio
+Studio
+工作室
+スタジオ
+Estúdio
+
+Día
+Day
+Giorno
+白天
+昼
+Dia
+
+Atardecer
+Sunset
+Tramonto
+日落
+夕暮れ
+Entardecer
+
+Noche
+Night
+Notte
+夜晚
+夜
+Noite
+
+Cueva
+Cave
+Grotta
+洞穴
+洞窟
+Caverna
+
+Escena
+Scene
+Scena
+场景
+シーン
+Cena
+
+Ambiente
+Environment
+Ambiente
+环境
+環境
+Ambiente
+
+Jugador para comparar
+Player for comparison
+Giocatore per confronto
+用于比较的玩家
+比較用のプレイヤー
+Jogador para comparar
+
+Colocar varios juntos
+Place several together
+Metti più copie insieme
+并排放置多个
+複数を並べて置く
+Colocar vários juntos
+
+Caja de colisión y asientos
+Collision box and seats
+Riquadro di collisione e posti
+碰撞箱和座位
+当たり判定と座席
+Caixa de colisão e assentos
+
+Caja de colisión
+Collision box
+Riquadro di collisione
+碰撞箱
+当たり判定
+Caixa de colisão
+
+Color de tinte
+Tint colour
+Colore della tinta
+染色颜色
+染色の色
+Cor de tingimento
+
+Recibiendo daño
+Taking damage
+Subisce danni
+受到伤害
+ダメージ中
+Recebendo dano
+
+En llamas
+On fire
+In fiamme
+着火
+燃焼中
+Em chamas
+
+Sonidos del addon
+Add-on sounds
+Suoni dell'addon
+附加包声音
+アドオンのサウンド
+Sons do addon
+
+Sonidos y partículas lanzados
+Sounds and particles played
+Suoni e particelle emessi
+已触发的声音和粒子
+再生されたサウンドとパーティクル
+Sons e partículas lançados
+
+# ---------- Taller 3D ----------
+
+Alt
+Alt
+Alt
+Alt
+Alt
+Alt
+
+Hueso entero
+Whole bone
+Osso intero
+整个骨骼
+ボーン全体
+Osso inteiro
+
+Mayús
+Shift
+Maiusc
+Shift
+Shift
+Shift
+
+Elegir varias
+Select several
+Seleziona più pezzi
+选择多个
+複数選択
+Escolher várias
+
+Encuadrar
+Frame
+Inquadra
+适应视图
+全体表示
+Enquadrar
+
+Línea recta
+Straight line
+Linea retta
+直线
+直線
+Linha reta
+
+Tomar color
+Pick colour
+Preleva colore
+拾取颜色
+色を取得
+Pegar cor
+
+Cambiar color
+Change colour
+Cambia colore
+更改颜色
+色を変更
+Mudar cor
+
+Espacio
+Space
+Spazio
+空格
+Space
+Espaço
+
+Unir vértices
+Snap vertices
+Unisci vertici
+对齐顶点
+頂点を合わせる
+Unir vértices
+
+Unir vértices (X): elige un vértice de la pieza y después adónde llevarlo
+Snap vertices (X): choose a vertex of the piece and then where to take it
+Unisci vertici (X): scegli un vertice del pezzo e poi dove portarlo
+对齐顶点 (X)：先选择部件的一个顶点，再选择目标位置
+頂点を合わせる (X): パーツの頂点を選び、次に移動先を選びます
+Unir vértices (X): escolha um vértice da peça e depois para onde levá-lo
+
+Arrastrar la punta
+Drag the tip
+Trascina la punta
+拖动末端
+先端をドラッグ
+Arrastar a ponta
+
+Arrastrar la punta (I): los huesos de la cadena se doblan solos
+Drag the tip (I): the bones in the chain bend by themselves
+Trascina la punta (I): le ossa della catena si piegano da sole
+拖动末端 (I)：链上的骨骼会自动弯曲
+先端をドラッグ (I): 連なったボーンが自動で曲がります
+Arrastar a ponta (I): os ossos da corrente se dobram sozinhos
+
+Filtrar piezas
+Filter pieces
+Filtra pezzi
+筛选部件
+パーツを絞り込む
+Filtrar peças
+
+Ahora elige el vértice adonde llevarlo. Esc cancela.
+Now choose the vertex to take it to. Esc cancels.
+Ora scegli il vertice dove portarlo. Esc annulla.
+现在选择目标顶点。按 Esc 取消。
+次に移動先の頂点を選んでください。Esc でキャンセルします。
+Agora escolha o vértice para onde levá-lo. Esc cancela.
+
+Elige un vértice de la pieza que quieres mover.
+Choose a vertex of the piece you want to move.
+Scegli un vertice del pezzo che vuoi spostare.
+选择要移动的部件的一个顶点。
+動かしたいパーツの頂点を選んでください。
+Escolha um vértice da peça que você quer mover.
+
+Huesos que se doblan
+Bones that bend
+Ossa che si piegano
+会弯曲的骨骼
+曲がるボーン
+Ossos que se dobram
+
+{0} huesos
+{0} bones
+{0} ossa
+{0} 个骨骼
+{0} 個のボーン
+{0} ossos
+
+Desplegar o plegar todo
+Expand or collapse all
+Espandi o comprimi tutto
+全部展开或折叠
+すべて展開・折りたたみ
+Expandir ou recolher tudo
+
+Ninguna pieza se llama así.
+No piece has that name.
+Nessun pezzo si chiama così.
+没有这个名称的部件。
+その名前のパーツはありません。
+Nenhuma peça tem esse nome.
+
+Haz clic en una pieza para editarla. Alt + clic elige el hueso entero y Mayús + arrastrar elige varias. Arrastra para girar la vista, con el botón derecho para moverla y la rueda para acercar.
+Click a piece to edit it. Alt + click selects the whole bone and Shift + drag selects several. Drag to rotate the view, with the right button to move it and the wheel to zoom.
+Fai clic su un pezzo per modificarlo. Alt + clic sceglie l'osso intero e Maiusc + trascina ne sceglie diversi. Trascina per ruotare la vista, col tasto destro per spostarla e con la rotella per avvicinare.
+单击部件进行编辑。Alt + 单击选择整个骨骼，Shift + 拖动选择多个。拖动旋转视图，右键拖动平移，滚轮缩放。
+パーツをクリックすると編集できます。Alt + クリックでボーン全体、Shift + ドラッグで複数を選びます。ドラッグで視点を回転、右ボタンで移動、ホイールで拡大します。
+Clique em uma peça para editá-la. Alt + clique escolhe o osso inteiro e Shift + arrastar escolhe várias. Arraste para girar a vista, com o botão direito para movê-la e a roda para aproximar.
+
+Pieza elegida
+Selected piece
+Pezzo selezionato
+所选部件
+選択中のパーツ
+Peça escolhida
+
+Alinear {0} piezas
+Align {0} pieces
+Allinea {0} pezzi
+对齐 {0} 个部件
+{0} 個のパーツを整列
+Alinhar {0} peças
+
+Al mínimo
+To the minimum
+Al minimo
+到最小值
+最小に
+Ao mínimo
+
+Al centro
+To the centre
+Al centro
+到中心
+中央に
+Ao centro
+
+Al máximo
+To the maximum
+Al massimo
+到最大值
+最大に
+Ao máximo
+
+Deja el mismo hueco entre todas las piezas
+Leaves the same gap between all the pieces
+Lascia lo stesso spazio tra tutti i pezzi
+使所有部件之间的间距相同
+すべてのパーツの間隔を同じにします
+Deixa o mesmo espaço entre todas as peças
+
+Se alinean con la última pieza elegida.
+They align with the last selected piece.
+Si allineano con l'ultimo pezzo selezionato.
+与最后选择的部件对齐。
+最後に選んだパーツに合わせて整列します。
+Alinham-se com a última peça escolhida.
+
+Textura y UV
+Texture and UV
+Texture e UV
+纹理和 UV
+テクスチャと UV
+Textura e UV
+
+Sin textura
+No texture
+Nessuna texture
+无纹理
+テクスチャなし
+Sem textura
+
+Saturación y brillo
+Saturation and brightness
+Saturazione e luminosità
+饱和度和亮度
+彩度と明るさ
+Saturação e brilho
+
+# ---------- Animación ----------
+
+Ni este hueso ni los que cuelgan de él tienen movimiento
+Neither this bone nor the ones hanging from it have any movement
+Né questo osso né quelli che ne dipendono hanno movimento
+此骨骼及其子骨骼都没有动作
+このボーンにも子のボーンにも動きがありません
+Nem este osso nem os que dependem dele têm movimento
+
+Retrasar en cadena
+Delay in a chain
+Ritarda a catena
+链式延迟
+連鎖的に遅らせる
+Atrasar em cadeia
+
+Retrasar en cadena…
+Delay in a chain…
+Ritarda a catena…
+链式延迟…
+連鎖的に遅らせる…
+Atrasar em cadeia…
+
+Segundos de retraso de cada hueso respecto al anterior
+Seconds each bone is delayed after the previous one
+Secondi di ritardo di ogni osso rispetto al precedente
+每个骨骼相对于前一个的延迟秒数
+前のボーンに対する各ボーンの遅れ (秒)
+Segundos de atraso de cada osso em relação ao anterior
+
+Huesos: {0}
+Bones: {0}
+Ossa: {0}
+骨骼：{0}
+ボーン: {0}
+Ossos: {0}
+
+Escribe un número
+Type a number
+Scrivi un numero
+请输入数字
+数字を入力してください
+Digite um número
+
+Creando el GIF…
+Creating the GIF…
+Creazione della GIF…
+正在创建 GIF…
+GIF を作成中…
+Criando o GIF…
+
+Curva…
+Curve…
+Curva…
+曲线…
+カーブ…
+Curva…
+
+Elegir cómo acelera o frena hasta la clave siguiente
+Choose how it speeds up or slows down to the next key
+Scegli come accelera o rallenta fino alla chiave successiva
+选择到下一个关键帧之间如何加速或减速
+次のキーまでの加速・減速を選ぶ
+Escolher como acelera ou freia até a próxima chave
+
+Fotograma clave
+Keyframe
+Fotogramma chiave
+关键帧
+キーフレーム
+Quadro-chave
+
+Ayudas visuales
+Visual aids
+Aiuti visivi
+视觉辅助
+表示の補助
+Ajudas visuais
+
+Muestra a la vez los momentos anteriores (naranja) y siguientes (azul)
+Shows the previous (orange) and next (blue) moments at the same time
+Mostra insieme i momenti precedenti (arancione) e successivi (blu)
+同时显示前面（橙色）和后面（蓝色）的时刻
+前 (オレンジ) と後 (青) の瞬間を同時に表示します
+Mostra ao mesmo tempo os momentos anteriores (laranja) e seguintes (azul)
+
+Papel cebolla
+Onion skin
+Carta velina
+洋葱皮
+オニオンスキン
+Papel cebola
+
+Separación (s)
+Spacing (s)
+Distanza (s)
+间隔（秒）
+間隔 (秒)
+Separação (s)
+
+Dibujar el recorrido del hueso
+Draw the bone's path
+Disegna il percorso dell'osso
+绘制骨骼轨迹
+ボーンの軌跡を描く
+Desenhar o trajeto do osso
+
+Reproducir a la vez
+Play at the same time
+Riproduci insieme
+同时播放
+同時に再生
+Reproduzir ao mesmo tempo
+
+Se suman a la animación que editas, como hace el juego, pero no se guardan en ella.
+They are added to the animation you are editing, as the game does, but are not saved in it.
+Si sommano all'animazione che modifichi, come fa il gioco, ma non vi vengono salvate.
+它们会像游戏中那样叠加到你正在编辑的动画上，但不会保存到其中。
+ゲームと同じように編集中のアニメーションに加算されますが、保存はされません。
+Somam-se à animação que você edita, como o jogo faz, mas não são salvas nela.
+
+Convertir las expresiones en claves
+Convert expressions to keys
+Converti le espressioni in chiavi
+将表达式转换为关键帧
+式をキーに変換
+Converter as expressões em chaves
+
+Quitar las claves que sobran
+Remove unnecessary keys
+Togli le chiavi superflue
+移除多余的关键帧
+不要なキーを削除
+Tirar as chaves que sobram
+
+Claves quitadas: {0}
+Keys removed: {0}
+Chiavi tolte: {0}
+已移除关键帧：{0}
+削除したキー: {0}
+Chaves tiradas: {0}
+
+Guardar como GIF…
+Save as GIF…
+Salva come GIF…
+另存为 GIF…
+GIF として保存…
+Salvar como GIF…
+
+Elige una clave que tenga otra después
+Choose a key that has another one after it
+Scegli una chiave che ne abbia un'altra dopo
+请选择后面还有关键帧的关键帧
+後ろに別のキーがあるキーを選んでください
+Escolha uma chave que tenha outra depois
+
+A mano
+By hand
+A mano
+手动
+手動
+À mão
+
+Muy suave
+Very gentle
+Molto dolce
+非常柔和
+とても滑らか
+Muito suave
+
+Fuerte
+Strong
+Forte
+强
+強い
+Forte
+
+Muy fuerte
+Very strong
+Molto forte
+很强
+とても強い
+Muito forte
+
+Brusca
+Abrupt
+Brusca
+急促
+急激
+Brusca
+
+Circular
+Circular
+Circolare
+圆形
+円形
+Circular
+
+Con retroceso
+With pull-back
+Con rinculo
+带回拉
+反動あり
+Com recuo
+
+Elástica
+Elastic
+Elastica
+弹性
+弾性
+Elástica
+
+Con rebote
+With bounce
+Con rimbalzo
+带弹跳
+バウンド
+Com quique
+
+Curva de la transición
+Transition curve
+Curva della transizione
+过渡曲线
+遷移のカーブ
+Curva da transição
+
+Curva: el tiempo avanza hacia la derecha y el movimiento hacia arriba
+Curve: time goes to the right and movement goes up
+Curva: il tempo avanza verso destra e il movimento verso l'alto
+曲线：时间向右，动作向上
+カーブ: 時間は右へ、動きは上へ進みます
+Curva: o tempo avança para a direita e o movimento para cima
+
+Empieza despacio
+Starts slowly
+Inizia piano
+缓慢开始
+ゆっくり始まる
+Começa devagar
+
+Termina despacio
+Ends slowly
+Finisce piano
+缓慢结束
+ゆっくり終わる
+Termina devagar
+
+Las dos cosas
+Both
+Entrambe
+两者都有
+両方
+As duas coisas
+
+Dónde
+Where
+Dove
+位置
+場所
+Onde
+
+En «A mano» arrastra los dos puntos azules. El juego solo conoce transiciones lineales y suaves, así que la curva se guarda como claves intermedias.
+In “By hand”, drag the two blue dots. The game only knows linear and smooth transitions, so the curve is saved as in-between keys.
+In «A mano» trascina i due punti blu. Il gioco conosce solo transizioni lineari e morbide, quindi la curva si salva come chiavi intermedie.
+在“手动”中拖动两个蓝点。游戏只支持线性和平滑过渡，因此曲线会保存为中间关键帧。
+「手動」では 2 つの青い点をドラッグします。ゲームは線形と滑らかな遷移しか扱えないため、カーブは中間キーとして保存されます。
+Em «À mão» arraste os dois pontos azuis. O jogo só conhece transições lineares e suaves, então a curva é salva como chaves intermediárias.
+
+Guardar como GIF
+Save as GIF
+Salva come GIF
+另存为 GIF
+GIF として保存
+Salvar como GIF
+
+Oscuro
+Dark
+Scuro
+深色
+暗い
+Escuro
+
+Blanco
+White
+Bianco
+白色
+白
+Branco
+
+Imágenes por segundo
+Frames per second
+Immagini al secondo
+每秒帧数
+1 秒あたりのコマ数
+Imagens por segundo
+
+Se graba desde el punto de vista actual.
+It is recorded from the current viewpoint.
+Si registra dal punto di vista attuale.
+将从当前视角录制。
+現在の視点から記録します。
+É gravado do ponto de vista atual.
+
+La animación es demasiado larga para convertirla
+The animation is too long to convert
+L'animazione è troppo lunga per convertirla
+动画太长，无法转换
+アニメーションが長すぎて変換できません
+A animação é longa demais para converter
+
+No hay ninguna expresión que convertir
+There is no expression to convert
+Non c'è nessuna espressione da convertire
+没有可转换的表达式
+変換する式がありません
+Não há nenhuma expressão para converter
+
+La animación no tiene duración
+The animation has no length
+L'animazione non ha durata
+动画没有时长
+アニメーションに長さがありません
+A animação não tem duração
+
+Esa clave usa una expresión: conviértela antes en claves
+That key uses an expression: convert it to keys first
+Quella chiave usa un'espressione: convertila prima in chiavi
+该关键帧使用了表达式：请先将其转换为关键帧
+そのキーは式を使っています。先にキーに変換してください
+Essa chave usa uma expressão: converta-a antes em chaves
+
+Hacen falta al menos tres piezas
+At least three pieces are needed
+Servono almeno tre pezzi
+至少需要三个部件
+少なくとも 3 つのパーツが必要です
+São necessárias pelo menos três peças
+
+Hacen falta al menos dos piezas
+At least two pieces are needed
+Servono almeno due pezzi
+至少需要两个部件
+少なくとも 2 つのパーツが必要です
+São necessárias pelo menos duas peças

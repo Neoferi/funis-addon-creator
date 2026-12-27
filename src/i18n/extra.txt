@@ -1,0 +1,302 @@
+# Palabras sueltas que completan otras frases
+
+nuevo
+new
+nuovo
+新建
+新規
+novo
+
+cambiado
+changed
+modificato
+已更改
+変更
+alterado
+
+modificar
+change
+modificare
+修改
+変更
+modificar
+
+leer
+read
+leggere
+读取
+閲覧
+ler
+
+texto
+text
+testo
+文本
+文字列
+texto
+
+nombre
+name
+nome
+名称
+名前
+nome
+
+\selementos
+\sitems
+\selementi
+\s个项目
+\s個の項目
+\sitens
+
+\s(tipos {0})
+\s(types {0})
+\s(tipi {0})
+（类型 {0}）
+（型 {0}）
+\s(tipos {0})
+
+{0} cubos
+{0} cubes
+{0} cubi
+{0} 个立方体
+キューブ {0} 個
+{0} cubos
+
+\s(opcional)
+\s(optional)
+\s(opzionale)
+（可选）
+（任意）
+\s(opcional)
+
+\sbloques
+\sblocks
+\sblocchi
+\s个方块
+\sブロック
+\sblocos
+
+\so\s
+\sor\s
+\so\s
+\s或\s
+\sまたは\s
+\sou\s
+
+{0} de {1}
+{1} {0}
+{0} di {1}
+{1}{0}
+{1}の{0}
+{0} de {1}
+
+Features
+Features
+Features
+地物
+フィーチャー
+Features
+
+Feature
+Feature
+Feature
+地物
+フィーチャー
+Feature
+
+Cuadrúpedo
+Quadruped
+Quadrupede
+四足动物
+四足動物
+Quadrúpede
+
+Ave
+Bird
+Uccello
+鸟
+鳥
+Ave
+
+Pez
+Fish
+Pesce
+鱼
+魚
+Peixe
+
+Dragón
+Dragon
+Drago
+龙
+ドラゴン
+Dragão
+
+Criatura blanda
+Soft creature
+Creatura molle
+软体生物
+やわらかい生き物
+Criatura mole
+
+Mesa
+Table
+Tavolo
+桌子
+テーブル
+Mesa
+
+Silla
+Chair
+Sedia
+椅子
+椅子
+Cadeira
+
+Farol
+Lantern
+Lanterna
+灯笼
+ランタン
+Lanterna
+
+Planta
+Plant
+Pianta
+植物
+植物
+Planta
+
+Bastón mágico
+Magic staff
+Bastone magico
+魔杖
+魔法の杖
+Cajado mágico
+
+Reiniciar ahora
+Restart now
+Riavvia ora
+立即重启
+今すぐ再起動
+Reiniciar agora
+
+El programa se reiniciará para cambiar de idioma.
+The program will restart to change the language.
+Il programma si riavvierà per cambiare lingua.
+程序将重启以切换语言。
+言語を変更するためプログラムを再起動します。
+O programa será reiniciado para mudar de idioma.
+
+Cambiar idioma
+Change language
+Cambia lingua
+切换语言
+言語を変更
+Mudar idioma
+
+Espera a que el asistente termine o detenlo antes de cambiar de idioma
+Wait for the assistant to finish, or stop it, before changing the language
+Attendi che l'assistente finisca o fermalo prima di cambiare lingua
+请等待助手完成或先停止它，再切换语言
+言語を変える前に、アシスタントの完了を待つか停止してください
+Espere o assistente terminar ou pare-o antes de mudar de idioma
+
+Vista
+View
+Vista
+视图
+視点
+Vista
+
+Identificador
+Identifier
+Identificatore
+标识符
+識別子
+Identificador
+
+Ninguno
+None
+Nessuno
+无
+なし
+Nenhum
+
+mi_nombre
+my_name
+mio_nome
+my_name
+my_name
+meu_nome
+
+criaturas/bosque
+creatures/forest
+creature/bosco
+creatures/forest
+creatures/forest
+criaturas/floresta
+
+Shift + clic une con una línea. Alt + clic toma el color. Con el botón derecho se mueve la vista y arrastrando fuera del modelo se gira.
+Shift + click joins with a line. Alt + click picks the color. The right button pans the view and dragging outside the model orbits it.
+Maiusc + clic unisce con una linea. Alt + clic preleva il colore. Con il tasto destro si sposta la vista e trascinando fuori dal modello la si ruota.
+Shift + 单击用直线连接。Alt + 单击取色。右键平移视图，在模型外拖动可旋转。
+Shift + クリックで線をつなぎます。Alt + クリックで色を取得。右ボタンで視点を移動し、モデルの外をドラッグすると回転します。
+Shift + clique une com uma linha. Alt + clique pega a cor. Com o botão direito a vista se move e, arrastando fora do modelo, ela gira.
+
+Controlador de animación (comportamiento)
+Animation controller (behavior)
+Controller di animazione (comportamento)
+动画控制器（行为）
+アニメーションコントローラー（ビヘイビア）
+Controlador de animação (comportamento)
+
+Controlador de animación
+Animation controller
+Controller di animazione
+动画控制器
+アニメーションコントローラー
+Controlador de animação
+
+Controlador de renderizado
+Render controller
+Controller di rendering
+渲染控制器
+レンダーコントローラー
+Controlador de renderização
+
+El identificador debe empezar por «geometry.»
+The identifier must start with "geometry."
+L'identificatore deve iniziare con «geometry.»
+标识符必须以“geometry.”开头
+識別子は「geometry.」で始める必要があります
+O identificador deve começar com «geometry.»
+
+El archivo no es una entidad de cliente ni un attachable
+The file is not a client entity or an attachable
+Il file non è un'entità client né un attachable
+该文件不是客户端实体或 attachable
+クライアントエンティティでも attachable でもありません
+O arquivo não é uma entidade de cliente nem um attachable
+
+Esquemas de validación
+Validation schemas
+Schemi di validazione
+验证架构
+検証用スキーマ
+Esquemas de validação
+
+Esquemas de Microsoft
+Microsoft schemas
+Schemi Microsoft
+微软架构
+Microsoft のスキーマ
+Esquemas da Microsoft
+
+Hola
+Hello
+Ciao
+你好
+こんにちは
+Olá

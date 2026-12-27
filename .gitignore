@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist.tmp/
+release/
+# Contenido de Mojang y Microsoft: se descarga con npm run libs
+libs/
+# Ajustes, claves y copias del usuario
+data/
+*.log

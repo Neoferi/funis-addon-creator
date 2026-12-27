@@ -1,0 +1,288 @@
+/**
+ * Herramientas para trabajar en el proyecto abierto. Las usan por igual el asistente integrado
+ * y Claude cuando se conecta. Solo ven el proyecto abierto y no pueden borrar ni ejecutar nada.
+ */
+import path from 'node:path';
+import fsp from 'node:fs/promises';
+import * as P from './packs.js';
+import * as G from '../shared/geo.js';
+import * as A from '../shared/anim.js';
+import { paintOps, newImage, palette, silhouette, overlap, remap, resizeImage, blendPx, getPx, PAINT_OPS, MATERIALS } from '../shared/paint.js';
+import { decodeImage, decodePng, encodePng } from '../shared/image.js';
+import { linkAnimation, BASES } from '../shared/bases.js';
+import { tryJsonc, parseJsonc, stripJsonc } from '../shared/jsonc.js';
+import { GUIDES } from '../shared/guides.js';
+import * as U from '../shared/ui.js';
+
+const TEXT = /\.(json|js|ts|mcfunction|lang|material|txt|md|properties|mcmeta)$/i;
+const VIEWS = ['front', 'back', 'left', 'right', 'top', 'bottom', 'three_quarter', 'three_quarter_back'];
+const s = (description, more) => ({ type: 'string', description, ...more }), n = (description) => ({ type: 'number', description }), b = (description) => ({ type: 'boolean', description });
+const arr = (items, description) => ({ type: 'array', items, description }), obj = (properties, required = [], description) => ({ type: 'object', properties, required, ...(description ? { description } : {}) });
+const PACK = s('BP (comportamiento) o RP (recursos)', { enum: ['BP', 'RP'] }), PATH = s('Ruta relativa al pack, con /. Ejemplo: entities/zombie.json');
+const MODEL = s('Ruta del .geo.json en el RP'), TEX = s('Ruta de la textura .png en el RP'), OPSLIST = (d) => arr({ type: 'object', properties: { op: { type: 'string' } }, required: ['op'], additionalProperties: true }, d);
+const GEOID = s('Identificador, si el archivo tiene varios modelos');
+
+export const TOOLS = [
+  { name: 'project_info', description: 'Proyecto abierto: packs, manifests, archivo activo, prefijo que usa y versión de las librerías. Llámala primero.', input: obj({}) },
+  { name: 'list_files', description: 'Lista los archivos de un pack, con filtro opcional.', input: obj({ pack: PACK, filter: s('Texto que debe contener la ruta') }, ['pack']) },
+  { name: 'read_file', description: 'Lee un archivo de texto del proyecto. Para modelos usa model_info, que resume.', input: obj({ pack: PACK, path: PATH, from_line: n('Primera línea, si es largo'), lines: n('Cuántas líneas') }, ['pack', 'path']) },
+  { name: 'search', description: 'Busca un texto literal en los archivos del proyecto.', input: obj({ query: s('Texto que se busca'), pack: PACK }, ['query']) },
+  { name: 'validate_file', description: 'Valida un JSON con los esquemas de Bedrock, sus referencias y su Molang. Con content valida ese texto sin guardarlo.', input: obj({ pack: PACK, path: PATH, content: s('Contenido opcional') }, ['pack', 'path']) },
+  { name: 'check_project', description: 'Valida todos los JSON del proyecto (o los que contengan filter) y devuelve solo los que tienen problemas.', input: obj({ filter: s('Texto que debe contener la ruta') }) },
+  { name: 'open_file', description: 'Muestra un archivo en el editor del usuario.', input: obj({ pack: PACK, path: PATH }, ['pack', 'path']) },
+  { name: 'get_guide', description: 'Lee una guía de trabajo antes de empezar. Temas: ' + Object.entries(GUIDES).map(([k, g]) => `${k} (${g.title})`).join(', '), input: obj({ topic: s('Tema', { enum: Object.keys(GUIDES) }) }, ['topic']) },
+  { name: 'search_docs', description: 'Busca en la documentación oficial instalada: componentes, API de scripts, Molang y comandos. Úsala en vez de fiarte de la memoria.', input: obj({ query: s('Componente, clase, consulta o comando') }, ['query']) },
+  { name: 'list_vanilla', description: 'Lista archivos originales de Minecraft para tomarlos como ejemplo.', input: obj({ filter: s('Texto que debe contener la ruta. Ejemplo: entities/wolf') }, ['filter']) },
+  { name: 'read_vanilla', description: 'Lee un archivo de texto original de Minecraft.', input: obj({ path: s('Ruta tal como la da list_vanilla') }, ['path']) },
+  { name: 'list_presets', description: 'Preajustes para crear entidades, ítems, bloques y archivos completos, con sus opciones.', input: obj({}) },
+  { name: 'create_from_preset', write: true, description: 'Crea de una vez todos los archivos de una entidad, ítem o bloque (comportamiento, recursos, textos, texturas y animaciones enlazadas). Es el mejor punto de partida: después se retoca. Bases de modelo: ' + Object.entries(BASES).map(([k, v]) => `${k} (${v.kind})`).join(', '), input: obj({ preset: s('Identificador que da list_presets, como e_blank, i_model o b_geometry'), id: s('Identificador en minúsculas, sin prefijo'), name: s('Nombre visible en el juego'), namespace: s('Prefijo; si falta se usa el del proyecto'), folder: s('Subcarpeta opcional'), options: { type: 'object', description: 'Opciones del preajuste: base, behavior, colors (lista de #RRGGBB), damage…', additionalProperties: true } }, ['preset', 'id']) },
+  { name: 'write_file', write: true, description: 'Crea o reemplaza un archivo de texto. Se guarda copia del original. Devuelve los problemas que encuentre.', input: obj({ pack: PACK, path: PATH, content: s('Contenido completo') }, ['pack', 'path', 'content']) },
+  { name: 'edit_file', write: true, description: 'Cambia partes de un archivo de texto. Cada «old» debe aparecer exactamente una vez.', input: obj({ pack: PACK, path: PATH, edits: arr(obj({ old: s('Texto actual exacto'), new: s('Texto nuevo') }, ['old', 'new']), 'Cambios en orden') }, ['pack', 'path', 'edits']) },
+  { name: 'model_info', description: 'Resume un modelo: huesos, cubos con su número, medidas y problemas.', input: obj({ path: MODEL, geometry: GEOID, cubes: b('Incluir el detalle de los cubos') }, ['path']) },
+  { name: 'edit_model', write: true, description: `Modela con operaciones; crea el archivo si no existe. 16 unidades = 1 bloque; frente en -Z, arriba +Y, izquierda de la criatura +X. Operaciones: ${Object.keys(G.OPS).join(', ')}. Formas para «shape»: ${G.SHAPES.join(', ')}. Lee get_guide modelado para los parámetros. Si pasas texture y cambia el reparto UV, la pintura se conserva.`, input: obj({ path: MODEL, geometry: GEOID, identifier: s('geometry.algo, solo al crear'), ops: OPSLIST('Operaciones en orden'), texture: TEX }, ['path', 'ops']) },
+  { name: 'edit_texture', write: true, description: `Pinta una textura; la crea si no existe. Con model pinta por huesos y caras. Operaciones: ${PAINT_OPS.join(', ')}. Materiales: ${Object.keys(MATERIALS).join(', ')}. Lee get_guide textura.`, input: obj({ path: TEX, model: MODEL, geometry: GEOID, width: n('Ancho al crear sin modelo'), height: n('Alto al crear sin modelo'), density: n('Píxeles por unidad al crear con modelo (1 a 4)'), ops: OPSLIST('Operaciones en orden') }, ['path', 'ops']) },
+  { name: 'edit_animation', write: true, description: `Crea o cambia animaciones con fotogramas clave. Operaciones: ${Object.keys(A.ANIM_OPS).join(', ')}. Movimientos para «preset»: ${Object.keys(A.PRESETS).join(', ')}. link la añade a la entidad. Lee get_guide animacion.`, input: obj({ path: s('Ruta del .animation.json en el RP'), model: MODEL, geometry: GEOID, ops: OPSLIST('Operaciones en orden; cada una lleva id: animation.algo'), link: obj({ entity: s('Ruta del .entity.json (o attachable) en el RP'), id: s('Identificador de la animación'), when: s('Condición Molang opcional, como query.is_on_fire') }, ['entity', 'id'], 'Enlazar la animación') }, ['path', 'ops']) },
+  { name: 'render_model', description: 'Fotografía el modelo desde varios lados, o en varios momentos de una animación. Úsala siempre para revisar tu trabajo.', input: obj({ model: MODEL, geometry: GEOID, texture: TEX, views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8 vistas'), animation: obj({ path: s('Ruta del .animation.json'), id: s('Identificador'), times: arr(n('Segundo'), 'Hasta 16 momentos') }, ['path', 'id', 'times']), size: n('Lado de cada foto, de 128 a 768') }, ['model']) },
+  { name: 'view_image', description: 'Muestra una textura del proyecto ampliada.', input: obj({ path: TEX }, ['path']) },
+  { name: 'analyze_reference', description: 'Mide una imagen de referencia del usuario: colores reales, proporción y anchura de la silueta por alturas. area recorta una zona para medirla aparte.', input: obj({ index: n('Número de la imagen, desde 1'), area: arr(n('0 a 1'), 'Zona [x0, y0, x1, y1] en fracciones') }, ['index']) },
+  { name: 'compare_reference', description: 'Compara el modelo con una imagen de referencia: parecido de silueta y de colores, e imagen de las dos juntas. Úsala tras cada cambio importante.', input: obj({ index: n('Número de la imagen, desde 1'), model: MODEL, geometry: GEOID, texture: TEX, view: s('Vista equivalente a la imagen', { enum: VIEWS }) }, ['index', 'model', 'view']) },
+  { name: 'ui_info', description: 'Interfaces diseñadas en el proyecto (menús, tiendas, formularios, HUD). Con id devuelve su diseño completo.', input: obj({ id: s('Identificador de la interfaz') }) },
+  { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: Object.keys(U.TEMPLATES) }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
+  { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1') }, ['id']) },
+];
+const BY = new Map(TOOLS.map((t) => [t.name, t]));
+
+/** Comprueba los datos contra el esquema. Devuelve el problema o null. */
+export function checkInput(schema, v, at = '') {
+  const name = at || 'datos';
+  switch (schema.type) {
+    case 'string': return typeof v !== 'string' ? `«${name}» debe ser texto` : schema.enum && !schema.enum.includes(v) ? `«${name}» debe ser: ${schema.enum.join(', ')}` : null;
+    case 'number': return Number.isFinite(v) ? null : `«${name}» debe ser un número`;
+    case 'boolean': return typeof v === 'boolean' ? null : `«${name}» debe ser true o false`;
+    case 'array': { if (!Array.isArray(v)) return `«${name}» debe ser una lista`; for (const [i, x] of v.entries()) { const e = checkInput(schema.items, x, `${name}[${i}]`); if (e) return e; } return null; }
+    case 'object': {
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return `«${name}» debe ser un objeto`;
+      for (const k of schema.required ?? []) if (v[k] === undefined || v[k] === null) return `Falta «${at ? at + '.' : ''}${k}»`;
+      for (const [k, q] of Object.entries(schema.properties ?? {})) if (Object.hasOwn(v, k) && v[k] !== undefined && v[k] !== null) { const e = checkInput(q, v[k], at ? at + '.' + k : k); if (e) return e; }
+      return null;
+    }
+    default: return null;
+  }
+}
+export const labelOf = (name, a) => `${name} ${[a?.path, a?.model, a?.query, a?.preset && a.preset + ' ' + (a.id ?? ''), a?.topic, a?.filter, a?.id].find((x) => typeof x === 'string') ?? ''}`.trim().slice(0, 160);
+
+/**
+ * @param {object} d
+ *  project() → { bp, rp, ids } abierto o null; files(id) → rutas; search(texto, ids); askUi(tipo, datos, ms); libs() → { dir, versions }
+ */
+export function createTools({ project, files, search, askUi, libs }) {
+  const need = () => project() ?? (() => { throw new Error('No hay ningún proyecto abierto en Funis Addon Creator'); })();
+  const idOf = (pack) => need()[pack.toLowerCase()] ?? (() => { throw new Error(`El proyecto abierto no tiene ${pack}`); })();
+  const real = (id, rel) => files(id).find((f) => f.toLowerCase() === rel.toLowerCase()) ?? rel;
+  const absent = (e) => { if (e.code === 'ENOENT') return null; throw e; };
+  const load = (id, rel, max = 32 * 1024 * 1024) => P.readFile(id, real(id, P.checkRel(rel)), max);
+  const ext = (rel, re, what) => { if (!re.test(rel)) throw new Error(`La ruta debe terminar en ${what}`); return rel; };
+
+  /** Único punto por el que se escribe: respeta lo que el usuario tiene sin guardar y permite deshacer. */
+  async function save(ctx, id, rel, data, old) {
+    rel = real(id, P.checkRel(rel));
+    if (await askUi('isDirty', { id, rel })) throw new Error(`El usuario tiene cambios sin guardar en «${rel}». Pídele que lo guarde o lo cierre.`);
+    const bytes = typeof data === 'string' ? Buffer.from(data, 'utf8') : data, r = await P.writeFile(id, rel, bytes, old ? old.mtime : null);
+    if (r.conflict || r.exists) throw new Error(`«${rel}» cambió mientras se guardaba; vuelve a leerlo`);
+    // La lista de archivos se renueva sola, pero tarda un poco: la siguiente herramienta ya debe ver este
+    const known = files(id);
+    if (!known.includes(rel)) known.push(rel);
+    ctx.onWrite?.({ id, rel, before: old?.data ?? null, mtime: r.mtime });
+    return rel;
+  }
+  const problems = async (id, rel, text) => { if (!/\.(json|material)$/i.test(rel)) return []; const r = await askUi('validate', { id, rel, text }).catch(() => null); return Array.isArray(r?.problems) ? r.problems.slice(0, 25) : null; };
+  const report = (l) => (!l ? 'No se pudo validar: usa validate_file.' : l.length ? `Problemas encontrados:\n${l.map((x) => `- línea ${x.line}${x.severity === 'info' ? ' (aviso)' : ''}: ${x.message}`).join('\n')}` : 'Sin problemas.');
+
+  const geoFile = async (rel, geometry) => {
+    const id = idOf('RP'), old = await load(id, ext(rel, /\.json$/i, '.json')), json = G.upgrade(parseJsonc(Buffer.from(old.data).toString('utf8').replace(/^\uFEFF/, '')));
+    return { id, old, json, g: G.pickGeo(json, geometry) };
+  };
+  const imageFile = async (rel) => { const id = idOf('RP'), old = await load(id, ext(rel, /\.(png|tga)$/i, '.png')); return { id, old, img: await decodeImage(old.data, rel) }; };
+  const animFile = async (rel) => { const id = idOf('RP'), old = await load(id, ext(rel, /\.json$/i, '.json')); return { id, old, json: parseJsonc(Buffer.from(old.data).toString('utf8').replace(/^\uFEFF/, '')) }; };
+  const shoot = (args) => askUi('snapshot', args, 60000);
+  const refOf = async (ctx, i) => { const r = ctx.refs?.[Math.round(i) - 1]; if (!r) throw new Error(ctx.refs?.length ? `Solo hay ${ctx.refs.length} imágenes de referencia` : 'El usuario no ha añadido imágenes de referencia'); r.img ??= await decodePng(r.png); return r; };
+  const guard = (g) => { const p = G.check(g); return p.length ? 'Revisa: ' + p.join(' ') : 'Sin problemas de estructura.'; };
+
+  // ---------- Interfaces ----------
+  const text8 = (d) => Buffer.from(d.data).toString('utf8').replace(/^\uFEFF/, '');
+  const uiRel = (id) => { if (!/^[a-z0-9_]{1,40}$/.test(id)) throw new Error('El identificador solo admite minúsculas, números y _'); return U.FOLDER + id + '.json'; };
+  const uiAll = async () => { const id = idOf('RP'); return Promise.all(files(id).filter(U.isDesign).map(async (rel) => { try { return U.parseDesign(text8(await load(id, rel))); } catch (e) { throw new Error(`«${rel}»: ${e.message}`); } })); };
+  const uiReport = (l) => (l.length ? `Problemas encontrados:\n${l.map((x) => '- ' + x).join('\n')}` : 'Sin problemas.');
+
+  const RUN = {
+    async ui_info(a) {
+      const all = await uiAll();
+      if (!a.id) return all.map((d) => `${d.id}: ${d.title} (${U.KINDS[d.kind]}, ${d.elements.length} elementos)`).join('\n') || 'Todavía no hay ninguna. Créala con edit_ui.';
+      const d = all.find((x) => x.id === a.id);
+      if (!d) throw new Error(`No existe la interfaz «${a.id}». Hay: ${all.map((x) => x.id).join(', ') || 'ninguna'}`);
+      return d;
+    },
+    async edit_ui(a, ctx) {
+      const c = need(), id = idOf('RP'), rel = uiRel(a.id), all = await uiAll(), old = await load(id, rel).catch(absent);
+      if (old && a.template) throw new Error('Esa interfaz ya existe. Para cambiar de plantilla usa la operación «template».');
+      const ns = all[0]?.ns ?? (String((await askUi('active', {}))?.namespace ?? '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 40) || 'custom');
+      const d = U.uiOps(old ? U.parseDesign(text8(old)) : U.fromTemplate(a.template ?? 'blank', { ns, id: a.id, title: a.title }), a.ops ?? []);
+      const meta = new Map(), at = { RP: id, BP: c.bp };
+      const read = async (pack, r) => { const f = at[pack] && await load(at[pack], r).catch(absent); if (!f) return null; meta.set(pack + r, f); return text8(f); };
+      const { writes } = await U.buildUi([...all.filter((x) => x.id !== a.id), d], { read, exists: (pack, r) => files(at[pack] ?? '').some((f) => f.toLowerCase() === r.toLowerCase()), bp: !!c.bp });
+      for (const w of writes) await save(ctx, at[w.pack], w.path, w.data, meta.get(w.pack + w.path));
+      // El diseño se guarda el último: al verlo cambiar, la ventana comprueba que todo lo demás ya está
+      await save(ctx, id, rel, U.printDesign(d), old);
+      const r = await askUi('ui', { design: d }, 60000).catch(() => null);
+      return `Guardado: ${rel} y ${writes.length} archivos del juego. ${d.elements.length} elementos: ${d.elements.map((e) => e.id).join(', ')}. ${r ? uiReport(r.problems) : ''}${c.bp ? ` Para probarla: /scriptevent ${d.ns}:${d.id}` : ' El proyecto no tiene BP: falta el script que la abre.'}`;
+    },
+    async render_ui(a, ctx) {
+      const id = idOf('RP'), rel = uiRel(a.id), d = U.parseDesign(text8(await load(id, rel))), ref = a.reference === undefined || a.reference === null ? null : await refOf(ctx, a.reference);
+      const r = await askUi('ui', { design: d, shot: true, screen: U.SCREENS[a.screen ?? 'pc'].slice(1) }, 60000), [W, H] = d.size;
+      ctx.onRender?.(rel);
+      const text = `${d.kind === 'hud' ? 'Pantalla entera' : `Ventana de ${W} × ${H}`}. ${uiReport(r.problems)}`;
+      if (!ctx.vision) return `${text} El modelo de IA no ve imágenes; estas son las cajas [x, y, ancho, alto]: ${JSON.stringify(Object.fromEntries(d.elements.map((e) => [e.id, U.rectOf(d, e).map(Math.round)])))}`;
+      return { text: text + (ref ? ' A la izquierda la referencia; a la derecha tu interfaz.' : ''), images: [ref ? await encodePng(sideBySide(ref.img, await decodePng(r.png))) : r.png] };
+    },
+    async project_info() {
+      const c = need(), info = async (x) => x && { folder: path.basename(P.packById(x).path), files: files(x).length, manifest: tryJsonc(Buffer.from((await P.readFile(x, 'manifest.json').catch(() => ({ data: [] }))).data).toString('utf8')) };
+      const ui = await askUi('active', {});
+      return { bp: await info(c.bp), rp: await info(c.rp), active: ui?.file ?? null, namespace: ui?.namespace, libraries: (await libs()).versions };
+    },
+    list_files(a) { const all = files(idOf(a.pack)).filter((f) => !a.filter || f.toLowerCase().includes(a.filter.toLowerCase())); return all.slice(0, 1500).join('\n') + (all.length > 1500 ? `\n… ${all.length - 1500} más; usa filter` : '') || 'Ninguno'; },
+    async read_file(a) {
+      if (!TEXT.test(a.path)) throw new Error('Solo se pueden leer archivos de texto. Para imágenes usa view_image.');
+      const t = Buffer.from((await load(idOf(a.pack), a.path, 4 * 1024 * 1024)).data).toString('utf8'), l = t.split('\n');
+      const from = Math.max(1, Math.round(a.from_line ?? 1)), out = a.from_line || a.lines ? l.slice(from - 1, from - 1 + Math.max(1, Math.round(a.lines ?? 400))).join('\n') : t;
+      return out.length > 60000 ? out.slice(0, 60000) + `\n… cortado: el archivo tiene ${l.length} líneas; pide el resto con from_line` : out;
+    },
+    async search(a) { const c = need(), r = await search(a.query, a.pack ? [idOf(a.pack)] : [c.bp, c.rp].filter(Boolean)); return r.slice(0, 200).map((x) => `${x.id === c.bp ? 'BP' : 'RP'}/${x.rel}:${x.line}: ${x.text}`).join('\n') || 'Sin resultados'; },
+    async validate_file(a) { const id = idOf(a.pack); return askUi('validate', { id, rel: P.checkRel(a.path), text: a.content ?? Buffer.from((await load(id, a.path)).data).toString('utf8') }); },
+    async check_project(a) {
+      const c = need(), out = [], q = a.filter?.toLowerCase(), all = [c.bp, c.rp].filter(Boolean).flatMap((id) => files(id).filter((f) => /\.json$/i.test(f) && (!q || f.toLowerCase().includes(q))).map((rel) => ({ id, rel })));
+      for (const { id, rel } of all.slice(0, 1200)) { const d = await load(id, rel, 4 * 1024 * 1024).catch(() => null); if (!d) continue; const l = await problems(id, rel, Buffer.from(d.data).toString('utf8')); if (l?.length) out.push(`${id === c.bp ? 'BP' : 'RP'}/${rel}\n${l.slice(0, 6).map((x) => `  línea ${x.line}: ${x.message}`).join('\n')}`); if (out.length >= 60) break; }
+      return `${Math.min(all.length, 1200)} archivos revisados. ${out.length ? `${out.length} con problemas o avisos:\n${out.join('\n')}` : 'Ninguno tiene problemas.'}`;
+    },
+    async open_file(a) { const id = idOf(a.pack); await load(id, a.path); return askUi('open', { id, rel: real(id, a.path) }); },
+    get_guide: (a) => GUIDES[a.topic].text,
+    search_docs: (a) => askUi('docs', { query: a.query }, 60000),
+    async list_vanilla(a) { const l = (tryJsonc(await fsp.readFile(path.join((await libs()).dir, 'vanilla/index.json'), 'utf8')) ?? []).filter((f) => f.toLowerCase().includes(a.filter.toLowerCase())); return l.slice(0, 300).join('\n') + (l.length > 300 ? `\n… ${l.length - 300} más` : '') || 'Ninguno'; },
+    async read_vanilla(a) { const rel = P.checkRel(a.path); if (!TEXT.test(rel)) throw new Error('Solo se pueden leer archivos de texto'); const t = await fsp.readFile(path.join((await libs()).dir, 'vanilla', rel), 'utf8').catch(() => { throw new Error('Ese archivo no está entre los de Minecraft instalados; usa list_vanilla'); }); return t.length > 60000 ? t.slice(0, 60000) + '\n… cortado' : t; },
+    list_presets: () => askUi('presets', {}),
+    async create_from_preset(a, ctx) { need(); const r = await askUi('create', a, 60000); for (const w of r.written) ctx.onWrite?.({ ...w, before: w.before ?? null }); return `Creado:\n${r.written.map((w) => `${w.id === need().bp ? 'BP' : 'RP'}/${w.rel}`).join('\n')}`; },
+    async write_file(a, ctx) {
+      if (!TEXT.test(a.path)) throw new Error('Solo se pueden escribir archivos de texto');
+      const id = idOf(a.pack), old = await load(id, a.path).catch(absent), rel = await save(ctx, id, a.path, a.content, old);
+      return `Guardado: ${rel}. ${report(await problems(id, rel, a.content))}`;
+    },
+    async edit_file(a, ctx) {
+      if (!TEXT.test(a.path)) throw new Error('Solo se pueden escribir archivos de texto');
+      const id = idOf(a.pack), old = await load(id, a.path), raw = Buffer.from(old.data).toString('utf8'), crlf = raw.includes('\r\n');
+      let t = crlf ? raw.replaceAll('\r\n', '\n') : raw;
+      a.edits.forEach((e, i) => { const q = e.old.replaceAll('\r\n', '\n'), k = q ? t.split(q).length - 1 : 0; if (k !== 1) throw new Error(`Cambio ${i + 1}: el texto ${k ? `aparece ${k} veces; añade más contexto` : 'no está en el archivo; vuelve a leerlo'}`); t = t.replace(q, () => e.new.replaceAll('\r\n', '\n')); });
+      if (crlf) t = t.replaceAll('\n', '\r\n');
+      const rel = await save(ctx, id, a.path, t, old);
+      return `Guardado: ${rel}. ${report(await problems(id, rel, t))}`;
+    },
+    async model_info(a) { const { g, json } = await geoFile(a.path, a.geometry); const d = G.describe(g, a.cubes ?? g.bones.length < 40); if (json['minecraft:geometry'].length > 1) d.geometries = json['minecraft:geometry'].map((x) => x.description.identifier); return d; },
+    async edit_model(a, ctx) {
+      const id = idOf('RP');
+      ext(a.path, /\.json$/i, '.geo.json');
+      let f = await geoFile(a.path, a.geometry).catch(absent);
+      if (!f) { const base = 'geometry.' + path.posix.basename(a.path).replace(/(\.geo)?\.json$/i, '').replace(/[^\w.-]/g, '_'), json = G.newGeo(a.identifier ?? base); if (!/^geometry\.[\w.-]+$/.test(a.identifier ?? base)) throw new Error('El identificador debe empezar por «geometry.»'); f = { id, old: null, json, g: G.pickGeo(json) }; }
+      const before = structuredClone(f.g), log = G.applyOps(f.g, a.ops);
+      let extra = '';
+      if (a.texture) {
+        const t = await imageFile(a.texture).catch(absent);
+        if (t && JSON.stringify(before.bones.map((x) => x.cubes?.map((c) => c.uv))) !== JSON.stringify(f.g.bones.map((x) => x.cubes?.map((c) => c.uv)))) { await save(ctx, id, a.texture, await encodePng(remap(before, t.img, f.g)), t.old); extra = ' La textura se ha recolocado con el modelo; las piezas nuevas están sin pintar.'; }
+      }
+      const rel = await save(ctx, id, a.path, G.pretty(f.json), f.old), q = G.describe(f.g, false);
+      return `Guardado: ${rel}. ${log.length ? log.join('; ') + '. ' : ''}${q.cubes} cubos, ${q.bones.length} huesos, medidas ${q.bounds ? q.bounds.size.join(' × ') : 'vacío'}, textura ${q.texture.join(' × ')}. ${guard(f.g)}${extra}`;
+    },
+    async edit_texture(a, ctx) {
+      const id = idOf('RP'), g = a.model ? (await geoFile(a.model, a.geometry)).g : null;
+      ext(a.path, /\.png$/i, '.png');
+      const f = await imageFile(a.path).catch(absent), side = (v, d) => Math.max(1, Math.min(4096, Math.round(v ?? d))), k = Math.max(1, Math.min(4, Math.round(a.density ?? 1)));
+      const img = f?.img ?? (g ? newImage(side(g.description.texture_width * k), side(g.description.texture_height * k)) : newImage(side(a.width, 16), side(a.height ?? a.width, 16)));
+      paintOps(img, g, a.ops);
+      const rel = await save(ctx, id, a.path, await encodePng(img), f?.old);
+      return { text: `Guardado: ${rel} (${img.width} × ${img.height}).`, images: ctx.vision ? [await zoom(img)] : [] };
+    },
+    async edit_animation(a, ctx) {
+      const id = idOf('RP'), f = await animFile(ext(a.path, /\.json$/i, '.animation.json')).catch(absent), json = f?.json ?? A.newAnimations(), geo = a.model ? (await geoFile(a.model, a.geometry)).g : null, rig = geo ? geo.bones.map((x) => ({ name: x.name, parent: x.parent, pivot: x.pivot, rotation: x.rotation })) : null;
+      if (!json.animations || typeof json.animations !== 'object') json.animations = {};
+      const have = rig && new Set(rig.map((x) => x.name.toLowerCase()));
+      for (const o of a.ops) if (have && o.bone !== undefined && !have.has(String(o.bone).toLowerCase())) throw new Error(`El modelo no tiene el hueso «${o.bone}». Huesos: ${rig.map((x) => x.name).join(', ')}`);
+      const log = a.ops.length ? A.animOps(json, a.ops.map((o) => (o.op === 'preset' ? { ...o, rig: rig ?? (() => { throw new Error('«preset» necesita model para conocer los huesos'); })() } : o.op === 'ik' ? { ...o, geo: geo ?? (() => { throw new Error('«ik» necesita model para conocer los huesos'); })() } : o))) : [];
+      const text = G.pretty(json), rel = await save(ctx, id, a.path, text, f?.old);
+      let linked = '';
+      if (a.link) {
+        if (!json.animations[a.link.id]) throw new Error(`Animación guardada, pero no enlazada: no existe «${a.link.id}» en el archivo`);
+        const e = await load(id, a.link.entity), t = Buffer.from(e.data).toString('utf8').replace(/^\uFEFF/, '');
+        if (stripJsonc(t) !== t) throw new Error(`Animación guardada, pero no enlazada: «${a.link.entity}» tiene comentarios que se perderían. Enlázala con edit_file en «animations» y «scripts.animate».`);
+        const j = JSON.parse(t), key = linkAnimation(j, a.link.id, a.link.when);
+        await save(ctx, id, a.link.entity, JSON.stringify(j, null, /^\t/m.test(t) ? '\t' : /^( +)\S/m.exec(t)?.[1] ?? '\t') + '\n', e); linked = ` Enlazada en ${a.link.entity} como «${key}».`;
+      }
+      return `Guardado: ${rel}. ${log.join('; ')} ${report(await problems(id, rel, text))}${linked}`;
+    },
+    async render_model(a, ctx) {
+      const { g } = await geoFile(a.model, a.geometry), img = a.texture ? (await imageFile(a.texture)).img : null;
+      const anim = a.animation ? (await animFile(a.animation.path)).json.animations?.[a.animation.id] ?? (() => { throw new Error('No existe esa animación en el archivo'); })() : null;
+      const views = a.views?.length ? a.views : anim ? ['three_quarter'] : ['three_quarter', 'front', 'right', 'back'];
+      const png = await shoot({ g, img, views, anim, times: a.animation?.times, size: Math.max(128, Math.min(768, a.size ?? 384)) });
+      ctx.onRender?.(a.model);
+      const text = `Fotos: ${views.join(', ')}${anim ? ` en ${a.animation.times.join(', ')} s` : ''}. Medidas ${G.bounds(g)?.size.join(' × ')}.`;
+      if (ctx.vision) return { text, images: [png] };
+      // Sin visión: la silueta en números permite revisar proporciones y piezas sueltas
+      const one = await decodePng(await shoot({ g, img, views: [a.views?.[0] ?? 'front'], size: 256, clear: true, labels: false }));
+      return { text: `${text} El modelo de IA no ve imágenes; estas son las medidas de la vista ${a.views?.[0] ?? 'front'}: ${JSON.stringify(silhouette(one, 12))}`, images: [] };
+    },
+    async view_image(a, ctx) { const { img } = await imageFile(a.path); return { text: `${img.width} × ${img.height}. Colores: ${palette(img, 12).map((c) => `${c.color} ${c.percent}%`).join(', ')}`, images: ctx.vision ? [await zoom(img)] : [] }; },
+    async analyze_reference(a, ctx) {
+      const r = await refOf(ctx, a.index), area = a.area?.length === 4 ? a.area : [0, 0, 1, 1], q = crop(r.img, area);
+      return { text: JSON.stringify({ image: a.index, label: r.label, colors: palette(q, 12), silhouette: silhouette(q, 20) }), images: ctx.vision ? [await zoom(q, 640)] : [] };
+    },
+    async compare_reference(a, ctx) {
+      const r = await refOf(ctx, a.index), { g } = await geoFile(a.model, a.geometry), img = a.texture ? (await imageFile(a.texture)).img : null;
+      const shot = await decodePng(await shoot({ g, img, views: [a.view], size: 512, clear: true, labels: false })), k = overlap(r.img, shot), x = silhouette(r.img, 12), y = silhouette(shot, 12);
+      const pa = palette(r.img, 8), pb = palette(shot, 8), rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), far = img ? pa.filter((c) => !pb.some((d) => Math.hypot(...rgb(c.color).map((v, i) => v - rgb(d.color)[i])) < 60)) : [];
+      ctx.onRender?.(a.model);
+      return { text: JSON.stringify({ silhouette_match_percent: Math.round(k * 100), width_to_height: { reference: x?.width_to_height, model: y?.width_to_height }, reference_rows: x?.rows_top_to_bottom, model_rows: y?.rows_top_to_bottom, missing_colors: far.map((c) => c.color), note: 'La coincidencia compara solo contornos y supone la misma vista; el fondo de una foto puede alterarla. Mira también la imagen.' }), images: ctx.vision ? [await encodePng(sideBySide(r.img, shot))] : [] };
+    },
+  };
+
+  return {
+    /** @returns {Promise<{text:string, images:Uint8Array[]}>} */
+    async call(name, args, ctx = {}) {
+      const t = BY.get(name);
+      if (!t) throw new Error('Herramienta desconocida: ' + name);
+      const bad = checkInput(t.input, args ?? {});
+      if (bad) throw new Error(bad);
+      try {
+        const r = await RUN[name](args ?? {}, ctx);
+        if (r && typeof r === 'object' && Array.isArray(r.images)) return { text: r.text, images: r.images.map((x) => new Uint8Array(x)) };
+        return { text: typeof r === 'string' ? r : JSON.stringify(r, null, 1), images: [] };
+      } catch (e) { throw P.friendly(e); }
+    },
+  };
+}
+
+// ---------- Imágenes para enseñar ----------
+function crop(img, [a, b0, c, d]) {
+  const f = (v, m) => Math.round(Math.max(0, Math.min(1, +v || 0)) * m), x0 = f(a, img.width), y0 = f(b0, img.height), w = Math.max(1, f(c, img.width) - x0), h = Math.max(1, f(d, img.height) - y0);
+  if (w === img.width && h === img.height) return img;
+  const o = newImage(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.data.set(getPx(img, Math.min(img.width - 1, x0 + x), Math.min(img.height - 1, y0 + y)), (y * w + x) * 4);
+  return o;
+}
+/** Amplía sin suavizar, sobre un fondo a cuadros, para distinguir cada píxel. */
+function zoom(img, max = 512) {
+  const m = Math.max(img.width, img.height), k = m <= max ? Math.max(1, Math.floor(max / m)) : max / m, w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k)), top = resizeImage(img, w, h);
+  return encodePng(onGrid(top));
+}
+function onGrid(img) { const o = newImage(img.width, img.height); for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) { const v = ((x >> 3) + (y >> 3)) & 1 ? 70 : 90; o.data.set([v, v, v, 255], (y * img.width + x) * 4); blendPx(o, x, y, getPx(img, x, y)); } return o; }
+function sideBySide(a, b) {
+  const H = 512, fit = (img) => { const k = Math.min(H / img.width, H / img.height); return resizeImage(img, Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k))); }, o = onGrid(newImage(H * 2, H));
+  for (const [i, q] of [fit(a), fit(b)].entries()) { const dx = i * H + ((H - q.width) >> 1), dy = (H - q.height) >> 1; for (let y = 0; y < q.height; y++) for (let x = 0; x < q.width; x++) blendPx(o, x + dx, y + dy, getPx(q, x, y)); }
+  return o;
+}

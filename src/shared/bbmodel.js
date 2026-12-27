@@ -1,0 +1,89 @@
+/** Lectura y escritura de modelos .bbmodel (cubos, huesos, UV y texturas; no animaciones ni mallas). */
+import { cubesOf, faceUv, newGeo, round, uniqueName, vec, FACES, childrenOf, boneOf } from './geo.js';
+
+const fl = (a) => [round(-a[0]), round(a[1]), round(a[2])], rot = (a) => [round(-a[0]), round(-a[1]), round(a[2])];
+const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
+const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+let seq = 0;
+const uuid = () => globalThis.crypto?.randomUUID?.() ?? `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`;
+
+export function toBbmodel(g, png, texture = 'texture') {
+  const d = g.description, elements = [];
+  const node = (b, seen) => {
+    const children = [];
+    cubesOf(b).forEach((c, i) => {
+      const o = vec(c.origin), s = vec(c.size), id = uuid(), box = !c.uv || Array.isArray(c.uv), uv = faceUv(c, s, c.mirror ?? b.mirror ?? false);
+      const faces = Object.fromEntries(FACES.map((f) => [f, uv[f] ? { uv: uv[f].r.map((x) => round(x)), ...(uv[f].rot ? { rotation: uv[f].rot } : {}), texture: png ? 0 : null, ...(uv[f].mat ? { material_name: uv[f].mat } : {}) } : { uv: [0, 0, 0, 0], texture: null }]));
+      elements.push({ name: `${b.name}_${i + 1}`, type: 'cube', uuid: id, box_uv: box, from: [round(-(o[0] + s[0])), o[1], o[2]], to: [round(-o[0]), round(o[1] + s[1]), round(o[2] + s[2])], origin: fl(c.pivot ? vec(c.pivot) : vec(b.pivot)), rotation: rot(vec(c.rotation)), inflate: +c.inflate || 0, ...(box ? { uv_offset: Array.isArray(c.uv) ? c.uv.slice(0, 2) : [0, 0], mirror_uv: !!(c.mirror ?? b.mirror) } : {}), autouv: 0, color: i % 8, faces });
+      // Un cubo girado sin pivote propio gira alrededor de su centro
+      if (c.rotation && !c.pivot) elements.at(-1).origin = fl(o.map((x, k) => x + s[k] / 2));
+      children.push(id);
+    });
+    for (const [name, l] of Object.entries(b.locators ?? {})) { const id = uuid(); elements.push({ name, type: 'locator', uuid: id, position: fl(vec(Array.isArray(l) ? l : l?.offset)), rotation: rot(vec(l?.rotation)), ignore_inherited_scale: false }); children.push(id); }
+    for (const k of childrenOf(g, b.name)) if (!seen.has(k)) { seen.add(k); children.push(node(k, seen)); }
+    return { name: b.name, uuid: uuid(), origin: fl(vec(b.pivot)), rotation: rot(vec(b.rotation)), bedrock_binding: b.binding ?? '', mirror_uv: !!b.mirror, isOpen: false, visibility: true, export: true, children };
+  };
+  const seen = new Set(), outliner = [];
+  for (const b of g.bones) if ((!b.parent || !boneOf(g, b.parent)) && !seen.has(b)) { seen.add(b); outliner.push(node(b, seen)); }
+  const name = texture.split('/').pop() + '.png';
+  return { meta: { format_version: '4.10', model_format: 'bedrock', box_uv: elements.some((e) => e.box_uv) }, name: d.identifier.replace(/^geometry\./, ''), model_identifier: d.identifier.replace(/^geometry\./, ''), visible_box: [d.visible_bounds_width ?? 3, d.visible_bounds_height ?? 3, d.visible_bounds_offset?.[1] ?? 1], resolution: { width: d.texture_width, height: d.texture_height }, elements, outliner, textures: png ? [{ name, folder: '', namespace: '', id: '0', uuid: uuid(), width: undefined, height: undefined, uv_width: d.texture_width, uv_height: d.texture_height, source: 'data:image/png;base64,' + b64(png) }] : [] };
+}
+
+/** @returns {{geo:object, textures:{name:string,data:Uint8Array}[], skipped:string[]}} */
+export function fromBbmodel(j, id) {
+  if (!j || typeof j !== 'object' || !Array.isArray(j.elements)) throw new Error('El archivo no es un modelo de Blockbench');
+  const java = /^java_block/.test(j.meta?.model_format ?? ''), sh = java ? 8 : 0, w = +j.resolution?.width || 64, h = +j.resolution?.height || 64;
+  const name = String(id || j.model_identifier || j.name || 'modelo').replace(/^geometry\./, '').replace(/[^\w.-]/g, '_').toLowerCase() || 'modelo';
+  const json = newGeo('geometry.' + name, w, h), g = json['minecraft:geometry'][0], el = new Map(j.elements.filter((e) => e?.uuid).map((e) => [e.uuid, e])), groups = new Map((Array.isArray(j.groups) ? j.groups : []).map((x) => [x.uuid, x]));
+  let meshes = 0, many = 0;
+  const used = new Set(), pos = (a) => { const v = fl(vec(a)); return [round(v[0] + sh), v[1], round(v[2] - sh)]; };
+  const put = (bone, e) => {
+    if (!e || used.has(e.uuid)) return;
+    used.add(e.uuid);
+    if (e.type === 'locator' || e.type === 'null_object') { (bone.locators ??= {})[String(e.name ?? 'punto').replace(/[^\w.-]/g, '_')] = pos(e.position ?? e.from); return; }
+    if ((e.type && e.type !== 'cube') || !Array.isArray(e.from) || !Array.isArray(e.to)) { meshes++; return; }
+    if (e.export === false) return;
+    const a = vec(e.from), b = vec(e.to), size = b.map((x, i) => round(x - a[i])), c = { origin: [round(-b[0] + sh), a[1], round(a[2] - sh)], size: size.map(Math.abs) };
+    if (vec(e.rotation).some(Boolean)) { c.pivot = pos(e.origin); c.rotation = rot(vec(e.rotation)); }
+    if (+e.inflate) c.inflate = +e.inflate;
+    if (e.box_uv ?? j.meta?.box_uv) { c.uv = vec([...(e.uv_offset ?? [0, 0]), 0]).slice(0, 2); if (e.mirror_uv) c.mirror = true; } else {
+      c.uv = {};
+      const tex = new Set();
+      for (const f of FACES) {
+        const q = e.faces?.[f];
+        if (!q || q.texture === null || !Array.isArray(q.uv)) continue;
+        // En los modelos Java el UV siempre va de 0 a 16
+        const r = q.uv.map((x) => +x || 0), kx = java && !j.resolution ? w / 16 : 1;
+        tex.add(q.texture);
+        c.uv[f] = { ...(f === 'up' || f === 'down' ? { uv: [r[2] * kx, r[3] * kx], uv_size: [(r[0] - r[2]) * kx, (r[1] - r[3]) * kx] } : { uv: [r[0] * kx, r[1] * kx], uv_size: [(r[2] - r[0]) * kx, (r[3] - r[1]) * kx] }), ...(q.rotation ? { uv_rotation: +q.rotation } : {}), ...(q.material_name ? { material_instance: q.material_name } : {}) };
+      }
+      if (tex.size > 1) many++;
+    }
+    (bone.cubes ??= []).push(c);
+  };
+  const walk = (list, parent, depth) => {
+    if (depth > 64) return;
+    for (const x of Array.isArray(list) ? list : []) {
+      if (typeof x === 'string') {
+        if (!parent) { parent = boneOf(g, 'root') ?? null; if (!parent) { parent = { name: 'root', pivot: [0, 0, 0] }; g.bones.push(parent); } put(parent, el.get(x)); parent = null; } else put(parent, el.get(x));
+        continue;
+      }
+      if (!x || typeof x !== 'object') continue;
+      const o = { ...groups.get(x.uuid), ...x }, b = { name: uniqueName(g, String(o.name ?? 'hueso').replace(/[^\w .:-]/g, '_').slice(0, 80) || 'hueso'), ...(parent ? { parent: parent.name } : {}), pivot: pos(o.origin) };
+      if (vec(o.rotation).some(Boolean)) b.rotation = rot(vec(o.rotation));
+      if (o.bedrock_binding) b.binding = String(o.bedrock_binding);
+      g.bones.push(b);
+      walk(x.children, b, depth + 1);
+    }
+  };
+  walk(j.outliner, null, 0);
+  const rest = j.elements.filter((e) => e?.uuid && !used.has(e.uuid)).map((e) => e.uuid);
+  if (rest.length) walk(rest, null, 0);
+  if (!g.bones.length) throw new Error('El modelo no tiene piezas que se puedan usar');
+  const textures = (Array.isArray(j.textures) ? j.textures : []).flatMap((t) => { const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(t?.source ?? ''); if (!m) return []; try { return [{ name: String(t.name ?? 'textura').replace(/\.png$/i, '').replace(/[^\w-]/g, '_').toLowerCase() || 'textura', data: bytes(m[1]) }]; } catch { return []; } });
+  const skipped = [];
+  if (meshes) skipped.push(`${meshes} mallas: Bedrock solo admite cubos`);
+  if (many) skipped.push(`${many} cubos usan varias texturas: se conserva la primera`);
+  if (j.animations?.length) skipped.push(`${j.animations.length} animaciones: hay que exportarlas desde Blockbench o rehacerlas aquí`);
+  return { geo: json, textures, skipped };
+}

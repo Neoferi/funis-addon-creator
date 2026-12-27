@@ -1,0 +1,32 @@
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+/** Abre el programa y lo maneja como una persona, siempre con proyectos de prueba en la carpeta temporal. */
+export const S = path.join(os.tmpdir(), 'funis-pruebas').replaceAll('\\', '/') + '/', R = fileURLToPath(new URL('../../', import.meta.url)).replaceAll('\\', '/');
+const { _electron } = createRequire(R)('playwright-core');
+export async function start(name, { users = S + 'Users', lang = 'es', size = [1500, 940] } = {}) {
+  const data = S + 'data-' + name;
+  fs.rmSync(data, { recursive: true, force: true }); fs.mkdirSync(data, { recursive: true });
+  fs.writeFileSync(data + '/settings.json', JSON.stringify({ lang, autoCheck: false }));
+  const env = { ...process.env, FAC_USERS_DIR: users, FAC_DATA_DIR: data }; delete env.ELECTRON_RUN_AS_NODE;
+  const app = await _electron.launch({ executablePath: createRequire(R)('electron'), args: [R], env }), w = await app.firstWindow(), errors = [];
+  w.on('pageerror', (e) => errors.push('pageerror ' + e.message)); w.on('console', (m) => { if (m.type() === 'error') errors.push('console ' + m.text().slice(0, 300)); });
+  await app.evaluate(({ BrowserWindow }, [a, b]) => { const x = BrowserWindow.getAllWindows()[0]; x.unmaximize(); x.setSize(a, b); }, size);
+  await w.waitForSelector('body.ready'); await w.waitForSelector('.cardp, .empty');
+  w.setDefaultTimeout(12000);
+  return { app, w, errors, shot: (n) => w.screenshot({ path: S + 'shots/' + n + '.png' }), toasts: () => w.locator('.toast.error').allTextContents(),
+    async open(n) { await w.locator('.homefilter input').fill(n); await w.locator('.cardp', { hasText: n }).first().click(); await w.waitForSelector('main.work:not([hidden])'); await w.waitForTimeout(700); } };
+}
+fs.mkdirSync(S + 'shots', { recursive: true });
+/** Proyecto pequeño, creado a mano en una carpeta Users aparte. */
+export function sandbox(name) {
+  const users = S + 'U-' + name, root = users + '/Shared/games/com.mojang/', js = (o) => JSON.stringify(o, null, 2);
+  fs.rmSync(users, { recursive: true, force: true });
+  const mk = (k, f, d) => { const p = root + k + '/' + f; fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d); };
+  const m = (t, u) => js({ format_version: 2, header: { name: 'Demo ' + t, description: 'x', uuid: u + '1111111-1111-4111-8111-111111111111', version: [1, 0, 0], min_engine_version: [1, 21, 100] }, modules: [{ type: t === 'BP' ? 'data' : 'resources', uuid: u + '2222222-1111-4111-8111-111111111111', version: [1, 0, 0] }] });
+  mk('development_behavior_packs/Demo BP', 'manifest.json', m('BP', 'a')); mk('development_resource_packs/Demo RP', 'manifest.json', m('RP', 'b'));
+  mk('development_behavior_packs/Demo BP', 'items/llave.json', js({ format_version: '1.21.40', 'minecraft:item': { description: { identifier: 'demo:llave' }, components: { 'minecraft:icon': 'llave' } } }));
+  return { users, bp: root + 'development_behavior_packs/Demo BP/', rp: root + 'development_resource_packs/Demo RP/' };
+}

@@ -1,0 +1,197 @@
+# Funis Addon Creator: manual
+
+Editor de addons para Minecraft Bedrock en Windows. Versión 1.5.0.
+
+## Abrir el programa
+
+1. Copia la carpeta **Funis Addon Creator** completa a una ruta corta, por ejemplo `C:\Funis Addon Creator`. Si la ruta es muy larga, Windows impide usar la tarjeta gráfica y los visores 3D van más lentos.
+2. Abre `Funis Addon Creator.exe`. No necesita instalación.
+
+El programa no tiene firma digital, así que Windows puede mostrar el aviso de SmartScreen la primera vez.
+
+El idioma se elige arriba a la derecha: español, inglés, italiano, chino, japonés o portugués. El programa se reinicia para aplicarlo. Las traducciones no las ha revisado un hablante nativo, y en portugués parte de los menús del editor de código sale en inglés.
+
+Tus ajustes, las librerías actualizadas y las copias de seguridad se guardan en la carpeta `data`, junto al `.exe`.
+
+## Proyectos
+
+Al iniciar busca los packs de desarrollo de todos los usuarios en `%APPDATA%\Minecraft Bedrock\Users` y empareja cada behavior pack con su resource pack, skin pack y plantilla de mundo. Con **Cambiar carpeta** puedes usar otra ubicación.
+
+**Nuevo proyecto** permite elegir:
+
+- Los packs: behavior, resource, skins y plantilla de mundo.
+- Icono, nombre, descripción, prefijo, autor y versión del juego.
+- Los experimentos. Añaden al manifest y a los archivos lo que necesitan, y se activan en la plantilla de mundo. En un mundo que ya tengas debes activarlos tú en sus ajustes.
+- Los archivos con los que empieza y las dependencias entre los packs.
+
+Nunca escribe dentro de una carpeta que ya exista.
+
+## Nuevo archivo
+
+**Ctrl+N**, el botón **+** o clic derecho en una carpeta. Elige un preajuste, escribe el identificador y antes de crear verás la lista de archivos que se van a escribir.
+
+- **Entidad:** en blanco, humanoide o copia de una de Minecraft (abeja, vaca, zombi, aldeano…). Crea el comportamiento y la parte visual.
+- **Ítem:** en blanco, armadura, herramientas, espada, comida y arrojadizo.
+- **Bloque:** en blanco, con modelo propio y mineral que aparece al generar el mundo.
+- **Archivos sueltos:** recetas, botín, biomas, niebla, cámaras, diálogos, animaciones, dimensiones, estructuras jigsaw, scripts y los demás tipos.
+
+Puedes elegir tu textura, icono o modelo `.geo.json`; si no, se usa uno de ejemplo o de Minecraft. El nombre se añade a tus archivos de idioma y los iconos a `item_texture.json` o `terrain_texture.json`, sin cambiar lo que ya tenían. `format_version` sale de la versión mínima de tu manifest. Nunca sobrescribe archivos.
+
+## Gestor de archivos
+
+Clic derecho en el árbol de archivos, o con el teclado:
+
+| Tecla | Acción |
+| --- | --- |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copiar, cortar y pegar, también entre el BP y el RP |
+| Ctrl+D | Duplicar; en los JSON puede cambiar el identificador de la copia |
+| F2 | Cambiar nombre o mover |
+| Supr | Eliminar (va a la papelera de Windows) |
+| Ctrl+clic / Shift+clic | Seleccionar varios |
+
+También puedes arrastrar para mover (con Ctrl, copiar), arrastrar archivos desde Windows, crear carpetas, copiar la ruta o el identificador y mostrar un archivo en el Explorador de Windows. Copiar, mover y pegar nunca sobrescriben archivos.
+
+## Editor
+
+| Tecla | Acción |
+| --- | --- |
+| Ctrl+P | Ir a un archivo |
+| Ctrl+N | Nuevo archivo |
+| Ctrl+S / Ctrl+Shift+S | Guardar / guardar todo |
+| Ctrl+Espacio | Sugerencias |
+| F12 o Ctrl+clic | Abrir donde se define una entidad, modelo, textura, animación… |
+| F8 | Siguiente problema |
+| Shift+Alt+F | Dar formato |
+| Ctrl+Shift+F | Buscar y reemplazar en todo el addon |
+| F2 | Cambiar un nombre en todos los scripts |
+| Ctrl+Shift+M | Problemas de todo el addon |
+| Ctrl+Shift+O | Ir a una parte del archivo |
+| Ctrl+Shift+D | Abrir un segundo editor al lado |
+| F9 | Poner o quitar un punto de interrupción |
+| F5 / F10 / F11 | Con el juego parado: continuar, línea siguiente, entrar en la función |
+| Ctrl+W / Ctrl+Shift+T | Cerrar / reabrir pestaña |
+
+- **JSON:** cada carpeta tiene su propio esquema. En una entidad solo aparecen componentes de entidad, en un controlador de animación solo sus propiedades, y lo mismo con ítems, bloques, biomas, features, partículas, sonidos y los demás tipos. Los identificadores salen de tu addon y de vanilla.
+- **Molang y comandos:** se completan dentro de los JSON, en `.mcfunction` y en `runCommand`.
+- **Scripts:** usan la versión de `@minecraft/server` que pide tu manifest. Añaden solos los `import`, traen plantillas (escribe `mc-`) y pueden revisar los tipos también en JavaScript.
+- **TypeScript:** al guardar un `.ts` se crea su `.js` al lado. Nunca se reemplaza un `.js` que no haya creado el programa, y si el addon tiene `tsconfig.json` se respeta su propio sistema.
+- **Problemas:** revisa de una vez todos los JSON y scripts, también los cerrados. Avisa de módulos sin declarar en el manifest, archivos que faltan y scripts que nadie importa.
+- **Historial:** el botón del reloj compara un archivo con sus versiones anteriores y las recupera.
+- Los avisos azules («no se encontró…») son orientativos: el recurso puede venir de otro pack.
+
+## Juego: registro y depurador
+
+- **Registro:** muestra en directo los errores que escribe Minecraft y te lleva al archivo y la línea. Actívalo en el juego: Ajustes › Creador › «Registro de contenido».
+- **Depurador:** detiene tus scripts en la línea que marques y enseña el valor de las variables. Pulsa «Empezar a depurar» y escribe en el chat el comando que aparece. Funciona con Minecraft y con un servidor dedicado en este mismo equipo.
+
+Si el juego no consigue conectarse, Windows le está impidiendo hablar con programas del propio equipo. El panel enlaza la guía de Microsoft; el programa no cambia ese permiso por ti.
+
+## Visores
+
+- **Entidades, attachables, modelos y animaciones:** modelo con textura, animaciones y controladores. Puedes cambiar los valores de las consultas (`query.*`) para probar transiciones.
+- **Escena:** luz de día, atardecer, noche o cueva, jugador para comparar tamaños, caja de colisión y asientos, tinte, daño, y los sonidos y partículas que lanza la animación. Los materiales transparentes, brillantes o aditivos se ven como tales, también los de tus archivos `.material`.
+- **Controladores de animación:** diagrama de estados que se edita arrastrando, con revisión de fallos y simulación.
+- **Bloques:** geometría, materiales, permutaciones y estados.
+- **Estructuras:** colocar, borrar, cambiar, copiar, rellenar una zona, reemplazar todos los bloques de un tipo, cambiar el tamaño y ver por capas. Se conservan entidades, cofres y demás datos que no toques.
+- **Texturas:** PNG y TGA con lápiz, borrador, relleno, línea, rectángulo, cuentagotas y cambio de tamaño. Los JPG solo se pueden ver.
+
+Los bloques vanilla con modelo especial (camas, carteles, estandartes, cabezas) se muestran simplificados.
+
+## Asistente de IA
+
+El panel **Asistente** recibe encargos escritos, desde «cambia la vida de este mob» hasta «crea un jefe con modelo, textura, animaciones y botín». Puedes añadir varias imágenes de referencia, indicar qué vista es cada una y describir lo que quieres.
+
+El programa no incluye ninguna IA; hay que elegir una en sus ajustes:
+
+- **Gratis en tu equipo:** Ollama o LM Studio. No envían nada fuera. Necesitan un equipo potente y sus resultados suelen ser más flojos en encargos complejos.
+- **Con tu propia clave:** Claude, OpenAI, Gemini, OpenRouter u otro servidor compatible. El uso lo cobra cada proveedor, que recibe tu encargo, las imágenes y los archivos que la IA consulta.
+
+Trabaja con un plan a la vista, consulta la documentación de Bedrock en vez de inventar, crea o cambia archivos, valida, mira el modelo ya dibujado y corrige. Para comparar con una referencia necesita una IA que entienda imágenes. Pide permiso antes de escribir, puedes detenerlo en cualquier momento y **Deshacer** revierte todo el encargo.
+
+La calidad depende de la IA elegida. Revisa siempre el resultado en el juego.
+
+## Taller 3D
+
+El panel **Modelos 3D** crea entidades, bloques e ítems a partir de una base, copia los de Minecraft e importa `.bbmodel` o `.geo.json`. Cada modelo se abre con cuatro modos:
+
+- **Modelar:** cubos y huesos, mover, tamaño, girar, pivote, simetría, formas complejas (cilindros, esferas, conos, pirámides…), UV por caja o por cara e imagen de referencia. Elige varias piezas para alinearlas o repartirlas y une vértices con X.
+- **Pintar:** directamente sobre el modelo o sobre la textura, con simetría, degradados y materiales.
+- **Animar:** línea de tiempo, claves, curvas de aceleración, Molang, movimientos listos (reposo, andar, volar, atacar…), sonidos y partículas. Arrastra la punta de una pata o un brazo y los demás huesos se doblan solos, usa papel cebolla, reproduce varias animaciones a la vez y guarda el resultado como GIF.
+- **Mostrar:** cómo se ve un bloque en la mano, el suelo, un marco y el inventario.
+
+Exporta a GLB, OBJ, `.bbmodel` y PNG. Solo trabaja con modelos de cubos, que son los que admite Bedrock; las mallas de Blockbench no se pueden importar.
+
+## Interfaces
+
+El panel **Interfaces** diseña menús, tiendas, diálogos, formularios y HUD sin programar.
+
+1. **Nueva** enseña las plantillas: menú, tienda, diálogo, confirmación, libro, ficha del jugador, formulario, HUD, objetivo de misión o en blanco. Elige la más parecida y ponle título.
+2. Arrastra elementos desde la izquierda (panel, texto, botón, imagen, barra) y colócalos. Se alinean solos; con Alt se mueven libres.
+3. Selecciona un botón y di **qué hace al pulsarlo**: cerrar, abrir otra interfaz, ejecutar un comando, comprar o vender, mostrar un HUD o avisar a tu script.
+4. Sin nada seleccionado, a la derecha eliges **cómo se abre**: al usar un objeto, al tocar una criatura o un bloque.
+5. **Guardar** crea todo lo que necesita el juego: la interfaz, sus texturas y el script. **Probar** enseña cómo responde antes de entrar al juego.
+
+- **Datos que cambian:** en un texto puedes poner el nombre del jugador, su vida, su nivel, su posición o los puntos de un marcador.
+- **Imagen de guía:** pone una imagen medio transparente encima para calcarla. No se guarda en el addon.
+- **Con el asistente:** describe la interfaz o añade una imagen y la IA la diseña, la mira ya dibujada y la corrige.
+- **En el juego:** con el addon y los trucos activados, escribe `/scriptevent prefijo:interfaz`. El comando exacto aparece en «Para probarla en el juego».
+- **Desde tus scripts:** `import { ui } from "./funis_ui.js"` y `ui.open(player, "mi_tienda")`.
+
+El diseño se guarda en `funis_ui`, dentro del resource pack. Los archivos generados (`ui/fui_…`, `textures/ui/fui_…` y `scripts/funis_ui.js`) se vuelven a crear al guardar, así que no los edites a mano. Si ya tenías `server_form.json` o `hud_screen.json`, solo se les añade lo necesario.
+
+Usa el JSON UI de Minecraft, que Mojang está sustituyendo poco a poco: una versión futura del juego podría cambiar cómo se ve. Pruébala siempre en el juego. En los formularios, el aspecto de los campos lo pone Minecraft.
+
+## Extras (complementos)
+
+El panel **Extras** instala complementos `.js` o crea uno de ejemplo para empezar. Están apagados hasta que aceptas los permisos que piden (leer o modificar el proyecto) y se apagan solos si su archivo cambia. Los de Blockbench no son compatibles.
+
+## Partículas
+
+El panel **Partículas** muestra las de tu addon y las de Minecraft. **Nueva** crea una a partir de un preajuste (fuego, humo, chispas, magia, explosión, nieve, lluvia…) con su propia textura. Las de Minecraft son de solo lectura: **Copiar a mi addon** crea una copia que puedes editar.
+
+Al abrir una partícula se reproduce en 3D junto a un panel para cambiar ritmo, forma, movimiento, tamaño, textura, flipbook, colores, curvas y eventos. Cada cambio se escribe en el JSON sin tocar el resto y se puede deshacer. **Código** muestra el JSON al lado.
+
+- **Valores de prueba:** variables y consultas que en el juego da un script, una animación o la entidad.
+- **Vista:** velocidad, suelo, altura y movimiento del emisor. No cambian el archivo.
+
+La vista es una aproximación. No simula la luz del mundo, los sonidos de los eventos ni choques con bloques que no sean el suelo, y los materiales propios se muestran como transparentes. Comprueba el resultado final en el juego.
+
+## Librerías
+
+El botón **Librerías** muestra las versiones instaladas y descarga las nuevas: API de scripts, esquemas, componentes, Molang, comandos y packs vanilla. Se obtienen de Mojang (`bedrock-samples`), Microsoft (paquetes `@minecraft`) y los esquemas abiertos de Blockception. Se sustituyen solo cuando la descarga termina y se comprueba; si algo falla se conservan las anteriores. Todo funciona también sin internet.
+
+## Conexión con Claude
+
+El botón **Claude** enciende o apaga la conexión. Está apagada de fábrica.
+
+1. Enciéndela y pulsa **Copiar comando**.
+2. Ejecuta el comando una vez en una terminal con Claude Code.
+
+Encendida, Claude puede leer, buscar, validar y abrir archivos del proyecto abierto. Para que también pueda modificarlos hay que marcar **Permitir que Claude edite archivos**. Dispone de las mismas herramientas que el asistente, incluidos modelos, texturas, animaciones y comparación con referencias. Si además lo permites en los ajustes del asistente, puede encargarle tareas. El comando incluye tu clave: no lo compartas. **Cambiar clave** invalida la anterior.
+
+## Seguridad
+
+- La interfaz está aislada: no tiene acceso a Node ni a internet, y solo puede pedir una lista cerrada de operaciones.
+- Los archivos se leen y escriben únicamente dentro de los packs detectados. Se bloquean rutas con `..`, absolutas y enlaces que salgan del pack.
+- Las descargas usan HTTPS hacia una lista fija de sitios. Los paquetes de npm se comprueban con su firma sha512 y los ZIP con rutas peligrosas se rechazan.
+- El Molang de las vistas previas se interpreta con un lector propio; nunca se ejecuta código de un addon.
+- Las claves de IA se guardan cifradas con tu cuenta de Windows y nunca llegan a la interfaz. Solo se usan para hablar con el proveedor elegido.
+- Los complementos se ejecutan aislados: sin internet, sin acceso a tus archivos fuera del proyecto y solo con los permisos que aceptaste.
+- La conexión con Claude solo escucha en `127.0.0.1` y exige una clave aleatoria.
+- El depurador solo usa `127.0.0.1`, solo mientras lo enciendes, y el registro del juego únicamente se lee.
+- El `.exe` tiene desactivadas las opciones de depuración y comprueba que su contenido no se haya modificado.
+
+## Copias de seguridad
+
+Antes de cambiar un archivo se guarda su versión anterior en `data\backups`, como mucho una cada 3 minutos por archivo. Se conservan 14 días y se recuperan desde «Historial de versiones». Lo que eliminas va a la papelera de Windows.
+
+## Compilar desde el código
+
+```powershell
+npm install
+npm run libs
+npm run build
+npm run package
+```
+
+`npm start` abre la versión de desarrollo y `npm test` ejecuta las pruebas.

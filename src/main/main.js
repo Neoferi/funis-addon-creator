@@ -1,0 +1,481 @@
+/** Proceso principal: ventana, protocolo interno app://, IPC y seguridad. */
+import { dataDir, dev, lang, LANGS } from './boot.js';
+import { app, BrowserWindow, ipcMain, net, protocol, session, shell, safeStorage, Menu, clipboard, dialog } from 'electron';
+import { Worker } from 'node:worker_threads';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import * as P from './packs.js';
+import { createLibs, MODULES } from './libs.js';
+import { createClaudeServer } from './claude.js';
+import { createTools } from './tools.js';
+import { createAssistant, checkUrl, PROVIDERS, EFFORTS } from './ai.js';
+import { createPlugins } from './plugins.js';
+import { createDebugger } from './debugger.js';
+import { createGameLog } from './gamelog.js';
+import { isPng } from '../shared/image.js';
+import { tryJsonc } from '../shared/jsonc.js';
+import { targets, checkProject } from '../shared/project.js';
+
+const DIST = __dirname;
+let dirty = false;
+const ORIGIN = 'app://funis';
+
+app.setPath('userData', path.join(dataDir, 'app'));
+
+// Si la tarjeta gráfica no arranca (por ejemplo, con el programa en una ruta demasiado larga),
+// se reinicia una vez con dibujo por software para que los visores 3D sigan funcionando.
+const SOFT = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const software = process.argv.includes(SOFT[0]);
+app.on('child-process-gone', (_e, d) => {
+  if (d.type !== 'GPU' || d.reason === 'clean-exit' || software || dirty || process.uptime() > 15) return;
+  app.releaseSingleInstanceLock();
+  app.relaunch({ args: [...process.argv.slice(1), ...SOFT] });
+  app.exit(0);
+});
+
+if (!app.requestSingleInstanceLock()) app.exit(0); // ya está abierto: el otro muestra su ventana
+app.enableSandbox();
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, codeCache: true } }]);
+
+// ---------- Ajustes ----------
+const settingsFile = path.join(dataDir, 'settings.json');
+const DEFAULTS = { usersDir: '', autoCheck: true, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
+let settings = { ...DEFAULTS };
+try {
+  const s = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  for (const k of Object.keys(DEFAULTS)) if (typeof s[k] === typeof DEFAULTS[k] && s[k] !== null && Array.isArray(s[k]) === Array.isArray(DEFAULTS[k])) settings[k] = s[k];
+  settings.recent = Array.isArray(settings.recent) ? settings.recent.filter((x) => typeof x === 'string').slice(0, 12) : [];
+  if (!Number.isInteger(settings.claudePort) || settings.claudePort < 1024 || settings.claudePort > 65535) settings.claudePort = DEFAULTS.claudePort;
+} catch { /* primer arranque */ }
+settings.lang = lang;
+/** Si el disco está lleno o el archivo ocupado, los ajustes siguen valiendo en esta sesión. */
+function saveSettings() {
+  try {
+    fs.writeFileSync(settingsFile + '.tmp', JSON.stringify(settings, null, 2));
+    fs.renameSync(settingsFile + '.tmp', settingsFile);
+  } catch (e) { console.error('No se guardaron los ajustes:', e.code); }
+}
+
+function claudeToken(reset = false) {
+  if (!reset && settings.claudeToken) {
+    try {
+      const b = Buffer.from(settings.claudeToken.slice(2), 'base64');
+      const t = settings.claudeToken.startsWith('e:') ? safeStorage.decryptString(b) : b.toString('utf8');
+      if (t.length >= 40) return t;
+    } catch { /* clave de otro equipo: se genera una nueva */ }
+  }
+  const t = crypto.randomBytes(32).toString('base64url');
+  settings.claudeToken = safeStorage.isEncryptionAvailable() ? 'e:' + safeStorage.encryptString(t).toString('base64') : 'p:' + Buffer.from(t).toString('base64');
+  saveSettings();
+  return t;
+}
+
+const defaultUsers = path.join(app.getPath('appData'), 'Minecraft Bedrock', 'Users');
+P.configurePacks({ usersDir: (dev && process.env.FAC_USERS_DIR) || settings.usersDir || defaultUsers, backupDir: path.join(dataDir, 'backups') });
+
+const libs = createLibs({
+  fetch: (u, o) => net.fetch(u, o),
+  dir: path.join(dataDir, 'libs'),
+  bundled: dev && process.env.FAC_NO_LIBS ? null : path.join(app.getAppPath(), 'libs'),
+});
+
+// ---------- Hilo de trabajo ----------
+let worker, seq = 0, crashed = 0;
+const waiting = new Map();
+function startWorker() {
+  worker = new Worker(path.join(DIST, 'worker.cjs'), { workerData: { texts: globalThis.__texts } });
+  worker.on('message', ({ seq: s, result, error }) => {
+    const w = waiting.get(s);
+    waiting.delete(s);
+    if (error) w?.reject(new Error(error)); else w?.resolve(result);
+  });
+  worker.on('error', (e) => { for (const w of waiting.values()) w.reject(e); waiting.clear(); startWorker(); if (current && Date.now() - crashed > 30000) openIndex(); crashed = Date.now(); });
+}
+const work = (op, args) => new Promise((resolve, reject) => { waiting.set(++seq, { resolve, reject }); worker.postMessage({ seq, op, args }); });
+
+// ---------- Ventana ----------
+let win = null;
+const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
+
+const CSP = "default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; font-src 'self' data:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.ttf': 'font/ttf', '.ts': 'text/plain; charset=utf-8', '.tga': 'application/octet-stream' };
+
+let libsDir = '';
+async function refreshLibs() { const a = await libs.activeDir(); libsDir = a.dir; return a.meta; }
+
+async function serve(req) {
+  const url = new URL(req.url);
+  const headers = { 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' };
+  if (url.host !== 'funis' || req.method !== 'GET') return new Response('', { status: 403 });
+  let rel;
+  try { rel = decodeURIComponent(url.pathname.slice(1)) || 'index.html'; P.checkRel(rel); } catch { return new Response('', { status: 400 }); }
+  const isLib = rel.startsWith('libs/');
+  const file = isLib ? path.join(libsDir, rel.slice(5)) : path.join(DIST, 'ui', rel);
+  const type = MIME[path.extname(file).toLowerCase()];
+  if (!type) return new Response('', { status: 404 });
+  try { return new Response(await fsp.readFile(file), { headers: { ...headers, 'Content-Type': type } }); } catch { return new Response('', { status: 404, headers }); }
+}
+
+const EXTERNAL = new Set(['learn.microsoft.com', 'wiki.bedrock.dev', 'bedrock.dev', 'www.npmjs.com', 'github.com', 'jaylydev.github.io', 'ollama.com', 'lmstudio.ai', 'platform.claude.com', 'platform.openai.com', 'aistudio.google.com', 'openrouter.ai']);
+function openExternal(u) {
+  try { const x = new URL(u); if (x.protocol === 'https:' && EXTERNAL.has(x.hostname)) shell.openExternal(x.href); } catch { /* enlace no válido */ }
+}
+
+app.on('web-contents-created', (_e, wc) => {
+  wc.on('will-navigate', (e) => e.preventDefault());
+  wc.on('will-redirect', (e) => e.preventDefault());
+  wc.on('will-attach-webview', (e) => e.preventDefault());
+  wc.setWindowOpenHandler(({ url }) => { openExternal(url); return { action: 'deny' }; });
+});
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1440, height: 900, minWidth: 980, minHeight: 620, show: false, backgroundColor: '#15181d', title: 'Funis Addon Creator',
+    icon: path.join(DIST, 'ui', 'icon.png'),
+    webPreferences: { preload: path.join(DIST, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false, devTools: dev, additionalArguments: ['--fac-lang=' + lang] },
+  });
+  win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  win.on('close', (e) => {
+    if (!dirty) return;
+    const r = dialog.showMessageBoxSync(win, { type: 'warning', buttons: ['Volver al editor', 'Salir sin guardar'], defaultId: 0, cancelId: 0, title: 'Cambios sin guardar', message: 'Hay archivos con cambios sin guardar.' });
+    if (r === 0) e.preventDefault();
+  });
+  win.on('closed', () => { win = null; });
+  // Si el proceso de la ventana se cae, se vuelve a cargar en lugar de dejarla en blanco
+  win.webContents.on('render-process-gone', async (_e, d) => {
+    if (d.reason === 'clean-exit') return;
+    dirty = false;
+    closeProject();
+    for (const a of asks.values()) a.reject(new Error('La ventana se cerró'));
+    asks.clear();
+    const r = await dialog.showMessageBox(win, { type: 'error', buttons: ['Volver a abrir', 'Salir'], defaultId: 0, cancelId: 1, title: 'Funis Addon Creator', message: 'La ventana dejó de funcionar' + (d.reason === 'oom' ? ' por falta de memoria.' : '.'), detail: 'Lo que ya estaba guardado no se ha perdido.' });
+    if (!win) return;
+    if (r.response === 0) win.loadURL(ORIGIN + '/index.html'); else app.exit(0);
+  });
+  win.loadURL(ORIGIN + '/index.html');
+}
+
+// ---------- Proyecto abierto ----------
+let current = null; // { bp, rp, ids }
+let watchers = [];
+let visit = 0; // cambia al abrir o cerrar un proyecto: lo que llegue de uno anterior se descarta
+const fileCache = new Map();
+
+function closeWatchers() { watchers.forEach((w) => w.close()); watchers = []; }
+function closeProject() { visit++; debug.stop().catch(() => {}); gamelog.stop(); assistant.clear(); closeWatchers(); fileCache.clear(); current = null; }
+/** Lee todo el addon. Siempre avisa a la interfaz, aunque falle, para que no se quede esperando. */
+function openIndex() {
+  const n = visit;
+  work('open', { packs: current.ids.map((id) => ({ id, root: P.packById(id).path, kind: P.packById(id).kind, files: fileCache.get(id) ?? [] })) })
+    .catch(() => ({})).then((index) => { if (n === visit) send('index', index); });
+}
+function watch(id, tries = 0) {
+  const n = visit, root = P.packById(id).path;
+  let pending = new Set(), all = false, since = 0, timer = null, chain = Promise.resolve();
+  const flush = async () => {
+    const rels = [...pending], full = all;
+    pending = new Set(); all = false; since = 0;
+    if (n !== visit) return;
+    try {
+      const l = await P.listFiles(id);
+      if (n !== visit) return;
+      const before = fileCache.get(id) ?? [], set = new Set(l.files), dirs = new Set(l.dirs);
+      fileCache.set(id, l.files);
+      const moved = rels.filter((r) => dirs.has(r)).map((r) => r + '/');
+      const list = full ? l.files : [...new Set(rels.filter((r) => set.has(r)).concat(moved.length ? l.files.filter((x) => moved.some((r) => x.startsWith(r))) : []))];
+      const removed = [...new Set(before.filter((x) => !set.has(x)).concat(rels.filter((r) => !set.has(r) && !dirs.has(r))))];
+      const index = await work('change', { id, rels: list, files: l.files }).catch(() => null);
+      if (n === visit) send('changed', { id, rels: list.concat(removed), files: l, index, removed });
+    } catch { if (n === visit && !fs.existsSync(root)) send('gone', { id }); }
+  };
+  const later = () => {
+    since ||= Date.now();
+    clearTimeout(timer);
+    // Con cambios continuos se actualiza al menos cada 2 segundos
+    timer = setTimeout(() => { chain = chain.then(flush); }, Date.now() - since > 2000 ? 0 : 350);
+  };
+  try {
+    const w = fs.watch(root, { recursive: true }, (_t, f) => {
+      if (f && /\.tmp$/.test(f)) return;
+      // Sin nombre: hubo tantos cambios que Windows perdió la cuenta, así que se revisa todo
+      if (f) pending.add(String(f).replace(/\\/g, '/')); else all = true;
+      later();
+    });
+    w.on('error', () => {
+      w.close();
+      watchers = watchers.filter((x) => x !== w);
+      if (n !== visit) return;
+      if (!fs.existsSync(root)) send('gone', { id }); else if (tries < 5) setTimeout(() => { if (n === visit) watch(id, tries + 1); }, 1000);
+    });
+    watchers.push(w);
+  } catch { /* sin vigilancia: se nota al volver a abrir el proyecto */ }
+}
+
+async function openProject({ bp, rp, sp, wt }) {
+  const ids = [bp, rp, sp, wt].filter(Boolean);
+  if (!ids.length) throw new Error('El proyecto no tiene packs');
+  closeProject();
+  const n = visit, res = {};
+  for (const id of ids) res[id] = await P.listFiles(id);
+  if (n !== visit) throw Object.assign(new Error('Se abrió otro proyecto'), { code: 'STALE' });
+  for (const id of ids) fileCache.set(id, res[id].files);
+  current = { bp: bp ?? null, rp: rp ?? null, ids };
+  settings.recent = [ids[0], ...settings.recent.filter((x) => x !== ids[0])].slice(0, 12);
+  saveSettings();
+  openIndex();
+  ids.forEach((id) => watch(id));
+  return res;
+}
+
+const searchArgs = (query, ids, o = {}) => ({ query, limit: 500, exact: o.exact === true, word: o.word === true, count: o.count === true, packs: ids.map((id) => ({ id, root: P.packById(id).path, files: fileCache.get(id) ?? [] })) });
+
+/** Versiones exactas de la API que declaran los manifests, para tener sus .d.ts. */
+async function wantedTypes() {
+  const out = new Map();
+  for (const p of P.allPacks()) {
+    if (p.kind !== 'BP') continue;
+    const m = tryJsonc(await fsp.readFile(path.join(p.path, 'manifest.json'), 'utf8').catch(() => ''));
+    for (const d of Array.isArray(m?.dependencies) ? m.dependencies : []) {
+      const name = /^@minecraft\/([a-z-]+)$/.exec(d?.module_name ?? '')?.[1];
+      const version = [].concat(d?.version ?? '').join('.');
+      if (name && MODULES.includes(name) && /^\d+\.\d+\.\d+(-beta)?$/.test(version)) out.set(name + version, { name, version });
+    }
+  }
+  return [...out.values()].slice(0, 60);
+}
+
+// ---------- Claude ----------
+const asks = new Map();
+let askSeq = 0;
+const askUi = (type, args, ms = 20000) => new Promise((resolve, reject) => {
+  const n = ++askSeq;
+  const t = setTimeout(() => { asks.delete(n); reject(new Error('La ventana no respondió a tiempo')); }, ms);
+  asks.set(n, { resolve: (v) => { clearTimeout(t); resolve(v); }, reject: (e) => { clearTimeout(t); reject(e); } });
+  send('ask', { n, type, args });
+});
+const tools = createTools({
+  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi,
+  search: (q, ids) => work('search', searchArgs(q, ids)),
+  libs: async () => ({ dir: libsDir, versions: (await libs.activeDir()).meta?.versions }),
+});
+
+const claude = createClaudeServer({
+  version: app.getVersion(),
+  canWrite: () => settings.claudeWrite,
+  onEvent: (e) => send('claude', { ...e, time: Date.now() }),
+  canAsk: () => !!settings.ai.fromClaude && assistant.ready(),
+  call: async (tool, a) => (tool === 'ask_assistant' ? { text: await assistant.run(a.task, { auto: true, from: 'claude' }), images: [] } : tools.call(tool, a, { vision: true, refs: assistant.refs })),
+});
+
+// ---------- Asistente ----------
+const VISION = { claude: true, openai: true, gemini: true };
+function aiConfig() {
+  const a = settings.ai, provider = Object.hasOwn(PROVIDERS, a.provider ?? '') ? a.provider : '', p = (provider && a.per?.[provider]) || {}, str = (v) => (typeof v === 'string' ? v : '');
+  return { provider, url: provider === 'custom' ? str(p.url) : PROVIDERS[provider]?.url ?? '', model: str(p.model) || (PROVIDERS[provider]?.models?.[0] ?? ''), effort: EFFORTS.includes(p.effort) ? p.effort : 'medium', vision: typeof p.vision === 'boolean' ? p.vision : !!VISION[provider], auto: a.auto === true, lang: settings.lang };
+}
+function aiKey(provider = aiConfig().provider) {
+  const k = Object.hasOwn(settings.aiKeys, provider) ? settings.aiKeys[provider] : '';
+  if (typeof k !== 'string' || !k) return '';
+  try { return safeStorage.decryptString(Buffer.from(k, 'base64')); } catch { return ''; } // clave de otro equipo
+}
+const assistant = createAssistant({
+  fetch: (u, o) => net.fetch(u, o), tools, config: aiConfig, key: () => aiKey(), hasProject: () => !!current,
+  emit: (e) => send('ai', e),
+  async undoFile(w) {
+    if (!current?.ids.includes(w.id)) return 'ya no está abierto ese proyecto';
+    if (await askUi('isDirty', { id: w.id, rel: w.rel })) return 'tiene cambios tuyos sin guardar';
+    const p = await P.resolveIn(w.id, w.rel), st = await fsp.stat(p).catch(() => null);
+    if (!st && !w.before) return null; // ya no está, que es lo que se buscaba
+    if (!st || Math.abs(st.mtimeMs - w.mtime) > 1) return 'cambió después';
+    if (w.before) { const r = await P.writeFile(w.id, w.rel, w.before, st.mtimeMs); return r.conflict ? 'cambió después' : null; }
+    await shell.trashItem(p);
+    return null;
+  },
+});
+const aiState = () => ({ ...aiConfig(), fromClaude: !!settings.ai.fromClaude, ready: assistant.ready(), busy: assistant.busy, keys: Object.fromEntries(Object.keys(PROVIDERS).map((k) => [k, !!aiKey(k)])), models: PROVIDERS[aiConfig().provider]?.models ?? [] });
+function setAi(o) {
+  const a = settings.ai = { ...settings.ai };
+  if (typeof o.auto === 'boolean') a.auto = o.auto;
+  if (typeof o.fromClaude === 'boolean') a.fromClaude = o.fromClaude;
+  if (Object.hasOwn(PROVIDERS, String(o.provider))) a.provider = o.provider;
+  const k = a.provider, p = { ...a.per?.[k] };
+  if (k) {
+    if (typeof o.model === 'string') p.model = o.model.trim().slice(0, 200);
+    if (EFFORTS.includes(o.effort)) p.effort = o.effort;
+    if (typeof o.vision === 'boolean') p.vision = o.vision;
+    if (k === 'custom' && typeof o.url === 'string' && o.url.trim() !== (p.url ?? '')) {
+      const bad = checkUrl(o.url.trim());
+      if (bad) throw new Error(bad);
+      p.url = o.url.trim(); delete settings.aiKeys.custom; // la clave era para la otra dirección
+    }
+    a.per = { ...a.per, [k]: p };
+  }
+  saveSettings();
+  return aiState();
+}
+function setAiKey(provider, key) {
+  if (!Object.hasOwn(PROVIDERS, provider)) throw new Error('IA desconocida');
+  if (!key) delete settings.aiKeys[provider];
+  else {
+    if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows no permite guardar la clave cifrada en este equipo');
+    if (!/^[\x21-\x7e]{8,1000}$/.test(key.trim())) throw new Error('Esa clave no parece completa');
+    settings.aiKeys[provider] = safeStorage.encryptString(key.trim()).toString('base64');
+  }
+  saveSettings();
+  return aiState();
+}
+function aiSend(text, list) {
+  if (!text.trim()) throw new Error('Escribe qué quieres hacer');
+  if (!Array.isArray(list) || list.length > 8) throw new Error('Como máximo 8 imágenes cada vez');
+  return assistant.run(text.trim(), { newRefs: list.map((r) => { if (!(r?.png instanceof Uint8Array) || r.png.length > 12 * 1024 * 1024 || !isPng(r.png)) throw new Error('Una de las imágenes no es válida'); return { label: String(r.label ?? '').slice(0, 60), png: r.png }; }) });
+}
+const plugins = createPlugins({
+  dir: path.join(dataDir, 'complementos'), tools, enabled: () => settings.plugins, setEnabled: (v) => { settings.plugins = v; saveSettings(); },
+  trash: (p) => shell.trashItem(p), open: (p) => shell.openPath(p),
+});
+
+const debug = createDebugger({ emit: (e) => send('debug', e) });
+// Los registros están junto a la carpeta Users; si se eligió otra, también se mira la habitual
+const gamelog = createGameLog({ emit: (e) => send('gamelog', e), dirs: () => [...new Set([P.getUsersDir(), ...(dev && process.env.FAC_USERS_DIR ? [] : [defaultUsers])].map((d) => path.join(path.dirname(d), 'logs')))] });
+
+const claudeState = () => ({
+  on: claude.running, write: settings.claudeWrite, port: claude.port || settings.claudePort,
+  command: claude.running ? `claude mcp add --transport http --scope user funis-addon-creator http://127.0.0.1:${claude.port}/mcp --header "Authorization: Bearer ${claudeToken()}"` : '',
+});
+
+// ---------- IPC: cada mensaje comprueba quién lo envía y el tipo de sus argumentos ----------
+const T = {
+  t: (v) => typeof v === 'string' && v.length < 200000,
+  s: (v) => typeof v === 'string' && v.length < 4096, S: (v) => v === null || v === undefined || (typeof v === 'string' && v.length < 4096),
+  b: (v) => typeof v === 'boolean', o: (v) => v && typeof v === 'object', N: (v) => v === null || Number.isFinite(v),
+  n: (v) => typeof v === 'number', d: (v) => (v instanceof Uint8Array || typeof v === 'string') && v.length <= P.MAX_READ, x: () => true,
+};
+function handle(name, types, fn) {
+  ipcMain.handle(name, async (ev, ...args) => {
+    const f = ev.senderFrame;
+    if (!win || ev.sender !== win.webContents || !f || f !== win.webContents.mainFrame || !f.url.startsWith(ORIGIN + '/')) throw new Error('Origen no permitido');
+    if (args.length > types.length || [...types].some((t, i) => !T[t](args[i]))) throw new Error('Argumentos no válidos');
+    try { return { ok: await fn(...args) }; } catch (x) { const e = P.friendly(x); return { error: e.message || 'Error desconocido', code: e.code }; }
+  });
+}
+
+function registerIpc() {
+  handle('scan', '', async () => ({ ...(await P.scanPacks()), recent: settings.recent }));
+  handle('openProject', 'SSSS', (bp, rp, sp, wt) => openProject({ bp, rp, sp, wt }));
+  handle('closeProject', '', () => closeProject());
+  handle('list', 's', async (id) => { const l = await P.listFiles(id); fileCache.set(id, l.files); return l; });
+  handle('read', 'ss', (id, rel) => P.readFile(id, rel));
+  handle('write', 'ssdNx', (id, rel, data, expected, keep) => P.writeFile(id, rel, data, expected, keep === true));
+  handle('history', 'ss', (id, rel) => P.history(id, rel));
+  handle('historyRead', 'ssn', (id, rel, time) => P.historyRead(id, rel, time));
+  handle('mkdir', 'ss', (id, rel) => P.makeDir(id, rel));
+  handle('rename', 'sssS', (id, a, b, toId) => P.renamePath(id, a, b, toId ?? id));
+  handle('copy', 'ssss', (id, a, toId, b) => P.copyPath(id, a, toId, b));
+  handle('trash', 'ss', async (id, rel) => {
+    const p = await P.resolveIn(id, rel);
+    if (!fs.existsSync(p)) throw new Error('«' + rel + '» ya no está en el disco');
+    await shell.trashItem(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
+  });
+  handle('reveal', 'ss', async (id, rel) => shell.showItemInFolder(await P.resolveIn(id, rel, { allowEmpty: true })));
+  handle('createProject', 'o', async (o) => {
+    const bad = checkProject(o);
+    if (bad) throw new Error(bad.message);
+    const meta = await refreshLibs(), types = tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''));
+    const api = targets(meta, types).find((t) => t.v === o.target);
+    if (!api) throw new Error('Versión del juego desconocida');
+    const own = o.icon instanceof Uint8Array ? o.icon : null;
+    if (own && (own.length > 2 * 1024 * 1024 || Buffer.from(own.subarray(0, 8)).toString('hex') !== '89504e470d0a1a0a')) throw new Error('El icono no es un PNG válido');
+    return P.createProject(o, { api, version: app.getVersion(), icon: own ?? await fsp.readFile(path.join(DIST, 'ui', 'icon.png')), lib: (rel) => fsp.readFile(path.join(libsDir, rel)).catch(() => null) });
+  });
+  handle('worlds', '', () => P.listWorlds());
+  handle('search', 'sx', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o?.exact, word: o?.word })));
+  handle('searchFiles', 'so', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));
+  handle('debugStart', 'sn', (mode, port) => debug.start(mode, port));
+  handle('debugStop', '', () => debug.stop());
+  handle('debugBegin', 'SS', (uuid, pass) => debug.begin(uuid, pass));
+  handle('debugBreaks', 'ob', (list, errors) => debug.breakpoints(list, errors));
+  handle('debugCommand', 'so', (c, args) => debug.command(c, args));
+  handle('logStart', '', () => gamelog.start());
+  handle('logStop', '', () => gamelog.stop());
+  handle('logReveal', '', async () => { const p = await gamelog.folder(); if (!p) throw new Error('Todavía no hay ningún registro del juego'); shell.showItemInFolder(p); });
+  handle('libsInfo', '', () => refreshLibs());
+  handle('libsCheck', '', async () => libs.check(await wantedTypes()));
+  handle('libsUpdate', '', async () => { const m = await libs.update(await wantedTypes(), (message, fraction) => send('progress', { message, fraction })); await refreshLibs(); return m; });
+  handle('external', 's', (u) => openExternal(u));
+  handle('setDirty', 'b', (v) => { dirty = v; });
+  handle('getSettings', '', () => ({ autoCheck: settings.autoCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software }));
+  handle('setLang', 's', (l) => {
+    if (!LANGS.includes(l)) throw new Error('Argumentos no válidos');
+    if (assistant.busy) throw new Error('Espera a que el asistente termine o detenlo antes de cambiar de idioma');
+    settings.lang = l; dirty = false; saveSettings();
+    app.releaseSingleInstanceLock(); app.relaunch(); setTimeout(() => app.exit(0), 100);
+  });
+  handle('setAutoCheck', 'b', (v) => { settings.autoCheck = v; saveSettings(); });
+  handle('chooseUsersDir', '', async () => {
+    const r = await dialog.showOpenDialog(win, { title: 'Carpeta Users de Minecraft Bedrock', properties: ['openDirectory'], defaultPath: P.getUsersDir() });
+    if (r.canceled) return false;
+    settings.usersDir = r.filePaths[0];
+    saveSettings();
+    P.configurePacks({ usersDir: settings.usersDir, backupDir: path.join(dataDir, 'backups') });
+    return true;
+  });
+  handle('claudeState', '', () => claudeState());
+  handle('claudeToggle', 'b', async (on) => {
+    if (on) await claude.start(claudeToken(), settings.claudePort); else await claude.stop();
+    settings.claudeOn = on;
+    saveSettings();
+    return claudeState();
+  });
+  handle('claudeWrite', 'b', (v) => { settings.claudeWrite = v; saveSettings(); return claudeState(); });
+  handle('claudeResetKey', '', async () => {
+    const was = claude.running;
+    await claude.stop();
+    const t = claudeToken(true);
+    if (was) await claude.start(t, settings.claudePort);
+    return claudeState();
+  });
+  handle('claudeCopy', '', () => { clipboard.writeText(claudeState().command); });
+  handle('aiState', '', () => aiState());
+  handle('aiConfig', 'o', (o) => setAi(o));
+  handle('aiKey', 'sS', (p, k) => setAiKey(p, k));
+  handle('aiModels', '', () => assistant.models());
+  handle('aiSend', 'to', (text, refs) => aiSend(text, refs));
+  handle('aiStop', '', () => assistant.stop());
+  handle('aiApprove', 'ns', (n, v) => assistant.answer(n, v));
+  handle('aiClear', '', () => assistant.clear());
+  handle('aiUndo', '', () => assistant.undo());
+  handle('plugins', '', () => plugins.list());
+  handle('pluginInstall', '', async () => {
+    const r = await dialog.showOpenDialog(win, { title: 'Elegir complemento', properties: ['openFile'], filters: [{ name: 'Complemento', extensions: ['js'] }] });
+    return r.canceled ? null : plugins.install(r.filePaths[0]);
+  });
+  handle('pluginCreate', 't', (text) => plugins.create(text));
+  handle('pluginEnable', 'sbs', (id, on, hash) => plugins.enable(id, on, hash));
+  handle('pluginCode', 's', (id) => plugins.code(id));
+  handle('pluginRemove', 's', (id) => plugins.remove(id));
+  handle('pluginFolder', '', () => plugins.folder());
+  handle('pluginTool', 'sso', (id, name, args) => plugins.tool(id, name, args));
+  handle('answer', 'nxS', (n, value, error) => { const a = asks.get(n); asks.delete(n); if (error) a?.reject(new Error(error)); else a?.resolve(value); });
+}
+
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on('window-all-closed', () => app.quit());
+app.on('before-quit', () => { closeWatchers(); claude.stop(); debug.stop().catch(() => {}); gamelog.stop(); });
+
+app.whenReady().then(async () => {
+  Menu.setApplicationMenu(null);
+  session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(false));
+  session.defaultSession.setPermissionCheckHandler((_w, p) => p === 'clipboard-sanitized-write');
+  // La interfaz no puede salir a internet: solo app://, blob: y data:.
+  session.defaultSession.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !!d.webContentsId && !/^(app|blob|data|devtools):/.test(d.url) }));
+  protocol.handle('app', serve);
+  startWorker();
+  registerIpc();
+  await libs.recover();
+  await refreshLibs();
+  if (settings.claudeOn) await claude.start(claudeToken(), settings.claudePort).catch(() => {});
+  createWindow();
+  P.pruneBackups().catch(() => {});
+});
