@@ -53,9 +53,11 @@ Escrito el 27/12/2026 a partir del código real y de mediciones, no de estimacio
 ### Fase 2 · Interfaces sin JSON UI
 **Impacto** alto: protege lo que hoy puede romperse · **Riesgo** medio · **Depende de** 1.4
 
+**Estado: ✅ terminada.** Lo que no se ha podido probar aquí es el juego real.
+
 | Paso | Se acepta cuando |
 | --- | --- |
-| 2.1 Esquema de diseño v2 con `target`. Los diseños actuales se leen como `json-ui` | Los diseños de la 1.5 generan exactamente los mismos archivos que antes |
+| 2.1 Esquema de diseño con `target`. Los diseños actuales se leen como `json-ui` | Los diseños de la 1.5 generan los mismos JSON UI y texturas; el script hace lo mismo y además lleva tipos |
 | 2.2 Adaptador `forms`: `ActionFormData`, `ModalFormData`, `MessageFormData` | El código generado pasa TypeScript estricto contra los tipos oficiales |
 | 2.3 Adaptador `custom-form` para `server-ui` 2.4 o posterior | Lo mismo, y no se ofrece si el manifest pide una versión menor |
 | 2.4 Validación de campos, abrir con objeto o comando, comprar y vender | Una compra sin dinero no cobra ni entrega, con un juego simulado |
@@ -99,7 +101,7 @@ src/
     usage.js         sobrantes y repetidos                            ✅
     gitparse.js      lee la salida de git                             (1.8)
     checks/          una comprobación por archivo                     (3.x)
-    uikit/           schema.js, migrate.js, adapters/{json-ui,forms,custom-form}.js  (2.x)
+    ui.js, uiforms.js  diseño libre, y formularios oficiales con su conversor  ✅
     build/           perfiles y lista de exclusiones                  (3.6)
   main/
     main.js          solo arranque y ventana
@@ -109,7 +111,7 @@ src/
     update.js        aviso y actualización                            (4.3)
   renderer/
     views.js         visores: crear, pausar y soltar                  (1.5)
-    git.js, uikit/   paneles nuevos, cargados al abrirlos
+    git.js, formdesigner.js  paneles nuevos
 test/                npm test: sin ventana · test/ui: con ventana
 ```
 

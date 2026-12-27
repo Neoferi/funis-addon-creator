@@ -2,6 +2,8 @@
 import { h, api, emit, listen, button, state, packs, packOf, fail, toast, fillWith, indexReady, strictText, debounce, lib, lite } from './core.js';
 import { validateText, projectModules, scriptText } from './lang.js';
 import { diagnose, prefs, setPref, emitAll } from './code.js';
+import { legacyNotice } from '../shared/uiforms.js';
+import { tryJsonc } from '../shared/jsonc.js';
 import { checkAll, isGenerated, isSource, SCRIPT } from '../shared/scripts.js';
 
 const JSONS = /\.(json|material)$/i, BIG = 2e6, SHOW = 800, RANK = { error: 0, warning: 1, info: 2 };
@@ -17,7 +19,8 @@ export function problemsPanel(host, { textOf, onCount }) {
     let text = textOf(id, rel);
     if (text == null) { const { data } = await api('read', id, rel); if (data.length > BIG) return []; text = strictText(data)?.replace(/^\uFEFF/, ''); if (text == null) return [{ line: 1, severity: 'warning', message: 'No está guardado en UTF-8: el juego puede leer mal los acentos.' }]; }
     if (text.length > BIG) return [];
-    return (await validateText(id, rel, text)).problems;
+    const { problems } = await validateText(id, rel, text), old = packOf(id)?.kind === 'RP' && legacyNotice(rel, text, tryJsonc);
+    return old ? [...problems, old] : problems;
   }
   async function scripts(put, live) {
     const bp = state.project?.bp;

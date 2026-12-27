@@ -1,7 +1,7 @@
 /** Diseñador de interfaces: se arrastran elementos y se elige qué hacen. El JSON lo escribe el programa. */
 import { h, button, icon, add, fail, toast, menu, idx, listen, emit, debounce, confirmBox } from './core.js';
 import { loadPics, paintUi, windowOf } from './uidraw.js';
-import { designs, pickTexture, askAi } from './newui.js';
+import { designs, pickTexture, askAi, convertUi } from './newui.js';
 import { textureFile } from './assets.js';
 import { parseDesign, printDesign, uiOps, rectOf, placeAt, checkDesign, KINDS, TYPES, STYLES, ACTIONS, FIELDS, ANCHORS, SCREENS, TOKENS, TEMPLATES } from '../shared/ui.js';
 
@@ -305,6 +305,7 @@ export class UiDesigner {
     if (d.kind === 'menu') add(S, this.fold('msg', 'Mensajes de compra y venta', false, [['ok', 'Al completarla'], ['money', 'Si falta dinero'], ['items', 'Si falta el objeto']].map(([k, l]) => this.input(l, d.messages[k], (v) => set({ messages: { ...d.messages, [k]: v } })))));
     if (!this.readOnly) add(S, this.fold('tpl', 'Empezar desde otra plantilla', false, h('div.uialign', {}, Object.entries(TEMPLATES).map(([k, t]) => button(t.label, async () => { if (!d.elements.length || await confirmBox('Cambiar de plantilla', 'Se sustituye todo lo que hay en esta interfaz. Puedes deshacerlo.', 'Sustituir')) this.run({ op: 'template', name: k }); }, { cls: 'small', title: t.desc })))));
     this.review();
+    if (d.kind !== 'hud' && !this.readOnly) add(S, button('Copiar a formularios oficiales…', () => convertUi(this.d), { ic: 'copy' }));
     add(S, h('p.hint', {}, 'Usa el JSON UI de Minecraft. Mojang lo está sustituyendo poco a poco: una versión futura del juego podría cambiar cómo se ve.'));
   }
   review(id) {

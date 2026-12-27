@@ -292,7 +292,7 @@ const assistant = createAssistant({
     if (!st && !w.before) return null; // ya no está, que es lo que se buscaba
     if (!st || Math.abs(st.mtimeMs - w.mtime) > 1) return 'cambió después';
     if (w.before) { const r = await P.writeFile(w.id, w.rel, w.before, st.mtimeMs); return r.conflict ? 'cambió después' : null; }
-    await shell.trashItem(p);
+    await toTrash(p);
     return null;
   },
 });
@@ -335,7 +335,7 @@ function aiSend(text, list) {
 }
 const plugins = createPlugins({
   dir: path.join(dataDir, 'complementos'), tools, enabled: () => settings.plugins, setEnabled: (v) => { settings.plugins = v; saveSettings(); },
-  trash: (p) => shell.trashItem(p), open: (p) => shell.openPath(p),
+  trash: toTrash, open: (p) => shell.openPath(p),
 });
 
 const git = createGit({ dir: path.join(dataDir, 'git'), root: (id) => P.packById(id).real, keep: P.keepCopy, unsaved: () => dirty });
@@ -350,6 +350,8 @@ const claudeState = () => ({
 });
 
 // ---------- IPC: cada mensaje comprueba quién lo envía y el tipo de sus argumentos ----------
+/** A la papelera. Si otra limpieza se adelantó y el archivo ya no está, no es un fallo. */
+async function toTrash(p) { try { await shell.trashItem(p); } catch (e) { if (fs.existsSync(p)) throw e; } }
 const T = {
   t: (v) => typeof v === 'string' && v.length < 200000,
   s: (v) => typeof v === 'string' && v.length < 4096, S: (v) => v === null || v === undefined || (typeof v === 'string' && v.length < 4096),
@@ -382,7 +384,7 @@ function registerIpc() {
   handle('trash', async (id, rel) => {
     const p = await P.resolveIn(id, rel);
     if (!fs.existsSync(p)) throw new Error('«' + rel + '» ya no está en el disco');
-    await shell.trashItem(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
+    await toTrash(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
   });
   handle('reveal', async (id, rel) => shell.showItemInFolder(await P.resolveIn(id, rel, { allowEmpty: true })));
   handle('createProject', async (o) => {

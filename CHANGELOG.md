@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+**Interfaces con los formularios oficiales de Minecraft (nuevo)**
+- Menús, tiendas, formularios y preguntas que no dependen del JSON UI. Son ahora la opción por defecto.
+- Campos con reglas (obligatorio, número, largo): si algo no vale, se vuelve a pedir sin perder lo escrito.
+- Botones que preguntan antes, compra y venta con marcador, y apertura con un comando propio sin trucos.
+- «Panel en vivo»: sus datos cambian mientras está abierto (Minecraft 1.26.70 o posterior).
+- «Copiar a formularios oficiales» convierte un menú de JSON UI y avisa de lo que se pierde. El original no se toca.
+- Problemas avisa de los menús que dependen del JSON UI.
+- Los proyectos con solo behavior pack también pueden tener interfaces.
+
 **Versiones del addon con Git (nuevo, opcional)**
 - Panel «Versiones»: guarda fotos de todo el pack, compara archivos y vuelve a cualquiera de ellas.
 - Ramas para probar ideas aparte, y unión de ramas; si chocan, no se toca nada.

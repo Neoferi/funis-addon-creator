@@ -59,6 +59,7 @@ const RAW = [
   ['sp_skins', 'SP', '^skins\\.json$', 'Lista de skins', 'skinpacks/skins.json', null, '#ffa53d'],
   ['wt_packs', 'WT', '^world_(behavior|resource)_packs\\.json$', 'Packs activos del mundo', 'general/world_x_packs.json', null, '#4fd18b'],
   ['rp_ui_design', 'RP', '^funis_ui/[^/]+' + E, 'Diseño de interfaz', null, null, '#b465ff'],
+  ['bp_ui_design', 'BP', '^funis_ui/[^/]+' + E, 'Diseño de interfaz', null, null, '#b465ff'],
   ['rp_ui_defs', 'RP', '^ui/_ui_defs\\.json$', 'Índice de interfaz', 'resource/ui/_ui_defs.json', null, '#90a4ae'],
   ['rp_ui_globals', 'RP', '^ui/_global_variables\\.json$', 'Variables de interfaz', 'resource/ui/_global_variables.json', null, '#90a4ae'],
   ['rp_ui', 'RP', '^ui/.+' + E, 'Interfaz (JSON UI)', 'resource/ui/ui.json', null, '#90a4ae'],
@@ -96,7 +97,7 @@ export function viewKind(rel) {
 }
 
 /** Tipos con vista previa o editor visual. */
-export const PREVIEW = new Set(['bp_entity', 'rp_entity', 'rp_attachable', 'rp_model', 'bp_block', 'rp_animation', 'rp_particle', 'rp_controller', 'bp_controller', 'rp_ui_design']);
+export const PREVIEW = new Set(['bp_entity', 'rp_entity', 'rp_attachable', 'rp_model', 'bp_block', 'rp_animation', 'rp_particle', 'rp_controller', 'bp_controller', 'rp_ui_design', 'bp_ui_design']);
 
 /** Plantillas de «Nuevo archivo». {ns} y {id} se sustituyen. */
 const j = (o) => JSON.stringify(o, null, 2) + '\n';

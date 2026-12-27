@@ -1,0 +1,581 @@
+# Fase 2: interfaces con los formularios oficiales
+Las interfaces de diseño libre necesitan un resource pack
+Free-design interfaces need a resource pack
+Le interfacce a disegno libero richiedono un resource pack
+自由设计界面需要资源包
+自由デザインの画面にはリソースパックが必要です
+As interfaces de design livre precisam de um resource pack
+
+Este proyecto no tiene ningún pack donde guardar interfaces
+This project has no pack to store interfaces in
+Questo progetto non ha un pacchetto dove salvare le interfacce
+此项目没有可保存界面的包
+このプロジェクトには画面を保存するパックがありません
+Este projeto não tem nenhum pacote onde guardar interfaces
+
+Colocas y coloreas cada pieza. Usa JSON UI, que Mojang está sustituyendo: una versión futura del juego podría cambiarlo.
+You place and color every piece. It uses JSON UI, which Mojang is replacing: a future game version could change it.
+Posizioni e colori ogni elemento. Usa JSON UI, che Mojang sta sostituendo: una versione futura del gioco potrebbe cambiarlo.
+你可以放置并着色每个部件。它使用 JSON UI，Mojang 正在将其替换：未来的游戏版本可能会改变它。
+部品を自由に配置して色を付けられます。JSON UIを使いますが、Mojangが置き換えを進めているため、将来のバージョンで変わる可能性があります。
+Você posiciona e colore cada peça. Usa JSON UI, que a Mojang está substituindo: uma versão futura do jogo pode mudá-lo.
+
+Usa los formularios de Minecraft: funciona en todos los dispositivos y no depende del JSON UI. El aspecto lo decide el juego.
+Uses Minecraft's own forms: it works on every device and doesn't depend on JSON UI. The game decides how it looks.
+Usa i moduli di Minecraft: funziona su tutti i dispositivi e non dipende da JSON UI. L'aspetto lo decide il gioco.
+使用 Minecraft 自带的表单：适用于所有设备，不依赖 JSON UI。外观由游戏决定。
+Minecraft標準のフォームを使います。すべての端末で動き、JSON UIに依存しません。見た目はゲームが決めます。
+Usa os formulários do Minecraft: funciona em todos os dispositivos e não depende do JSON UI. A aparência é decidida pelo jogo.
+
+Copiar a formularios oficiales
+Copy to official forms
+Copia in moduli ufficiali
+复制为官方表单
+公式フォームにコピー
+Copiar para formulários oficiais
+
+Copiar a formularios oficiales…
+Copy to official forms…
+Copia in moduli ufficiali…
+复制为官方表单…
+公式フォームにコピー…
+Copiar para formulários oficiais…
+
+Se crea «{0}». Esta interfaz no se toca.
+"{0}" will be created. This interface is not changed.
+Viene creata «{0}». Questa interfaccia non viene toccata.
+将创建“{0}”。此界面不会改动。
+「{0}」を作成します。この画面は変更されません。
+Será criada «{0}». Esta interface não é alterada.
+
+Se conserva
+Kept
+Si conserva
+保留
+残るもの
+É mantido
+
+Se pierde
+Lost
+Si perde
+丢失
+失われるもの
+É perdido
+
+El título
+The title
+Il titolo
+标题
+タイトル
+O título
+
+Las dos se abrirán con lo mismo y el juego usará la primera: quita esa forma de abrir en una de ellas.
+Both will open with the same thing and the game will use the first one: remove that way of opening from one of them.
+Entrambe si apriranno con la stessa cosa e il gioco userà la prima: togli quel modo di aprire da una delle due.
+两者会以相同方式打开，游戏将使用第一个：请从其中一个移除该打开方式。
+どちらも同じ方法で開くため、ゲームは最初のものを使います。どちらか一方からその開き方を外してください。
+As duas abrirão com a mesma coisa e o jogo usará a primeira: remova essa forma de abrir em uma delas.
+
+Crear la copia
+Create the copy
+Crea la copia
+创建副本
+コピーを作成
+Criar a cópia
+
+Si falta un campo
+If a field is missing
+Se manca un campo
+缺少字段时
+項目が空のとき
+Se faltar um campo
+
+Si un campo no es válido
+If a field is not valid
+Se un campo non è valido
+字段无效时
+項目が正しくないとき
+Se um campo não for válido
+
+Respuesta afirmativa
+Affirmative answer
+Risposta affermativa
+肯定回答
+「はい」の文字
+Resposta afirmativa
+
+Respuesta negativa
+Negative answer
+Risposta negativa
+否定回答
+「いいえ」の文字
+Resposta negativa
+
+Vista aproximada
+Approximate view
+Vista approssimativa
+近似视图
+おおよその表示
+Visão aproximada
+
+Contenido
+Content
+Contenuto
+内容
+内容
+Conteúdo
+
+Vista aproximada: el aspecto y el tamaño los decide el juego.
+Approximate view: the game decides the look and size.
+Vista approssimativa: aspetto e dimensioni li decide il gioco.
+近似视图：外观和大小由游戏决定。
+おおよその表示です。見た目と大きさはゲームが決めます。
+Visão aproximada: a aparência e o tamanho são decididos pelo jogo.
+
+Una pregunta tiene siempre dos respuestas.
+A question always has two answers.
+Una domanda ha sempre due risposte.
+一个问题始终有两个回答。
+質問の答えは必ず2つです。
+Uma pergunta tem sempre duas respostas.
+
+Al pulsar un botón dice qué haría
+Pressing a button tells you what it would do
+Premendo un pulsante dice cosa farebbe
+按下按钮时显示它会做什么
+ボタンを押すと何をするか表示します
+Ao pressionar um botão, diz o que ele faria
+
+Subir (Alt+↑)
+Move up (Alt+↑)
+Sposta su (Alt+↑)
+上移 (Alt+↑)
+上へ (Alt+↑)
+Subir (Alt+↑)
+
+Duplicar (Ctrl+D)
+Duplicate (Ctrl+D)
+Duplica (Ctrl+D)
+复制 (Ctrl+D)
+複製 (Ctrl+D)
+Duplicar (Ctrl+D)
+
+Eliminar (Supr)
+Delete (Del)
+Elimina (Canc)
+删除 (Del)
+削除 (Del)
+Excluir (Del)
+
+Preguntar antes
+Ask first
+Chiedi prima
+先询问
+先に確認する
+Perguntar antes
+
+¿Seguro?
+Are you sure?
+Sicuro?
+确定吗？
+よろしいですか？
+Tem certeza?
+
+Déjalo vacío para no preguntar.
+Leave it empty to skip the question.
+Lascialo vuoto per non chiedere.
+留空则不询问。
+空欄なら確認しません。
+Deixe vazio para não perguntar.
+
+Valor inicial
+Initial value
+Valore iniziale
+初始值
+初期値
+Valor inicial
+
+Comprobar lo que escribe
+Check what is typed
+Controlla ciò che scrive
+检查输入内容
+入力内容を確認
+Verificar o que escreve
+
+Obligatorio
+Required
+Obbligatorio
+必填
+必須
+Obrigatório
+
+Qué se admite
+What is allowed
+Cosa è ammesso
+允许的内容
+入力できるもの
+O que é aceito
+
+Número mínimo
+Minimum number
+Numero minimo
+最小数值
+最小の数
+Número mínimo
+
+Letras mínimas
+Minimum letters
+Lettere minime
+最少字数
+最小文字数
+Mínimo de letras
+
+Número máximo
+Maximum number
+Numero massimo
+最大数值
+最大の数
+Número máximo
+
+Letras máximas
+Maximum letters
+Lettere massime
+最多字数
+最大文字数
+Máximo de letras
+
+Pregunta
+Question
+Domanda
+问题
+質問
+Pergunta
+
+Texto del botón de enviar
+Submit button text
+Testo del pulsante di invio
+提交按钮文字
+送信ボタンの文字
+Texto do botão de enviar
+
+Con el comando /{0}:{1}
+With the command /{0}:{1}
+Con il comando /{0}:{1}
+使用命令 /{0}:{1}
+コマンド /{0}:{1}
+Com o comando /{0}:{1}
+
+Lo puede usar cualquier jugador, sin activar los trucos
+Any player can use it, without enabling cheats
+Può usarlo qualsiasi giocatore, senza attivare i trucchi
+任何玩家都可使用，无需开启作弊
+チートなしで、どのプレイヤーでも使えます
+Qualquer jogador pode usá-lo, sem ativar os truques
+
+Mensajes
+Messages
+Messaggi
+消息
+メッセージ
+Mensagens
+
+Usa los formularios oficiales de Minecraft, así que no depende del JSON UI.
+It uses Minecraft's official forms, so it doesn't depend on JSON UI.
+Usa i moduli ufficiali di Minecraft, quindi non dipende da JSON UI.
+使用 Minecraft 官方表单，因此不依赖 JSON UI。
+Minecraft公式のフォームを使うので、JSON UIに依存しません。
+Usa os formulários oficiais do Minecraft, por isso não depende do JSON UI.
+
+Diseño libre (JSON UI)
+Free design (JSON UI)
+Disegno libero (JSON UI)
+自由设计 (JSON UI)
+自由デザイン (JSON UI)
+Design livre (JSON UI)
+
+Formularios oficiales
+Official forms
+Moduli ufficiali
+官方表单
+公式フォーム
+Formulários oficiais
+
+Panel oficial en vivo
+Official live panel
+Pannello ufficiale dal vivo
+官方实时面板
+公式ライブパネル
+Painel oficial ao vivo
+
+Pregunta con dos respuestas
+Question with two answers
+Domanda con due risposte
+有两个回答的问题
+2択の質問
+Pergunta com duas respostas
+
+Panel en vivo
+Live panel
+Pannello dal vivo
+实时面板
+ライブパネル
+Painel ao vivo
+
+Texto para rellenar
+Text to fill in
+Testo da compilare
+待填写文本
+入力欄
+Texto para preencher
+
+Cualquier texto
+Any text
+Qualsiasi testo
+任意文本
+すべての文字
+Qualquer texto
+
+Un número
+A number
+Un numero
+数字
+数字
+Um número
+
+Solo letras, números, espacios y guiones
+Only letters, numbers, spaces and hyphens
+Solo lettere, numeri, spazi e trattini
+仅限字母、数字、空格和连字符
+文字・数字・空白・ハイフンのみ
+Apenas letras, números, espaços e hífens
+
+Rellena este campo
+Fill in this field
+Compila questo campo
+请填写此字段
+この項目を入力してください
+Preencha este campo
+
+Este dato no es válido
+This value is not valid
+Questo dato non è valido
+此数据无效
+この値は正しくありません
+Este dado não é válido
+
+el mínimo es mayor que el máximo.
+the minimum is greater than the maximum.
+il minimo è maggiore del massimo.
+最小值大于最大值。
+最小値が最大値より大きくなっています。
+o mínimo é maior que o máximo.
+
+No hay ningún botón.
+There are no buttons.
+Non c'è nessun pulsante.
+没有任何按钮。
+ボタンがありません。
+Não há nenhum botão.
+
+El panel en vivo necesita @minecraft/server-ui {0} o posterior y este addon usa la {1}.
+The live panel needs @minecraft/server-ui {0} or later and this add-on uses {1}.
+Il pannello dal vivo richiede @minecraft/server-ui {0} o successiva e questo addon usa la {1}.
+实时面板需要 @minecraft/server-ui {0} 或更高版本，而此附加包使用 {1}。
+ライブパネルには @minecraft/server-ui {0} 以降が必要ですが、このアドオンは {1} を使っています。
+O painel ao vivo precisa do @minecraft/server-ui {0} ou posterior e este addon usa a {1}.
+
+Con @minecraft/server-ui 1.x los textos sueltos se juntan arriba y las líneas no se ven.
+With @minecraft/server-ui 1.x loose texts are joined at the top and lines are not shown.
+Con @minecraft/server-ui 1.x i testi sciolti si uniscono in alto e le linee non si vedono.
+使用 @minecraft/server-ui 1.x 时，零散文本会合并到顶部，且不显示分隔线。
+@minecraft/server-ui 1.x では、文章は上にまとめられ、線は表示されません。
+Com o @minecraft/server-ui 1.x os textos soltos se juntam no topo e as linhas não aparecem.
+
+Abrirla con un comando propio necesita @minecraft/server 2.1.0 o posterior.
+Opening it with its own command needs @minecraft/server 2.1.0 or later.
+Aprirla con un comando proprio richiede @minecraft/server 2.1.0 o successiva.
+使用自定义命令打开需要 @minecraft/server 2.1.0 或更高版本。
+独自コマンドで開くには @minecraft/server 2.1.0 以降が必要です。
+Abri-la com um comando próprio precisa do @minecraft/server 2.1.0 ou posterior.
+
+Menú
+Menu
+Menu
+菜单
+メニュー
+Menu
+
+Botones con icono, textos y líneas.
+Buttons with icons, texts and lines.
+Pulsanti con icona, testi e linee.
+带图标的按钮、文本和线条。
+アイコン付きボタン、文章、線。
+Botões com ícone, textos e linhas.
+
+Compra y venta con un marcador como dinero.
+Buying and selling with a scoreboard as money.
+Compra e vendita con un punteggio come denaro.
+以计分板作为货币进行买卖。
+スコアボードをお金として売買します。
+Compra e venda com um placar como dinheiro.
+
+Comprar
+Buy
+Compra
+购买
+購入
+Comprar
+
+Vender
+Sell
+Vendi
+出售
+売却
+Vender
+
+¿Comprar {0} por {1} monedas?
+Buy {0} for {1} coins?
+Comprare {0} per {1} monete?
+用 {1} 枚硬币购买{0}？
+{0}を{1}コインで購入しますか？
+Comprar {0} por {1} moedas?
+
+Campos que se comprueban antes de aceptarlos.
+Fields that are checked before being accepted.
+Campi controllati prima di essere accettati.
+提交前会检查的字段。
+送信前に内容を確認する入力欄です。
+Campos verificados antes de serem aceitos.
+
+Premio
+Prize
+Premio
+奖品
+賞品
+Prêmio
+
+Una pregunta con dos respuestas.
+A question with two answers.
+Una domanda con due risposte.
+一个有两个回答的问题。
+2択の質問です。
+Uma pergunta com duas respostas.
+
+Los datos cambian mientras está abierto. Necesita Minecraft 1.26.70.
+Data changes while it is open. Needs Minecraft 1.26.70.
+I dati cambiano mentre è aperto. Richiede Minecraft 1.26.70.
+打开期间数据会变化。需要 Minecraft 1.26.70。
+開いている間もデータが変わります。Minecraft 1.26.70 が必要です。
+Os dados mudam enquanto está aberto. Precisa do Minecraft 1.26.70.
+
+Mensaje
+Message
+Messaggio
+消息内容
+メッセージ内容
+Mensagem
+
+Se enviará a todos
+It will be sent to everyone
+Sarà inviato a tutti
+将发送给所有人
+全員に送られます
+Será enviado a todos
+
+Esta interfaz ya usa los formularios oficiales
+This interface already uses the official forms
+Questa interfaccia usa già i moduli ufficiali
+此界面已使用官方表单
+この画面はすでに公式フォームを使っています
+Esta interface já usa os formulários oficiais
+
+Un HUD no tiene equivalente en los formularios oficiales
+A HUD has no equivalent in the official forms
+Un HUD non ha un equivalente nei moduli ufficiali
+官方表单中没有与 HUD 对应的形式
+公式フォームにHUDに当たるものはありません
+Um HUD não tem equivalente nos formulários oficiais
+
+Posición, tamaño, colores y fondos: los decide el juego
+Position, size, colors and backgrounds: the game decides them
+Posizione, dimensioni, colori e sfondi: li decide il gioco
+位置、大小、颜色和背景：由游戏决定
+位置・大きさ・色・背景（ゲームが決めます）
+Posição, tamanho, cores e fundos: o jogo decide
+
+Las barras pasan a ser números
+Bars become numbers
+Le barre diventano numeri
+进度条变为数字
+バーは数字になります
+As barras viram números
+
+Imágenes sueltas
+Loose images
+Immagini sciolte
+独立图片
+単独の画像
+Imagens soltas
+
+Los botones de cerrar: el juego ya pone el suyo
+Close buttons: the game already adds its own
+I pulsanti di chiusura: il gioco mette già il suo
+关闭按钮：游戏已自带
+閉じるボタン（ゲームが付けます）
+Os botões de fechar: o jogo já coloca o seu
+
+botones con su icono y su acción
+buttons with their icon and action
+pulsanti con icona e azione
+个按钮及其图标和操作
+個のボタン（アイコンと動作）
+botões com seu ícone e sua ação
+
+La forma de abrirla
+The way it opens
+Il modo di aprirla
+打开方式
+開き方
+A forma de abri-la
+
+Mojang lo está sustituyendo: una versión futura del juego podría cambiarlo o dejar de leerlo.
+Mojang is replacing it: a future game version could change it or stop reading it.
+Mojang lo sta sostituendo: una versione futura del gioco potrebbe cambiarlo o smettere di leggerlo.
+Mojang 正在将其替换：未来的游戏版本可能会更改或不再读取它。
+Mojangが置き換えを進めているため、将来のバージョンで変わるか読み込まれなくなる可能性があります。
+A Mojang está substituindo-o: uma versão futura do jogo pode mudá-lo ou deixar de lê-lo.
+
+Este HUD depende de JSON UI y no tiene alternativa oficial. {0}
+This HUD depends on JSON UI and has no official alternative. {0}
+Questo HUD dipende da JSON UI e non ha un'alternativa ufficiale. {0}
+此 HUD 依赖 JSON UI，且没有官方替代方案。{0}
+このHUDはJSON UIに依存しており、公式の代わりはありません。{0}
+Este HUD depende do JSON UI e não tem alternativa oficial. {0}
+
+Este menú depende de JSON UI. {0} En su diseño puedes crear una copia con formularios oficiales.
+This menu depends on JSON UI. {0} In its design you can create a copy with official forms.
+Questo menu dipende da JSON UI. {0} Nel suo disegno puoi creare una copia con i moduli ufficiali.
+此菜单依赖 JSON UI。{0} 你可以在其设计中创建使用官方表单的副本。
+このメニューはJSON UIに依存しています。{0} デザイン画面から公式フォームのコピーを作れます。
+Este menu depende do JSON UI. {0} No design dele você pode criar uma cópia com formulários oficiais.
+
+Este archivo cambia con JSON UI el aspecto de los formularios. {0}
+This file uses JSON UI to change how forms look. {0}
+Questo file cambia con JSON UI l'aspetto dei moduli. {0}
+此文件使用 JSON UI 更改表单外观。{0}
+このファイルはJSON UIでフォームの見た目を変えています。{0}
+Este arquivo muda com JSON UI a aparência dos formulários. {0}
+
+«{0}» necesita @minecraft/server-ui {1} o posterior y este addon usa la {2}. Cambia su versión o usa un menú normal.
+"{0}" needs @minecraft/server-ui {1} or later and this add-on uses {2}. Change its version or use a normal menu.
+«{0}» richiede @minecraft/server-ui {1} o successiva e questo addon usa la {2}. Cambia versione o usa un menu normale.
+“{0}”需要 @minecraft/server-ui {1} 或更高版本，而此附加包使用 {2}。请更改版本或使用普通菜单。
+「{0}」には @minecraft/server-ui {1} 以降が必要ですが、このアドオンは {2} を使っています。バージョンを変えるか通常のメニューを使ってください。
+«{0}» precisa do @minecraft/server-ui {1} ou posterior e este addon usa a {2}. Mude a versão ou use um menu normal.
+
+Este diseño es para «{0}», que esta versión del programa no conoce
+This design is for "{0}", which this version of the program doesn't know
+Questo disegno è per «{0}», che questa versione del programma non conosce
+此设计用于“{0}”，本程序版本无法识别
+このデザインは「{0}」用ですが、このバージョンでは対応していません
+Este design é para «{0}», que esta versão do programa não conhece

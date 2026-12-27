@@ -6,13 +6,17 @@ import { isSource } from '../shared/scripts.js';
 import { monaco, uriOf, fileOf, languageOf, forget, goToRef, scriptOpened, scriptShown, scriptClosed } from './lang.js';
 import { typeById, viewKind, PREVIEW } from '../shared/filetypes.js';
 import { fileColor } from './explorer.js';
+import { isOfficial } from '../shared/uiforms.js';
+import { tryJsonc } from '../shared/jsonc.js';
 
 const { editor: med, KeyMod, KeyCode, Uri } = monaco;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const maxViews = () => (lite.on ? 2 : 6);
 /** Tipos que se abren en su editor visual, y dónde se recuerda si se prefiere ver el código. */
-const VISUAL = { rp_particle: 'particleCode', rp_model: 'modelCode', rp_animation: 'modelCode', rp_controller: 'controllerCode', bp_controller: 'controllerCode', rp_ui_design: 'uiCode' };
-const VIEW = { rp_ui_design: ['Diseño', 'window'] };
+const VISUAL = { rp_particle: 'particleCode', rp_model: 'modelCode', rp_animation: 'modelCode', rp_controller: 'controllerCode', bp_controller: 'controllerCode', rp_ui_design: 'uiCode', bp_ui_design: 'uiCode' };
+/** Editor de una interfaz: libre o con los formularios oficiales. */
+const uiEditor = async (text) => (isOfficial(tryJsonc(text.replace(/^\uFEFF/, ''))) ? (await import('./formdesigner.js')).FormDesigner : (await import('./uidesigner.js')).UiDesigner);
+const VIEW = { rp_ui_design: ['Diseño', 'window'], bp_ui_design: ['Diseño', 'window'] };
 const GRAPH = new Set(['rp_controller', 'bp_controller']);
 /** Texto de un archivo. Los antiguos en windows-1252 se leen bien, pero solo para verlos. */
 function decode(data) {
@@ -264,7 +268,7 @@ export class Workspace {
     const visual = VISUAL[t.type];
     this.preview.classList.toggle('big', !!visual);
     let Preview;
-    try { Preview = t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : t.type === 'rp_ui_design' ? (await import('./uidesigner.js')).UiDesigner : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
+    try { Preview = t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : /_ui_design$/.test(t.type) ? await uiEditor(t.model.getValue()) : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
     if (this.previewJob !== job) return;
     // Cambios hechos desde el panel visual: pasan por el editor, así que se pueden deshacer
     const apply = t.readOnly ? null : (text) => this.applyText(t, text);
@@ -324,7 +328,7 @@ export class Workspace {
       this.render();
       if (isSource(t.rel)) emitJs(t.id, t.rel).catch(fail);
       // De un diseño de interfaz salen los archivos que lee el juego
-      if (t.type === 'rp_ui_design') if (this.batch) this.batch.ui = true; else await this.syncUi();
+      if (/_ui_design$/.test(t.type)) if (this.batch) this.batch.ui = true; else await this.syncUi();
       return true;
     } catch (e) { if (this.batch) this.batch.bad.push(`«${t.name}»: ${e.message}`); else fail(new Error(`No se pudo guardar «${t.name}»: ${e.message}`)); return false; }
   }
