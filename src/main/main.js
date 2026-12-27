@@ -20,6 +20,7 @@ import { targets, checkProject } from '../shared/project.js';
 import { IPC } from '../shared/ipc.js';
 import { createGit } from './git.js';
 import { createExporter } from './export.js';
+import { createDrafts, readSafe, writeSafe } from './drafts.js';
 import { createAppUpdate } from './appupdate.js';
 import { spawn } from 'node:child_process';
 import realFs from 'original-fs';
@@ -53,7 +54,7 @@ const settingsFile = path.join(dataDir, 'settings.json');
 const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
 let settings = { ...DEFAULTS };
 try {
-  const s = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  const s = readSafe(settingsFile) ?? {};
   for (const k of Object.keys(DEFAULTS)) if (typeof s[k] === typeof DEFAULTS[k] && s[k] !== null && Array.isArray(s[k]) === Array.isArray(DEFAULTS[k])) settings[k] = s[k];
   settings.recent = Array.isArray(settings.recent) ? settings.recent.filter((x) => typeof x === 'string').slice(0, 12) : [];
   if (!Number.isInteger(settings.claudePort) || settings.claudePort < 1024 || settings.claudePort > 65535) settings.claudePort = DEFAULTS.claudePort;
@@ -61,10 +62,7 @@ try {
 settings.lang = lang;
 /** Si el disco está lleno o el archivo ocupado, los ajustes siguen valiendo en esta sesión. */
 function saveSettings() {
-  try {
-    fs.writeFileSync(settingsFile + '.tmp', JSON.stringify(settings, null, 2));
-    fs.renameSync(settingsFile + '.tmp', settingsFile);
-  } catch (e) { console.error('No se guardaron los ajustes:', e.code); }
+  try { writeSafe(settingsFile, settings); } catch (e) { console.error('No se guardaron los ajustes:', e.code); }
 }
 
 function claudeToken(reset = false) {
@@ -84,6 +82,7 @@ function claudeToken(reset = false) {
 const defaultUsers = path.join(app.getPath('appData'), 'Minecraft Bedrock', 'Users');
 P.configurePacks({ usersDir: (dev && process.env.FAC_USERS_DIR) || settings.usersDir || defaultUsers, backupDir: path.join(dataDir, 'backups') });
 
+const drafts = createDrafts(path.join(dataDir, 'borradores'));
 const libs = createLibs({
   fetch: (u, o) => net.fetch(u, o),
   dir: path.join(dataDir, 'libs'),
@@ -151,7 +150,7 @@ function createWindow() {
   win.on('close', (e) => {
     if (!dirty) return;
     const r = dialog.showMessageBoxSync(win, { type: 'warning', buttons: ['Volver al editor', 'Salir sin guardar'], defaultId: 0, cancelId: 0, title: 'Cambios sin guardar', message: 'Hay archivos con cambios sin guardar.' });
-    if (r === 0) e.preventDefault();
+    if (r === 0) e.preventDefault(); else try { drafts.clear(current?.ids ?? []); } catch { /* se ofrecerán la próxima vez */ }
   });
   win.on('closed', () => { win = null; });
   // Si el proceso de la ventana se cae, se vuelve a cargar en lugar de dejarla en blanco
@@ -161,7 +160,7 @@ function createWindow() {
     closeProject();
     for (const a of asks.values()) a.reject(new Error('La ventana se cerró'));
     asks.clear();
-    const r = await dialog.showMessageBox(win, { type: 'error', buttons: ['Volver a abrir', 'Salir'], defaultId: 0, cancelId: 1, title: 'Funis Addon Creator', message: 'La ventana dejó de funcionar' + (d.reason === 'oom' ? ' por falta de memoria.' : '.'), detail: 'Lo que ya estaba guardado no se ha perdido.' });
+    const r = await dialog.showMessageBox(win, { type: 'error', buttons: ['Volver a abrir', 'Salir'], defaultId: 0, cancelId: 1, title: 'Funis Addon Creator', message: 'La ventana dejó de funcionar' + (d.reason === 'oom' ? ' por falta de memoria.' : '.'), detail: 'Lo que ya estaba guardado no se ha perdido. Al abrir otra vez el proyecto podrás recuperar lo demás.' });
     if (!win) return;
     if (r.response === 0) win.loadURL(ORIGIN + '/index.html'); else app.exit(0);
   });
@@ -229,7 +228,7 @@ async function openProject({ bp, rp, sp, wt }) {
   if (!ids.length) throw new Error('El proyecto no tiene packs');
   closeProject();
   const n = visit, res = {};
-  await Promise.all(ids.map(async (id) => { res[id] = await P.listFiles(id); }));
+  await Promise.all(ids.map(async (id) => { const temps = []; res[id] = await P.listFiles(id, temps); await P.rescue(id, temps); }));
   if (n !== visit) throw Object.assign(new Error('Se abrió otro proyecto'), { code: 'STALE' });
   for (const id of ids) fileCache.set(id, res[id].files);
   current = { bp: bp ?? null, rp: rp ?? null, ids };
@@ -434,6 +433,10 @@ function registerIpc() {
   handle('list', async (id) => { const l = await P.listFiles(id); fileCache.set(id, l.files); return l; });
   handle('read', (id, rel) => P.readFile(id, rel));
   handle('write', (id, rel, data, expected, keep) => P.writeFile(id, rel, data, expected, keep === true));
+  handle('draftSave', (id, rel, data, mtime) => { P.packById(id); P.checkRel(rel); return drafts.save(id, rel, data, mtime); });
+  handle('draftDrop', (id, rel) => drafts.drop(id, rel));
+  handle('draftList', () => drafts.list(current?.ids ?? []));
+  handle('draftRead', (id, rel) => drafts.read(id, rel));
   handle('history', (id, rel) => P.history(id, rel));
   handle('historyRead', (id, rel, time) => P.historyRead(id, rel, time));
   handle('mkdir', (id, rel) => P.makeDir(id, rel));
@@ -573,5 +576,5 @@ app.whenReady().then(async () => {
   await refreshLibs();
   if (settings.claudeOn) await claude.start(claudeToken(), settings.claudePort).catch(() => {});
   createWindow();
-  P.pruneBackups().catch(() => {});
+  drafts.prune().catch(() => {}); P.pruneBackups().catch(() => {});
 });

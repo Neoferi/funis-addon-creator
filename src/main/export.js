@@ -83,6 +83,9 @@ export function createExporter({ exe, sha, temp, copies }) {
       const b = typeof d === 'string' ? await fsp.readFile(d) : d;
       try { const s = squeeze(new TextDecoder('utf-8', { fatal: true }).decode(b)); if (profile === 'produccion') out.set(rel, Buffer.from(s)); } catch (e) { notes.push({ severity: 'error', message: `${pack.name}: «${rel}» no se puede leer: ${e instanceof TypeError ? 'no está en UTF-8' : e.message}` }); }
     }
+    // En Windows son el mismo archivo; en otros sistemas, dos. El juego solo leería uno.
+    const seen = new Map();
+    for (const rel of out.keys()) { const k = rel.toLowerCase(); if (seen.has(k)) notes.push({ severity: 'error', message: `${pack.name}: «${seen.get(k)}» y «${rel}» solo se distinguen en las mayúsculas. Cambia el nombre de uno.` }); else seen.set(k, rel); }
     return { ...pack, manifest, out, notes, skipped };
   }
 
@@ -90,6 +93,8 @@ export function createExporter({ exe, sha, temp, copies }) {
     if (!Object.hasOwn(PROFILES, profile)) throw new Error('Perfil desconocido');
     if (!packs.length) throw new Error('No hay ningún pack que exportar');
     await fsp.mkdir(temp, { recursive: true });
+    // Restos de una exportación que se cortó
+    for (const d of await fsp.readdir(temp)) if (/^exportar-[0-9a-f]{12}$/.test(d)) { const p = path.join(temp, d), st = await fsp.stat(p).catch(() => null); if (st && Date.now() - st.mtimeMs > 3600000) await fsp.rm(p, { recursive: true, force: true }).catch(() => {}); }
     const ready = [];
     for (const p of packs) ready.push(await prepare(p, profile));
     // Los nombres de carpeta dentro del paquete no se pueden repetir

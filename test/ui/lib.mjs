@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url';
 /** Abre el programa y lo maneja como una persona, siempre con proyectos de prueba en la carpeta temporal. */
 export const S = path.join(os.tmpdir(), 'funis-pruebas').replaceAll('\\', '/') + '/', R = fileURLToPath(new URL('../../', import.meta.url)).replaceAll('\\', '/');
 const { _electron } = createRequire(R)('playwright-core');
-export async function start(name, { users = S + 'Users', lang = 'es', size = [1500, 940] } = {}) {
+export async function start(name, { users = S + 'Users', lang = 'es', size = [1500, 940], keep = false } = {}) {
   const data = S + 'data-' + name;
-  fs.rmSync(data, { recursive: true, force: true }); fs.mkdirSync(data, { recursive: true });
-  fs.writeFileSync(data + '/settings.json', JSON.stringify({ lang, autoCheck: false }));
+  if (!keep) fs.rmSync(data, { recursive: true, force: true }); fs.mkdirSync(data, { recursive: true });
+  if (!keep) fs.writeFileSync(data + '/settings.json', JSON.stringify({ lang, autoCheck: false }));
   const env = { ...process.env, FAC_USERS_DIR: users, FAC_DATA_DIR: data }; delete env.ELECTRON_RUN_AS_NODE;
   const app = await _electron.launch({ executablePath: createRequire(R)('electron'), args: [R], env }), w = await app.firstWindow(), errors = [];
   w.on('pageerror', (e) => errors.push('pageerror ' + e.message)); w.on('console', (m) => { if (m.type() === 'error') errors.push('console ' + m.text().slice(0, 300)); });

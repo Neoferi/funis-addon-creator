@@ -15,8 +15,8 @@ const filesOf = (id) => state.files.get(id)?.files ?? [];
 export async function designs() {
   const id = home();
   return Promise.all((id ? filesOf(id) : []).filter(isDesign).sort().map(async (rel) => {
-    try { const t = strictText((await api('read', id, rel)).data); if (t === null) throw new Error('No está en UTF-8'); return { rel, design: parseDesign(t.replace(/^\uFEFF/, '')) }; } catch (e) { return { rel, error: e.message }; }
-  }));
+    try { const t = strictText((await api('read', id, rel)).data); if (t === null) throw new Error('No está en UTF-8'); return { rel, design: parseDesign(t.replace(/^\uFEFF/, '')) }; } catch (e) { return e.code === 'ENOENT' ? null : { rel, error: e.message }; } // se borró hace un momento
+  })).then((l) => l.filter(Boolean));
 }
 
 // ---------- Archivos del juego ----------
@@ -64,7 +64,14 @@ async function sync(quiet) {
   } catch (e) { lastTry = ''; throw e; } finally { for (const id of touched) await refresh(id).catch(fail); }
   return writes.length;
 }
-const later = debounce(() => syncUi({ quiet: true }).catch(fail), 500);
+let again = 0;
+/** Si se borran archivos mientras se leen (al deshacer, o desde otro programa), se actualiza la lista y se repite. */
+const later = debounce(() => syncUi({ quiet: true }).then(() => { again = 0; }, async (e) => {
+  if (e.code !== 'ENOENT' || again++ > 3) { again = 0; fail(e); return; }
+  lastTry = '';
+  for (const id of [rp(), bp()]) if (id) await refresh(id).catch(() => {});
+  later();
+}), 500);
 listen('fsChange', ({ id, rels }) => { if (id === home() && rels.some(isDesign)) later(); });
 
 /** Versiones de los módulos de scripts que pide el addon. */

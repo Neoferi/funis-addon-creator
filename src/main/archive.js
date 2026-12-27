@@ -132,8 +132,12 @@ export async function writeZip(file, entries) {
   let at = 0;
   const put = async (b) => { await out.appendFile(b); at += b.length; if (at > 0xfffffffe) throw new Error('El paquete supera los 4 GB'); };
   try {
+    // Se comprimen unos cuantos a la vez y se escriben en su orden: el resultado es siempre el mismo
+    const make = async (e) => { const data = Buffer.from(typeof e.data === 'function' ? await e.data() : e.data); return { data, small: await deflateRaw(data, { level: 9 }) }; }, ahead = [];
+    let next = 0;
     for (const e of entries) {
-      const data = Buffer.from(typeof e.data === 'function' ? await e.data() : e.data), name = Buffer.from(e.name, 'utf8'), small = await deflateRaw(data, { level: 9 }), packed = small.length < data.length, body = packed ? small : data, crc = zlib.crc32(data);
+      while (ahead.length < 8 && next < entries.length) { const p = make(entries[next++]); p.catch(() => {}); ahead.push(p); }
+      const { data, small } = await ahead.shift(), name = Buffer.from(e.name, 'utf8'), packed = small.length < data.length, body = packed ? small : data, crc = zlib.crc32(data);
       const head = Buffer.alloc(26);
       head.writeUInt16LE(20, 0); head.writeUInt16LE(0x800, 2); head.writeUInt16LE(packed ? 8 : 0, 4); head.writeUInt16LE(DOS_DATE, 8); head.writeUInt32LE(crc, 10); head.writeUInt32LE(body.length, 14); head.writeUInt32LE(data.length, 18); head.writeUInt16LE(name.length, 22);
       const c = Buffer.alloc(46);

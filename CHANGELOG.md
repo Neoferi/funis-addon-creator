@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+**Trabajo a salvo**
+- Si el programa o el equipo se cierran de golpe, al abrir el proyecto te ofrece recuperar lo que no habías guardado: textos, texturas y estructuras.
+- Cada guardado llega al disco antes de sustituir el archivo anterior. Los restos de un guardado cortado salen del addon y pasan al historial.
+- Los ajustes tienen copia: si el archivo se daña, se usa la anterior.
+- Al cerrar un modelo se cierran también la textura y las animaciones que abrió él, si no tienen cambios.
+- Exportar avisa de dos archivos que solo se distinguen en las mayúsculas, y es más rápido con addons grandes.
 **Modelar y pintar (rediseñado)**
 - La textura y el UV tienen su propia columna a la izquierda, que se puede ensanchar u ocultar. Las propiedades, el color y la lista de piezas quedan a la derecha.
 - Rejilla de píxeles: al pintar se ve la división de cada píxel en la textura y sobre cada pieza del modelo, y el hueco exacto que tocará el pincel.

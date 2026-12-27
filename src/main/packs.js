@@ -203,8 +203,8 @@ const project = (user, bp, rp, extra) => {
 };
 
 const TEMP = /\.[0-9a-f]{8}\.tmp$/;
-/** Lista plana de archivos y carpetas de un pack. */
-export async function listFiles(id) {
+/** Lista plana de archivos y carpetas de un pack. temps: recibe los restos de un guardado interrumpido. */
+export async function listFiles(id, temps = null) {
   const root = packById(id).path;
   const files = [], dirs = [];
   const walk = async (rel) => {
@@ -217,7 +217,7 @@ export async function listFiles(id) {
         if (d.name === '.git' || d.name === 'node_modules') return;
         dirs.push(r);
         await walk(r);
-      } else if (d.isFile() && !TEMP.test(d.name)) files.push(r);
+      } else if (d.isFile()) { if (!TEMP.test(d.name)) files.push(r); else temps?.push(r); }
     }));
   };
   await walk('');
@@ -251,6 +251,25 @@ export async function keepCopy(id, rel) {
   if (!st?.isFile()) return false;
   await backup(id, rel, p, st.size, true);
   return true;
+}
+/**
+ * Un cierre de golpe a mitad de un guardado puede dejar un «x.json.1a2b3c4d.tmp». El original sigue entero,
+ * así que ese resto se quita del addon, pero antes se guarda en el historial del archivo por si era lo último escrito.
+ */
+export async function rescue(id, temps, age = 60000) {
+  let n = 0;
+  for (const rel of temps) try {
+    const p = await resolveIn(id, rel), st = await fsp.stat(p);
+    if (!TEMP.test(rel) || !st.isFile() || Date.now() - st.mtimeMs < age) continue;
+    if (st.size) {
+      const dest = path.join(backupDir, new Date().toISOString().slice(0, 10), path.basename(packById(id).path) + '~' + id.slice(0, 6), rel.replace(TEMP, '') + '.' + Math.round(st.mtimeMs) + '.bak');
+      await fsp.mkdir(path.dirname(dest), { recursive: true });
+      await fsp.copyFile(p, dest);
+    }
+    await fsp.rm(p, { force: true });
+    n++;
+  } catch { /* en uso o de solo lectura: se intenta la próxima vez */ }
+  return n;
 }
 /** Carpetas donde puede haber copias de un pack: la suya y la de versiones anteriores del programa. */
 async function backupDirs(id) {
@@ -307,7 +326,7 @@ export async function writeFile(id, rel, data, expected, keep = false) {
   await fsp.mkdir(path.dirname(p), { recursive: true });
   const tmp = p + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
   try {
-    await fsp.writeFile(tmp, data, { flag: 'wx' });
+    await fsp.writeFile(tmp, data, { flag: 'wx', flush: true }); // en el disco de verdad antes de sustituir
     await move(tmp, p);
   } catch (e) { await fsp.rm(tmp, { force: true }).catch(() => {}); throw e; }
   return { mtime: (await fsp.stat(p)).mtimeMs };

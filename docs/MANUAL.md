@@ -81,6 +81,7 @@ También puedes arrastrar para mover (con Ctrl, copiar), arrastrar archivos desd
 - **TypeScript:** al guardar un `.ts` se crea su `.js` al lado. Nunca se reemplaza un `.js` que no haya creado el programa, y si el addon tiene `tsconfig.json` se respeta su propio sistema.
 - **Problemas:** revisa de una vez todos los JSON y scripts, también los cerrados. Avisa de módulos sin declarar en el manifest, archivos que faltan y scripts que nadie importa.
 - **Historial:** el botón del reloj compara un archivo con sus versiones anteriores y las recupera.
+- **Cierre de golpe:** lo que no habías guardado se conserva aparte cada pocos segundos. Al volver a abrir el proyecto puedes recuperarlo o descartarlo.
 - Los avisos azules («no se encontró…») son orientativos: el recurso puede venir de otro pack.
 
 ## Juego: registro y depurador

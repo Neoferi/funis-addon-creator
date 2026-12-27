@@ -138,6 +138,7 @@ async function openProject(p) {
     ws.render();
     await syncApi();
     state.scriptsReady = loadScripts().catch(() => {});
+    ws.offerDrafts().catch(fail);
   } catch (e) { if (n !== opening) return; if (!state.project) title.textContent = 'Funis Addon Creator'; fail(e); }
 }
 async function goHome() {

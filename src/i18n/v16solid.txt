@@ -1,0 +1,84 @@
+# Fase 5: borradores y casos límite
+Lo que ya estaba guardado no se ha perdido. Al abrir otra vez el proyecto podrás recuperar lo demás.
+What was already saved is not lost. When you open the project again you can recover the rest.
+Ciò che era già salvato non è andato perso. Riaprendo il progetto potrai recuperare il resto.
+已保存的内容没有丢失。重新打开项目时可以恢复其余内容。
+保存済みの内容は失われていません。プロジェクトを開き直すと残りを復元できます。
+O que já estava salvo não se perdeu. Ao abrir o projeto de novo, você poderá recuperar o resto.
+
+Trabajo sin guardar
+Unsaved work
+Lavoro non salvato
+未保存的工作
+未保存の作業
+Trabalho não salvo
+
+El programa se cerró sin guardar estos cambios:
+The program closed without saving these changes:
+Il programma si è chiuso senza salvare queste modifiche:
+程序关闭时未保存以下更改：
+次の変更を保存せずにプログラムが終了しました:
+O programa fechou sem salvar estas alterações:
+
+Los textos se abren sin guardar para que los revises. Las texturas y estructuras se guardan, y lo que había queda en el historial.
+Text files open unsaved so you can review them. Textures and structures are saved, and what was there stays in the history.
+I testi si aprono non salvati perché tu possa controllarli. Texture e strutture vengono salvate e la versione precedente resta nella cronologia.
+文本文件会以未保存状态打开供你检查。纹理和结构会直接保存，原内容保留在历史记录中。
+テキストは確認できるよう未保存で開きます。テクスチャとストラクチャーは保存され、以前の内容は履歴に残ります。
+Os textos abrem sem salvar para você revisar. As texturas e estruturas são salvas, e o que havia fica no histórico.
+
+Más tarde
+Later
+Più tardi
+稍后
+あとで
+Mais tarde
+
+Recuperar
+Recover
+Recupera
+恢复
+復元
+Recuperar
+
+es de solo lectura
+it is read-only
+è di sola lettura
+它是只读的
+読み取り専用です
+é somente leitura
+
+el archivo está cambiando
+the file keeps changing
+il file sta cambiando
+文件正在变化
+ファイルが変更中です
+o arquivo está mudando
+
+No se pudo recuperar\s
+Could not recover\s
+Impossibile recuperare\s
+无法恢复\s
+復元できませんでした:\s
+Não foi possível recuperar\s
+
+Trabajo recuperado
+Work recovered
+Lavoro recuperato
+工作已恢复
+作業を復元しました
+Trabalho recuperado
+
+{0}: el archivo cambió después. Revísalo antes de guardar.
+{0}: the file changed later. Review it before saving.
+{0}: il file è cambiato dopo. Controllalo prima di salvare.
+{0}：文件之后有更改。保存前请检查。
+{0}: ファイルはその後変更されました。保存前に確認してください。
+{0}: o arquivo mudou depois. Revise antes de salvar.
+
+{0}: «{1}» y «{2}» solo se distinguen en las mayúsculas. Cambia el nombre de uno.
+{0}: "{1}" and "{2}" differ only in upper and lower case. Rename one of them.
+{0}: «{1}» e «{2}» differiscono solo per le maiuscole. Rinominane uno.
+{0}：“{1}”和“{2}”仅大小写不同。请重命名其中一个。
+{0}: 「{1}」と「{2}」は大文字小文字だけが違います。どちらかの名前を変えてください。
+{0}: «{1}» e «{2}» só diferem nas maiúsculas. Renomeie um deles.

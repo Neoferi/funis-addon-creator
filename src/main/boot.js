@@ -2,6 +2,7 @@
 import { app } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
+import { readSafe } from './drafts.js';
 
 export const dev = !app.isPackaged;
 export const LANGS = ['es', 'en', 'it', 'zh', 'ja', 'pt'];
@@ -22,7 +23,7 @@ export const dataDir = pickDataDir();
 fs.mkdirSync(dataDir, { recursive: true });
 
 function pickLang() {
-  try { const l = JSON.parse(fs.readFileSync(path.join(dataDir, 'settings.json'), 'utf8')).lang; if (LANGS.includes(l)) return l; } catch { /* primer arranque */ }
+  try { const l = readSafe(path.join(dataDir, 'settings.json')).lang; if (LANGS.includes(l)) return l; } catch { /* primer arranque */ }
   const sys = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2);
   return LANGS.includes(sys) ? sys : 'en';
 }

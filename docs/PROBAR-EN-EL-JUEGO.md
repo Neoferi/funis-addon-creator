@@ -1,0 +1,48 @@
+# Probar un addon dentro de Minecraft
+
+Las pruebas automáticas comprueban los archivos. Lo que ocurre dentro del juego solo se ve en el juego. Esta lista cuesta unos diez minutos.
+
+## Antes de empezar
+
+1. En Funis, abre **Problemas** y deja los errores a cero.
+2. En Minecraft: **Ajustes → Creador** y activa **Registro de contenido** y **Mostrar en pantalla**.
+3. En Funis abre el panel **Juego**. Lee ese registro y te lleva al archivo de cada aviso.
+4. Haz un mundo de pruebas nuevo, plano y con trucos. Nunca uses tu mundo de siempre.
+
+## Instalar
+
+- **Exportar → Archivo .mcaddon**, y ábrelo con doble clic. Minecraft tiene que decir que se importó bien, una vez por pack.
+- O **Exportar → Instalar en un mundo**, con el mundo cerrado. Se guarda antes una copia entera.
+- Un fallo de importación casi siempre es un manifest repetido: borra la versión anterior en **Ajustes → Almacenamiento**.
+
+## Qué mirar
+
+| Qué | Cómo | Está bien si | Panel Juego |
+|---|---|---|---|
+| Carga | Entra al mundo | No sale ningún aviso rojo | Sin líneas de tu addon |
+| Criaturas | `/summon tu:criatura` | Se ve con su textura, no morada y negra ni invisible | Sin `geometry`, `texture` ni `render controller` |
+| Animaciones | Míralas quietas y andando | Cambian solas y no se quedan en cruz | Sin `animation` |
+| Objeto en la mano | `/give @s tu:objeto`, en primera y tercera persona | Tamaño y postura correctos en las dos | Sin `attachable` |
+| Botín | `/loot spawn ~ ~ ~ loot "tabla"` varias veces | Sale lo esperado, también lo de las tablas encadenadas | Sin `loot table` |
+| Generación | Mundo nuevo y zonas sin explorar | Aparecen las vetas o estructuras | Sin `feature` |
+| Menú con botones | Ábrelo y pulsa cada botón | Cada botón hace lo suyo; cerrar con Esc no hace nada | Sin errores de script |
+| Pregunta de dos respuestas | Contesta una vez cada cosa | El sí y el no no están cambiados | – |
+| Formulario | Mándalo mal y luego bien | Vuelve a pedirlo sin borrar lo escrito | – |
+| Menú con JSON UI | Ábrelo en PC y, si puedes, en móvil | No se sale de la pantalla | Sin `UI` ni `binding` |
+| Rendimiento | Diez criaturas a la vez durante un minuto | No hay tirones | Sin `watchdog` |
+| Salir y volver | Cierra el mundo y ábrelo otra vez | Se conservan los datos | Igual que al principio |
+
+## Pruebas automáticas dentro del juego (GameTest)
+
+1. **Exportar → Crear pruebas automáticas** crea un pack aparte llamado «… Pruebas BP». No lo publiques: usa una API beta.
+2. Actívalo en el mundo de pruebas junto a tu addon, con el experimento **API beta**.
+3. Escribe en el chat `/gametest runset <etiqueta>`. La etiqueta te la dice Funis al crearlo.
+4. Verde es que pasa. Rojo es que falla, y el motivo sale en el chat y en el panel **Juego**.
+
+En un servidor dedicado, **Exportar → Servidor dedicado** instala los packs en el mundo del servidor. El experimento «API beta» hay que activarlo antes en ese mundo, abriéndolo una vez desde el juego. Después, escribe el mismo comando sin la barra en la consola del servidor.
+
+## Si algo falla
+
+- Copia la línea del panel **Juego**: suele nombrar el archivo y la causa.
+- Un addon que funciona en «Desarrollo» y no en «Producción» es un fallo de Funis: avisa con las dos exportaciones.
+- El juego guarda los packs importados. Sube la versión del manifest o borra la anterior, o seguirás viendo la vieja.

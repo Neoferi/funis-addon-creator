@@ -253,3 +253,12 @@ textarea { font: inherit; color: var(--text); background: #11141a; border: 1px s
 .hsv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; } .hsv label { display: flex; align-items: center; gap: 4px; color: var(--dim); font-size: 12px; } .hsv input { width: 100%; min-width: 0; min-height: 26px; padding: 2px; text-align: center; appearance: textfield; cursor: ew-resize; } .hsv input::-webkit-inner-spin-button { display: none; }
 @container taller (max-width: 1000px) { .modelright { width: 236px; } .popt input[type=range] { width: 64px; } } @container taller (max-width: 860px) { .uvcol { max-width: 42%; } .modelright { width: 210px; } .hintslot { display: none; } }
 .uvtop > .texrow .row input, .uvtop .row input { flex: 1; width: 100%; }
+.drafts { margin: 0; padding-left: 18px; max-height: 240px; overflow: auto; overflow-wrap: anywhere; }
+
+/* Creador de texturas de partículas */
+.ptcols { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 18px; align-items: start; } .pttabs { margin-bottom: 10px; } .pttabs .btn[aria-pressed=true] { background: var(--blue); color: #fff; }
+.ptshapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; margin-bottom: 12px; } .ptshape { aspect-ratio: 1; padding: 6px; background: #0b0e14; border: 2px solid transparent; border-radius: 6px; cursor: pointer; } .ptshape:hover { background: #1c212a; } .ptshape[aria-pressed=true] { border-color: var(--blue); } .ptshape canvas { width: 100%; height: 100%; display: block; }
+.ptgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 14px; align-items: end; } .ptgrid input[type=color] { width: 100%; }
+.ptdrop { width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 26px 12px; margin-bottom: 12px; background: #15181e; border: 2px dashed var(--line); border-radius: 8px; cursor: pointer; } .ptdrop:hover { border-color: var(--blue); } .ptdrop small { color: var(--dim); }
+.ptview { display: flex; flex-direction: column; gap: 8px; } .ptview .row { gap: 8px; } .ptview .row canvas { border-radius: 4px; } .ptbig, .film { background: repeating-conic-gradient(#2a303a 0 25%, #1e232b 0 50%) 0 0 / 16px 16px; border-radius: 6px; image-rendering: pixelated; } .ptscroll { overflow-x: auto; } .ptstrip { height: 32px; image-rendering: pixelated; display: block; } .film { width: 96px; height: 96px; }
+@media (max-width: 760px) { .ptcols { grid-template-columns: 1fr; } }
