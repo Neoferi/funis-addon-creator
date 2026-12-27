@@ -1,8 +1,8 @@
 # Funis Addon Creator: manual
 
-Editor de addons para Minecraft Bedrock en Windows. Este manual describe la próxima versión; [Todo lo que puedes hacer](FUNCIONES.md) marca lo que aún no está en la 1.5.0.
+Editor de addons para Minecraft Bedrock en Windows. Versión 1.6.0. La lista completa está en [Todo lo que puedes hacer](https://github.com/Neoferi/funis-addon-creator/blob/main/docs/FUNCIONES.md).
 
-¿Prefieres aprender con algo hecho? Abre el addon de ejemplo [Luciérnagas](../ejemplos/luciernagas/README.md).
+¿Prefieres aprender con algo hecho? Abre el addon de ejemplo [Luciérnagas](https://github.com/Neoferi/funis-addon-creator/tree/main/ejemplos/luciernagas).
 
 ## Abrir el programa
 
@@ -148,6 +148,27 @@ El diseño se guarda en `funis_ui`, dentro del resource pack. Los archivos gener
 
 Usa el JSON UI de Minecraft, que Mojang está sustituyendo poco a poco: una versión futura del juego podría cambiar cómo se ve. Pruébala siempre en el juego. En los formularios, el aspecto de los campos lo pone Minecraft.
 
+## Exportar
+
+**Exportar** prepara el addon para compartirlo o probarlo:
+
+- Un `.mcaddon` con todo, un `.mcpack` por pack, o instalado en un mundo o en un servidor dedicado.
+- **Desarrollo** lo deja como está. **Producción** une los scripts y quita los comentarios.
+- Antes de darlo por bueno, vuelve a abrir el paquete y lo compara. Si algo está roto, lo explica y no crea nada.
+- Para instalar en un mundo, sal antes de él. Se guarda una copia entera en `data/mundos` y se conservan las 5 últimas.
+
+**Crear pruebas automáticas** hace otro pack que comprueba dentro del juego que tus criaturas, objetos y bloques existen. Usa GameTest, que es una API beta.
+
+## Versiones (Git)
+
+El panel **Versiones** guarda fotos de todo el addon. Es opcional y necesita Git, un programa gratuito.
+
+1. Pulsa **Empezar a guardar versiones**.
+2. Elige los archivos, escribe qué cambiaste y guarda.
+3. Para recuperar una, ábrela y pulsa **Volver a esta versión**. Lo que tenías pasa antes al historial.
+
+Las ramas sirven para probar una idea aparte. Si dos ramas chocan al unirlas, no se toca nada. El programa no usa internet para esto.
+
 ## Extras (complementos)
 
 El panel **Extras** instala complementos `.js` o crea uno de ejemplo para empezar. Están apagados hasta que aceptas los permisos que piden (leer o modificar el proyecto) y se apagan solos si su archivo cambia. Los de Blockbench no son compatibles.
@@ -204,6 +225,8 @@ Encendida, Claude puede leer, buscar, validar y abrir archivos del proyecto abie
 ## Copias de seguridad
 
 Antes de cambiar un archivo se guarda su versión anterior en `data\backups`, como mucho una cada 3 minutos por archivo. Se conservan 14 días y se recuperan desde «Historial de versiones». Lo que eliminas va a la papelera de Windows.
+
+Si el programa o el equipo se cierran de golpe, al volver a abrir el proyecto te ofrece recuperar lo que no habías guardado.
 
 ## Compilar desde el código
 

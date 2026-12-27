@@ -2,7 +2,7 @@
 
 [English](FEATURES.en.md) · [Volver a la portada](../README.md) · [Manual](MANUAL.md)
 
-**Nuevo** marca lo que todavía no está en la versión 1.5.0 que se descarga. Llegará con la siguiente.
+**Nuevo** marca lo que llegó con la versión 1.6.0.
 
 - [Proyectos](#proyectos)
 - [Crear contenido](#crear-contenido)
