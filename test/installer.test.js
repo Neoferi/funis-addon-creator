@@ -39,6 +39,15 @@ test('instalador: instala, actualiza sin tocar data y desinstala', { skip, timeo
   assert.equal(run(at('Mi carpeta/Mantenimiento.exe'), '/uninstall'), 0); assert.ok(await until(() => !has('Mi carpeta/' + EXE) && !has('Mi carpeta/archivos.txt'))); assert.deepEqual(fs.readdirSync(at('Mi carpeta')).sort(), ['data', 'nota.txt']); assert.equal(read('Mi carpeta/data/settings.json'), 'mío');
 });
 
+test('desinstalador: abierto con la ruta corta de Windows también se quita', { skip, timeout: 60000 }, async (t) => {
+  if (!has('v1.0.0')) await program('1.0.0', true, 'viejo.dll'); if (!has('instalar-1.0.0.exe')) await setup('1.0.0', at('v1.0.0'));
+  const dir = at('Carpeta con nombre largo'); assert.equal(run(at('instalar-1.0.0.exe'), '/D=' + dir), 0);
+  // Así llega en equipos con un usuario de nombre largo: C:\Users\NOMBRE~1
+  const short = spawnSync('cmd.exe', ['/d', '/s', '/c', `"for %I in ("${dir}") do @echo %~sI"`], { encoding: 'utf8', windowsHide: true, windowsVerbatimArguments: true }).stdout.trim();
+  if (!short.includes('~') || !fs.existsSync(short)) return t.skip('el disco no crea nombres cortos');
+  assert.equal(run(short + '\\Mantenimiento.exe', '/uninstall'), 0, read('log.txt')); assert.ok(await until(() => !fs.existsSync(dir)));
+});
+
 test('actualizador: cambia de versión y vuelve atrás si la nueva no arranca', { skip, timeout: 60000 }, async () => {
   if (!has('v1.0.0')) await program('1.0.0', true, 'viejo.dll'); if (!has('v2.0.0')) await program('2.0.0', true, 'nuevo.dll'); await program('3.0.0', false, 'rota.dll');
   fs.cpSync(at('v1.0.0'), at('app'), { recursive: true }); fs.mkdirSync(at('app/data')); fs.copyFileSync(at('v1.0.0/Mantenimiento.exe'), at('actualizar.exe'));

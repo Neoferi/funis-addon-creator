@@ -156,9 +156,10 @@ static class Instalador
     {
         List<string> names = Names(Path.Combine(dir, List));
         if (!names.Contains(Exe)) throw new Exception(T("Aquí no está instalado Funis Addon Creator.", "Funis Addon Creator is not installed here."));
-        // Un programa abierto no puede borrarse a sí mismo: sigue desde una copia temporal
+        // Un programa abierto no puede borrarse a sí mismo: sigue desde una copia temporal.
+        // Se mira también el nombre: la ruta puede venir corta (C:\Users\NOMBRE~1) y no parecerse a la carpeta
         string me = Application.ExecutablePath;
-        if (me.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase))
+        if (Path.GetFileName(me).Equals(Maint, StringComparison.OrdinalIgnoreCase) || me.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase))
         {
             string copy = Path.Combine(Path.GetTempPath(), "funis-desinstalar-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
             File.Copy(me, copy);
