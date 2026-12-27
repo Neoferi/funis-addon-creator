@@ -6,7 +6,8 @@
   <a href="../../releases/latest"><b>Download for Windows</b></a> ·
   <a href="#guide-from-scratch">Guide from scratch</a> ·
   <a href="docs/MANUAL.md">Full manual (Spanish)</a> ·
-  <a href="CHANGELOG.md">Changes (Spanish)</a>
+  <a href="CHANGELOG.md">Changes (Spanish)</a> ·
+  <a href="https://ko-fi.com/s/e79c293981">Support on Ko-fi</a>
 </p>
 
 A Windows program that brings together what you need to make Minecraft Bedrock add-ons: creatures, items, blocks, 3D models, particles, menus and scripts. Available in Spanish, English, Italian, Chinese, Japanese and Portuguese.
@@ -99,6 +100,10 @@ It is optional. The **Assistant** creates or changes things from a description o
 **Does it work on phones?** The program does not, but the add-ons are for Minecraft Bedrock. Test them on each device.
 
 **Will the interfaces always work?** They use Minecraft's JSON UI, which Mojang is gradually replacing. A future version of the game could change how they look.
+
+## Support the project
+
+The program is free. If you find it useful, you can [**make a donation on Ko-fi**](https://ko-fi.com/s/e79c293981). The link opens the page of The Bloop, one of our add-ons: enter any amount you like, and you get the add-on too.
 
 ## For developers
 
