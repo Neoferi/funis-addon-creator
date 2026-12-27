@@ -56,8 +56,8 @@ export class Compass {
   }
 }
 
-const toHsv = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const v = Math.max(r, g, b), d = v - Math.min(r, g, b); const t = !d ? 0 : v === r ? ((g - b) / d + 6) % 6 : v === g ? (b - r) / d + 2 : (r - g) / d + 4; return [t * 60, v ? d / v : 0, v]; };
-const fromHsv = (t, s, v) => [5, 3, 1].map((n) => { const k = (n + t / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); });
+export const toHsv = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const v = Math.max(r, g, b), d = v - Math.min(r, g, b); const t = !d ? 0 : v === r ? ((g - b) / d + 6) % 6 : v === g ? (b - r) / d + 2 : (r - g) / d + 4; return [t * 60, v ? d / v : 0, v]; };
+export const fromHsv = (t, s, v) => [5, 3, 1].map((n) => { const k = (n + t / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); });
 let lastHue = 0;
 /** Cuadro de saturación y brillo con la barra de tono al lado. */
 export function colorPlane(color, onInput, onDone) {
@@ -76,6 +76,42 @@ export function colorPlane(color, onInput, onDone) {
 
 /** Atajos útiles del modo actual, al pie de la vista. */
 export const hintBar = (list) => h('div.keyhints', {}, list.map(([k, l]) => h('span', {}, h('kbd', {}, k), ' ', l)));
+
+/**
+ * Hace que un material enseñe los píxeles de su textura: una línea entre cada dos, el pincel y la zona elegida.
+ * Se calcula en la tarjeta gráfica, así que no cuesta más por tener un modelo grande. Los píxeles transparentes
+ * de una pieza también enseñan su rejilla, porque se pueden pintar.
+ */
+export const pixelUniforms = () => ({ pxOn: { value: 0 }, pxSize: { value: new THREE.Vector2(1, 1) }, pxCur: { value: new THREE.Vector4(0, 0, 0, 0) }, pxArea: { value: new THREE.Vector4(0, 0, 0, 0) }, pxTint: { value: new THREE.Vector3(1, 1, 1) } });
+export function showPixels(mat, uniforms) {
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float pxOn; uniform vec2 pxSize; uniform vec4 pxCur; uniform vec4 pxArea; uniform vec3 pxTint;\nvoid main() {').replace('#include <color_fragment>', `#include <color_fragment>
+#ifdef USE_MAP
+{
+  vec2 t = vMapUv * pxSize, w = max(fwidth(t), vec2(1e-5));
+  float lum = dot(diffuseColor.rgb, vec3(.3, .59, .11));
+  bool dark = lum > .45;
+  if (pxOn > .5) {
+    vec2 l = clamp(1.1 - abs(fract(t - .5) - .5) / w, 0., 1.) * clamp(1.6 - 6. * w, 0., 1.);
+    float k = max(l.x, l.y);
+    if (diffuseColor.a < .05) diffuseColor = vec4(.58, .66, .82, k * .6);
+    else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dark ? 0. : 1.), k * .34);
+  }
+  if (pxArea.z > pxArea.x && all(greaterThan(t, pxArea.xy)) && all(lessThan(t, pxArea.zw))) {
+    vec2 e = min(t - pxArea.xy, pxArea.zw - t) / w;
+    if (min(e.x, e.y) < 1.8) diffuseColor = vec4(vec3(mod(floor((gl_FragCoord.x + gl_FragCoord.y) / 5.), 2.)), 1.);
+  }
+  if (pxCur.z > pxCur.x && all(greaterThan(t, pxCur.xy)) && all(lessThan(t, pxCur.zw))) {
+    vec2 e = min(t - pxCur.xy, pxCur.zw - t) / w;
+    diffuseColor = min(e.x, e.y) < 1.8 ? vec4(vec3(dark ? .04 : 1.), 1.) : vec4(mix(diffuseColor.rgb, pxTint, .55), max(diffuseColor.a, .6));
+  }
+}
+#endif`);
+  };
+  mat.customProgramCacheKey = () => 'pixeles';
+  return mat;
+}
 
 /** Miniatura de una imagen ya cargada. */
 export function thumb(buffer) {

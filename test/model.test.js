@@ -87,3 +87,13 @@ test('animación: claves, saltos y movimientos preparados', () => {
   }
   assert.throws(() => A.animOps(j, [{ op: 'keys', id: 'animation.no', bone: 'x', channel: 'rotation', time: 0, value: 0 }]), /No existe/);
 });
+
+test('texturas: píxeles que usa el modelo y formas', async () => {
+  const { usedMask, shapePixels } = await import('../src/shared/paint.js');
+  const g = { description: { texture_width: 16, texture_height: 16 }, bones: [{ name: 'a', pivot: [0, 0, 0], cubes: [{ origin: [0, 0, 0], size: [2, 3, 1], uv: [0, 0] }] }] };
+  const m = usedMask(g, 16, 16), n = m.filter(Boolean).length;
+  assert.equal(n, 2 * (2 * 3 + 2 * 1 + 3 * 1)); assert.equal(m[0], 0); assert.equal(m[1], 1); assert.equal(m[16], 1);
+  assert.equal(usedMask(g, 32, 32).filter(Boolean).length, n * 4, 'con el doble de resolución, cuatro veces más');
+  assert.equal(shapePixels('rect', 0, 0, 3, 3).length, 16); assert.equal(shapePixels('rect', 0, 0, 3, 3, true).length, 12);
+  assert.equal(shapePixels('ellipse', 2, 2, 2, 2).length, 1); const e = shapePixels('ellipse', 0, 0, 8, 8); assert.ok(e.length < 81 && !e.some(([x, y]) => !x && !y));
+});

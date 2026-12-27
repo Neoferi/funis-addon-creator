@@ -119,7 +119,7 @@ La calidad depende de la IA elegida. Revisa siempre el resultado en el juego.
 El panel **Modelos 3D** crea entidades, bloques e ítems a partir de una base, copia los de Minecraft e importa `.bbmodel` o `.geo.json`. Cada modelo se abre con cuatro modos:
 
 - **Modelar:** cubos y huesos, mover, tamaño, girar, pivote, simetría, formas complejas (cilindros, esferas, conos, pirámides…), UV por caja o por cara e imagen de referencia. Elige varias piezas para alinearlas o repartirlas y une vértices con X.
-- **Pintar:** directamente sobre el modelo o sobre la textura, con simetría, degradados y materiales.
+- **Pintar:** directamente sobre el modelo o sobre la textura, con simetría, degradados y materiales. La rejilla enseña cada píxel, también sobre las piezas, y lo que ningún cubo usa sale oscurecido. Con **Zona** (M) solo se pinta dentro; Ctrl+C la copia y el **Sello** (T) la pega. `[` y `]` cambian el tamaño del pincel.
 - **Animar:** línea de tiempo, claves, curvas de aceleración, Molang, movimientos listos (reposo, andar, volar, atacar…), sonidos y partículas. Arrastra la punta de una pata o un brazo y los demás huesos se doblan solos, usa papel cebolla, reproduce varias animaciones a la vez y guarda el resultado como GIF.
 - **Mostrar:** cómo se ve un bloque en la mano, el suelo, un marco y el inventario.
 
