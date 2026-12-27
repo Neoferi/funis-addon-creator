@@ -40,7 +40,7 @@ await makeIco('assets/icon.png', 'assets/icon.ico');
 const PUBLIC = process.argv.includes('--public'), OUT = PUBLIC ? 'release/public' : 'release';
 const KEEP = PUBLIC ? /^\/(dist|package\.json)(\/|$)/ : /^\/(dist|libs|package\.json)(\/|$)/;
 const [dir] = await packager({
-  dir: '.', out: OUT, name: NAME, platform: 'win32', arch: 'x64', overwrite: true, prune: false, quiet: true, icon: 'assets/icon.ico', asar: true,
+  dir: '.', out: OUT, name: NAME, platform: 'win32', arch: 'x64', overwrite: true, prune: false, quiet: true, icon: 'assets/icon.ico', asar: { unpack: '**/esbuild.{exe,LICENSE.md}' },
   electronVersion: JSON.parse(fs.readFileSync('node_modules/electron/package.json', 'utf8')).version,
   ignore: (f) => !!f && !KEEP.test(f), appVersion: pkg.version, appCopyright: 'Funis',
   win32metadata: { CompanyName: 'Funis', FileDescription: NAME, ProductName: NAME, OriginalFilename: NAME + '.exe', InternalName: NAME },

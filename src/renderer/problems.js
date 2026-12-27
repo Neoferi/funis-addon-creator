@@ -1,9 +1,12 @@
 /** Panel «Problemas»: revisa todos los archivos del addon, no solo los abiertos. */
 import { h, api, emit, listen, button, state, packs, packOf, fail, toast, fillWith, indexReady, strictText, debounce, lib, lite } from './core.js';
 import { validateText, projectModules, scriptText } from './lang.js';
-import { diagnose, prefs, setPref, emitAll } from './code.js';
+import { diagnose, compile, prefs, setPref, emitAll } from './code.js';
+import { toTs } from '../shared/scripts.js';
 import { legacyNotice } from '../shared/uiforms.js';
 import { tryJsonc } from '../shared/jsonc.js';
+import { perfCheck } from '../shared/perf.js';
+import { checkVersions, compare, tooNew } from '../shared/apiversion.js';
 import { checkAll, isGenerated, isSource, SCRIPT } from '../shared/scripts.js';
 
 const JSONS = /\.(json|material)$/i, BIG = 2e6, SHOW = 800, RANK = { error: 0, warning: 1, info: 2 };
@@ -20,7 +23,24 @@ export function problemsPanel(host, { textOf, onCount }) {
     if (text == null) { const { data } = await api('read', id, rel); if (data.length > BIG) return []; text = strictText(data)?.replace(/^\uFEFF/, ''); if (text == null) return [{ line: 1, severity: 'warning', message: 'No está guardado en UTF-8: el juego puede leer mal los acentos.' }]; }
     if (text.length > BIG) return [];
     const { problems } = await validateText(id, rel, text), old = packOf(id)?.kind === 'RP' && legacyNotice(rel, text, tryJsonc);
-    return old ? [...problems, old] : problems;
+    const fresh = known?.then && packOf(id)?.kind === 'BP' ? tooNew(rel, tryJsonc(text), known.then, known.now).map((c) => { const i = text.indexOf(`"${c}"`); return { line: i < 0 ? 1 : text.slice(0, i).split('\n').length, severity: 'warning', message: `«${c}» no existe en Minecraft ${engine}, la versión mínima de este addon.` }; }) : [];
+    return [...problems, ...(old ? [old] : []), ...fresh];
+  }
+  /** Rendimiento: en un .ts se mira su JavaScript y se traduce la línea. */
+  async function perf(id, rel, text) {
+    if (!isSource(rel)) return perfCheck(text);
+    const r = await compile(id, rel).catch(() => ({}));
+    return r.js ? perfCheck(r.js).map((p) => ({ ...p, line: toTs(r.map, p.line) })) : [];
+  }
+  let known = null, engine = '';
+  /** Componentes que existían en la versión mínima del addon. Solo se descargan si el usuario lo pide. */
+  async function target(download = false) {
+    const m = projectModules.manifest?.header?.min_engine_version;
+    engine = m ? [].concat(m).join('.') : ''; known = null;
+    if (!engine) return;
+    const [M, n, p] = engine.split('.').map(Number), v = `${M}.${n}.${Math.floor(p / 10) * 10}`;
+    known = compare(v, '1.26.20') < 0 ? { none: true } : await api('components', v, download);
+    known ??= { none: true };
   }
   async function scripts(put, live) {
     const bp = state.project?.bp;
@@ -29,10 +49,11 @@ export function problemsPanel(host, { textOf, onCount }) {
     for (const r of rels) put(bp.id, r, []);
     const own = Map.groupBy(checkAll(src, projectModules.manifest, (r) => set.has(r)), (x) => x.rel);
     for (const [r, l] of own) if (r !== 'manifest.json') put(bp.id, r, l);
-    found.set(bp.id + '/:manifest', { id: bp.id, rel: 'manifest.json', items: own.get('manifest.json') ?? [] });
+    const vers = checkVersions(projectModules.manifest, await api('apiTargets').catch(() => [])).map((x) => ({ line: 1, ...x }));
+    found.set(bp.id + '/:manifest', { id: bp.id, rel: 'manifest.json', items: [...(own.get('manifest.json') ?? []), ...vers] });
     for (const r of src.keys()) {
       if (/\.d\.ts$/i.test(r) || isGenerated(src.get(r))) continue;
-      const l = await diagnose(bp.id, r).catch(() => []);
+      const l = [...await diagnose(bp.id, r).catch(() => []), ...await perf(bp.id, r, src.get(r))];
       if (!live()) return;
       put(bp.id, r, [...(own.get(r) ?? []), ...l]);
     }
@@ -40,7 +61,10 @@ export function problemsPanel(host, { textOf, onCount }) {
   /** Nombres repetidos y archivos que nadie usa: dependen de todo el addon, no de un solo archivo. */
   async function whole(live) {
     stale = false;
-    const { orphans, repeated } = await api('review'), out = new Map();
+    const { orphans, repeated, chains } = await api('review'), out = new Map();
+    const item = (x, o) => { const k = key(x.id, x.rel); if (!out.has(k)) out.set(k, { id: x.id, rel: x.rel, items: [] }); out.get(k).items.push(o); };
+    for (const x of chains.problems) item(x, { line: x.line, severity: x.severity, message: x.message });
+    if (state.vanilla.size) for (const x of chains.missing) if (!state.vanilla.get(x.list)?.has(x.name)) item(x, { line: x.line, severity: 'warning', message: `No existe la tabla de botín «${x.name}» en el addon ni en Minecraft.` });
     const put = (x, severity, message) => { const k = key(x.id, x.rel); if (!out.has(k)) out.set(k, { id: x.id, rel: x.rel, items: [] }); out.get(k).items.push({ line: 1, severity, message, find: PATHS.has(x.list) ? undefined : x.name }); };
     for (const x of repeated) put(x, 'warning', `«${x.name}» también está en «${x.other}»: el juego solo usará uno de los dos.`);
     // Sin los datos de Minecraft no se sabe qué archivos sustituyen a uno del juego
@@ -58,6 +82,7 @@ export function problemsPanel(host, { textOf, onCount }) {
     render();
     try {
       await Promise.all([indexReady(), state.scriptsReady]);
+      await target().catch(() => {});
       const todo = packs().flatMap((p) => filesOf(p.id).filter((f) => JSONS.test(f)).map((f) => [p.id, f])), total = todo.length || 1;
       let n = 0;
       const worker = async () => { for (let x; live() && (x = todo.shift());) { put(...x, await json(...x).catch(() => [])); if (++n % 25 === 0) { progress = n / total; bar(); await new Promise((r) => setTimeout(r)); } } };
@@ -96,6 +121,8 @@ export function problemsPanel(host, { textOf, onCount }) {
         pref('strict', 'Reglas estrictas', 'Obliga a comprobar los valores que pueden faltar (undefined)'),
         pref('compile', 'Convertir los .ts a .js al guardar', 'Si el addon tiene tsconfig.json se respeta su propio sistema y no se convierte solo'),
         ts && button('Convertir todos los .ts ahora', async () => { const r = await emitAll(); toast(`${r.ok} de ${r.total} archivos convertidos`); }, { ic: 'code' })),
+      done && known?.ask && h('p.hint', {}, `Este addon funciona desde Minecraft ${engine}. `, h('button.link', { type: 'button', onclick: async (ev) => { ev.currentTarget.disabled = true; try { await target(true); if (known.none) { render(); return; } await run(); } catch (x) { fail(x); render(); } } }, 'Descargar los datos oficiales de esa versión'), ' para comprobar que no usa nada más nuevo.'),
+      done && known?.none && h('p.hint', {}, `Microsoft no publica datos de Minecraft ${engine}: no se puede comprobar si usas algo más nuevo.`),
       done && i > 0 && h('label.check', {}, h('input', { type: 'checkbox', checked: notes, onchange: (ev) => { notes = ev.target.checked; render(); } }), h('span', {}, `Mostrar también ${i} notas`)));
     let n = 0;
     const groups = all().map((f) => ({ ...f, items: f.items.filter((x) => notes || x.severity !== 'info').sort((a, b) => RANK[a.severity] - RANK[b.severity] || a.line - b.line) })).filter((f) => f.items.length).sort((a, b) => RANK[a.items[0].severity] - RANK[b.items[0].severity] || a.rel.localeCompare(b.rel));

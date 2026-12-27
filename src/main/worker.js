@@ -5,6 +5,7 @@ import path from 'node:path';
 import { indexable, needsContent, indexFile, mergeIndex, touched } from '../shared/indexer.js';
 import { review, mentions, mentioned, forms } from '../shared/usage.js';
 import { finder, TEXTUAL } from '../shared/scripts.js';
+import { chained, checkChains } from '../shared/chains.js';
 
 globalThis.__texts = workerData?.texts;
 const MAX = 8 * 1024 * 1024;
@@ -58,15 +59,19 @@ const ops = {
   async review({ packs }) {
     const mine = state;
     await opening;
-    return review([...mine].map(([id, p]) => [id, p.files]), async (add) => {
+    const linked = [], res = await review([...mine].map(([id, p]) => [id, p.files]), async (add) => {
       for (const p of packs) await pool(p.files.filter(mentions), 16, async (rel) => {
         if (state !== mine) return;
         try {
           const full = path.join(p.root, rel);
-          if ((await fsp.stat(full)).size <= MAX) add(p.id, rel, await fsp.readFile(full, /\.mcstructure$/i.test(rel) ? 'latin1' : 'utf8'));
+          if ((await fsp.stat(full)).size > MAX) return;
+          const text = await fsp.readFile(full, /\.mcstructure$/i.test(rel) ? 'latin1' : 'utf8'), kind = mine.get(p.id)?.kind;
+          add(p.id, rel, text);
+          if (chained(kind, rel)) linked.push({ id: p.id, kind, rel, text });
         } catch { /* archivo ilegible */ }
       });
     });
+    return { ...res, chains: checkChains(linked.sort((a, b) => a.rel.localeCompare(b.rel))) };
   },
   /** Archivos que nombran algo. names: [{ list, name, id, rel }], con el archivo que lo define. */
   async uses({ names, packs }) {

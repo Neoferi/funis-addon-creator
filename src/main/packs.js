@@ -366,6 +366,9 @@ export async function listWorlds() {
   return out.sort((a, b) => b.mtime - a.mtime);
 }
 
+/** Carpeta de un mundo de la última lista. */
+export const worldDir = (id) => worlds.get(id) ?? null;
+
 /** Marca experimentos en un level.dat (cabecera de 8 bytes + NBT) sin tocar el resto. */
 export function setExperiments(bytes, names, education) {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), nbt = readNbt(bytes.subarray(8));
@@ -379,6 +382,15 @@ export function setExperiments(bytes, names, education) {
   o.setInt32(0, dv.getInt32(0, true), true); o.setInt32(4, body.length, true);
   out.set(body, 8);
   return out;
+}
+
+/** Crea una carpeta de pack nueva junto a otro. Nunca escribe en una que ya exista. files: [ruta, datos][] */
+export async function createBeside(id, name, files) {
+  checkRel(name);
+  const dir = path.join(path.dirname(packById(id).path), name);
+  try { await fsp.mkdir(dir); } catch (e) { if (e.code === 'EEXIST') throw new Error(`Ya existe «${name}»`); throw e; }
+  try { for (const [rel, data] of files) { checkRel(rel); const p = path.join(dir, rel); await fsp.mkdir(path.dirname(p), { recursive: true }); await fsp.writeFile(p, data, { flag: 'wx' }); } } catch (e) { await fsp.rm(dir, { recursive: true, force: true }).catch(() => {}); throw e; }
+  return name;
 }
 
 const js = (o) => JSON.stringify(o, null, 2) + '\n';

@@ -2,6 +2,19 @@
 
 ## Sin publicar
 
+**Exportar el addon (nuevo)**
+- Botón «Exportar»: un `.mcaddon`, un `.mcpack` por pack, o instalado en un mundo o en un servidor dedicado.
+- Perfil «Desarrollo» (tal cual) y «Producción» (scripts unidos y compactos, JSON sin comentarios). Los archivos de trabajo se quedan fuera.
+- El paquete se vuelve a abrir y se compara antes de darlo por bueno. Si algo está roto, lo explica y no crea nada.
+- Antes de tocar un mundo se guarda una copia entera. Si está abierto, no lo toca.
+- «Crear pruebas automáticas» hace un pack aparte con pruebas de GameTest para tus criaturas, objetos y bloques.
+
+**Scripts y revisión**
+- Cambiar a la vez la versión de `@minecraft/server` y `@minecraft/server-ui` desde la barra inferior. Avisa de parejas que no funcionan juntas.
+- Avisos de rendimiento: trabajo pesado en cada tick, bucles sin fin y suscripciones o intervalos que se acumulan.
+- Tablas de botín y features que se llaman en círculo, tablas que no existen y texturas, modelos o materiales que pide un render controller y la entidad no tiene.
+- Componentes más nuevos que la versión mínima del addon, con los datos oficiales de Microsoft.
+
 **Interfaces con los formularios oficiales de Minecraft (nuevo)**
 - Menús, tiendas, formularios y preguntas que no dependen del JSON UI. Son ahora la opción por defecto.
 - Campos con reglas (obligatorio, número, largo): si algo no vale, se vuelve a pedir sin perder lo escrito.

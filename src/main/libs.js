@@ -17,6 +17,7 @@ import { extractZip, bufferSource, readTgz, safeEntryName } from './archive.js';
 import { parseJsonc } from '../shared/jsonc.js';
 import { createCalibration } from '../shared/calibrate.js';
 import { indexFile, needsContent, mergeIndex } from '../shared/indexer.js';
+import { componentsOf } from '../shared/apiversion.js';
 
 export const FORMAT = 2;
 const HOSTS = new Set([
@@ -257,7 +258,29 @@ export function createLibs({ fetch, dir, bundled }) {
     };
   }
 
-  return { check, update, activeDir, recover };
+  /**
+   * Componentes que existían en una versión del juego, sacados de los esquemas que Microsoft publicó para ella.
+   * Solo se descarga si download es verdadero. @returns {{ then, now } | { ask: true } | null} null: no hay datos oficiales
+   */
+  async function components(version, download) {
+    if (!/^\d+\.\d+\.\d+$/.test(version)) return null;
+    const own = await activeDir(), root = path.join(own.dir, 'schemas', 'ms', 'bp'), extra = path.join(path.dirname(dir), 'versiones'), file = path.join(extra, `componentes-${version}.json`);
+    if (!own.meta) return null;
+    const read = async () => { const out = []; for (const f of await fsp.readdir(root, { recursive: true }).catch(() => [])) if (/^(entities|items|blocks|biomes)[\\/].+\.json$/.test(f)) out.push(['bp/' + f.replaceAll('\\', '/'), JSON.parse(await fsp.readFile(path.join(root, f), 'utf8'))]); return componentsOf(out); };
+    const saved = await fsp.readFile(file, 'utf8').then(JSON.parse).catch(() => null);
+    if (saved) return saved.none ? null : { then: saved, now: await read() };
+    if (!download) return { ask: true };
+    const p = await packument('bedrock-schemas'), v = Object.hasOwn(p.versions, version) ? version : null, put = async (d) => { await fsp.mkdir(extra, { recursive: true }); await fsp.writeFile(file + '.tmp', JSON.stringify(d)); await fsp.rename(file + '.tmp', file); };
+    if (!v) return null;
+    const list = [];
+    for await (const e of readTgz(await npmTarball(p.versions[v]))) { const rel = e.name.split('/').slice(1).join('/'); if (/^schemas\/bp\/(entities|items|blocks|biomes)\/.+\.json$/.test(rel)) list.push([rel.slice(8), JSON.parse(e.data.toString('utf8'))]); }
+    const then = componentsOf(list);
+    if (!Object.keys(then).length) throw new Error('Los datos de esa versión no tienen el formato esperado');
+    await put(then);
+    return { then, now: await read() };
+  }
+
+  return { check, update, activeDir, recover, components };
 }
 
 /** Localiza el objeto "properties" con más claves minecraft:* del esquema. */

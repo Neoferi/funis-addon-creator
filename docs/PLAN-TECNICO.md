@@ -69,12 +69,14 @@ Límite real: los formularios oficiales no permiten elegir posición, tamaño ni
 ### Fase 3 · Scripts y sistemas avanzados
 **Impacto** alto · **Riesgo** alto (falsos avisos) · **Depende de** 1.2 y 1.4
 
+**Estado: ✅ terminada**, con dos límites: no se ha probado dentro del juego ni con un servidor dedicado real, y la descarga de datos por versión (3.4) solo se ha probado con las librerías ya instaladas.
+
 | Paso | Se acepta cuando |
 | --- | --- |
 | 3.1 Elegir versión de `server` y `server-ui`, incluidas las anteriores | Cambia manifest y tipos juntos; rechaza parejas incompatibles |
 | 3.2 Unir los módulos propios en un archivo con esbuild | Se ejecuta igual que sin unir; `@minecraft/*` queda fuera; no admite plugins del addon |
 | 3.3 Avisos de rendimiento en bucles y eventos por tick | Un juego de ejemplos buenos sin un solo aviso y otro de malos con todos |
-| 3.4 Datos por versión del juego en `libs/<versión>/` | Los ejemplos oficiales de Mojang de esa versión dan 0 errores |
+| 3.4 Componentes de cada versión del juego, desde los esquemas oficiales de Microsoft. Solo se descargan si el usuario lo pide y se guardan en `data/versiones` | Avisa de lo que es más nuevo que el juego mínimo del addon. Microsoft publica datos desde la 1.26.20: para las anteriores dice que no se puede comprobar |
 | 3.5 Tablas de botín encadenadas, controladores, attachables, biomas, `features` y `feature_rules` | Detecta ciclos y nombres que faltan; 0 errores en los ejemplos oficiales |
 | 3.6 Perfiles `desarrollo` y `producción`, `.mcaddon` y `.mcpack` | El paquete no contiene temporales, `.ts`, mapas ni `funis_ui`; se vuelve a abrir y coincide |
 | 3.7 Instalar en un mundo o en un servidor dedicado | Nunca escribe en un mundo sin copia previa |
@@ -100,14 +102,14 @@ src/
     ipc.js           lista única de funciones y sus argumentos        (1.4)
     usage.js         sobrantes y repetidos                            ✅
     gitparse.js      lee la salida de git                             (1.8)
-    checks/          una comprobación por archivo                     (3.x)
+    perf.js, chains.js, apiversion.js   rendimiento, relaciones y versiones  ✅
     ui.js, uiforms.js  diseño libre, y formularios oficiales con su conversor  ✅
-    build/           perfiles y lista de exclusiones                  (3.6)
+    build.js, gametest.js   perfiles, exclusiones y pack de pruebas          ✅
   main/
     main.js          solo arranque y ventana
     project.js       proyecto abierto y vigilancia de cambios
     git.js           única puerta a git.exe                           (1.8)
-    bundle.js        esbuild en su propio proceso                     (3.2)
+    export.js        esbuild en su propio proceso, paquetes y mundos      ✅
     update.js        aviso y actualización                            (4.3)
   renderer/
     views.js         visores: crear, pausar y soltar                  (1.5)
@@ -146,7 +148,7 @@ interface Profile { id: 'desarrollo' | 'produccion'; bundle: boolean; minify: bo
 - `test`: ✅ incluye `usage.test.js`.
 - `test:ui` y `test:perf`: las pruebas con ventana y las mediciones.
 - `package:installer`, `sign`, `verify` (Fase 4), con `electron-builder` usado solo sobre la carpeta ya empaquetada.
-- `esbuild` pasa a `dependencies` en la Fase 3, porque el programa lo usará para los addons.
+- `esbuild.exe` viaja con el programa (fuera del `.asar`) y se comprueba su huella antes de usarlo.
 
 ### `.github/workflows/`
 - `ci.yml`: en cada cambio, Windows, `npm ci`, librerías de Minecraft en caché, `npm run build`, `npm test`. Permisos de solo lectura.

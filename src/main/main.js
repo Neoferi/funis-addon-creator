@@ -19,6 +19,10 @@ import { tryJsonc } from '../shared/jsonc.js';
 import { targets, checkProject } from '../shared/project.js';
 import { IPC } from '../shared/ipc.js';
 import { createGit } from './git.js';
+import { createExporter } from './export.js';
+import { PROFILES } from '../shared/build.js';
+import { indexFile } from '../shared/indexer.js';
+import { arena, testScript, testManifest, ARENA } from '../shared/gametest.js';
 
 const DIST = __dirname;
 let dirty = false;
@@ -43,7 +47,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // ---------- Ajustes ----------
 const settingsFile = path.join(dataDir, 'settings.json');
-const DEFAULTS = { usersDir: '', autoCheck: true, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
+const DEFAULTS = { usersDir: '', autoCheck: true, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
 let settings = { ...DEFAULTS };
 try {
   const s = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
@@ -340,6 +344,55 @@ const plugins = createPlugins({
 
 const git = createGit({ dir: path.join(dataDir, 'git'), root: (id) => P.packById(id).real, keep: P.keepCopy, unsaved: () => dirty });
 
+// Dentro del paquete, los .exe quedan fuera del archivo .asar para que Windows pueda abrirlos
+const exporter = createExporter({ exe: path.join(DIST.replace(/app\.asar(?=[\\/]|$)/, 'app.asar.unpacked'), 'esbuild.exe'), sha: __ESBUILD_SHA__, temp: path.join(dataDir, 'temp'), copies: path.join(dataDir, 'mundos') });
+let lastExport = '', exporting = false;
+async function exportAddon({ profile, to, world }) {
+  if (!Object.hasOwn(PROFILES, profile) || !['mcaddon', 'mcpack', 'world', 'bds'].includes(to)) throw new Error('Argumentos no válidos');
+  if (!current) throw new Error('No hay ningún proyecto abierto');
+  if (exporting) throw new Error('Ya se está exportando');
+  exporting = true;
+  try {
+    const target = to === 'world' ? P.worldDir(String(world)) : null;
+    if (to === 'world' && !target) throw new Error('El mundo elegido ya no existe');
+    // La plantilla de mundo no va dentro de un .mcaddon
+    const list = await Promise.all(current.ids.map((id) => P.packById(id)).filter((p) => p.kind !== 'WT').map(async (p) => ({ name: path.basename(p.path), kind: p.kind, path: p.path, files: (await P.listFiles(p.id)).files })));
+    const b = await exporter.build(list, profile), res = { problems: b.problems, bad: b.bad, files: b.files, skipped: b.skipped };
+    if (b.bad) return res;
+    const start = settings.exportDir && fs.existsSync(settings.exportDir) ? settings.exportDir : app.getPath('documents'), auto = dev && process.env.FAC_EXPORT_DIR, name = path.basename(list[0].path).replace(/[\s_-]*(BP|RP)$/i, '') || 'addon';
+    const folder = async (title, defaultPath) => { if (auto) return auto; const r = await dialog.showOpenDialog(win, { title, defaultPath, properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0]; };
+    if (to === 'mcaddon') {
+      const r = auto ? { filePath: path.join(auto, name + '.mcaddon') } : await dialog.showSaveDialog(win, { title: 'Exportar addon', defaultPath: path.join(start, name + '.mcaddon'), filters: [{ name: 'Addon de Minecraft', extensions: ['mcaddon'] }] });
+      if (r.canceled || !r.filePath) return { ...res, canceled: true };
+      res.bytes = await exporter.addon(b, r.filePath); res.path = r.filePath; settings.exportDir = path.dirname(r.filePath);
+    } else if (to === 'mcpack') {
+      const dir = await folder('Carpeta para los .mcpack', start);
+      if (!dir) return { ...res, canceled: true };
+      const l = await exporter.mcpacks(b, dir);
+      res.bytes = l.reduce((a, x) => a + x.bytes, 0); res.path = l[0].path; settings.exportDir = dir;
+    } else {
+      let dir = target;
+      if (to === 'bds') { const s = await folder('Carpeta del servidor dedicado', settings.bdsDir || start); if (!s) return { ...res, canceled: true }; dir = await exporter.serverWorld(s); settings.bdsDir = s; }
+      Object.assign(res, await exporter.install(b, dir));
+    }
+    lastExport = res.path; saveSettings();
+    return res;
+  } finally { exporting = false; }
+}
+/** Pack aparte con pruebas de GameTest para el addon abierto. */
+async function createTests() {
+  if (!current?.bp) throw new Error('Este proyecto no tiene behavior pack');
+  const bp = P.packById(current.bp), base = path.basename(bp.path).replace(/[\s_-]*BP$/i, '') || path.basename(bp.path), ids = { entity: [], item: [], block: [] };
+  for (const rel of (await P.listFiles(bp.id)).files) if (/^(entities|items|blocks)\/.+\.json$/i.test(rel)) for (const [l, id] of indexFile('BP', rel, (await fsp.readFile(path.join(bp.path, rel), 'utf8').catch(() => '')).replace(/^\uFEFF/, ''))) if (ids[l] && !id.startsWith('minecraft:')) ids[l].push(id);
+  const m = tryJsonc(await fsp.readFile(path.join(bp.path, 'manifest.json'), 'utf8').catch(() => '')), t = targets(await refreshLibs(), tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => '')))[0], first = [...ids.entity, ...ids.item, ...ids.block][0];
+  const tag = (first ? first.split(':')[0] : base.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'addon').slice(0, 24) + '_pruebas', uuids = [1, 2, 3].map(() => crypto.randomUUID());
+  const folder = await P.createBeside(bp.id, `${base} Pruebas BP`, [
+    ['manifest.json', testManifest({ name: base, uuids, engine: t.v.split('.').map(Number), server: t.serverBeta, dependsOn: m?.header?.uuid ? { uuid: m.header.uuid, version: m.header.version } : null })],
+    ['scripts/main.js', testScript({ ns: tag, name: base, entities: ids.entity, items: ids.item, blocks: ids.block })], [`structures/${tag}/${ARENA}.mcstructure`, arena()],
+  ]);
+  return { folder, tag };
+}
+
 const debug = createDebugger({ emit: (e) => send('debug', e) });
 // Los registros están junto a la carpeta Users; si se eligió otra, también se mira la habitual
 const gamelog = createGameLog({ emit: (e) => send('gamelog', e), dirs: () => [...new Set([P.getUsersDir(), ...(dev && process.env.FAC_USERS_DIR ? [] : [defaultUsers])].map((d) => path.join(path.dirname(d), 'logs')))] });
@@ -402,6 +455,11 @@ function registerIpc() {
   handle('searchFiles', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));
   handle('review', () => work('review', { packs: searchArgs('', current?.ids ?? []).packs }));
   handle('uses', (names) => { if (!Array.isArray(names) || names.length > 2000) throw new Error('Argumentos no válidos'); return work('uses', { names, packs: searchArgs('', current?.ids ?? []).packs }); });
+  handle('exportAddon', (o) => exportAddon(o));
+  handle('exportReveal', () => { if (lastExport) shell.showItemInFolder(lastExport); });
+  handle('testsCreate', () => createTests());
+  handle('apiTargets', async () => targets(await refreshLibs(), tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''))));
+  handle('components', (v, get) => libs.components(v, get));
   handle('gitAvailable', () => git.available());
   handle('gitStatus', (id) => git.status(id));
   handle('gitLog', (id) => git.log(id));
