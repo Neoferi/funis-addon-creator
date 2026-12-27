@@ -2,7 +2,7 @@
 
 [Español](FUNCIONES.md) · [Back to the front page](../README.en.md) · [Manual (Spanish)](MANUAL.md)
 
-**New** marks what is not yet in version 1.5.0, the one you can download. It arrives with the next version. The pictures show the program in Spanish.
+**New** marks what arrived with version 1.6.0. The pictures show the program in Spanish.
 
 - [Projects](#projects)
 - [Create content](#create-content)

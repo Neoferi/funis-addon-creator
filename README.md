@@ -27,7 +27,7 @@ Elige una plantilla, mueve los elementos y di qué hace cada botón. El programa
 
 ![Editor de partículas con una fogata](docs/img/particulas.png)
 
-En la próxima versión podrás [dibujar la textura de cada partícula o usar tu propia imagen](docs/FUNCIONES.md#dibujar-la-textura-de-una-partícula-nuevo).
+Puedes [dibujar la textura de cada partícula o usar tu propia imagen](docs/FUNCIONES.md#dibujar-la-textura-de-una-partícula-nuevo).
 
 ## Código con ayuda
 
@@ -49,6 +49,8 @@ Sugerencias, revisión de errores y vista previa al lado.
 2. En **Assets**, descarga el archivo `Funis-Addon-Creator-…-windows.zip`.
 3. Haz clic derecho sobre él y elige **Extraer todo**. Usa una carpeta corta, como `C:\Funis`.
 4. Abre `Funis Addon Creator.exe`. No hay que instalar nada.
+
+¿Prefieres instalarlo, con acceso en el menú Inicio? Descarga `Funis-Addon-Creator-…-instalar.exe` y ábrelo.
 
 La primera vez pulsa **Descargar**: el programa trae los datos de Minecraft de sus fuentes oficiales. Solo ocurre una vez.
 
@@ -91,6 +93,8 @@ Ya tiene modelo, textura, animaciones y comportamiento. Usa **Modelar**, **Pinta
 
 Si cambias algo con el mundo abierto, sal y vuelve a entrar.
 
+Para compartir tu addon, pulsa **Exportar** y crea un archivo `.mcaddon`.
+
 ### 5. Si algo falla
 
 - El panel **Problemas** revisa todo el addon y te lleva al error.
@@ -108,7 +112,7 @@ Es opcional. El **Asistente** crea o cambia cosas a partir de una descripción o
 
 **¿Funciona en el móvil?** El programa no, pero los addons son para Minecraft Bedrock. Pruébalos en cada dispositivo.
 
-**¿Las interfaces funcionarán siempre?** Usan el JSON UI de Minecraft, que Mojang está sustituyendo poco a poco. Una versión futura del juego podría cambiar cómo se ven.
+**¿Las interfaces funcionarán siempre?** Las nuevas usan los formularios oficiales de Minecraft, que son la opción más segura. Las de JSON UI podrían cambiar con una versión futura del juego, porque Mojang lo está sustituyendo poco a poco.
 
 ## Apoya el proyecto
 

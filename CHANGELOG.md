@@ -1,9 +1,10 @@
 # Cambios
 
-## Sin publicar
+## 1.6.0 — 27/12/2026
 
 **Corregido**
 - TypeScript: si el `.js` de un script ya existía, el programa no volvía a convertir el `.ts` y decía «TypeScript no generó nada». La 1.5.0 tiene este fallo.
+- Al deshacer un encargo del asistente ya no aparece a veces un aviso de archivo no encontrado.
 - El botón «Estado» del editor de controladores salía en español en todos los idiomas.
 
 **Addon de ejemplo**

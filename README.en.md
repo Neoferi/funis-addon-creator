@@ -29,7 +29,7 @@ Pick a template, move the elements around and choose what each button does. The 
 
 ![Particle editor showing a campfire](docs/img/particulas.png)
 
-In the next version you will be able to [draw each particle's texture or use your own image](docs/FEATURES.en.md#draw-a-particles-texture-new).
+You can [draw each particle's texture or use your own image](docs/FEATURES.en.md#draw-a-particles-texture-new).
 
 ## Code with help
 
@@ -51,6 +51,8 @@ Suggestions, error checking and a preview right beside it.
 2. Under **Assets**, download the file `Funis-Addon-Creator-…-windows.zip`.
 3. Right-click it and choose **Extract All**. Use a short folder, such as `C:\Funis`.
 4. Open `Funis Addon Creator.exe`. There is nothing to install.
+
+Prefer to install it, with a Start menu entry? Download `Funis-Addon-Creator-…-instalar.exe` and open it.
 
 The first time, press **Download**: the program gets Minecraft's data from its official sources. This happens only once.
 
@@ -93,6 +95,8 @@ It already has a model, a texture, animations and behavior. Use **Model**, **Pai
 
 If you change something while the world is open, leave it and enter again.
 
+To share your add-on, press **Export** and create an `.mcaddon` file.
+
 ### 5. If something goes wrong
 
 - The **Problems** panel checks the whole add-on and takes you to the error.
@@ -110,7 +114,7 @@ It is optional. The **Assistant** creates or changes things from a description o
 
 **Does it work on phones?** The program does not, but the add-ons are for Minecraft Bedrock. Test them on each device.
 
-**Will the interfaces always work?** They use Minecraft's JSON UI, which Mojang is gradually replacing. A future version of the game could change how they look.
+**Will the interfaces always work?** New ones use Minecraft's official forms, which are the safest choice. JSON UI ones could change with a future version of the game, because Mojang is gradually replacing it.
 
 ## Support the project
 
