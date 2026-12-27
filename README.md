@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/img/banner.svg" alt="Funis Addon Creator: crea addons para Minecraft Bedrock" width="100%"></p>
 
+<p align="center"><b>Español</b> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   <a href="../../releases/latest"><b>Descargar para Windows</b></a> ·
   <a href="#guía-desde-cero">Guía desde cero</a> ·

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-label="Funis Addon Creator">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141a2c"/><stop offset="1" stop-color="#2a1d4d"/></linearGradient>
+    <g id="c"><path d="M0-40 36-20 0 0-36-20z" fill="#8fc46a"/><path d="M-36-20 0 0V42L-36 22z" fill="#7b5638"/><path d="M36-20 0 0V42L36 22z" fill="#5f412a"/><path d="M-36-20 0 0V9L-36-11z" fill="#6da24c"/><path d="M36-20 0 0V9L36-11z" fill="#568239"/></g>
+  </defs>
+  <rect width="1280" height="320" rx="18" fill="url(#g)"/>
+  <g stroke="#ffffff" stroke-opacity=".05"><path d="M0 80H1280M0 160H1280M0 240H1280M160 0V320M320 0V320M480 0V320M640 0V320M800 0V320M960 0V320M1120 0V320"/></g>
+  <use href="#c" x="1010" y="130"/><use href="#c" x="1082" y="130"/><use href="#c" x="1046" y="152"/><use href="#c" x="974" y="152"/><use href="#c" x="1118" y="152"/><use href="#c" x="1010" y="174"/><use href="#c" x="1082" y="174"/><use href="#c" x="1046" y="196"/><use href="#c" x="1046" y="110"/>
+  <text x="80" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="700" fill="#ffffff">Funis Addon Creator</text>
+  <text x="82" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="25" fill="#c3cbe0">Make Minecraft Bedrock add-ons, with or without coding</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#ffffff"><rect x="82" y="222" width="106" height="36" rx="18" fill="#2f6bff"/><text x="135" y="246" text-anchor="middle">Interfaces</text><rect x="200" y="222" width="122" height="36" rx="18" fill="#7a45d6"/><text x="261" y="246" text-anchor="middle">3D models</text><rect x="334" y="222" width="110" height="36" rx="18" fill="#c4472f"/><text x="389" y="246" text-anchor="middle">Particles</text><rect x="456" y="222" width="86" height="36" rx="18" fill="#2f8f5b"/><text x="499" y="246" text-anchor="middle">Code</text></g>
+</svg>
