@@ -30,7 +30,7 @@ const texts = readTexts('.'), own = path.resolve('src') + path.sep;
 /** Los textos del programa pasan por el traductor. Las guías y herramientas de la IA se quedan en español. */
 const translate = { name: 'translate', setup(b) { b.onLoad({ filter: /\.js$/ }, (a) => (a.path.startsWith(own) && !/[\\/](guides|tools|i18n|start)\.js$/.test(a.path) ? { contents: wrap(fs.readFileSync(a.path, 'utf8'), texts), loader: 'js' } : null)); } };
 const common = { inject: ['src/shared/i18n.js'], plugins: [translate], bundle: true, minify: min, legalComments: 'none', logLevel: 'warning', metafile: true, define: { 'process.env.NODE_ENV': '"production"' } };
-const node = { ...common, platform: 'node', format: 'cjs', target: 'node22', external: ['electron'] };
+const node = { ...common, platform: 'node', format: 'cjs', target: 'node22', external: ['electron', 'original-fs'] };
 node.define = { ...common.define, __ESBUILD_SHA__: JSON.stringify(sha) };
 
 const [ui] = await Promise.all([

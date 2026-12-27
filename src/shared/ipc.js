@@ -23,6 +23,11 @@ export const IPC = {
   searchFiles: 'so',
   review: '',
   uses: 'o',
+  appStarted: '',
+  appCheck: '',
+  appDownload: '',
+  appApply: '',
+  setAppCheck: 'b',
   exportAddon: 'o',
   exportReveal: '',
   testsCreate: '',
@@ -81,4 +86,4 @@ export const IPC = {
   answer: 'nxS',
 };
 /** Avisos que el sistema envía a la ventana. */
-export const EVENTS = ['changed', 'index', 'progress', 'claude', 'ask', 'gone', 'ai', 'debug', 'gamelog'];
+export const EVENTS = ['changed', 'index', 'progress', 'claude', 'ask', 'gone', 'ai', 'debug', 'gamelog', 'appProgress'];

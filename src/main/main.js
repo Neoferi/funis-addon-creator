@@ -20,6 +20,9 @@ import { targets, checkProject } from '../shared/project.js';
 import { IPC } from '../shared/ipc.js';
 import { createGit } from './git.js';
 import { createExporter } from './export.js';
+import { createAppUpdate } from './appupdate.js';
+import { spawn } from 'node:child_process';
+import realFs from 'original-fs';
 import { PROFILES } from '../shared/build.js';
 import { indexFile } from '../shared/indexer.js';
 import { arena, testScript, testManifest, ARENA } from '../shared/gametest.js';
@@ -47,7 +50,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // ---------- Ajustes ----------
 const settingsFile = path.join(dataDir, 'settings.json');
-const DEFAULTS = { usersDir: '', autoCheck: true, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
+const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
 let settings = { ...DEFAULTS };
 try {
   const s = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
@@ -86,6 +89,8 @@ const libs = createLibs({
   dir: path.join(dataDir, 'libs'),
   bundled: dev && process.env.FAC_NO_LIBS ? null : path.join(app.getAppPath(), 'libs'),
 });
+
+const appUpdate = createAppUpdate({ fetch: (u, o) => net.fetch(u, o), fs: realFs, version: app.getVersion(), appDir: (dev && process.env.FAC_APP_DIR) || path.dirname(process.execPath), dataDir });
 
 // ---------- Hilo de trabajo ----------
 let worker, seq = 0, crashed = 0;
@@ -455,6 +460,18 @@ function registerIpc() {
   handle('searchFiles', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));
   handle('review', () => work('review', { packs: searchArgs('', current?.ids ?? []).packs }));
   handle('uses', (names) => { if (!Array.isArray(names) || names.length > 2000) throw new Error('Argumentos no válidos'); return work('uses', { names, packs: searchArgs('', current?.ids ?? []).packs }); });
+  handle('appStarted', () => appUpdate.started(process.argv));
+  handle('appCheck', () => appUpdate.check());
+  handle('appDownload', () => appUpdate.download((message, fraction) => send('appProgress', { message, fraction })));
+  handle('appApply', async () => {
+    if (dirty) throw new Error('Guarda antes los archivos abiertos.');
+    const { tool, args } = await appUpdate.apply((current?.ids ?? []).map((id) => { const p = P.packById(id); return [path.basename(p.path), p.path]; }));
+    const c = spawn(tool, args, { detached: true, stdio: 'ignore', windowsHide: true, cwd: dataDir });
+    await new Promise((resolve, reject) => { c.once('spawn', resolve); c.once('error', () => reject(new Error('Windows no dejó abrir el programa que actualiza'))); });
+    c.unref();
+    setTimeout(() => app.quit(), 200);
+  });
+  handle('setAppCheck', (v) => { settings.appCheck = v; saveSettings(); });
   handle('exportAddon', (o) => exportAddon(o));
   handle('exportReveal', () => { if (lastExport) shell.showItemInFolder(lastExport); });
   handle('testsCreate', () => createTests());
@@ -484,7 +501,7 @@ function registerIpc() {
   handle('libsUpdate', async () => { const m = await libs.update(await wantedTypes(), (message, fraction) => send('progress', { message, fraction })); await refreshLibs(); return m; });
   handle('external', (u) => openExternal(u));
   handle('setDirty', (v) => { dirty = v; });
-  handle('getSettings', () => ({ autoCheck: settings.autoCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software }));
+  handle('getSettings', () => ({ autoCheck: settings.autoCheck, appCheck: settings.appCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software }));
   handle('setLang', (l) => {
     if (!LANGS.includes(l)) throw new Error('Argumentos no válidos');
     if (assistant.busy) throw new Error('Espera a que el asistente termine o detenlo antes de cambiar de idioma');

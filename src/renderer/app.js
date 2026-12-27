@@ -17,6 +17,7 @@ import { particleList } from './newparticle.js';
 import { uiList, askUi } from './newui.js';
 import { gitPanel } from './git.js';
 import { exportDialog, versionDialog } from './exporter.js';
+import { updateDialog, updateBoot } from './appupdate.js';
 
 const settings = await api('getSettings');
 lite.start(settings.software);
@@ -27,6 +28,8 @@ const log = [];
 const homeBtn = button('Proyectos', () => goHome(), { ic: 'back', cls: 'ghost', hidden: true });
 const title = h('span.title', {}, 'Funis Addon Creator');
 const exportBtn = button('Exportar', () => exportDialog(async () => { const l = ws.dirtyTabs; return !l.length || ((await confirmBox('Cambios sin guardar', `Hay ${l.length} archivos abiertos sin guardar. Guárdalos para que entren en el addon exportado.`, 'Guardar')) && ws.saveAll()); }).catch(fail), { ic: 'cube', cls: 'ghost', hidden: true });
+let newApp = null;
+const appBtn = h('button.link.appversion', { type: 'button', title: 'Versión del programa', onclick: () => updateDialog({ settings, isDirty: () => ws.dirtyTabs.length > 0, found: newApp }).catch(fail) }, `v${settings.version}`);
 const libBtn = button('Librerías', () => libsDialog(), { ic: 'book', cls: 'ghost' });
 const claudeBtn = button('Claude', () => claudeDialog(), { ic: 'power', cls: 'ghost' });
 /** Nombres guardados con las librerías -> nombre que se muestra. */
@@ -39,7 +42,7 @@ const langSel = h('select.lang', { 'aria-label': 'Idioma', title: 'Idioma', onch
   await api('setLang', l);
 } }, LANGS.map(([v, t]) => h('option', { value: v, selected: v === window.funis.lang, lang: v }, t)));
 const home = h('main.home'), work = h('main.work', { hidden: true });
-$('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), langSel, exportBtn, libBtn, claudeBtn), home, work);
+$('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), appBtn, langSel, exportBtn, libBtn, claudeBtn), home, work);
 
 const side = h('aside.sidebar'), area = h('section.area');
 const panels = { files: h('div.panel'), search: h('div.panel', { hidden: true }), problems: h('div.panel', { hidden: true }), git: h('div.panel', { hidden: true }), game: h('div.panel', { hidden: true }), ai: h('div.panel.ai', { hidden: true }), models: h('div.panel', { hidden: true }), particles: h('div.panel', { hidden: true }), ui: h('div.panel', { hidden: true }), docs: h('div.panel', { hidden: true }), plugins: h('div.panel', { hidden: true }) };
@@ -323,6 +326,7 @@ const noLibs = !(await api('libsInfo').catch(() => true));
 await Promise.all([scan().catch(fail), !noLibs && loadLibData().then((v) => setIndex('vanilla', v)).catch((e) => fail(new Error('No se pudieron cargar las librerías: ' + e.message)))]);
 plugins.boot().catch(fail);
 if (settings.software) toast('La tarjeta gráfica no respondió y los visores 3D van más lentos. Suele arreglarse moviendo el programa a una carpeta con ruta corta, como C:\\Funis.', 'info', 12000);
+updateBoot(settings, (r) => { newApp = r; appBtn.classList.add('new'); toast(`Hay una versión nueva del programa: ${r.version}`, 'info', 9000); }).catch(fail);
 if (noLibs) firstLibs().catch(fail);
 else if (settings.autoCheck) checkLibs().then(() => { if (changes.length) toast('Hay actualizaciones de las librerías de Bedrock'); }).catch(() => {});
 export { pickVersion };

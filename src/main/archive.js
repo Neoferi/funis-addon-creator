@@ -54,7 +54,7 @@ export async function readZipDirectory(src) {
 }
 
 /** Extrae las entradas elegidas agrupando lecturas vecinas y validando tamaño y CRC de cada una. */
-export async function extractZip(src, filter, onEntry, onProgress = () => {}) {
+export async function extractZip(src, filter, onEntry, onProgress = () => {}, max = { entry: MAX_ENTRY, total: MAX_TOTAL }) {
   const { entries, cdOffset } = await readZipDirectory(src);
   const sorted = [...entries].sort((a, b) => a.offset - b.offset);
   sorted.forEach((x, i) => { x.end = i + 1 < sorted.length ? sorted[i + 1].offset : cdOffset; });
@@ -62,7 +62,7 @@ export async function extractZip(src, filter, onEntry, onProgress = () => {}) {
   let total = 0;
   for (const x of wanted) {
     total += x.size;
-    if (x.size > MAX_ENTRY || total > MAX_TOTAL) throw new Error('El archivo descargado supera el tamaño permitido');
+    if (x.size > max.entry || total > max.total) throw new Error('El archivo descargado supera el tamaño permitido');
   }
   const groups = [];
   for (const x of wanted) {

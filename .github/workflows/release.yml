@@ -1,0 +1,130 @@
+# Prepara una versión: compila, prueba, firma si hay certificado y deja un BORRADOR en Releases.
+# Nunca publica solo: una persona revisa el borrador y pulsa «Publish release».
+#
+#   Etiqueta vX.Y.Z      versión oficial: sin certificado válido, falla
+#   Botón «Run workflow» borrador de prueba: puede ir sin firma y lo dice en el título
+name: Preparar versión
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      oficial:
+        description: Versión oficial (exige firma válida)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  preparar:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    environment: publicar
+    permissions:
+      contents: write # crear el borrador
+      id-token: write # entrar en Azure sin contraseña
+    env:
+      OFICIAL: ${{ github.event_name == 'push' || inputs.oficial }}
+      # Solo dicen si existen: los secretos no se ponen en el entorno de todo el trabajo
+      CON_PFX: ${{ secrets.WINDOWS_PFX_BASE64 != '' && secrets.WINDOWS_PFX_PASSWORD != '' }}
+      CON_AZURE: ${{ secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_TENANT_ID != '' && secrets.AZURE_SUBSCRIPTION_ID != '' && vars.AZURE_SIGN_ENDPOINT != '' && vars.AZURE_SIGN_ACCOUNT != '' && vars.AZURE_SIGN_PROFILE != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Comprobar versión y certificado
+        shell: pwsh
+        env:
+          ETIQUETA: ${{ github.event_name == 'push' && github.ref_name || '' }}
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:ETIQUETA -and $env:ETIQUETA -ne "v$v") { throw "La etiqueta $env:ETIQUETA no coincide con la versión $v de package.json" }
+          if ($env:OFICIAL -eq 'true' -and $env:CON_PFX -ne 'true' -and $env:CON_AZURE -ne 'true') { throw 'Versión oficial sin certificado: no se prepara. Mira docs/FIRMA-Y-PUBLICACION.md' }
+          "VERSION=$v" >> $env:GITHUB_ENV
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run libs
+      - run: npm run build
+      - run: npm test
+      - run: npm run package:public
+
+      - name: Firmar el programa (.pfx)
+        if: env.CON_PFX == 'true'
+        shell: pwsh
+        env:
+          PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          FAC_SIGN_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+        run: |
+          $env:FAC_SIGN_PFX = Join-Path $env:RUNNER_TEMP 'firma.pfx'
+          try { [IO.File]::WriteAllBytes($env:FAC_SIGN_PFX, [Convert]::FromBase64String($env:PFX_BASE64)); node scripts/sign.js --required; if ($LASTEXITCODE) { exit 1 } }
+          finally { Remove-Item $env:FAC_SIGN_PFX -Force -ErrorAction SilentlyContinue }
+      - name: Entrar en Azure
+        if: env.CON_PFX != 'true' && env.CON_AZURE == 'true'
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Firmar el programa (Azure)
+        if: env.CON_PFX != 'true' && env.CON_AZURE == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ vars.AZURE_SIGN_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGN_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_SIGN_PROFILE }}
+          files: |
+            ${{ github.workspace }}\release\public\Funis Addon Creator\Funis Addon Creator.exe
+            ${{ github.workspace }}\release\public\Funis Addon Creator\Mantenimiento.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - run: node scripts/release.js
+
+      - name: Firmar el instalador (.pfx)
+        if: env.CON_PFX == 'true'
+        shell: pwsh
+        env:
+          PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          FAC_SIGN_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+        run: |
+          $env:FAC_SIGN_PFX = Join-Path $env:RUNNER_TEMP 'firma.pfx'
+          try { [IO.File]::WriteAllBytes($env:FAC_SIGN_PFX, [Convert]::FromBase64String($env:PFX_BASE64)); node scripts/sign.js --setup --required; if ($LASTEXITCODE) { exit 1 } }
+          finally { Remove-Item $env:FAC_SIGN_PFX -Force -ErrorAction SilentlyContinue }
+      - name: Firmar el instalador (Azure)
+        if: env.CON_PFX != 'true' && env.CON_AZURE == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ vars.AZURE_SIGN_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGN_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_SIGN_PROFILE }}
+          files: ${{ github.workspace }}\release\salida\Funis-Addon-Creator-${{ env.VERSION }}-instalar.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      # Una versión oficial, o cualquiera que se haya intentado firmar, tiene que quedar válida
+      - name: Comprobar todas las firmas
+        if: env.OFICIAL == 'true' || env.CON_PFX == 'true' || env.CON_AZURE == 'true'
+        shell: pwsh
+        run: |
+          node scripts/sign.js --verify --required; if ($LASTEXITCODE) { exit 1 }
+          node scripts/sign.js --setup --verify --required; if ($LASTEXITCODE) { exit 1 }
+      - run: node scripts/release.js --sums
+      - name: Dejar el borrador
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRMADO: ${{ env.CON_PFX == 'true' || env.CON_AZURE == 'true' }}
+        run: |
+          $titulo = "Funis Addon Creator $env:VERSION"
+          if ($env:FIRMADO -ne 'true') { $titulo = "BORRADOR SIN FIRMA · $titulo" }
+          $notas = "docs/NOTAS-$env:VERSION.md"
+          if (-not (Test-Path $notas)) { $notas = 'CHANGELOG.md' }
+          gh release create "v$env:VERSION" --draft --target $env:GITHUB_SHA --title $titulo --notes-file $notas (Get-ChildItem release/salida -File | ForEach-Object FullName)
+          if ($LASTEXITCODE) { exit 1 }

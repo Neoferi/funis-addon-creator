@@ -7,6 +7,7 @@ import { packager } from '@electron/packager';
 import { flipFuses, FuseVersion, FuseV1Options as F } from '@electron/fuses';
 import fs from 'node:fs';
 import path from 'node:path';
+import { compile } from './csc.js';
 import { decodePng, encodePng } from '../src/shared/image.js';
 
 const NAME = 'Funis Addon Creator';
@@ -52,6 +53,9 @@ await flipFuses(path.join(dir, NAME + '.exe'), {
 });
 for (const f of fs.readdirSync(path.join(dir, 'locales'))) if (!/^(es|es-419|en-US|it|ja|pt-BR|pt-PT|zh-CN|zh-TW)\.pak$/.test(f)) fs.rmSync(path.join(dir, 'locales', f));
 fs.copyFileSync('docs/MANUAL.md', path.join(dir, 'LEEME.md'));
+// Actualiza y desinstala. La lista dice qué es del programa: lo demás no se toca nunca
+compile(path.join(dir, 'Mantenimiento.exe'), { version: pkg.version });
+fs.writeFileSync(path.join(dir, 'archivos.txt'), [...fs.readdirSync(dir), 'archivos.txt'].join('\n') + '\n');
 const final = path.join(OUT, NAME);
 if (fs.existsSync(path.join(final, 'data'))) throw new Error('release/ ya contiene una copia usada (carpeta data). Muévela antes de generar otra.');
 fs.rmSync(final, { recursive: true, force: true });

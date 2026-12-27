@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+**Instalar y actualizar (nuevo)**
+- Instalador opcional, además del ZIP. No pide permisos de administrador y no toca la carpeta `data`, ni al actualizar ni al desinstalar.
+- El programa puede buscar versiones nuevas en GitHub. Está apagado hasta que lo enciendas, y se abre desde el número de versión, arriba a la derecha.
+- Actualizar con un clic: guarda antes tus ajustes y el proyecto abierto, comprueba la descarga y su firma, y vuelve a la versión anterior si la nueva no arranca.
+- Preparado para llevar firma digital con marca de tiempo. Una versión oficial sin firma válida no se puede preparar.
+
 **Exportar el addon (nuevo)**
 - Botón «Exportar»: un `.mcaddon`, un `.mcpack` por pack, o instalado en un mundo o en un servidor dedicado.
 - Perfil «Desarrollo» (tal cual) y «Producción» (scripts unidos y compactos, JSON sin comentarios). Los archivos de trabajo se quedan fuera.

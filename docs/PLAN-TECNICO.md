@@ -85,6 +85,8 @@ Límite real: los formularios oficiales no permiten elegir posición, tamaño ni
 ### Fase 4 · Distribución en Windows
 **Impacto** medio · **Riesgo** alto (puede dejar el programa sin abrir) · **Depende de** 1.10 y de un certificado
 
+**Estado: ✅ terminada**, con dos límites: `release.yml` no se ha ejecutado en GitHub, y la firma solo se ha probado con un certificado desechable (firma, pone la hora y lo rechaza, como debe).
+
 | Paso | Se acepta cuando |
 | --- | --- |
 | 4.1 Instalador opcional además del ZIP | Instala, actualiza y desinstala sin tocar `data` |
@@ -110,7 +112,7 @@ src/
     project.js       proyecto abierto y vigilancia de cambios
     git.js           única puerta a git.exe                           (1.8)
     export.js        esbuild en su propio proceso, paquetes y mundos      ✅
-    update.js        aviso y actualización                            (4.3)
+    appupdate.js     aviso y actualización                            ✅
   renderer/
     views.js         visores: crear, pausar y soltar                  (1.5)
     git.js, formdesigner.js  paneles nuevos
@@ -147,7 +149,7 @@ interface Profile { id: 'desarrollo' | 'produccion'; bundle: boolean; minify: bo
 ### `package.json`
 - `test`: ✅ incluye `usage.test.js`.
 - `test:ui` y `test:perf`: las pruebas con ventana y las mediciones.
-- `package:installer`, `sign`, `verify` (Fase 4), con `electron-builder` usado solo sobre la carpeta ya empaquetada.
+- `npm run release`: programa público, firma, ZIP e instalador. Sin dependencias nuevas: el instalador (`installer/Instalador.cs`) se compila con el C# que trae Windows.
 - `esbuild.exe` viaja con el programa (fuera del `.asar`) y se comprueba su huella antes de usarlo.
 
 ### `.github/workflows/`

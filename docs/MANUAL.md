@@ -13,6 +13,10 @@ El idioma se elige arriba a la derecha: español, inglés, italiano, chino, japo
 
 Tus ajustes, las librerías actualizadas y las copias de seguridad se guardan en la carpeta `data`, junto al `.exe`.
 
+Para actualizarlo, pulsa el número de versión, arriba a la derecha. Solo consulta GitHub cuando tú lo pides, o al iniciar si marcas la casilla. Antes de cambiar nada guarda una copia de tus ajustes y del proyecto abierto en `data/antes-de-actualizar`.
+
+Si usaste el instalador, puedes quitar el programa desde **Configuración → Aplicaciones**. La carpeta `data` se queda.
+
 ## Proyectos
 
 Al iniciar busca los packs de desarrollo de todos los usuarios en `%APPDATA%\Minecraft Bedrock\Users` y empareja cada behavior pack con su resource pack, skin pack y plantilla de mundo. Con **Cambiar carpeta** puedes usar otra ubicación.
