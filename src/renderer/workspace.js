@@ -1,5 +1,5 @@
 /** Pestañas, editor de texto, visores y guardado. */
-import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce, lite } from './core.js';
+import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce, lite, confirmBox } from './core.js';
 import { breakGutter } from './breaks.js';
 import { emitJs, renameSymbol } from './code.js';
 import { isSource } from '../shared/scripts.js';
@@ -245,8 +245,10 @@ export class Workspace {
       this.limitViews();
     } catch (e) { host.replaceChildren(h('p.empty', {}, 'No se pudo abrir: ' + e.message)); }
   }
-  /** El navegador admite pocos lienzos 3D a la vez: se cierran los más antiguos sin cambios. */
+  /** El navegador admite pocos lienzos 3D a la vez: se cierran los más antiguos sin cambios. También las texturas que solo se miraron. */
   limitViews() {
+    const seen = this.tabs.filter((x) => x.kind === 'image' && x.obj?.idle && x !== this.active).sort((a, b) => (a.used ?? 0) - (b.used ?? 0));
+    while (seen.length > maxViews()) { const x = seen.shift(); x.obj.dispose(); x.obj = null; x.host.remove(); x.host = null; }
     const live = this.tabs.filter((x) => x.kind === 'structure' && x.obj && x !== this.active && !x.dirty).sort((a, b) => a.used - b.used);
     while (live.length >= maxViews()) { const x = live.shift(); x.obj.dispose(); x.obj = null; x.host.remove(); x.host = null; }
   }
@@ -291,7 +293,7 @@ export class Workspace {
     this.tellDirty();
     this.render();
   }
-  tellDirty() { api('setDirty', this.dirtyTabs.length > 0).catch(() => {}); }
+  tellDirty() { if (!this.batch) api('setDirty', this.dirtyTabs.length > 0).catch(() => {}); }
   async save(t = this.focused, keep = false) {
     if (t && t === this.active) for (const x of this.companions) if (x !== t && x.dirty && !(await this.save(x))) return false;
     if (!t || t.readOnly || t.vanilla) return true;
@@ -306,6 +308,7 @@ export class Workspace {
       let bytes, version;
       if (t.model) { version = t.model.getAlternativeVersionId(); bytes = new TextEncoder().encode((t.bom ? '\uFEFF' : '') + t.model.getValue()); } else { version = t.obj.undoStack.length; bytes = await t.obj.bytes(); }
       let r = await api('write', t.id, t.rel, bytes, t.mtime, keep);
+      if ((r.conflict || r.exists) && this.batch) { this.batch.ask.push(t); return false; }
       if (r.conflict || r.exists) {
         const a = await dialog('El archivo cambió fuera del programa', (close) => [h('p', {}, `«${t.rel}» se modificó en el disco después de abrirlo.`), h('footer', {}, button('Cancelar', () => close()), button('Descartar lo mío y recargar', () => close('reload')), button('Guardar lo mío', () => close('mine'), { cls: 'primary' }))]);
         if (a === 'reload') { await this.reload(t); return true; }
@@ -317,15 +320,31 @@ export class Workspace {
       t.mtime = r.mtime;
       if (t.model) { t.savedVersion = version; this.setDirty(t, t.model.getAlternativeVersionId() !== version); } else { t.obj.saved = version; t.obj.changed(); }
       t.external = false;
-      if (!state.files.get(t.id)?.files.includes(t.rel)) { state.files.set(t.id, await api('list', t.id)); emit('files', t.id); }
+      if (!state.files.get(t.id)?.files.includes(t.rel)) if (this.batch) this.batch.lists.add(t.id); else { state.files.set(t.id, await api('list', t.id)); emit('files', t.id); }
       this.render();
       if (isSource(t.rel)) emitJs(t.id, t.rel).catch(fail);
       // De un diseño de interfaz salen los archivos que lee el juego
-      if (t.type === 'rp_ui_design') await (await import('./newui.js')).syncUi().catch((e) => fail(new Error(`El diseño se guardó, pero no los archivos del juego: ${e.message}`)));
+      if (t.type === 'rp_ui_design') if (this.batch) this.batch.ui = true; else await this.syncUi();
       return true;
-    } catch (e) { fail(new Error(`No se pudo guardar «${t.name}»: ${e.message}`)); return false; }
+    } catch (e) { if (this.batch) this.batch.bad.push(`«${t.name}»: ${e.message}`); else fail(new Error(`No se pudo guardar «${t.name}»: ${e.message}`)); return false; }
   }
-  async saveAll() { for (const t of this.dirtyTabs) if (!(await this.save(t))) return false; return true; }
+  /** Guarda todo. Con muchos archivos lo hace por tandas: un fallo no detiene los demás y las preguntas quedan para el final. */
+  async saveAll(list = this.dirtyTabs) {
+    if (list.length < 4) { for (const t of list) if (!(await this.save(t))) return false; return true; }
+    if (this.batch) return false;
+    const b = this.batch = { ask: [], bad: [], lists: new Set(), ui: false }, todo = [...list];
+    try { await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length) await this.save(todo.shift()); })); } finally { this.batch = null; this.tellDirty(); this.render(); }
+    for (const id of b.lists) { state.files.set(id, await api('list', id)); emit('files', id); }
+    if (b.ui) await this.syncUi();
+    if (b.bad.length) fail(new Error(`No se pudieron guardar ${b.bad.length} archivos. ${b.bad.slice(0, 3).join(' · ')}`));
+    for (const t of b.ask) if (!(await this.save(t))) return false;
+    return !b.bad.length;
+  }
+  async syncUi() { await (await import('./newui.js')).syncUi().catch((e) => fail(new Error(`El diseño se guardó, pero no los archivos del juego: ${e.message}`))); }
+  /** Pregunta y guarda los archivos abiertos de un pack. */
+  async askSave(id) { const l = this.tabs.filter((t) => t.id === id && t.dirty); if (!l.length) return true; return (await confirmBox('Cambios sin guardar', `Hay ${l.length} archivos abiertos sin guardar. Guárdalos para que entren en la versión.`, 'Guardar')) && this.saveAll(l); }
+  /** Deja las pestañas como está el disco. */
+  async discard(list) { for (const t of list) await this.reload(t).catch(() => this.drop(t)); }
 
   async reload(t) {
     if (t.model) {
@@ -401,6 +420,7 @@ export class Workspace {
 
   // ---------- Barra y estado ----------
   render() {
+    if (this.batch) return;
     this.bar.replaceChildren(...this.tabs.map((t) => h('div.tab', { role: 'tab', tabindex: 0, 'aria-selected': String(t === this.active), title: (t.vanilla ? 'Referencia · ' : t.packKind + '/') + t.rel, onclick: () => this.activate(t), onkeydown: (e) => { if (e.key === 'Enter') this.activate(t); }, onauxclick: (e) => { if (e.button === 1) this.close([t]); }, oncontextmenu: (e) => { e.preventDefault(); menu(e.clientX, e.clientY, [t.model && { label: 'Abrir al lado', key: 'Ctrl+Shift+D', run: () => this.openBeside(t) }, !t.vanilla && { label: 'Historial de versiones…', run: () => this.history(t) }, (t.model || !t.vanilla) && '-', { label: 'Cerrar', run: () => this.close([t]) }, { label: 'Cerrar los demás', run: () => this.close(this.tabs.filter((x) => x !== t)) }, { label: 'Cerrar todos', run: () => this.close([...this.tabs]) }]); } },
       h('span.dot', { style: { background: fileColor(t.packKind, t.rel) } }), h('span', {}, t.name), t.packKind && this.tabs.some((x) => x !== t && x.name === t.name) && h('small', {}, t.packKind), t.dirty && h('span.mod', { title: 'Sin guardar', 'aria-label': 'Sin guardar' }), button('', (e) => { e.stopPropagation(); this.close([t]); }, { ic: 'close', cls: 'ghost', title: 'Cerrar (Ctrl+W)' }))));
     this.bar.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });

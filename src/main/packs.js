@@ -245,6 +245,13 @@ async function backup(id, rel, full, size, force) {
   await fsp.copyFile(full, dest);
   backedUp.set(key, now);
 }
+/** Guarda en el historial lo que hay ahora en un archivo. Falso si no existe. */
+export async function keepCopy(id, rel) {
+  const p = await resolveIn(id, rel), st = await fsp.stat(p).catch(() => null);
+  if (!st?.isFile()) return false;
+  await backup(id, rel, p, st.size, true);
+  return true;
+}
 /** Carpetas donde puede haber copias de un pack: la suya y la de versiones anteriores del programa. */
 async function backupDirs(id) {
   const name = path.basename(packById(id).path), days = (await fsp.readdir(backupDir).catch(() => [])).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d));

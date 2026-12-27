@@ -15,6 +15,7 @@ import { tryJsonc } from '../shared/jsonc.js';
 import { newProject } from './newproject.js';
 import { particleList } from './newparticle.js';
 import { uiList, askUi } from './newui.js';
+import { gitPanel } from './git.js';
 
 const settings = await api('getSettings');
 lite.start(settings.software);
@@ -39,8 +40,8 @@ const home = h('main.home'), work = h('main.work', { hidden: true });
 $('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), langSel, libBtn, claudeBtn), home, work);
 
 const side = h('aside.sidebar'), area = h('section.area');
-const panels = { files: h('div.panel'), search: h('div.panel', { hidden: true }), problems: h('div.panel', { hidden: true }), game: h('div.panel', { hidden: true }), ai: h('div.panel.ai', { hidden: true }), models: h('div.panel', { hidden: true }), particles: h('div.panel', { hidden: true }), ui: h('div.panel', { hidden: true }), docs: h('div.panel', { hidden: true }), plugins: h('div.panel', { hidden: true }) };
-const rail = h('nav.rail', {}, [['files', 'folder', 'Archivos'], ['ai', 'chat', 'Asistente'], ['search', 'search', 'Buscar'], ['problems', 'warn', 'Problemas'], ['game', 'bug', 'Juego'], ['models', 'model', 'Modelos 3D'], ['particles', 'spark', 'Partículas'], ['ui', 'window', 'Interfaces'], ['docs', 'book', 'Docs'], ['plugins', 'plug', 'Extras']].map(([id, ic, label]) => h('button', { data: { p: id }, 'aria-pressed': String(id === 'files'), onclick: () => showPanel(id), title: label }, icon(ic, 20), h('span', {}, label))));
+const panels = { files: h('div.panel'), search: h('div.panel', { hidden: true }), problems: h('div.panel', { hidden: true }), git: h('div.panel', { hidden: true }), game: h('div.panel', { hidden: true }), ai: h('div.panel.ai', { hidden: true }), models: h('div.panel', { hidden: true }), particles: h('div.panel', { hidden: true }), ui: h('div.panel', { hidden: true }), docs: h('div.panel', { hidden: true }), plugins: h('div.panel', { hidden: true }) };
+const rail = h('nav.rail', {}, [['files', 'folder', 'Archivos'], ['ai', 'chat', 'Asistente'], ['search', 'search', 'Buscar'], ['problems', 'warn', 'Problemas'], ['git', 'branch', 'Versiones'], ['game', 'bug', 'Juego'], ['models', 'model', 'Modelos 3D'], ['particles', 'spark', 'Partículas'], ['ui', 'window', 'Interfaces'], ['docs', 'book', 'Docs'], ['plugins', 'plug', 'Extras']].map(([id, ic, label]) => h('button', { data: { p: id }, 'aria-pressed': String(id === 'files'), onclick: () => showPanel(id), title: label }, icon(ic, 20), h('span', {}, label))));
 side.append(...Object.values(panels));
 const grip = h('div.grip', { role: 'separator', 'aria-label': 'Ancho del panel', onpointerdown: (e) => { grip.setPointerCapture(e.pointerId); const move = (x) => side.style.setProperty('width', Math.min(640, Math.max(200, x.clientX - 64)) + 'px'); grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', () => grip.removeEventListener('pointermove', move), { once: true }); } });
 const apiStatus = h('span.dim');
@@ -50,7 +51,7 @@ liteBadge();
 work.append(rail, side, grip, area);
 $('#app').append(h('footer.status', {}, h('div#filestatus'), h('span.grow'), liteBtn, apiStatus));
 const explorer = new Explorer(panels.files), ws = new Workspace(area), docs = docsPanel(panels.docs), particles = particleList(panels.particles), models = modelList(panels.models), interfaces = uiList(panels.ui), assistant = assistantPanel(panels.ai), plugins = pluginPanel(panels.plugins);
-const search = searchPanel(panels.search, ws), game = gamePanel(panels.game);
+const search = searchPanel(panels.search, ws), game = gamePanel(panels.game), git = gitPanel(panels.git, ws);
 const problems = problemsPanel(panels.problems, { textOf: (id, rel) => { const t = ws.find(id, rel); return t?.model && t.dirty ? t.model.getValue() : null; }, onCount: (n) => { const b = rail.querySelector('[data-p=problems]'); b.classList.toggle('count', n > 0); b.dataset.n = n > 99 ? '99+' : n; } });
 state.toLine = (id, rel, line) => ws.open(id, rel, { line });
 state.showDebug = () => { showPanel('game'); game.set('debug'); };
@@ -62,6 +63,7 @@ function showPanel(id) {
   if (id === 'docs') { docs.show(); docs.focus(); }
   if (id === 'search') search.focus();
   if (id === 'problems') problems.show();
+  if (id === 'git') git.show();
   if (id === 'game') { if (side.offsetWidth < 340) side.style.width = '380px'; game.show(); } else game.hide();
   if (id === 'particles') particles.show();
   if (id === 'models') models.show();

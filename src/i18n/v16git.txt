@@ -1,0 +1,560 @@
+# Fase 1: versiones con git, usos y guardado en grupo
+Versiones
+Versions
+Versioni
+版本
+バージョン
+Versões
+
+En conflicto
+In conflict
+In conflitto
+有冲突
+競合
+Em conflito
+
+Borrado
+Deleted
+Eliminato
+已删除
+削除
+Apagado
+
+Después
+After
+Dopo
+之后
+変更後
+Depois
+
+¿Quién firma las versiones?
+Who signs the versions?
+Chi firma le versioni?
+由谁署名版本？
+バージョンの作成者は？
+Quem assina as versões?
+
+Escribe un nombre y un correo
+Enter a name and an email
+Scrivi un nome e un'e-mail
+请输入姓名和邮箱
+名前とメールアドレスを入力してください
+Escreva um nome e um e-mail
+
+Quedan escritos en cada versión. Si vas a publicar el repositorio, usa un correo que no te importe mostrar.
+They are written into every version. If you plan to publish the repository, use an email you don't mind showing.
+Restano scritti in ogni versione. Se pubblicherai il repository, usa un'e-mail che non ti dispiace mostrare.
+它们会写入每个版本。如果要公开仓库，请使用可以公开的邮箱。
+各バージョンに記録されます。リポジトリを公開する場合は、見られてもよいメールアドレスを使ってください。
+Ficam escritos em cada versão. Se for publicar o repositório, use um e-mail que você não se importe em mostrar.
+
+Listo. Ya puedes guardar la versión.
+Done. You can now save the version.
+Fatto. Ora puoi salvare la versione.
+完成。现在可以保存版本了。
+完了しました。バージョンを保存できます。
+Pronto. Agora você pode salvar a versão.
+
+Cambios sin guardar en una versión
+Changes not saved in a version
+Modifiche non salvate in una versione
+尚未保存到版本的更改
+バージョンに未保存の変更
+Alterações não salvas em uma versão
+
+A la izquierda, la última versión; a la derecha, lo que hay ahora en el disco.
+On the left, the latest version; on the right, what is on disk now.
+A sinistra l'ultima versione; a destra ciò che c'è ora sul disco.
+左侧是最新版本，右侧是磁盘上的当前内容。
+左が最新バージョン、右が現在のディスクの内容です。
+À esquerda, a última versão; à direita, o que há agora no disco.
+
+Volver a esta versión…
+Go back to this version…
+Torna a questa versione…
+回到此版本…
+このバージョンに戻す…
+Voltar a esta versão…
+
+Volver a esta versión
+Go back to this version
+Torna a questa versione
+回到此版本
+このバージョンに戻す
+Voltar a esta versão
+
+«{0}» quedará como estaba en «{1}». No se borra ninguna versión, y lo que tienes ahora pasa al historial del reloj de cada archivo.
+"{0}" will be as it was in "{1}". No version is deleted, and what you have now goes to each file's clock history.
+«{0}» tornerà com'era in «{1}». Nessuna versione viene eliminata e ciò che hai ora passa alla cronologia dell'orologio di ogni file.
+“{0}”将恢复到“{1}”时的状态。不会删除任何版本，当前内容会进入每个文件的时钟历史记录。
+「{0}」は「{1}」の状態に戻ります。バージョンは削除されず、現在の内容は各ファイルの時計ボタンの履歴に残ります。
+«{0}» ficará como estava em «{1}». Nenhuma versão é apagada, e o que você tem agora vai para o histórico do relógio de cada arquivo.
+
+{0} archivos cambiados. Guarda una versión para confirmarlo.
+{0} files changed. Save a version to confirm it.
+{0} file modificati. Salva una versione per confermare.
+已更改 {0} 个文件。保存一个版本以确认。
+{0} 個のファイルを変更しました。バージョンを保存して確定してください。
+{0} arquivos alterados. Salve uma versão para confirmar.
+
+Ya estaba igual que esa versión.
+It was already the same as that version.
+Era già uguale a quella versione.
+已经与该版本相同。
+すでにそのバージョンと同じです。
+Já estava igual a essa versão.
+
+Ahora estás en «{0}»
+You are now on "{0}"
+Ora sei su «{0}»
+当前位于“{0}”
+現在「{0}」にいます
+Agora você está em «{0}»
+
+Nueva rama
+New branch
+Nuovo ramo
+新建分支
+新しいブランチ
+Novo ramo
+
+Una copia aparte donde probar cambios sin tocar la rama actual.
+A separate copy to try changes without touching the current branch.
+Una copia a parte dove provare modifiche senza toccare il ramo attuale.
+一份独立副本，可尝试更改而不影响当前分支。
+現在のブランチに触れずに変更を試せる別のコピーです。
+Uma cópia à parte para testar mudanças sem mexer no ramo atual.
+
+Unir una rama
+Merge a branch
+Unisci un ramo
+合并分支
+ブランチを統合
+Unir um ramo
+
+Unir otra rama a esta
+Merge another branch into this one
+Unisci un altro ramo a questo
+将另一个分支合并到此分支
+別のブランチをここに統合
+Unir outro ramo a este
+
+Traer a «{0}» los cambios de
+Bring into "{0}" the changes from
+Porta in «{0}» le modifiche di
+将以下分支的更改合并到“{0}”
+「{0}」に取り込む変更元
+Trazer para «{0}» as alterações de
+
+Unir
+Merge
+Unisci
+合并
+統合
+Unir
+
+Ramas unidas
+Branches merged
+Rami uniti
+分支已合并
+ブランチを統合しました
+Ramos unidos
+
+Esa rama no tenía nada nuevo
+That branch had nothing new
+Quel ramo non aveva nulla di nuovo
+该分支没有新内容
+そのブランチに新しい内容はありません
+Esse ramo não tinha nada de novo
+
+Versión guardada en Git
+Version saved in Git
+Versione salvata in Git
+版本已保存到 Git
+Gitにバージョンを保存しました
+Versão salva no Git
+
+Para guardar versiones de todo el addon hace falta Git, un programa gratuito. Instálalo y vuelve a abrir este.
+Saving versions of the whole add-on requires Git, a free program. Install it and reopen this one.
+Per salvare versioni di tutto l'addon serve Git, un programma gratuito. Installalo e riapri questo.
+保存整个附加包的版本需要免费程序 Git。请安装后重新打开本程序。
+アドオン全体のバージョンを保存するには無料のGitが必要です。インストールしてから開き直してください。
+Para salvar versões de todo o addon é preciso o Git, um programa gratuito. Instale-o e reabra este.
+
+Ir a la página de Git
+Go to the Git website
+Vai al sito di Git
+前往 Git 网站
+Gitのサイトへ
+Ir para a página do Git
+
+Sin Git, cada archivo sigue teniendo su historial en el botón del reloj.
+Without Git, every file still has its history under the clock button.
+Senza Git, ogni file ha comunque la sua cronologia nel pulsante dell'orologio.
+没有 Git，每个文件仍可通过时钟按钮查看历史记录。
+Gitがなくても、各ファイルの履歴は時計ボタンから見られます。
+Sem o Git, cada arquivo continua tendo seu histórico no botão do relógio.
+
+Volver a mirar
+Check again
+Controlla di nuovo
+重新检查
+再確認
+Verificar de novo
+
+Mirando…
+Checking…
+Controllo in corso…
+正在检查…
+確認中…
+Verificando…
+
+Guarda fotos de todo el pack, compara qué cambió y vuelve a cualquiera de ellas. También puedes probar ideas en ramas aparte.
+Save snapshots of the whole pack, compare what changed and go back to any of them. You can also try ideas on separate branches.
+Salva istantanee di tutto il pacchetto, confronta cosa è cambiato e torna a una qualsiasi. Puoi anche provare idee in rami separati.
+保存整个包的快照，比较更改并可回到任意一个。也可以在单独的分支中尝试想法。
+パック全体のスナップショットを保存し、変更を比べ、いつでも戻せます。別のブランチでアイデアを試すこともできます。
+Salve fotos de todo o pacote, compare o que mudou e volte a qualquer uma. Você também pode testar ideias em ramos separados.
+
+Empezar a guardar versiones
+Start saving versions
+Inizia a salvare versioni
+开始保存版本
+バージョンの保存を始める
+Começar a salvar versões
+
+Listo. Elige los archivos y guarda la primera versión.
+Done. Choose the files and save the first version.
+Fatto. Scegli i file e salva la prima versione.
+完成。选择文件并保存第一个版本。
+完了しました。ファイルを選んで最初のバージョンを保存してください。
+Pronto. Escolha os arquivos e salve a primeira versão.
+
+Todo se queda en tu equipo. El historial del botón del reloj sigue funcionando igual.
+Everything stays on your computer. The clock button history keeps working as before.
+Tutto resta sul tuo computer. La cronologia del pulsante dell'orologio funziona come prima.
+所有内容都保留在你的电脑上。时钟按钮的历史记录照常工作。
+すべてパソコン内に保存されます。時計ボタンの履歴はこれまでどおり使えます。
+Tudo fica no seu computador. O histórico do botão do relógio continua funcionando igual.
+
+Qué cambiaste
+What you changed
+Cosa hai cambiato
+你更改了什么
+変更した内容
+O que você mudou
+
+Guardar versión ({0})
+Save version ({0})
+Salva versione ({0})
+保存版本（{0}）
+バージョンを保存（{0}）
+Salvar versão ({0})
+
+Rama
+Branch
+Ramo
+分支
+ブランチ
+Ramo
+
+Sin rama
+No branch
+Nessun ramo
+无分支
+ブランチなし
+Sem ramo
+
+Cambios ({0})
+Changes ({0})
+Modifiche ({0})
+更改（{0}）
+変更（{0}）
+Alterações ({0})
+
+Sin cambios desde la última versión
+No changes since the last version
+Nessuna modifica dall'ultima versione
+自上个版本以来没有更改
+前回のバージョンから変更なし
+Sem alterações desde a última versão
+
+Descartar los cambios de este archivo
+Discard this file's changes
+Scarta le modifiche di questo file
+放弃此文件的更改
+このファイルの変更を破棄
+Descartar as alterações deste arquivo
+
+Descartar cambios
+Discard changes
+Scarta modifiche
+放弃更改
+変更を破棄
+Descartar alterações
+
+Descartar
+Discard
+Scarta
+放弃
+破棄
+Descartar
+
+«{0}» volverá a la última versión. Lo de ahora queda en el historial del reloj.
+"{0}" will go back to the latest version. What it has now stays in the clock history.
+«{0}» tornerà all'ultima versione. Il contenuto attuale resta nella cronologia dell'orologio.
+“{0}”将恢复到最新版本。当前内容保留在时钟历史记录中。
+「{0}」は最新バージョンに戻ります。現在の内容は時計ボタンの履歴に残ります。
+«{0}» voltará à última versão. O conteúdo atual fica no histórico do relógio.
+
+Cambios descartados
+Changes discarded
+Modifiche scartate
+已放弃更改
+変更を破棄しました
+Alterações descartadas
+
+Hay {0} archivos abiertos sin guardar. Guárdalos para que entren en la versión.
+There are {0} open files with unsaved changes. Save them so they are included in the version.
+Ci sono {0} file aperti non salvati. Salvali per includerli nella versione.
+有 {0} 个打开的文件尚未保存。请先保存，以便纳入版本。
+未保存の開いているファイルが {0} 個あります。保存するとバージョンに含まれます。
+Há {0} arquivos abertos sem salvar. Salve-os para que entrem na versão.
+
+No se pudieron guardar {0} archivos. {1}
+{0} files could not be saved. {1}
+Non è stato possibile salvare {0} file. {1}
+无法保存 {0} 个文件。{1}
+{0} 個のファイルを保存できませんでした。{1}
+Não foi possível salvar {0} arquivos. {1}
+
+¿Dónde se usa?
+Where is it used?
+Dove si usa?
+在哪里使用？
+どこで使われている？
+Onde é usado?
+
+¿Dónde se usa «{0}»?
+Where is "{0}" used?
+Dove si usa «{0}»?
+“{0}”在哪里使用？
+「{0}」はどこで使われている？
+Onde «{0}» é usado?
+
+Ningún otro archivo del addon lo nombra.
+No other file in the add-on mentions it.
+Nessun altro file dell'addon lo nomina.
+附加包中没有其他文件提到它。
+アドオン内の他のファイルでは使われていません。
+Nenhum outro arquivo do addon o menciona.
+
+Este archivo no define nada que otros puedan nombrar
+This file doesn't define anything others can mention
+Questo file non definisce nulla che altri possano nominare
+此文件没有定义其他文件可引用的内容
+このファイルには他から参照できる定義がありません
+Este arquivo não define nada que outros possam mencionar
+
+Git no está instalado en este equipo
+Git is not installed on this computer
+Git non è installato su questo computer
+此电脑未安装 Git
+このパソコンにGitがインストールされていません
+O Git não está instalado neste computador
+
+Git tardó demasiado en contestar
+Git took too long to respond
+Git ha impiegato troppo a rispondere
+Git 响应超时
+Gitの応答に時間がかかりすぎました
+O Git demorou demais para responder
+
+Otro programa está usando este repositorio. Espera a que termine e inténtalo de nuevo.
+Another program is using this repository. Wait for it to finish and try again.
+Un altro programma sta usando questo repository. Attendi che finisca e riprova.
+另一个程序正在使用此仓库。请等待其完成后重试。
+別のプログラムがこのリポジトリを使用中です。終わってからもう一度お試しください。
+Outro programa está usando este repositório. Espere terminar e tente de novo.
+
+Hay cambios sin guardar en una versión que se perderían. Guárdalos en una versión primero.
+There are changes not saved in a version that would be lost. Save them in a version first.
+Ci sono modifiche non salvate in una versione che andrebbero perse. Salvale prima in una versione.
+有尚未保存到版本的更改将会丢失。请先保存到一个版本。
+バージョンに未保存の変更が失われます。先にバージョンとして保存してください。
+Há alterações não salvas em uma versão que seriam perdidas. Salve-as em uma versão primeiro.
+
+Ya existe una rama con ese nombre
+A branch with that name already exists
+Esiste già un ramo con quel nome
+已存在同名分支
+その名前のブランチはすでにあります
+Já existe um ramo com esse nome
+
+Git no pudo hacerlo:\s
+Git couldn't do it:\s
+Git non è riuscito a farlo:\s
+Git 无法完成：\s
+Gitで実行できませんでした:\s
+O Git não conseguiu fazer isso:\s
+
+Este repositorio guarda sus datos en otra carpeta y no se puede usar desde aquí
+This repository keeps its data in another folder and can't be used from here
+Questo repository tiene i dati in un'altra cartella e non si può usare da qui
+此仓库的数据位于其他文件夹，无法在此使用
+このリポジトリのデータは別のフォルダーにあるため、ここでは使えません
+Este repositório guarda seus dados em outra pasta e não pode ser usado daqui
+
+Este repositorio tiene ajustes que podrían ejecutar programas ({0}). Por seguridad no se abre aquí.
+This repository has settings that could run programs ({0}). For safety it isn't opened here.
+Questo repository ha impostazioni che potrebbero eseguire programmi ({0}). Per sicurezza non viene aperto qui.
+此仓库包含可能运行程序的设置（{0}）。出于安全考虑，不在此打开。
+このリポジトリにはプログラムを実行する可能性のある設定があります（{0}）。安全のため、ここでは開きません。
+Este repositório tem ajustes que poderiam executar programas ({0}). Por segurança, não é aberto aqui.
+
+Hay una operación de Git a medias en este repositorio. Termínala con el programa donde la empezaste.
+There is an unfinished Git operation in this repository. Finish it in the program where you started it.
+C'è un'operazione Git a metà in questo repository. Completala nel programma in cui l'hai iniziata.
+此仓库中有未完成的 Git 操作。请在开始它的程序中完成。
+このリポジトリには途中のGit操作があります。始めたプログラムで完了してください。
+Há uma operação do Git pela metade neste repositório. Termine-a no programa onde a começou.
+
+Este repositorio usa Git LFS u otro filtro. Aquí solo se puede consultar.
+This repository uses Git LFS or another filter. Here you can only view it.
+Questo repository usa Git LFS o un altro filtro. Qui si può solo consultare.
+此仓库使用 Git LFS 或其他过滤器。此处仅可查看。
+このリポジトリはGit LFSなどのフィルターを使っています。ここでは閲覧のみできます。
+Este repositório usa Git LFS ou outro filtro. Aqui só é possível consultar.
+
+Guarda primero los archivos que tienes sin guardar
+Save your unsaved files first
+Salva prima i file non salvati
+请先保存未保存的文件
+先に未保存のファイルを保存してください
+Salve primeiro os arquivos não salvos
+
+Guarda antes una primera versión
+Save a first version before that
+Salva prima una prima versione
+请先保存第一个版本
+先に最初のバージョンを保存してください
+Salve antes uma primeira versão
+
+Guarda antes una versión con tus cambios
+Save a version with your changes first
+Salva prima una versione con le tue modifiche
+请先保存包含更改的版本
+先に変更をバージョンとして保存してください
+Salve antes uma versão com suas alterações
+
+Las dos ramas cambiaron lo mismo en: {0}. No se ha tocado nada.
+Both branches changed the same thing in: {0}. Nothing has been touched.
+I due rami hanno modificato la stessa cosa in: {0}. Non è stato toccato nulla.
+两个分支更改了相同内容：{0}。未作任何改动。
+両方のブランチが同じ箇所を変更しています: {0}。何も変更していません。
+Os dois ramos mudaram a mesma coisa em: {0}. Nada foi alterado.
+
+Usa letras, números, guiones y puntos, sin espacios
+Use letters, numbers, hyphens and dots, without spaces
+Usa lettere, numeri, trattini e punti, senza spazi
+请使用字母、数字、连字符和点，不含空格
+文字、数字、ハイフン、ピリオドを使い、空白は入れないでください
+Use letras, números, hífens e pontos, sem espaços
+
+Cambiado
+Changed
+Modificato
+已更改
+変更
+Alterado
+
+Antes
+Before
+Prima
+之前
+変更前
+Antes
+
+Correo
+Email
+E-mail
+邮箱
+メール
+E-mail
+
+Todos
+All
+Tutti
+全部
+すべて
+Todos
+
+Pack
+Pack
+Pacchetto
+包
+パック
+Pacote
+
+Windows no dejó cambiar un archivo: puede estar abierto en otro programa
+Windows did not allow a file to be changed: it may be open in another program
+Windows non ha permesso di modificare un file: potrebbe essere aperto in un altro programma
+Windows 不允许更改某个文件：它可能正在其他程序中打开
+Windowsがファイルの変更を許可しませんでした。別のプログラムで開いている可能性があります
+O Windows não deixou alterar um arquivo: ele pode estar aberto em outro programa
+
+El repositorio está dañado: le falta su configuración
+The repository is damaged: its configuration is missing
+Il repository è danneggiato: manca la configurazione
+仓库已损坏：缺少配置
+リポジトリが壊れています。設定がありません
+O repositório está danificado: falta sua configuração
+
+Este pack todavía no tiene repositorio
+This pack does not have a repository yet
+Questo pacchetto non ha ancora un repository
+此包还没有仓库
+このパックにはまだリポジトリがありません
+Este pacote ainda não tem repositório
+
+Archivos no válidos
+Invalid files
+File non validi
+文件无效
+無効なファイルです
+Arquivos inválidos
+
+Este pack ya tiene repositorio
+This pack already has a repository
+Questo pacchetto ha già un repository
+此包已有仓库
+このパックにはすでにリポジトリがあります
+Este pacote já tem repositório
+
+Escribe qué cambiaste
+Write what you changed
+Scrivi cosa hai cambiato
+请写下你更改了什么
+変更した内容を書いてください
+Escreva o que você mudou
+
+Esos archivos ya no tienen cambios
+Those files no longer have changes
+Quei file non hanno più modifiche
+这些文件已没有更改
+それらのファイルに変更はもうありません
+Esses arquivos não têm mais alterações
+
+Falta tu nombre para firmar las versiones
+Your name is missing to sign the versions
+Manca il tuo nome per firmare le versioni
+缺少用于署名版本的姓名
+バージョンに記録する名前がありません
+Falta seu nome para assinar as versões
+
+Esos archivos no tienen una versión anterior
+Those files have no earlier version
+Quei file non hanno una versione precedente
+这些文件没有更早的版本
+それらのファイルに以前のバージョンはありません
+Esses arquivos não têm uma versão anterior

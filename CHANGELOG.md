@@ -2,6 +2,17 @@
 
 ## Sin publicar
 
+**Versiones del addon con Git (nuevo, opcional)**
+- Panel «Versiones»: guarda fotos de todo el pack, compara archivos y vuelve a cualquiera de ellas.
+- Ramas para probar ideas aparte, y unión de ramas; si chocan, no se toca nada.
+- El historial del botón del reloj sigue igual, y recibe lo que hubiera antes de volver atrás.
+- No ejecuta nada de lo que traiga un repositorio ajeno, y no usa internet.
+
+**Archivos**
+- «¿Dónde se usa?» en el menú de cada archivo.
+- «Guardar todo» trabaja por tandas: un fallo no detiene los demás.
+- Las texturas que no se ven dejan de ocupar lienzos, sin perder su «deshacer».
+
 **Problemas**
 - Avisa de los nombres definidos en dos archivos del addon: el juego solo usa uno.
 - Señala, como nota, lo que ningún archivo usa: texturas, modelos, animaciones, sonidos, partículas y tablas de botín.

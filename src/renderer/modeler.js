@@ -204,6 +204,7 @@ export class Modeler {
     const t = await this.docs.open(...f).catch(() => null);
     if (!t?.obj?.img || this.dead) { if (!quiet) toast('Esa textura no se pudo abrir', 'error'); return false; }
     this.tex = { path, tab: t, ed: t.obj };
+    t.obj.syncBuffer?.(); // pudo soltarse mientras no se veía
     t.obj.onEdit = () => { if (!this.dead && this.tex?.ed === t.obj) { this.syncTexture(); this.docs.saved(); } };
     memory.tex.set(this.geoId, path);
     this.syncTexture(true); this.uv.fit(); this.build(); this.panels();

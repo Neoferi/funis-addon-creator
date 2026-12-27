@@ -1,0 +1,32 @@
+# Compila y pasa las pruebas en cada cambio. No publica nada ni usa secretos.
+name: Pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Datos oficiales de Minecraft: no están en el repositorio porque no se pueden redistribuir
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: libs
+          key: libs-${{ hashFiles('scripts/fetch-libs.js', 'src/main/libs.js') }}
+      - run: npm run libs
+      - run: npm run build
+      - run: npm test

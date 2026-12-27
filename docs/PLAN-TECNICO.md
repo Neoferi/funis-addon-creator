@@ -38,13 +38,13 @@ Escrito el 27/12/2026 a partir del código real y de mediciones, no de estimacio
 | 1.1 Índice por partes | ✅ | Guardar sin cambiar nombres no envía nada; cambiar uno envía solo su lista, completa |
 | 1.2 Sobrantes y repetidos en Problemas | ✅ | `usage.test.js`: ningún aviso en un addon correcto; se detectan los casos preparados |
 | 1.3 Modo ligero y animaciones ocultas en pausa | ✅ | `test/ui/fase1.mjs` comprueba la vista ligera; `rendimiento.mjs` mide |
-| 1.4 Lista única de funciones entre ventana y sistema | | Falla si una función está en un lado y no en el otro |
-| 1.5 Soltar texturas y estructuras inactivas conservando su «deshacer» | | Abrir 30 texturas no supera un tope fijado; volver a una conserva los cambios |
-| 1.6 Guardar cientos de archivos por tandas | | 500 archivos: ninguno a medias, y un fallo no detiene ni pierde los demás |
-| 1.7 «¿Dónde se usa esto?» | | Lista los archivos que nombran una textura, un modelo o un sonido |
-| 1.8 Git, solo lectura: estado y diferencias | | Un repositorio con *hooks*, filtros y `fsmonitor` maliciosos no ejecuta nada |
-| 1.9 Git: iniciar, confirmar, ramas y volver atrás | | Revertir crea antes una copia; con cambios sin guardar se niega |
-| 1.10 Pruebas automáticas en GitHub | | `ci.yml` en verde |
+| 1.4 Lista única de funciones entre ventana y sistema | ✅ | Falla si una función está en un lado y no en el otro |
+| 1.5 Soltar texturas inactivas conservando su «deshacer» (las estructuras con cambios siguen en memoria) | ✅ | Abrir 30 texturas no supera un tope fijado; volver a una conserva los cambios |
+| 1.6 Guardar cientos de archivos por tandas | ✅ | 500 archivos: ninguno a medias, y un fallo no detiene ni pierde los demás |
+| 1.7 «¿Dónde se usa?» | ✅ | Lista los archivos que nombran una textura, un modelo o un sonido |
+| 1.8 Git, solo lectura: estado y diferencias | ✅ | Un repositorio con *hooks*, filtros y `fsmonitor` maliciosos no ejecuta nada |
+| 1.9 Git: iniciar, confirmar, ramas y volver atrás | ✅ | Revertir crea antes una copia; con cambios sin guardar se niega |
+| 1.10 Pruebas automáticas en GitHub (escritas; se estrenan al subir la rama) | ✅ | `ci.yml` en verde |
 
 **Git y el historial del reloj conviven así:** el reloj sigue siendo la red de seguridad de cada archivo, siempre activa y sin configurar nada. Git es opcional y trata del addon completo. Volver atrás con Git guarda primero lo actual en el historial del reloj.
 

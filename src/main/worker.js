@@ -3,7 +3,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { indexable, needsContent, indexFile, mergeIndex, touched } from '../shared/indexer.js';
-import { review, mentions } from '../shared/usage.js';
+import { review, mentions, mentioned, forms } from '../shared/usage.js';
 import { finder, TEXTUAL } from '../shared/scripts.js';
 
 globalThis.__texts = workerData?.texts;
@@ -67,6 +67,19 @@ const ops = {
         } catch { /* archivo ilegible */ }
       });
     });
+  },
+  /** Archivos que nombran algo. names: [{ list, name, id, rel }], con el archivo que lo define. */
+  async uses({ names, packs }) {
+    const all = names.flatMap((n) => forms(n.list, n.name)), own = new Set(names.map((n) => n.id + '/' + n.rel)), out = [];
+    for (const p of packs) await pool(p.files.filter((f) => mentions(f) && !own.has(p.id + '/' + f)), 16, async (rel) => {
+      try {
+        const full = path.join(p.root, rel);
+        if ((await fsp.stat(full)).size > MAX) return;
+        const line = mentioned(rel, await fsp.readFile(full, /\.mcstructure$/i.test(rel) ? 'latin1' : 'utf8'), all);
+        if (line) out.push({ id: p.id, rel, line });
+      } catch { /* archivo ilegible */ }
+    });
+    return out.sort((a, b) => a.rel.localeCompare(b.rel));
   },
   /** count: solo cuenta las apariciones de cada archivo, sin límite (para reemplazar). */
   async search({ packs, query, limit, exact, word, count }) {
