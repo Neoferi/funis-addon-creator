@@ -223,7 +223,19 @@ export class ImageEditor {
       h('h3', {}, 'Colores de la imagen'), this.colors,
       h('h3', {}, 'Imagen'), h('div.row', {}, h('span.dim', {}, `${this.img.width} × ${this.img.height}`), button('Cambiar tamaño', () => this.resize(), { cls: 'small' })),
       h('p.hint', {}, 'Rueda: acercar. Botón derecho: mover. Alt + clic: tomar color.'));
+    this.film();
     this.palette();
+  }
+  /** Vista en movimiento de una tira de fotogramas cuadrados. */
+  film() {
+    clearInterval(this.reel); this.reel = 0;
+    const { width: w, height: hh } = this.img, n = hh / w;
+    if (!Number.isInteger(n) || n < 2 || n > 64) return;
+    const c = h('canvas.film', { width: w, height: w, 'aria-label': 'Animación' }), out = h('output', {}, String(this.fps ??= 10));
+    let f = 0;
+    const run = () => { clearInterval(this.reel); this.reel = setInterval(() => { if (!c.offsetParent || !this.buffer.width) return; f = (f + 1) % n; const g = c.getContext('2d'); g.clearRect(0, 0, w, w); g.drawImage(this.buffer, 0, f * w, w, w, 0, 0, w, w); }, 1000 / this.fps); };
+    this.side.append(h('h3', {}, 'Animación'), c, h('label.field', {}, h('span', {}, 'Por segundo', ' ', out), h('input', { type: 'range', min: 1, max: 30, value: this.fps, 'aria-label': 'Por segundo', oninput: (e) => { this.fps = +e.target.value; out.textContent = e.target.value; run(); } })), h('p.hint', {}, `${n} fotogramas de ${w} × ${w}, de arriba abajo.`));
+    run();
   }
   palette() {
     if (!this.colors) return;
@@ -250,5 +262,5 @@ export class ImageEditor {
     this.apply(op, op.b);
   }
 
-  dispose() { this.dead = true; this.ro?.disconnect(); if (this.keys) removeEventListener('keydown', this.keys); }
+  dispose() { this.dead = true; clearInterval(this.reel); this.ro?.disconnect(); if (this.keys) removeEventListener('keydown', this.keys); }
 }

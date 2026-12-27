@@ -3,6 +3,7 @@ import { h, api, button, dialog, state, emit, toast, fail, listen, indexReady } 
 import { namespace, refresh } from './explorer.js';
 import { encodePng } from '../shared/image.js';
 import { parseJsonc } from '../shared/jsonc.js';
+import { makeParticleTexture } from './particletex.js';
 
 // ---------- Texturas propias, dibujadas aquí ----------
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -66,7 +67,7 @@ export async function newParticle() {
       if (state.files.get(rp.id)?.files.includes(`particles/${n}.particle.json`) || state.index.get('particle')?.has(ns.value + ':' + n)) { err.textContent = 'Ya existe una partícula con ese nombre'; return; }
       close({ p: cur, n, ns: ns.value });
     };
-    return h('form', { onsubmit: go }, h('div.presets', {}, cards), h('div.row', {}, h('label.field', {}, 'Nombre', name), h('label.field', {}, 'Espacio de nombres', ns)), h('p.hint', {}, 'También se crea su textura, que puedes repintar.'), err, h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, 'Crear')));
+    return h('form', { onsubmit: go }, h('div.presets', {}, cards), h('div.row', {}, h('label.field', {}, 'Nombre', name), h('label.field', {}, 'Espacio de nombres', ns)), h('p.hint', {}, 'También se crea su textura. Después puedes repintarla, crear otra o usar una imagen tuya.'), err, h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, 'Crear')));
   }, { wide: true });
   if (!r) return;
   try {
@@ -94,7 +95,7 @@ export async function copyVanilla(text) {
 /** Lista de partículas del addon y de Minecraft. */
 export function particleList(host) {
   const list = h('div.scroll'), input = h('input', { type: 'search', placeholder: 'Buscar partícula', spellcheck: false, 'aria-label': 'Buscar partícula', oninput: () => render() });
-  host.append(h('div.panelhead', {}, input, button('Nueva', () => newParticle(), { ic: 'plus', cls: 'primary', title: 'Nueva partícula' })), list);
+  host.append(h('div.panelhead', {}, input, button('Nueva', () => newParticle(), { ic: 'plus', cls: 'primary', title: 'Nueva partícula' }), button('', () => makeParticleTexture().then((r) => r?.open()).catch(fail), { ic: 'image', title: 'Crear textura de partícula o usar una imagen' })), list);
   function render() {
     if (host.hidden || !state.project) return;
     const w = input.value.trim().toLowerCase(), hit = ([id]) => id.toLowerCase().includes(w), sort = (m) => [...(m ?? [])].filter(hit).sort((a, b) => a[0].localeCompare(b[0]));

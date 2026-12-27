@@ -1,0 +1,504 @@
+# Texturas de partículas y avisos que faltaban
+También se crea su textura. Después puedes repintarla, crear otra o usar una imagen tuya.
+Its texture is created too. Afterwards you can repaint it, create another or use an image of your own.
+Viene creata anche la sua texture. Dopo puoi ridipingerla, crearne un'altra o usare una tua immagine.
+同时会创建它的纹理。之后可以重新绘制、另建一张或使用自己的图片。
+テクスチャも作成されます。後で描き直したり、別のものを作ったり、自分の画像を使ったりできます。
+A textura também é criada. Depois você pode repintá-la, criar outra ou usar uma imagem sua.
+
+Crear textura de partícula o usar una imagen
+Create a particle texture or use an image
+Crea una texture per particelle o usa un'immagine
+创建粒子纹理或使用图片
+パーティクルのテクスチャを作成、または画像を使用
+Criar textura de partícula ou usar uma imagem
+
+Entera
+Whole
+Intera
+整张
+全体
+Inteira
+
+Crear textura
+Create texture
+Crea texture
+创建纹理
+テクスチャを作成
+Criar textura
+
+Crear otra textura
+Create another texture
+Crea un'altra texture
+创建另一张纹理
+別のテクスチャを作成
+Criar outra textura
+
+Las texturas van en el resource pack y este proyecto no tiene
+Textures go in the resource pack and this project has none
+Le texture vanno nel resource pack e questo progetto non ne ha uno
+纹理放在资源包中，而此项目没有资源包
+テクスチャはリソースパックに入りますが、このプロジェクトにはありません
+As texturas ficam no resource pack e este projeto não tem um
+
+Crear textura de partícula
+Create particle texture
+Crea texture per particelle
+创建粒子纹理
+パーティクルのテクスチャを作成
+Criar textura de partícula
+
+Vista previa
+Preview
+Anteprima
+预览
+プレビュー
+Pré-visualização
+
+Acabado
+Finish
+Finitura
+质感
+仕上げ
+Acabamento
+
+Píxel, 2 tonos
+Pixel, 2 tones
+Pixel, 2 toni
+像素，2 级色调
+ピクセル、2階調
+Pixel, 2 tons
+
+Píxel, 3 tonos
+Pixel, 3 tones
+Pixel, 3 toni
+像素，3 级色调
+ピクセル、3階調
+Pixel, 3 tons
+
+Píxel, 5 tonos
+Pixel, 5 tones
+Pixel, 5 toni
+像素，5 级色调
+ピクセル、5階調
+Pixel, 5 tons
+
+Color del centro
+Centre colour
+Colore del centro
+中心颜色
+中心の色
+Cor do centro
+
+Color del borde
+Edge colour
+Colore del bordo
+边缘颜色
+縁の色
+Cor da borda
+
+Borde difuminado
+Soft edge
+Bordo sfumato
+边缘柔化
+縁のぼかし
+Borda suave
+
+Irregularidad
+Roughness
+Irregolarità
+不规则度
+不規則さ
+Irregularidade
+
+Giro
+Turn
+Rotazione
+旋转
+回転
+Giro
+
+Filas
+Rows
+Righe
+行数
+行
+Linhas
+
+Tamaño máximo
+Maximum size
+Dimensione massima
+最大尺寸
+最大サイズ
+Tamanho máximo
+
+El de la imagen
+Same as the image
+Quella dell'immagine
+与图片相同
+画像と同じ
+O da imagem
+
+{0} píxeles
+{0} pixels
+{0} pixel
+{0} 像素
+{0} ピクセル
+{0} pixels
+
+Quitar el color del fondo
+Remove the background colour
+Rimuovi il colore di sfondo
+去除背景颜色
+背景色を取り除く
+Remover a cor do fundo
+
+Parecido al fondo
+Similarity to background
+Somiglianza con lo sfondo
+与背景的相似度
+背景との近さ
+Semelhança com o fundo
+
+Elegir una imagen del equipo
+Choose an image from your computer
+Scegli un'immagine dal computer
+从电脑中选择图片
+パソコンから画像を選ぶ
+Escolher uma imagem do computador
+
+o arrástrala aquí. PNG, JPG, WebP o TGA.
+or drag it here. PNG, JPG, WebP or TGA.
+o trascinala qui. PNG, JPG, WebP o TGA.
+或拖到这里。支持 PNG、JPG、WebP 或 TGA。
+またはここにドラッグ。PNG、JPG、WebP、TGA。
+ou arraste para cá. PNG, JPG, WebP ou TGA.
+
+Otra variación
+Another variation
+Un'altra variazione
+换一种变化
+別のバリエーション
+Outra variação
+
+Cambia la irregularidad, el humo, la llama y la runa
+Changes the roughness, smoke, flame and rune
+Cambia l'irregolarità, il fumo, la fiamma e la runa
+改变不规则度、烟雾、火焰和符文
+不規則さ、煙、炎、ルーンが変わります
+Muda a irregularidade, a fumaça, a chama e a runa
+
+Empezar de nuevo
+Start over
+Ricomincia
+重新开始
+最初からやり直す
+Começar de novo
+
+Si la imagen trae varios fotogramas, di cuántas columnas y filas tiene. Tu archivo no se toca: se guarda una copia en el addon.
+If the image holds several frames, say how many columns and rows it has. Your file is not touched: a copy is saved in the add-on.
+Se l'immagine contiene più fotogrammi, indica quante colonne e righe ha. Il tuo file non viene toccato: una copia viene salvata nell'addon.
+如果图片包含多个帧，请填写列数和行数。您的文件不会被改动：插件中保存的是副本。
+画像に複数のフレームがある場合は列数と行数を指定してください。元のファイルは変更されず、アドオンにコピーが保存されます。
+Se a imagem tiver vários quadros, diga quantas colunas e linhas ela tem. Seu arquivo não é alterado: uma cópia é salva no addon.
+
+Dibujar
+Draw
+Disegna
+绘制
+描く
+Desenhar
+
+Mi imagen
+My image
+La mia immagine
+我的图片
+自分の画像
+Minha imagem
+
+Elige primero una imagen
+Choose an image first
+Scegli prima un'immagine
+请先选择图片
+先に画像を選んでください
+Escolha primeiro uma imagem
+
+La ruta empieza por textures/ y solo admite minúsculas, números, _ y -
+The path starts with textures/ and only allows lowercase letters, numbers, _ and -
+Il percorso inizia con textures/ e ammette solo minuscole, numeri, _ e -
+路径以 textures/ 开头，只能使用小写字母、数字、_ 和 -
+パスは textures/ で始まり、小文字・数字・_・- だけ使えます
+O caminho começa com textures/ e só aceita minúsculas, números, _ e -
+
+Ya existe una textura con ese nombre
+A texture with that name already exists
+Esiste già una texture con quel nome
+已存在同名纹理
+その名前のテクスチャは既にあります
+Já existe uma textura com esse nome
+
+Lo blanco toma el color que pongas en el apartado «Color» de la partícula.
+White takes the colour you set in the particle's “Colour” section.
+Il bianco prende il colore che imposti nella sezione «Colore» della particella.
+白色部分会采用粒子“颜色”部分中设置的颜色。
+白い部分は、パーティクルの「色」で設定した色になります。
+O branco assume a cor que você definir na seção «Cor» da partícula.
+
+Guardar como
+Save as
+Salva come
+另存为
+名前を付けて保存
+Salvar como
+
+Crear y pintar a mano
+Create and paint by hand
+Crea e dipingi a mano
+创建并手动绘制
+作成して手で描く
+Criar e pintar à mão
+
+Crear y usar
+Create and use
+Crea e usa
+创建并使用
+作成して使う
+Criar e usar
+
+{0} fotogramas de {1} × {2}, de arriba abajo.
+{0} frames of {1} × {2}, top to bottom.
+{0} fotogrammi da {1} × {2}, dall'alto in basso.
+{0} 帧，每帧 {1} × {2}，从上到下。
+{1} × {2} のフレームが {0} 枚、上から下へ。
+{0} quadros de {1} × {2}, de cima para baixo.
+
+{0} × {1} no se puede repartir en {2} columnas y {3} filas iguales
+{0} × {1} cannot be split into {2} equal columns and {3} equal rows
+{0} × {1} non si può dividere in {2} colonne e {3} righe uguali
+{0} × {1} 无法等分为 {2} 列和 {3} 行
+{0} × {1} は {2} 列 {3} 行に等分できません
+{0} × {1} não pode ser dividido em {2} colunas e {3} linhas iguais
+
+Las columnas y filas no caben en la imagen
+The columns and rows do not fit in the image
+Le colonne e le righe non entrano nell'immagine
+列数和行数超出图片范围
+列と行が画像に収まりません
+As colunas e linhas não cabem na imagem
+
+Salen demasiados fotogramas para una sola textura: elige un tamaño menor
+Too many frames for a single texture: choose a smaller size
+Troppi fotogrammi per una sola texture: scegli una dimensione minore
+单张纹理的帧数过多：请选择较小的尺寸
+1枚のテクスチャにはフレームが多すぎます。小さいサイズを選んでください
+Quadros demais para uma só textura: escolha um tamanho menor
+
+Cuadrado
+Square
+Quadrato
+方形
+四角
+Quadrado
+
+Rombo
+Diamond
+Rombo
+菱形
+ひし形
+Losango
+
+Destello
+Sparkle
+Bagliore
+闪光
+きらめき
+Brilho
+
+Estrella
+Star
+Stella
+星形
+星
+Estrela
+
+Burbuja
+Bubble
+Bolla
+气泡
+泡
+Bolha
+
+Llama
+Flame
+Fiamma
+火焰
+炎
+Chama
+
+Gota
+Drop
+Goccia
+水滴
+しずく
+Gota
+
+Corazón
+Heart
+Cuore
+心形
+ハート
+Coração
+
+Hoja
+Leaf
+Foglia
+叶子
+葉
+Folha
+
+Copo de nieve
+Snowflake
+Fiocco di neve
+雪花
+雪の結晶
+Floco de neve
+
+Rayo
+Lightning bolt
+Fulmine
+闪电
+稲妻
+Raio
+
+Nota musical
+Music note
+Nota musicale
+音符
+音符
+Nota musical
+
+Runa
+Rune
+Runa
+符文
+ルーン
+Runa
+
+Sin animación
+No animation
+Nessuna animazione
+无动画
+アニメーションなし
+Sem animação
+
+Crece
+Grows
+Cresce
+变大
+大きくなる
+Cresce
+
+Se encoge
+Shrinks
+Si rimpicciolisce
+变小
+小さくなる
+Encolhe
+
+Gira
+Spins
+Gira
+旋转
+回る
+Gira
+
+Se desvanece
+Fades out
+Svanisce
+淡出
+消えていく
+Desaparece
+
+Se deshace
+Dissolves
+Si dissolve
+溶解
+崩れる
+Desfaz-se
+
+Parpadea
+Twinkles
+Lampeggia
+闪烁
+またたく
+Pisca
+
+Se mueve por dentro
+Moves inside
+Si muove all'interno
+内部流动
+内側が動く
+Move-se por dentro
+
+Demasiados archivos para un solo paquete
+Too many files for a single package
+Troppi file per un solo pacchetto
+单个包的文件过多
+1つのパッケージにはファイルが多すぎます
+Arquivos demais para um só pacote
+
+El paquete supera los 4 GB
+The package is larger than 4 GB
+Il pacchetto supera i 4 GB
+包的大小超过 4 GB
+パッケージが 4 GB を超えています
+O pacote ultrapassa 4 GB
+
+El modelo no tiene nada que mostrar
+The model has nothing to show
+Il modello non ha nulla da mostrare
+模型没有可显示的内容
+モデルに表示するものがありません
+O modelo não tem nada para mostrar
+
+No se pudo crear la imagen
+The image could not be created
+Impossibile creare l'immagine
+无法创建图片
+画像を作成できませんでした
+Não foi possível criar a imagem
+
+El identificador debe empezar por «animation.»
+The identifier must start with “animation.”
+L'identificatore deve iniziare con «animation.»
+标识符必须以“animation.”开头
+識別子は「animation.」で始める必要があります
+O identificador deve começar com «animation.»
+
+Identificador no válido o repetido
+Invalid or repeated identifier
+Identificatore non valido o ripetuto
+标识符无效或重复
+識別子が無効か重複しています
+Identificador inválido ou repetido
+
+Ese nombre no vale o ya existe
+That name is not valid or already exists
+Quel nome non è valido o esiste già
+该名称无效或已存在
+その名前は使えないか、既にあります
+Esse nome não é válido ou já existe
+
+El tipo de un elemento no se puede cambiar: quítalo y añade otro
+An element's type cannot be changed: remove it and add another
+Il tipo di un elemento non si può cambiare: rimuovilo e aggiungine un altro
+元素的类型无法更改：请删除后重新添加
+要素の種類は変更できません。削除して別のものを追加してください
+O tipo de um elemento não pode ser alterado: remova-o e adicione outro
+
+Tablones
+Planks
+Assi
+木板
+板材
+Tábuas

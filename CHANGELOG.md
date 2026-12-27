@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+**Texturas de partículas**
+- Creador nuevo: 17 formas, dos colores, bordes, irregularidad y siete animaciones por fotogramas, con vista previa en movimiento.
+- También admite tu propia imagen (PNG, JPG, WebP o TGA), aunque traiga varios fotogramas en una hoja. Puede reducirla y quitarle el fondo.
+- La partícula queda enlazada con su animación. El editor de texturas enseña en movimiento las tiras de fotogramas mientras las pintas.
+
 **Trabajo a salvo**
 - Si el programa o el equipo se cierran de golpe, al abrir el proyecto te ofrece recuperar lo que no habías guardado: textos, texturas y estructuras.
 - Cada guardado llega al disco antes de sustituir el archivo anterior. Los restos de un guardado cortado salen del addon y pasan al historial.
