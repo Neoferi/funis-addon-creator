@@ -7,7 +7,7 @@
   <a href="#guía-desde-cero">Guía desde cero</a> ·
   <a href="docs/MANUAL.md">Manual completo</a> ·
   <a href="CHANGELOG.md">Cambios</a> ·
-  <a href="https://ko-fi.com/s/e79c293981">Apoyar en Ko-fi</a>
+  <a href="https://ko-fi.com/neoferi">Apoyar en Ko-fi</a>
 </p>
 
 Un programa para Windows que reúne lo necesario para crear addons de Minecraft Bedrock: criaturas, objetos, bloques, modelos 3D, partículas, menús y scripts. En español, inglés, italiano, chino, japonés y portugués.
@@ -101,7 +101,7 @@ Es opcional. El **Asistente** crea o cambia cosas a partir de una descripción o
 
 ## Apoya el proyecto
 
-El programa es gratis. Si te sirve, puedes [**hacer una donación en Ko-fi**](https://ko-fi.com/s/e79c293981). El enlace abre la página de The Bloop, uno de nuestros addons: escribe la cantidad que quieras y, de paso, te llevas el addon.
+El programa es gratis. Si te sirve, puedes [**hacer una donación en Ko-fi**](https://ko-fi.com/neoferi). Es voluntario y ayuda a seguir mejorándolo.
 
 ## Para desarrolladores
 
