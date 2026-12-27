@@ -1,5 +1,16 @@
 # Cambios
 
+## Sin publicar
+
+**Problemas**
+- Avisa de los nombres definidos en dos archivos del addon: el juego solo usa uno.
+- Señala, como nota, lo que ningún archivo usa: texturas, modelos, animaciones, sonidos, partículas y tablas de botín.
+
+**Rendimiento**
+- Modo ligero, abajo a la derecha: vistas 3D con menos calidad y animaciones a 30 fotogramas. Se enciende solo en equipos modestos.
+- Las animaciones de una pestaña que no se ve ya no se dibujan.
+- Al guardar solo se actualizan los identificadores que cambiaron.
+
 ## 1.5.0 — 27/12/2026
 
 **Interfaces (nuevo)**

@@ -1,5 +1,5 @@
 /** Arranque, inicio, proyecto, librerías y conexión con Claude. */
-import { h, $, api, on, emit, listen, button, icon, state, packs, packOf, setIndex, indexing, indexReady, clearLibs, lib, toast, fail, dialog, confirmBox, readText, fillWith } from './core.js';
+import { h, $, api, on, emit, listen, button, icon, state, packs, packOf, setIndex, indexing, indexReady, clearLibs, lib, toast, fail, dialog, confirmBox, readText, fillWith, lite } from './core.js';
 import { loadLibData, loadTypes, loadScripts, scriptsChanged, validateText, pickVersion, projectModules } from './lang.js';
 import { searchPanel } from './search.js';
 import { problemsPanel } from './problems.js';
@@ -17,6 +17,7 @@ import { particleList } from './newparticle.js';
 import { uiList, askUi } from './newui.js';
 
 const settings = await api('getSettings');
+lite.start(settings.software);
 let projects = [], users = [], recent = [], libStatus = 'idle', changes = [], claude = await api('claudeState');
 const log = [];
 
@@ -43,8 +44,11 @@ const rail = h('nav.rail', {}, [['files', 'folder', 'Archivos'], ['ai', 'chat', 
 side.append(...Object.values(panels));
 const grip = h('div.grip', { role: 'separator', 'aria-label': 'Ancho del panel', onpointerdown: (e) => { grip.setPointerCapture(e.pointerId); const move = (x) => side.style.setProperty('width', Math.min(640, Math.max(200, x.clientX - 64)) + 'px'); grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', () => grip.removeEventListener('pointermove', move), { once: true }); } });
 const apiStatus = h('span.dim');
+const liteBtn = h('button.link', { type: 'button', title: 'Menos calidad en las vistas 3D y animaciones a 30 fotogramas para equipos modestos. Se aplica a las vistas que abras a partir de ahora.', onclick: () => { lite.set(!lite.on); liteBadge(); } });
+function liteBadge() { liteBtn.textContent = lite.on ? 'Modo ligero: sí' : 'Modo ligero: no'; liteBtn.setAttribute('aria-pressed', String(lite.on)); }
+liteBadge();
 work.append(rail, side, grip, area);
-$('#app').append(h('footer.status', {}, h('div#filestatus'), h('span.grow'), apiStatus));
+$('#app').append(h('footer.status', {}, h('div#filestatus'), h('span.grow'), liteBtn, apiStatus));
 const explorer = new Explorer(panels.files), ws = new Workspace(area), docs = docsPanel(panels.docs), particles = particleList(panels.particles), models = modelList(panels.models), interfaces = uiList(panels.ui), assistant = assistantPanel(panels.ai), plugins = pluginPanel(panels.plugins);
 const search = searchPanel(panels.search, ws), game = gamePanel(panels.game);
 const problems = problemsPanel(panels.problems, { textOf: (id, rel) => { const t = ws.find(id, rel); return t?.model && t.dirty ? t.model.getValue() : null; }, onCount: (n) => { const b = rail.querySelector('[data-p=problems]'); b.classList.toggle('count', n > 0); b.dataset.n = n > 99 ? '99+' : n; } });
@@ -165,7 +169,7 @@ on('index', (data) => { if (state.project) { setIndex('index', data); indexing(f
 on('changed', async ({ id, rels, files, index, removed }) => {
   if (!packOf(id)) return;
   state.files.set(id, files);
-  if (index) setIndex('index', index);
+  if (index) setIndex('index', index, true);
   emit('fsChange', { id, rels });
   explorer.update(id);
   await ws.external(id, rels, removed);

@@ -1,14 +1,14 @@
 /** Panel «Problemas»: revisa todos los archivos del addon, no solo los abiertos. */
-import { h, api, emit, listen, button, state, packs, packOf, fail, toast, fillWith, indexReady, strictText, debounce } from './core.js';
+import { h, api, emit, listen, button, state, packs, packOf, fail, toast, fillWith, indexReady, strictText, debounce, lib, lite } from './core.js';
 import { validateText, projectModules, scriptText } from './lang.js';
 import { diagnose, prefs, setPref, emitAll } from './code.js';
 import { checkAll, isGenerated, isSource, SCRIPT } from '../shared/scripts.js';
 
 const JSONS = /\.(json|material)$/i, BIG = 2e6, SHOW = 800, RANK = { error: 0, warning: 1, info: 2 };
-const key = (id, rel) => id + '/' + rel;
+const key = (id, rel) => id + '/' + rel, PATHS = new Set(['texture', 'soundFile', 'lootTable', 'tradeTable']); // su nombre es la ruta del archivo
 
 export function problemsPanel(host, { textOf, onCount }) {
-  let found = new Map(), done = false, running = null, progress = null, notes = false, turn = 0, queue = new Set();
+  let found = new Map(), extra = new Map(), stale = false, done = false, running = null, progress = null, notes = false, turn = 0, queue = new Set();
   const list = h('div.scroll'), head = h('div.pad');
   host.append(head, list);
   const filesOf = (id) => state.files.get(id)?.files ?? [];
@@ -34,18 +34,33 @@ export function problemsPanel(host, { textOf, onCount }) {
       put(bp.id, r, [...(own.get(r) ?? []), ...l]);
     }
   }
+  /** Nombres repetidos y archivos que nadie usa: dependen de todo el addon, no de un solo archivo. */
+  async function whole(live) {
+    stale = false;
+    const { orphans, repeated } = await api('review'), out = new Map();
+    const put = (x, severity, message) => { const k = key(x.id, x.rel); if (!out.has(k)) out.set(k, { id: x.id, rel: x.rel, items: [] }); out.get(k).items.push({ line: 1, severity, message, find: PATHS.has(x.list) ? undefined : x.name }); };
+    for (const x of repeated) put(x, 'warning', `«${x.name}» también está en «${x.other}»: el juego solo usará uno de los dos.`);
+    // Sin los datos de Minecraft no se sabe qué archivos sustituyen a uno del juego
+    if (state.vanilla.size) {
+      const sounds = orphans.some((x) => x.list === 'soundFile') ? JSON.stringify(await lib('vanilla/resource_pack/sounds/sound_definitions.json').catch(() => '')) : '';
+      for (const x of orphans) if (!state.vanilla.get(x.list)?.has(x.name) && !(x.list === 'soundFile' && (!sounds || sounds.includes('"' + x.name + '"')))) put(x, 'info', `Nada en el addon usa «${x.name}». Puede sobrar, salvo que lo uses con comandos dentro del juego.`);
+    }
+    if (live()) extra = out;
+  }
+  const all = () => { const l = new Map(found); for (const [k, f] of extra) l.set(k, { ...f, items: [...(l.get(k)?.items ?? []), ...f.items] }); return [...l.values()]; };
   async function run() {
     const mine = ++turn, live = () => mine === turn, put = (id, rel, items) => { if (items.length) found.set(key(id, rel), { id, rel, items }); else found.delete(key(id, rel)); };
     if (!state.project) return;
-    running = true; done = false; progress = 0; found = new Map(); queue.clear();
+    running = true; done = false; progress = 0; found = new Map(); extra = new Map(); queue.clear();
     render();
     try {
       await Promise.all([indexReady(), state.scriptsReady]);
       const todo = packs().flatMap((p) => filesOf(p.id).filter((f) => JSONS.test(f)).map((f) => [p.id, f])), total = todo.length || 1;
       let n = 0;
       const worker = async () => { for (let x; live() && (x = todo.shift());) { put(...x, await json(...x).catch(() => [])); if (++n % 25 === 0) { progress = n / total; bar(); await new Promise((r) => setTimeout(r)); } } };
-      await Promise.all(Array.from({ length: 6 }, worker));
+      await Promise.all(Array.from({ length: lite.on ? 2 : 6 }, worker));
       if (live()) await scripts(put, live);
+      if (live()) await whole(live).catch((e) => { stale = true; fail(e); });
       if (live()) done = true;
     } finally { if (live()) { running = null; render(); } }
   }
@@ -59,12 +74,13 @@ export function problemsPanel(host, { textOf, onCount }) {
     if (l.some((k) => /\/scripts\/|\/manifest\.json$/.test(k))) { for (const r of found.values()) if (SCRIPT.test(r.rel) && !filesOf(r.id).includes(r.rel)) found.delete(key(r.id, r.rel)); await scripts(put, () => mine === turn); }
     if (mine === turn) render();
   }, 900);
-  const changed = (id, rels) => { if (done) { for (const r of rels) queue.add(key(id, r)); later(); } };
+  const again = debounce(() => { const mine = turn; if (done && stale && !running && host.offsetParent) whole(() => mine === turn).then(() => { if (mine === turn) render(); }).catch(() => { stale = true; }); }, 2500);
+  const changed = (id, rels) => { if (done) { stale = true; again(); for (const r of rels) queue.add(key(id, r)); later(); } };
   listen('fsChange', ({ id, rels }) => changed(id, rels));
   listen('edited', (t) => changed(t.id, [t.rel]));
-  listen('projectClosed', () => { turn++; found = new Map(); done = false; running = null; render(); });
+  listen('projectClosed', () => { turn++; found = new Map(); extra = new Map(); done = false; running = null; render(); });
 
-  const count = (s) => [...found.values()].reduce((a, f) => a + f.items.filter((x) => x.severity === s).length, 0);
+  const count = (s) => all().reduce((a, f) => a + f.items.filter((x) => x.severity === s).length, 0);
   const bar = () => { const p = head.querySelector('progress'); if (p) p.value = progress; };
   const pref = (k, label, hint) => h('label.check', { title: hint }, h('input', { type: 'checkbox', checked: prefs[k], onchange: (e) => { setPref(k, e.target.checked); if (done && k !== 'compile') run().catch(fail); } }), h('span', {}, label));
   function render() {
@@ -79,10 +95,10 @@ export function problemsPanel(host, { textOf, onCount }) {
         ts && button('Convertir todos los .ts ahora', async () => { const r = await emitAll(); toast(`${r.ok} de ${r.total} archivos convertidos`); }, { ic: 'code' })),
       done && i > 0 && h('label.check', {}, h('input', { type: 'checkbox', checked: notes, onchange: (ev) => { notes = ev.target.checked; render(); } }), h('span', {}, `Mostrar también ${i} notas`)));
     let n = 0;
-    const groups = [...found.values()].map((f) => ({ ...f, items: f.items.filter((x) => notes || x.severity !== 'info').sort((a, b) => RANK[a.severity] - RANK[b.severity] || a.line - b.line) })).filter((f) => f.items.length).sort((a, b) => RANK[a.items[0].severity] - RANK[b.items[0].severity] || a.rel.localeCompare(b.rel));
-    fillWith(list, groups.map((f) => (n > SHOW ? null : h('div.group', {}, h('strong', { title: f.rel }, `${packOf(f.id)?.kind} · ${f.rel}`), f.items.slice(0, 50).map((x) => { n++; return h('button.hit.prob', { class: x.severity, onclick: () => emit('open', { id: f.id, rel: f.rel, line: x.line }) }, h('i'), h('small', {}, String(x.line)), h('span', { title: x.message }, x.message)); }), f.items.length > 50 && h('p.dim', {}, `y ${f.items.length - 50} más`)))),
+    const groups = all().map((f) => ({ ...f, items: f.items.filter((x) => notes || x.severity !== 'info').sort((a, b) => RANK[a.severity] - RANK[b.severity] || a.line - b.line) })).filter((f) => f.items.length).sort((a, b) => RANK[a.items[0].severity] - RANK[b.items[0].severity] || a.rel.localeCompare(b.rel));
+    fillWith(list, groups.map((f) => (n > SHOW ? null : h('div.group', {}, h('strong', { title: f.rel }, `${packOf(f.id)?.kind} · ${f.rel}`), f.items.slice(0, 50).map((x) => { n++; return h('button.hit.prob', { class: x.severity, onclick: () => emit('open', x.find ? { id: f.id, rel: f.rel, find: x.find } : { id: f.id, rel: f.rel, line: x.line }) }, h('i'), h('small', {}, String(x.line)), h('span', { title: x.message }, x.message)); }), f.items.length > 50 && h('p.dim', {}, `y ${f.items.length - 50} más`)))),
       !groups.length && h('p.empty', {}, running ? 'Revisando…' : done ? 'Todo en orden: no hay errores ni avisos.' : 'Revisa de una vez todos los JSON y los scripts, también los que no tienes abiertos.'));
   }
   render();
-  return { show() { if (!done && !running) run().catch(fail); else render(); } };
+  return { show() { if (!done && !running) run().catch(fail); else { render(); again(); } } };
 }

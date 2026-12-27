@@ -1,7 +1,7 @@
 /** Escena 3D común: cámara, controles y dibujo solo cuando algo cambia. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { h } from './core.js';
+import { h, lite } from './core.js';
 
 export { THREE };
 THREE.ColorManagement.enabled = false; // los píxeles se muestran tal cual
@@ -10,8 +10,9 @@ export class Scene3D {
   constructor(host) {
     this.canvas = h('canvas.view3d', { tabindex: 0, 'aria-label': 'Vista 3D. Arrastra para girar, rueda para acercar, botón derecho para mover.' });
     host.append(this.canvas);
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    this.lite = lite.on;
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.lite, powerPreference: this.lite ? 'low-power' : 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(this.lite ? 1 : 2, devicePixelRatio));
     this.renderer.setClearColor(0x101318);
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.scene = new THREE.Scene();
@@ -44,9 +45,15 @@ export class Scene3D {
     this.pending = requestAnimationFrame((t) => {
       this.pending = 0;
       if (this.dead) return;
+      if (this.frame) {
+        // Una animación en una pestaña que no se ve espera sin dibujar
+        if (!this.canvas.offsetParent) { this.last = 0; setTimeout(() => this.draw(), 300); return; }
+        // El modo ligero anima a unos 30 fotogramas por segundo
+        if (this.lite && this.last && t - this.last < 30) { this.draw(); return; }
+      }
       const dt = Math.min(0.1, (t - (this.last || t)) / 1000);
       this.last = t;
-      if (this.frame && this.canvas.offsetParent) { this.frame(dt); this.draw(); } else if (this.frame) setTimeout(() => this.draw(), 300);
+      if (this.frame) { this.frame(dt); this.draw(); }
       this.before?.();
       this.renderer.render(this.scene, this.camera);
     });

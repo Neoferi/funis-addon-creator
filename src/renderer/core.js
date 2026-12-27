@@ -134,11 +134,25 @@ export function indexing(on) {
 }
 /** Se cumple cuando ya se leyó todo el addon (los identificadores ya son fiables). */
 export const indexReady = () => indexed;
-export function setIndex(which, data) {
-  state[which] = new Map(Object.entries(data ?? {}).map(([k, v]) => [k, new Map(v)]));
+/** part: data solo trae las listas que cambiaron. */
+export function setIndex(which, data, part = false) {
+  const lists = Object.entries(data ?? {}).map(([k, v]) => [k, new Map(v)]);
+  state[which] = new Map(part ? [...state[which], ...lists] : lists);
   names.clear();
   emit('index');
 }
+
+// ---------- Modo ligero ----------
+/** Menos calidad en las vistas 3D y menos trabajo a la vez, para equipos con poca memoria o sin tarjeta gráfica. */
+export const lite = {
+  on: false,
+  start(software) {
+    let v = null;
+    try { v = localStorage.getItem('lite'); } catch { /* automático */ }
+    lite.on = v ? v === '1' : !!software || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
+  },
+  set(v) { lite.on = v; try { localStorage.setItem('lite', v ? '1' : '0'); } catch { /* solo esta sesión */ } emit('lite'); },
+};
 
 const libCache = new Map();
 /** Lee un archivo de las librerías instaladas. */

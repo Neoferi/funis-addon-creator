@@ -1,0 +1,30 @@
+/** Comprueba en la ventana: sobrantes y repetidos en Problemas, índice por partes al guardar y modo ligero. */
+import { start, sandbox } from './lib.mjs'; import fs from 'node:fs'; import path from 'node:path';
+const box = sandbox('fase1'), js = (o) => JSON.stringify(o, null, 2), put = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, d); }, png = fs.readFileSync(new URL('../../assets/icon.png', import.meta.url));
+const item = (id) => js({ format_version: '1.21.40', 'minecraft:item': { description: { identifier: id }, components: { 'minecraft:icon': 'llave' } } });
+put(box.bp + 'items/repetida.json', item('demo:llave')); put(box.rp + 'textures/items/sobra.png', png); put(box.rp + 'textures/items/apple.png', png); put(box.rp + 'textures/items/llave.png', png);
+put(box.rp + 'textures/item_texture.json', js({ resource_pack_name: 'x', texture_name: 'atlas.items', texture_data: { llave: { textures: 'textures/items/llave' } } }));
+put(box.rp + 'models/entity/a.geo.json', js({ format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: 'geometry.sola', texture_width: 16, texture_height: 16 }, bones: [{ name: 'a', pivot: [0, 0, 0], cubes: [{ origin: [0, 0, 0], size: [4, 4, 4], uv: [0, 0] }] }] }] }));
+const t = await start('fase1', { users: box.users }), { app, w } = t; let bad = 0;
+const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALLO ') + m); if (!c) bad++; };
+await t.open('Demo');
+const btn = w.locator('.status button', { hasText: 'Modo ligero' }), size = () => w.locator('canvas.view3d').evaluate((c) => { const g = c.getContext('webgl2'); return { antialias: g.getContextAttributes().antialias, ratio: +(c.width / c.clientWidth).toFixed(2) }; });
+ok((await btn.textContent()) === 'Modo ligero: no', 'apagado en un equipo potente');
+await w.click('.rail [data-p=problems]'); await w.waitForSelector('.panel:not([hidden]) .sum'); await w.locator('.panel:not([hidden]) label', { hasText: 'Mostrar también' }).click();
+const text = async () => (await w.locator('.panel:not([hidden]) .hit.prob').allTextContents()).join('\n');
+let s = await text();
+ok(/«demo:llave» también está en «items\/llave.json»/.test(s), 'avisa del identificador repetido');
+ok(/usa «textures\/items\/sobra»/.test(s) && /usa «geometry.sola»/.test(s), 'señala la textura y el modelo que nadie usa');
+ok(!/usa «textures\/items\/(llave|apple)»/.test(s) && !/usa «llave»/.test(s), 'no señala lo usado ni lo que cambia una textura del juego');
+// Se corrige desde fuera: el aviso desaparece y el índice por partes sigue completo
+put(box.bp + 'items/repetida.json', item('demo:otra')); await w.waitForTimeout(5000); s = await text();
+ok(!/también está en/.test(s), 'el aviso se va al corregirlo');
+const complete = async (q) => { await w.keyboard.press('Control+p'); await w.fill('dialog input', q); await w.waitForTimeout(150); await w.locator('dialog .pick button').first().click(); await w.waitForTimeout(600); };
+await w.locator('.hit.prob', { hasText: 'geometry.sola' }).click(); await w.waitForTimeout(1200); ok(await w.locator('.tab[aria-selected=true]', { hasText: 'a.geo.json' }).count() === 1, 'al pulsar el aviso se abre el modelo');
+await complete('a.geo'); await w.waitForTimeout(1200); const normal = await size();
+await btn.click(); ok((await btn.textContent()) === 'Modo ligero: sí', 'se enciende');
+await complete('items llave.json'); await complete('a.geo'); await w.waitForSelector('canvas.view3d'); await w.waitForTimeout(800); const light = await size();
+ok(normal.antialias && !light.antialias && light.ratio <= 1.01, `vista ligera sin suavizado (${JSON.stringify(normal)} → ${JSON.stringify(light)})`);
+await t.shot('fase1');
+ok(!t.errors.length, 'sin errores internos ' + t.errors.slice(0, 3).join(' | ')); ok(!(await t.toasts()).length, 'sin avisos de error');
+console.log(bad ? bad + ' fallos' : 'Todo bien'); await app.evaluate(({ app: x }) => x.exit(0)).catch(() => {}); fs.rmSync(box.users, { recursive: true, force: true }); process.exit(bad ? 1 : 0);

@@ -1,5 +1,5 @@
 /** Pestañas, editor de texto, visores y guardado. */
-import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce } from './core.js';
+import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce, lite } from './core.js';
 import { breakGutter } from './breaks.js';
 import { emitJs, renameSymbol } from './code.js';
 import { isSource } from '../shared/scripts.js';
@@ -9,7 +9,7 @@ import { fileColor } from './explorer.js';
 
 const { editor: med, KeyMod, KeyCode, Uri } = monaco;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-const MAX_VIEWS = 6;
+const maxViews = () => (lite.on ? 2 : 6);
 /** Tipos que se abren en su editor visual, y dónde se recuerda si se prefiere ver el código. */
 const VISUAL = { rp_particle: 'particleCode', rp_model: 'modelCode', rp_animation: 'modelCode', rp_controller: 'controllerCode', bp_controller: 'controllerCode', rp_ui_design: 'uiCode' };
 const VIEW = { rp_ui_design: ['Diseño', 'window'] };
@@ -38,6 +38,8 @@ export class Workspace {
     this.main = h('div.main', { hidden: true }, this.text, this.beside, this.preview, this.views);
     host.append(h('div.tabbar', {}, this.bar, this.actions), this.main, this.empty);
     this.ed = this.createEditor(this.text);
+    const map = () => this.ed.updateOptions({ minimap: { enabled: !lite.on, maxColumn: 80 } });
+    map(); listen('lite', map);
     this.ed.onDidChangeCursorPosition(() => this.status());
     med.onDidChangeMarkers(() => this.status());
     this.refreshPreview = debounce(() => this.previewObj?.refresh(), 350);
@@ -246,7 +248,7 @@ export class Workspace {
   /** El navegador admite pocos lienzos 3D a la vez: se cierran los más antiguos sin cambios. */
   limitViews() {
     const live = this.tabs.filter((x) => x.kind === 'structure' && x.obj && x !== this.active && !x.dirty).sort((a, b) => a.used - b.used);
-    while (live.length >= MAX_VIEWS) { const x = live.shift(); x.obj.dispose(); x.obj = null; x.host.remove(); x.host = null; }
+    while (live.length >= maxViews()) { const x = live.shift(); x.obj.dispose(); x.obj = null; x.host.remove(); x.host = null; }
   }
 
   async openPreview(t) {

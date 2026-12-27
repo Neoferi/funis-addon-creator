@@ -218,7 +218,7 @@ async function openProject({ bp, rp, sp, wt }) {
   if (!ids.length) throw new Error('El proyecto no tiene packs');
   closeProject();
   const n = visit, res = {};
-  for (const id of ids) res[id] = await P.listFiles(id);
+  await Promise.all(ids.map(async (id) => { res[id] = await P.listFiles(id); }));
   if (n !== visit) throw Object.assign(new Error('Se abrió otro proyecto'), { code: 'STALE' });
   for (const id of ids) fileCache.set(id, res[id].files);
   current = { bp: bp ?? null, rp: rp ?? null, ids };
@@ -392,6 +392,7 @@ function registerIpc() {
   handle('worlds', '', () => P.listWorlds());
   handle('search', 'sx', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o?.exact, word: o?.word })));
   handle('searchFiles', 'so', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));
+  handle('review', '', () => work('review', { packs: searchArgs('', current?.ids ?? []).packs }));
   handle('debugStart', 'sn', (mode, port) => debug.start(mode, port));
   handle('debugStop', '', () => debug.stop());
   handle('debugBegin', 'SS', (uuid, pass) => debug.begin(uuid, pass));

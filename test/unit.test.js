@@ -253,9 +253,16 @@ test('índice: cambios durante la lectura, archivos borrados y cambio de proyect
     const pack = { id: 'x', root, kind: 'BP', files }, ents = (r) => r.entity ?? [];
     const first = call('open', { packs: [pack] });
     const mid = await call('change', { id: 'x', rels: ['entities/e0.json'], files });
-    assert.equal(ents(mid).length, 200);
+    assert.equal(mid, null); // nada nuevo: el índice completo ya llega con la primera lectura
     assert.equal(ents(await first).length, 200);
     assert.equal(ents(await call('change', { id: 'x', rels: ['entities/e0.json'], files: files.slice(1) })).length, 199);
+    // Al guardar: nada si los nombres siguen igual, y solo la lista afectada (completa) si cambia uno
+    jsonFile(path.join(root, files[1]), { format_version: '1.21.0', 'minecraft:entity': { description: { identifier: 'a:e1' }, components: { 'minecraft:type_family': { family: ['mob'] } } } });
+    assert.deepEqual(await call('change', { id: 'x', rels: [files[1]], files: files.slice(1) }), { family: [['mob', ['x', files[1]]]] });
+    assert.equal(await call('change', { id: 'x', rels: [files[1]], files: files.slice(1) }), null);
+    jsonFile(path.join(root, files[1]), { format_version: '1.21.0', 'minecraft:entity': { description: { identifier: 'a:otro' } } });
+    const last = await call('change', { id: 'x', rels: [files[1]], files: files.slice(1) });
+    assert.deepEqual([last.family, ents(last).length, ents(last).some(([n]) => n === 'a:otro')], [[], 199, true]);
     // Otro proyecto a mitad de la lectura no mezcla ni pierde datos
     call('open', { packs: [pack] });
     const other = await call('open', { packs: [{ id: 'y', root, kind: 'BP', files: files.slice(0, 5) }] });
