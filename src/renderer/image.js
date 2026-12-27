@@ -49,7 +49,7 @@ export class ImageEditor {
       if (t) this.setTool(t[0]); else if (k === '0') this.fit();
     };
     addEventListener('keydown', this.keys);
-    this.ro = new ResizeObserver(() => { const r = this.stage.getBoundingClientRect(); if (!r.width) return; const d = devicePixelRatio; c.width = r.width * d; c.height = r.height * d; if (!this.fitted) this.fit(); this.draw(); });
+    this.ro = new ResizeObserver(() => { const r = this.stage.getBoundingClientRect(); if (!r.width) { this.rest(); return; } if (!this.buffer.width) this.syncBuffer(); const d = devicePixelRatio; c.width = r.width * d; c.height = r.height * d; if (!this.fitted) this.fit(); this.draw(); });
     this.ro.observe(this.stage);
   }
 
@@ -80,7 +80,8 @@ export class ImageEditor {
     if (this.raf || this.dead) return;
     this.raf = requestAnimationFrame(() => {
       this.raf = 0;
-      if (this.dead) return;
+      if (this.dead || !this.canvas.width) return; // en reposo: se dibujará al volver a verse
+      if (!this.buffer.width) this.syncBuffer();
       const g = this.canvas.getContext('2d'), d = devicePixelRatio, z = this.zoom, [ox, oy] = this.off, { width: w, height: hh } = this.img;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -103,6 +104,11 @@ export class ImageEditor {
       this.info.textContent = `${w} × ${hh} · ${Math.round(z * 100)} %${p ? ` · ${this.over.join(', ')} · #${p.slice(0, 3).map(hex).join('')} α ${p[3]}` : ''}${this.why ? ' · ' + this.why : ''}`;
     });
   }
+
+  /** En una pestaña que no se ve se sueltan los lienzos; los píxeles y su «deshacer» se conservan. */
+  rest() { this.canvas.width = this.canvas.height = 0; if (!this.onEdit) this.buffer.width = this.buffer.height = 0; }
+  /** ¿Se puede cerrar y volver a leer del disco sin perder nada? */
+  get idle() { return !this.dirty && !this.undoStack.length && !this.redoStack.length && !this.onEdit && !this.before; }
 
   // ---------- Dibujo ----------
   at(e) { const r = this.canvas.getBoundingClientRect(); return [Math.floor((e.clientX - r.left - this.off[0]) / this.zoom), Math.floor((e.clientY - r.top - this.off[1]) / this.zoom)]; }
@@ -217,7 +223,19 @@ export class ImageEditor {
       h('h3', {}, 'Colores de la imagen'), this.colors,
       h('h3', {}, 'Imagen'), h('div.row', {}, h('span.dim', {}, `${this.img.width} × ${this.img.height}`), button('Cambiar tamaño', () => this.resize(), { cls: 'small' })),
       h('p.hint', {}, 'Rueda: acercar. Botón derecho: mover. Alt + clic: tomar color.'));
+    this.film();
     this.palette();
+  }
+  /** Vista en movimiento de una tira de fotogramas cuadrados. */
+  film() {
+    clearInterval(this.reel); this.reel = 0;
+    const { width: w, height: hh } = this.img, n = hh / w;
+    if (!Number.isInteger(n) || n < 2 || n > 64) return;
+    const c = h('canvas.film', { width: w, height: w, 'aria-label': 'Animación' }), out = h('output', {}, String(this.fps ??= 10));
+    let f = 0;
+    const run = () => { clearInterval(this.reel); this.reel = setInterval(() => { if (!c.offsetParent || !this.buffer.width) return; f = (f + 1) % n; const g = c.getContext('2d'); g.clearRect(0, 0, w, w); g.drawImage(this.buffer, 0, f * w, w, w, 0, 0, w, w); }, 1000 / this.fps); };
+    this.side.append(h('h3', {}, 'Animación'), c, h('label.field', {}, h('span', {}, 'Por segundo', ' ', out), h('input', { type: 'range', min: 1, max: 30, value: this.fps, 'aria-label': 'Por segundo', oninput: (e) => { this.fps = +e.target.value; out.textContent = e.target.value; run(); } })), h('p.hint', {}, `${n} fotogramas de ${w} × ${w}, de arriba abajo.`));
+    run();
   }
   palette() {
     if (!this.colors) return;
@@ -244,5 +262,5 @@ export class ImageEditor {
     this.apply(op, op.b);
   }
 
-  dispose() { this.dead = true; this.ro?.disconnect(); if (this.keys) removeEventListener('keydown', this.keys); }
+  dispose() { this.dead = true; clearInterval(this.reel); this.ro?.disconnect(); if (this.keys) removeEventListener('keydown', this.keys); }
 }

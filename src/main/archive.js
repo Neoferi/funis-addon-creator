@@ -1,12 +1,13 @@
 /**
- * Lectores mínimos de .zip y .tgz, sin dependencias externas.
+ * Lectores mínimos de .zip y .tgz, y escritor de .zip, sin dependencias externas.
  * El ZIP se lee por rangos: así se descargan solo las carpetas necesarias de un
  * archivo remoto de 167 MB en vez del archivo completo.
  */
 import zlib from 'node:zlib';
+import fsp from 'node:fs/promises';
 import { promisify } from 'node:util';
 
-const inflateRaw = promisify(zlib.inflateRaw);
+const inflateRaw = promisify(zlib.inflateRaw), deflateRaw = promisify(zlib.deflateRaw);
 const gunzip = promisify(zlib.gunzip);
 
 const MAX_ENTRY = 64 * 1024 * 1024;
@@ -53,7 +54,7 @@ export async function readZipDirectory(src) {
 }
 
 /** Extrae las entradas elegidas agrupando lecturas vecinas y validando tamaño y CRC de cada una. */
-export async function extractZip(src, filter, onEntry, onProgress = () => {}) {
+export async function extractZip(src, filter, onEntry, onProgress = () => {}, max = { entry: MAX_ENTRY, total: MAX_TOTAL }) {
   const { entries, cdOffset } = await readZipDirectory(src);
   const sorted = [...entries].sort((a, b) => a.offset - b.offset);
   sorted.forEach((x, i) => { x.end = i + 1 < sorted.length ? sorted[i + 1].offset : cdOffset; });
@@ -61,7 +62,7 @@ export async function extractZip(src, filter, onEntry, onProgress = () => {}) {
   let total = 0;
   for (const x of wanted) {
     total += x.size;
-    if (x.size > MAX_ENTRY || total > MAX_TOTAL) throw new Error('El archivo descargado supera el tamaño permitido');
+    if (x.size > max.entry || total > max.total) throw new Error('El archivo descargado supera el tamaño permitido');
   }
   const groups = [];
   for (const x of wanted) {
@@ -116,4 +117,38 @@ export async function* readTgz(buf) {
     if (!safe) throw new Error('Ruta no permitida en el TAR: ' + name);
     yield { name: safe, data };
   }
+}
+
+/** Mitad de cada fecha DOS: el 1 de enero de 1980. Así el mismo addon da siempre el mismo paquete. */
+const DOS_DATE = 0x21;
+/**
+ * Escribe un .zip archivo a archivo, sin tenerlo entero en memoria.
+ * @param {{name:string, data:Uint8Array|(() => Promise<Uint8Array>)}[]} entries
+ * @returns {Promise<Map<string, number>>} CRC de cada archivo
+ */
+export async function writeZip(file, entries) {
+  if (entries.length > 0xfffe) throw new Error('Demasiados archivos para un solo paquete');
+  const out = await fsp.open(file, 'wx'), central = [], sums = new Map();
+  let at = 0;
+  const put = async (b) => { await out.appendFile(b); at += b.length; if (at > 0xfffffffe) throw new Error('El paquete supera los 4 GB'); };
+  try {
+    // Se comprimen unos cuantos a la vez y se escriben en su orden: el resultado es siempre el mismo
+    const make = async (e) => { const data = Buffer.from(typeof e.data === 'function' ? await e.data() : e.data); return { data, small: await deflateRaw(data, { level: 9 }) }; }, ahead = [];
+    let next = 0;
+    for (const e of entries) {
+      while (ahead.length < 8 && next < entries.length) { const p = make(entries[next++]); p.catch(() => {}); ahead.push(p); }
+      const { data, small } = await ahead.shift(), name = Buffer.from(e.name, 'utf8'), packed = small.length < data.length, body = packed ? small : data, crc = zlib.crc32(data);
+      const head = Buffer.alloc(26);
+      head.writeUInt16LE(20, 0); head.writeUInt16LE(0x800, 2); head.writeUInt16LE(packed ? 8 : 0, 4); head.writeUInt16LE(DOS_DATE, 8); head.writeUInt32LE(crc, 10); head.writeUInt32LE(body.length, 14); head.writeUInt32LE(data.length, 18); head.writeUInt16LE(name.length, 22);
+      const c = Buffer.alloc(46);
+      c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); head.copy(c, 6); c.writeUInt32LE(at, 42);
+      central.push(c, name); sums.set(e.name, crc);
+      await put(Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), head, name, body]));
+    }
+    const dir = Buffer.concat(central), end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10); end.writeUInt32LE(dir.length, 12); end.writeUInt32LE(at, 16);
+    await put(Buffer.concat([dir, end]));
+    await out.sync();
+    return sums;
+  } finally { await out.close(); }
 }

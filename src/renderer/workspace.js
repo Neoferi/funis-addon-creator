@@ -1,18 +1,22 @@
 /** Pestañas, editor de texto, visores y guardado. */
-import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce } from './core.js';
+import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce, lite, confirmBox } from './core.js';
 import { breakGutter } from './breaks.js';
 import { emitJs, renameSymbol } from './code.js';
 import { isSource } from '../shared/scripts.js';
 import { monaco, uriOf, fileOf, languageOf, forget, goToRef, scriptOpened, scriptShown, scriptClosed } from './lang.js';
 import { typeById, viewKind, PREVIEW } from '../shared/filetypes.js';
 import { fileColor } from './explorer.js';
+import { isOfficial } from '../shared/uiforms.js';
+import { tryJsonc } from '../shared/jsonc.js';
 
 const { editor: med, KeyMod, KeyCode, Uri } = monaco;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-const MAX_VIEWS = 6;
+const maxViews = () => (lite.on ? 2 : 6);
 /** Tipos que se abren en su editor visual, y dónde se recuerda si se prefiere ver el código. */
-const VISUAL = { rp_particle: 'particleCode', rp_model: 'modelCode', rp_animation: 'modelCode', rp_controller: 'controllerCode', bp_controller: 'controllerCode', rp_ui_design: 'uiCode' };
-const VIEW = { rp_ui_design: ['Diseño', 'window'] };
+const VISUAL = { rp_particle: 'particleCode', rp_model: 'modelCode', rp_animation: 'modelCode', rp_controller: 'controllerCode', bp_controller: 'controllerCode', rp_ui_design: 'uiCode', bp_ui_design: 'uiCode' };
+/** Editor de una interfaz: libre o con los formularios oficiales. */
+const uiEditor = async (text) => (isOfficial(tryJsonc(text.replace(/^\uFEFF/, ''))) ? (await import('./formdesigner.js')).FormDesigner : (await import('./uidesigner.js')).UiDesigner);
+const VIEW = { rp_ui_design: ['Diseño', 'window'], bp_ui_design: ['Diseño', 'window'] };
 const GRAPH = new Set(['rp_controller', 'bp_controller']);
 /** Texto de un archivo. Los antiguos en windows-1252 se leen bien, pero solo para verlos. */
 function decode(data) {
@@ -38,11 +42,14 @@ export class Workspace {
     this.main = h('div.main', { hidden: true }, this.text, this.beside, this.preview, this.views);
     host.append(h('div.tabbar', {}, this.bar, this.actions), this.main, this.empty);
     this.ed = this.createEditor(this.text);
+    const map = () => this.ed.updateOptions({ minimap: { enabled: !lite.on, maxColumn: 80 } });
+    map(); listen('lite', map);
     this.ed.onDidChangeCursorPosition(() => this.status());
     med.onDidChangeMarkers(() => this.status());
     this.refreshPreview = debounce(() => this.previewObj?.refresh(), 350);
     state.unsaved = (id, rel) => this.tabs.some((t) => t.dirty && t.id === id && (t.rel === rel || t.rel.startsWith(rel + '/')));
     listen('index', () => this.refreshPreview());
+    setInterval(() => this.keepDrafts(), 3000);
     listen('open', (d) => this.open(d.id, d.rel, d).catch(fail));
     listen('openTypes', (d) => this.openTypes(d));
     listen('renamed', ({ id, from, to }) => this.renamed(id, from, to));
@@ -117,9 +124,11 @@ export class Workspace {
     return this.opening.get(key);
   }
   /** Archivo que edita el taller 3D sin salir de él: queda como pestaña, con su propio deshacer y guardado. */
-  async linked(id, rel) {
-    const t = await this.tabFor(id, rel);
+  async linked(id, rel, owner) {
+    const had = this.find(id, rel), t = await this.tabFor(id, rel);
     if (!t) return null;
+    if (!had && t !== owner) t.by ??= owner; // la abrió el taller: se irá con su modelo
+    if (t.by && !this.tabs.includes(t.by)) { if (!t.dirty) this.drop(t); return null; }
     if (t.kind === 'image' && !t.obj) { await this.createView(t); if (t.host) t.host.hidden = t !== this.active; }
     await t.obj?.ready;
     this.render();
@@ -128,6 +137,7 @@ export class Workspace {
   async open(id, rel, { line, find } = {}) {
     const t = await this.tabFor(id, rel);
     if (!t) return;
+    t.by = null;
     // Las partículas se abren con la vista grande, salvo que se vaya a un punto del código o se prefiera verlo
     if (find || line) t.noCode = false; else if (VISUAL[t.type]) t.noCode ??= !state[VISUAL[t.type]];
     this.activate(t);
@@ -170,6 +180,50 @@ export class Workspace {
     t.sub = t.model.onDidChangeContent(() => { this.setDirty(t, t.model.getAlternativeVersionId() !== t.savedVersion); if (t === this.active) this.refreshPreview(); emit('edited', t); });
     t.type = fileOf(uri)?.type ?? null;
   }
+  // ---------- Borradores: lo que falta por guardar, por si el programa se cierra de golpe ----------
+  versionOf(t) { return t.model ? t.model.getAlternativeVersionId() : t.obj?.undoStack ? t.obj.undoStack.length + '/' + (t.obj.redoStack?.length ?? 0) : null; }
+  async keepDrafts() {
+    if (this.drafting) return;
+    this.drafting = true;
+    try {
+      for (const t of this.dirtyTabs) {
+        const v = this.versionOf(t);
+        if (t.vanilla || t.id === 'types' || v === null || t.draft === v || t.saving) continue;
+        const { id, rel } = t, bytes = t.model ? new TextEncoder().encode((t.bom ? '\uFEFF' : '') + t.model.getValue()) : await t.obj.bytes();
+        t.draft = v; t.drafted = rel;
+        await api('draftSave', id, rel, bytes, t.mtime ?? null);
+        if (!t.dirty || t.rel !== rel || !this.tabs.includes(t)) this.dropDraft(t, id, rel); // se guardó o se cerró mientras tanto
+      }
+    } catch { /* sin sitio en el disco: se intenta en la siguiente vuelta */ } finally { this.drafting = false; }
+  }
+  dropDraft(t, id = t.id, rel = t.drafted) { if (rel === undefined) return; t.draft = t.drafted = undefined; api('draftDrop', id, rel).catch(() => {}); }
+  /** Ofrece lo que quedó sin guardar la última vez que se usó este proyecto. */
+  async offerDrafts() {
+    const l = await api('draftList');
+    if (!l.length) return;
+    const a = await dialog('Trabajo sin guardar', (close) => [h('p', {}, 'El programa se cerró sin guardar estos cambios:'), h('ul.drafts', {}, l.slice(0, 12).map((d) => h('li', {}, h('strong', {}, d.rel), ' ', h('small.dim', {}, new Date(d.time).toLocaleString()))), l.length > 12 && h('li', {}, `y ${l.length - 12} más`)), h('p.hint', {}, 'Los textos se abren sin guardar para que los revises. Las texturas y estructuras se guardan, y lo que había queda en el historial.'), h('footer', {}, button('Más tarde', () => close()), button('Descartar', () => close('no'), { cls: 'danger' }), button('Recuperar', () => close('yes'), { cls: 'primary' }))]);
+    if (a === 'no') { for (const d of l) await api('draftDrop', d.id, d.rel); return; }
+    if (a !== 'yes') return;
+    const bad = [], changed = [];
+    for (const d of l) try {
+      const { data } = await api('draftRead', d.id, d.rel), now = await api('read', d.id, d.rel).catch((e) => { if (e.code === 'ENOENT') return { mtime: null }; throw e; });
+      if (viewKind(d.rel) === 'text' && now.mtime !== null) {
+        const t = await this.tabFor(d.id, d.rel);
+        if (!t || t.readOnly) throw new Error('es de solo lectura');
+        this.applyText(t, decode(data).text);
+        if (d.mtime !== now.mtime) changed.push(t.name);
+        if (!t.dirty) await api('draftDrop', d.id, d.rel);
+      } else {
+        const r = await api('write', d.id, d.rel, data, now.mtime, true);
+        if (r.conflict || r.exists) throw new Error('el archivo está cambiando');
+        await api('draftDrop', d.id, d.rel);
+      }
+      await this.open(d.id, d.rel);
+    } catch (e) { bad.push(`«${d.rel}»: ${e.message}`); }
+    if (bad.length) fail(new Error('No se pudo recuperar ' + bad.join(' · '))); else toast('Trabajo recuperado');
+    if (changed.length) toast(`${changed.join(', ')}: el archivo cambió después. Revísalo antes de guardar.`, 'error', 9000);
+  }
+
   /** Quita el modelo de una pestaña; el script sigue visible para los demás. */
   detach(t) {
     const m = t.model, u = m.uri, s = t.lost ? null : m.getValue();
@@ -243,10 +297,12 @@ export class Workspace {
       this.limitViews();
     } catch (e) { host.replaceChildren(h('p.empty', {}, 'No se pudo abrir: ' + e.message)); }
   }
-  /** El navegador admite pocos lienzos 3D a la vez: se cierran los más antiguos sin cambios. */
+  /** El navegador admite pocos lienzos 3D a la vez: se cierran los más antiguos sin cambios. También las texturas que solo se miraron. */
   limitViews() {
+    const seen = this.tabs.filter((x) => x.kind === 'image' && x.obj?.idle && x !== this.active).sort((a, b) => (a.used ?? 0) - (b.used ?? 0));
+    while (seen.length > maxViews()) { const x = seen.shift(); x.obj.dispose(); x.obj = null; x.host.remove(); x.host = null; }
     const live = this.tabs.filter((x) => x.kind === 'structure' && x.obj && x !== this.active && !x.dirty).sort((a, b) => a.used - b.used);
-    while (live.length >= MAX_VIEWS) { const x = live.shift(); x.obj.dispose(); x.obj = null; x.host.remove(); x.host = null; }
+    while (live.length >= maxViews()) { const x = live.shift(); x.obj.dispose(); x.obj = null; x.host.remove(); x.host = null; }
   }
 
   async openPreview(t) {
@@ -260,11 +316,11 @@ export class Workspace {
     const visual = VISUAL[t.type];
     this.preview.classList.toggle('big', !!visual);
     let Preview;
-    try { Preview = t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : t.type === 'rp_ui_design' ? (await import('./uidesigner.js')).UiDesigner : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
+    try { Preview = t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : /_ui_design$/.test(t.type) ? await uiEditor(t.model.getValue()) : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
     if (this.previewJob !== job) return;
     // Cambios hechos desde el panel visual: pasan por el editor, así que se pueden deshacer
     const apply = t.readOnly ? null : (text) => this.applyText(t, text);
-    try { this.previewObj = new Preview(body, { type: t.type, getText: () => t.model.getValue(), onNote: (m) => { note.textContent = m ?? ''; note.hidden = !m; }, apply, history: { undo: () => t.model.undo(), redo: () => t.model.redo() }, file: { id: t.id, rel: t.rel, eol: t.model.getEOL(), tab: t.model.getOptions().indentSize, spaces: t.model.getOptions().insertSpaces, find: (s) => this.open(t.id, t.rel, { find: s }) }, tab: t, docs: { open: (id, rel) => this.linked(id, rel), apply: (x, text) => this.applyText(x, text), saved: () => this.render(), has: (x) => this.tabs.includes(x) } }); } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; }
+    try { this.previewObj = new Preview(body, { type: t.type, getText: () => t.model.getValue(), onNote: (m) => { note.textContent = m ?? ''; note.hidden = !m; }, apply, history: { undo: () => t.model.undo(), redo: () => t.model.redo() }, file: { id: t.id, rel: t.rel, eol: t.model.getEOL(), tab: t.model.getOptions().indentSize, spaces: t.model.getOptions().insertSpaces, find: (s) => this.open(t.id, t.rel, { find: s }) }, tab: t, docs: { open: (id, rel) => this.linked(id, rel, t), apply: (x, text) => this.applyText(x, text), saved: () => this.render(), has: (x) => this.tabs.includes(x) } }); } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; }
   }
   /** Cambia el texto de una pestaña tocando solo lo que es distinto, como un paso que se puede deshacer. */
   applyText(t, text) {
@@ -286,10 +342,11 @@ export class Workspace {
   setDirty(t, d) {
     if (t.dirty === d) return;
     t.dirty = d;
+    if (!d) this.dropDraft(t);
     this.tellDirty();
     this.render();
   }
-  tellDirty() { api('setDirty', this.dirtyTabs.length > 0).catch(() => {}); }
+  tellDirty() { if (!this.batch) api('setDirty', this.dirtyTabs.length > 0).catch(() => {}); }
   async save(t = this.focused, keep = false) {
     if (t && t === this.active) for (const x of this.companions) if (x !== t && x.dirty && !(await this.save(x))) return false;
     if (!t || t.readOnly || t.vanilla) return true;
@@ -304,6 +361,7 @@ export class Workspace {
       let bytes, version;
       if (t.model) { version = t.model.getAlternativeVersionId(); bytes = new TextEncoder().encode((t.bom ? '\uFEFF' : '') + t.model.getValue()); } else { version = t.obj.undoStack.length; bytes = await t.obj.bytes(); }
       let r = await api('write', t.id, t.rel, bytes, t.mtime, keep);
+      if ((r.conflict || r.exists) && this.batch) { this.batch.ask.push(t); return false; }
       if (r.conflict || r.exists) {
         const a = await dialog('El archivo cambió fuera del programa', (close) => [h('p', {}, `«${t.rel}» se modificó en el disco después de abrirlo.`), h('footer', {}, button('Cancelar', () => close()), button('Descartar lo mío y recargar', () => close('reload')), button('Guardar lo mío', () => close('mine'), { cls: 'primary' }))]);
         if (a === 'reload') { await this.reload(t); return true; }
@@ -315,15 +373,31 @@ export class Workspace {
       t.mtime = r.mtime;
       if (t.model) { t.savedVersion = version; this.setDirty(t, t.model.getAlternativeVersionId() !== version); } else { t.obj.saved = version; t.obj.changed(); }
       t.external = false;
-      if (!state.files.get(t.id)?.files.includes(t.rel)) { state.files.set(t.id, await api('list', t.id)); emit('files', t.id); }
+      if (!state.files.get(t.id)?.files.includes(t.rel)) if (this.batch) this.batch.lists.add(t.id); else { state.files.set(t.id, await api('list', t.id)); emit('files', t.id); }
       this.render();
       if (isSource(t.rel)) emitJs(t.id, t.rel).catch(fail);
       // De un diseño de interfaz salen los archivos que lee el juego
-      if (t.type === 'rp_ui_design') await (await import('./newui.js')).syncUi().catch((e) => fail(new Error(`El diseño se guardó, pero no los archivos del juego: ${e.message}`)));
+      if (/_ui_design$/.test(t.type)) if (this.batch) this.batch.ui = true; else await this.syncUi();
       return true;
-    } catch (e) { fail(new Error(`No se pudo guardar «${t.name}»: ${e.message}`)); return false; }
+    } catch (e) { if (this.batch) this.batch.bad.push(`«${t.name}»: ${e.message}`); else fail(new Error(`No se pudo guardar «${t.name}»: ${e.message}`)); return false; }
   }
-  async saveAll() { for (const t of this.dirtyTabs) if (!(await this.save(t))) return false; return true; }
+  /** Guarda todo. Con muchos archivos lo hace por tandas: un fallo no detiene los demás y las preguntas quedan para el final. */
+  async saveAll(list = this.dirtyTabs) {
+    if (list.length < 4) { for (const t of list) if (!(await this.save(t))) return false; return true; }
+    if (this.batch) return false;
+    const b = this.batch = { ask: [], bad: [], lists: new Set(), ui: false }, todo = [...list];
+    try { await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length) await this.save(todo.shift()); })); } finally { this.batch = null; this.tellDirty(); this.render(); }
+    for (const id of b.lists) { state.files.set(id, await api('list', id)); emit('files', id); }
+    if (b.ui) await this.syncUi();
+    if (b.bad.length) fail(new Error(`No se pudieron guardar ${b.bad.length} archivos. ${b.bad.slice(0, 3).join(' · ')}`));
+    for (const t of b.ask) if (!(await this.save(t))) return false;
+    return !b.bad.length;
+  }
+  async syncUi() { await (await import('./newui.js')).syncUi().catch((e) => fail(new Error(`El diseño se guardó, pero no los archivos del juego: ${e.message}`))); }
+  /** Pregunta y guarda los archivos abiertos de un pack. */
+  async askSave(id) { const l = this.tabs.filter((t) => t.id === id && t.dirty); if (!l.length) return true; return (await confirmBox('Cambios sin guardar', `Hay ${l.length} archivos abiertos sin guardar. Guárdalos para que entren en la versión.`, 'Guardar')) && this.saveAll(l); }
+  /** Deja las pestañas como está el disco. */
+  async discard(list) { for (const t of list) await this.reload(t).catch(() => this.drop(t)); }
 
   async reload(t) {
     if (t.model) {
@@ -364,13 +438,17 @@ export class Workspace {
   }
   async close(list) { if (!(await this.askClose(list))) return false; for (const t of list) this.drop(t); return true; }
   drop(t) {
+    if (!this.tabs.includes(t)) return;
+    // La textura y las animaciones que abrió este modelo se cierran con él, salvo que tengan cambios o las use el que se está viendo
+    const using = this.previewTab === t ? [] : this.companions;
+    for (const x of this.tabs.filter((y) => y.by === t)) { x.by = null; if (using.includes(x)) x.by = this.previewTab; else if (!x.dirty && !x.saving && x !== this.active) { x.by = t; this.drop(x); } }
     const i = this.tabs.indexOf(t);
-    if (i < 0) return;
     this.tabs.splice(i, 1);
-    if (t.id !== 'types') this.closed.push([t.id, t.rel]);
+    if (t.id !== 'types' && !t.by) this.closed.push([t.id, t.rel]);
     if (t === this.active) this.activate(this.tabs[Math.min(i, this.tabs.length - 1)] ?? null);
     t.obj?.dispose(); t.host?.remove();
     t.lost = t.dirty;
+    this.dropDraft(t);
     if (t.model) this.detach(t);
     this.tellDirty();
     this.render();
@@ -399,7 +477,8 @@ export class Workspace {
 
   // ---------- Barra y estado ----------
   render() {
-    this.bar.replaceChildren(...this.tabs.map((t) => h('div.tab', { role: 'tab', tabindex: 0, 'aria-selected': String(t === this.active), title: (t.vanilla ? 'Referencia · ' : t.packKind + '/') + t.rel, onclick: () => this.activate(t), onkeydown: (e) => { if (e.key === 'Enter') this.activate(t); }, onauxclick: (e) => { if (e.button === 1) this.close([t]); }, oncontextmenu: (e) => { e.preventDefault(); menu(e.clientX, e.clientY, [t.model && { label: 'Abrir al lado', key: 'Ctrl+Shift+D', run: () => this.openBeside(t) }, !t.vanilla && { label: 'Historial de versiones…', run: () => this.history(t) }, (t.model || !t.vanilla) && '-', { label: 'Cerrar', run: () => this.close([t]) }, { label: 'Cerrar los demás', run: () => this.close(this.tabs.filter((x) => x !== t)) }, { label: 'Cerrar todos', run: () => this.close([...this.tabs]) }]); } },
+    if (this.batch) return;
+    this.bar.replaceChildren(...this.tabs.map((t) => h('div.tab', { role: 'tab', tabindex: 0, 'aria-selected': String(t === this.active), title: (t.vanilla ? 'Referencia · ' : t.packKind + '/') + t.rel, onclick: () => { t.by = null; this.activate(t); }, onkeydown: (e) => { if (e.key === 'Enter') { t.by = null; this.activate(t); } }, onauxclick: (e) => { if (e.button === 1) this.close([t]); }, oncontextmenu: (e) => { e.preventDefault(); menu(e.clientX, e.clientY, [t.model && { label: 'Abrir al lado', key: 'Ctrl+Shift+D', run: () => this.openBeside(t) }, !t.vanilla && { label: 'Historial de versiones…', run: () => this.history(t) }, (t.model || !t.vanilla) && '-', { label: 'Cerrar', run: () => this.close([t]) }, { label: 'Cerrar los demás', run: () => this.close(this.tabs.filter((x) => x !== t)) }, { label: 'Cerrar todos', run: () => this.close([...this.tabs]) }]); } },
       h('span.dot', { style: { background: fileColor(t.packKind, t.rel) } }), h('span', {}, t.name), t.packKind && this.tabs.some((x) => x !== t && x.name === t.name) && h('small', {}, t.packKind), t.dirty && h('span.mod', { title: 'Sin guardar', 'aria-label': 'Sin guardar' }), button('', (e) => { e.stopPropagation(); this.close([t]); }, { ic: 'close', cls: 'ghost', title: 'Cerrar (Ctrl+W)' }))));
     this.bar.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const t = this.active;

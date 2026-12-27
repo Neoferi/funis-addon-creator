@@ -1,0 +1,83 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "luci:farol",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "luci:encendido": [
+          true,
+          false
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.luci_farol",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "luci_farol",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -4,
+          0,
+          -4
+        ],
+        "size": [
+          8,
+          11,
+          8
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -4,
+          0,
+          -4
+        ],
+        "size": [
+          8,
+          11,
+          8
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 14,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:map_color": "#ffd95a",
+      "minecraft:tick": {
+        "interval_range": [
+          50,
+          90
+        ],
+        "looping": true
+      },
+      "luci:farol": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('luci:encendido') == false",
+        "components": {
+          "minecraft:light_emission": 0,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "luci_farol_apagado",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

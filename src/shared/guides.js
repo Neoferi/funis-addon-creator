@@ -34,6 +34,18 @@ export const GUIDES = {
 Las interfaces se diseñan con edit_ui, nunca escribiendo JSON UI a mano: el programa genera los archivos del juego y el script que la abre y rellena.
 Medidas en píxeles de interfaz. x, y desde la esquina superior izquierda de la ventana. Una pantalla de PC mide 480 × 270 y un teléfono 427 × 197: una ventana de hasta 300 × 190 cabe en todas.
 
+DOS FAMILIAS
+- Formularios oficiales (plantillas official_…): el juego decide el aspecto; tú eliges contenido, orden y acciones. Es lo recomendado para menús, tiendas y formularios porque no depende de JSON UI, que Mojang está sustituyendo.
+- Diseño libre (las demás): colocas y coloreas cada pieza con JSON UI. Úsalo para un HUD, o si el usuario pide un aspecto concreto o te da una imagen.
+
+FORMULARIOS OFICIALES (items, de arriba abajo; no hay x, y ni colores)
+- official_menu y official_shop: button {text, icon, action, keep, confirm}, label {text}, header {text}, divider. confirm es una pregunta previa: ponla en lo que cuesta mucho o no se deshace.
+- official_form: text {id, label, placeholder, value, required, pattern: ""|"number"|"name", min, max}, toggle, slider {min, max, step, value}, dropdown {options, value}. Lo que no cumple las reglas se vuelve a pedir sin perder lo escrito. En un número min y max son su valor; en un texto, sus letras.
+- official_confirm: screen {body} y dos button con id si y no.
+- official_panel: todo lo anterior junto, más image y spacer; los textos con datos cambian mientras está abierto. Necesita @minecraft/server-ui 2.4.0.
+- Operaciones: screen {title, send, submit, body, messages, open:{items, entities, blocks, command:true}}, add {type, id, at, …}, set {id, …, rename}, remove {id}, order {id, to: up|down|número}, template {name}. open.command crea un comando para cualquier jugador, sin trucos.
+Datos, acciones y campos {field:id} funcionan igual que abajo. render_ui solo devuelve los problemas. Lo que sigue es para el diseño libre.
+
 PROCESO
 1. Decide para qué es y elige template: menu, shop, dialog, confirm, info, profile, form, hud, objective o blank. Es más rápido retocar una plantilla que empezar de cero.
 2. Con una imagen de referencia: mírala, mide sus colores con analyze_reference (usa area para una zona), y anota en una lista cada zona con su posición y tamaño como fracción de la ventana. Multiplica por el tamaño que elijas. Recrea primero los paneles grandes, luego textos y botones, y al final los detalles.

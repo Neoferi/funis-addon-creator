@@ -203,8 +203,8 @@ const project = (user, bp, rp, extra) => {
 };
 
 const TEMP = /\.[0-9a-f]{8}\.tmp$/;
-/** Lista plana de archivos y carpetas de un pack. */
-export async function listFiles(id) {
+/** Lista plana de archivos y carpetas de un pack. temps: recibe los restos de un guardado interrumpido. */
+export async function listFiles(id, temps = null) {
   const root = packById(id).path;
   const files = [], dirs = [];
   const walk = async (rel) => {
@@ -217,7 +217,7 @@ export async function listFiles(id) {
         if (d.name === '.git' || d.name === 'node_modules') return;
         dirs.push(r);
         await walk(r);
-      } else if (d.isFile() && !TEMP.test(d.name)) files.push(r);
+      } else if (d.isFile()) { if (!TEMP.test(d.name)) files.push(r); else temps?.push(r); }
     }));
   };
   await walk('');
@@ -244,6 +244,32 @@ async function backup(id, rel, full, size, force) {
   await fsp.mkdir(path.dirname(dest), { recursive: true });
   await fsp.copyFile(full, dest);
   backedUp.set(key, now);
+}
+/** Guarda en el historial lo que hay ahora en un archivo. Falso si no existe. */
+export async function keepCopy(id, rel) {
+  const p = await resolveIn(id, rel), st = await fsp.stat(p).catch(() => null);
+  if (!st?.isFile()) return false;
+  await backup(id, rel, p, st.size, true);
+  return true;
+}
+/**
+ * Un cierre de golpe a mitad de un guardado puede dejar un «x.json.1a2b3c4d.tmp». El original sigue entero,
+ * así que ese resto se quita del addon, pero antes se guarda en el historial del archivo por si era lo último escrito.
+ */
+export async function rescue(id, temps, age = 60000) {
+  let n = 0;
+  for (const rel of temps) try {
+    const p = await resolveIn(id, rel), st = await fsp.stat(p);
+    if (!TEMP.test(rel) || !st.isFile() || Date.now() - st.mtimeMs < age) continue;
+    if (st.size) {
+      const dest = path.join(backupDir, new Date().toISOString().slice(0, 10), path.basename(packById(id).path) + '~' + id.slice(0, 6), rel.replace(TEMP, '') + '.' + Math.round(st.mtimeMs) + '.bak');
+      await fsp.mkdir(path.dirname(dest), { recursive: true });
+      await fsp.copyFile(p, dest);
+    }
+    await fsp.rm(p, { force: true });
+    n++;
+  } catch { /* en uso o de solo lectura: se intenta la próxima vez */ }
+  return n;
 }
 /** Carpetas donde puede haber copias de un pack: la suya y la de versiones anteriores del programa. */
 async function backupDirs(id) {
@@ -300,7 +326,7 @@ export async function writeFile(id, rel, data, expected, keep = false) {
   await fsp.mkdir(path.dirname(p), { recursive: true });
   const tmp = p + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
   try {
-    await fsp.writeFile(tmp, data, { flag: 'wx' });
+    await fsp.writeFile(tmp, data, { flag: 'wx', flush: true }); // en el disco de verdad antes de sustituir
     await move(tmp, p);
   } catch (e) { await fsp.rm(tmp, { force: true }).catch(() => {}); throw e; }
   return { mtime: (await fsp.stat(p)).mtimeMs };
@@ -359,6 +385,9 @@ export async function listWorlds() {
   return out.sort((a, b) => b.mtime - a.mtime);
 }
 
+/** Carpeta de un mundo de la última lista. */
+export const worldDir = (id) => worlds.get(id) ?? null;
+
 /** Marca experimentos en un level.dat (cabecera de 8 bytes + NBT) sin tocar el resto. */
 export function setExperiments(bytes, names, education) {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), nbt = readNbt(bytes.subarray(8));
@@ -372,6 +401,15 @@ export function setExperiments(bytes, names, education) {
   o.setInt32(0, dv.getInt32(0, true), true); o.setInt32(4, body.length, true);
   out.set(body, 8);
   return out;
+}
+
+/** Crea una carpeta de pack nueva junto a otro. Nunca escribe en una que ya exista. files: [ruta, datos][] */
+export async function createBeside(id, name, files) {
+  checkRel(name);
+  const dir = path.join(path.dirname(packById(id).path), name);
+  try { await fsp.mkdir(dir); } catch (e) { if (e.code === 'EEXIST') throw new Error(`Ya existe «${name}»`); throw e; }
+  try { for (const [rel, data] of files) { checkRel(rel); const p = path.join(dir, rel); await fsp.mkdir(path.dirname(p), { recursive: true }); await fsp.writeFile(p, data, { flag: 'wx' }); } } catch (e) { await fsp.rm(dir, { recursive: true, force: true }).catch(() => {}); throw e; }
+  return name;
 }
 
 const js = (o) => JSON.stringify(o, null, 2) + '\n';

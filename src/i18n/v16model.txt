@@ -1,0 +1,217 @@
+# Taller 3D: textura, rejilla de píxeles, zona y sello
+Arrastra para cambiar el ancho
+Drag to change the width
+Trascina per cambiare la larghezza
+拖动以调整宽度
+ドラッグして幅を変更
+Arraste para mudar a largura
+
+Esta cara no se dibuja
+This face is not drawn
+Questa faccia non viene disegnata
+此面不会绘制
+この面は描画されません
+Esta face não é desenhada
+
+Rejilla de píxeles
+Pixel grid
+Griglia dei pixel
+像素网格
+ピクセルグリッド
+Grade de pixels
+
+Zona
+Area
+Area
+区域
+範囲
+Área
+
+Elegir una zona (M). Solo se pinta dentro. Ctrl+C la copia y Supr la borra
+Select an area (M). You only paint inside it. Ctrl+C copies it and Delete clears it
+Scegli un'area (M). Si dipinge solo al suo interno. Ctrl+C la copia e Canc la cancella
+选择区域（M）。只能在其中绘制。Ctrl+C 复制，Delete 清除
+範囲を選択 (M)。その中だけに描けます。Ctrl+C でコピー、Delete で消去
+Escolher uma área (M). Só se pinta dentro dela. Ctrl+C copia e Delete apaga
+
+Rectángulo o elipse (R)
+Rectangle or ellipse (R)
+Rettangolo o ellisse (R)
+矩形或椭圆（R）
+四角形または楕円 (R)
+Retângulo ou elipse (R)
+
+Sello
+Stamp
+Timbro
+图章
+スタンプ
+Carimbo
+
+Sello: pega lo copiado (T)
+Stamp: pastes what you copied (T)
+Timbro: incolla ciò che hai copiato (T)
+图章：粘贴已复制的内容（T）
+スタンプ: コピーした内容を貼り付け (T)
+Carimbo: cola o que foi copiado (T)
+
+Elige primero una zona con la herramienta Zona (M)
+First select an area with the Area tool (M)
+Scegli prima un'area con lo strumento Area (M)
+请先用区域工具（M）选择一个区域
+先に範囲ツール (M) で範囲を選択してください
+Escolha primeiro uma área com a ferramenta Área (M)
+
+Copiados {0} × {1} píxeles. Pégalos con el sello (Ctrl+V).
+Copied {0} × {1} pixels. Paste them with the stamp (Ctrl+V).
+Copiati {0} × {1} pixel. Incollali con il timbro (Ctrl+V).
+已复制 {0} × {1} 像素。用图章粘贴（Ctrl+V）。
+{0} × {1} ピクセルをコピーしました。スタンプで貼り付けます (Ctrl+V)。
+Copiados {0} × {1} pixels. Cole com o carimbo (Ctrl+V).
+
+Todavía no has copiado ninguna zona
+You haven't copied any area yet
+Non hai ancora copiato nessuna area
+尚未复制任何区域
+まだ範囲をコピーしていません
+Você ainda não copiou nenhuma área
+
+Ver la división entre píxeles, también sobre el modelo
+Show the lines between pixels, on the model too
+Mostra la divisione tra i pixel, anche sul modello
+显示像素分隔线，模型上也显示
+ピクセルの境界をモデル上にも表示
+Ver a divisão entre pixels, também no modelo
+
+Oscurecer en la textura lo que ninguna pieza usa
+Darken the parts of the texture no piece uses
+Scurisci nella texture ciò che nessun pezzo usa
+将没有部件使用的纹理部分变暗
+どのパーツも使わないテクスチャ部分を暗くする
+Escurecer na textura o que nenhuma peça usa
+
+Marcar lo que se puede pintar
+Mark what can be painted
+Evidenzia ciò che si può dipingere
+标记可绘制的部分
+描ける部分を示す
+Marcar o que pode ser pintado
+
+Arrastra sobre el modelo o la textura para elegir una zona.
+Drag on the model or the texture to select an area.
+Trascina sul modello o sulla texture per scegliere un'area.
+在模型或纹理上拖动以选择区域。
+モデルまたはテクスチャ上をドラッグして範囲を選択します。
+Arraste no modelo ou na textura para escolher uma área.
+
+Quitar la zona
+Clear the area
+Togli l'area
+取消区域
+範囲を解除
+Remover a área
+
+Haz clic en un píxel para usar su color.
+Click a pixel to use its color.
+Fai clic su un pixel per usare il suo colore.
+点击一个像素以使用其颜色。
+ピクセルをクリックするとその色を使います。
+Clique em um pixel para usar a cor dele.
+
+Copia primero una zona con Ctrl+C.
+First copy an area with Ctrl+C.
+Copia prima un'area con Ctrl+C.
+请先用 Ctrl+C 复制一个区域。
+先に Ctrl+C で範囲をコピーしてください。
+Copie primeiro uma área com Ctrl+C.
+
+Punta
+Tip
+Punta
+笔尖
+ブラシ先
+Ponta
+
+Cuadrada
+Square
+Quadrata
+方形
+四角
+Quadrada
+
+Redonda
+Round
+Rotonda
+圆形
+丸
+Redonda
+
+Elipse
+Ellipse
+Ellisse
+椭圆
+楕円
+Elipse
+
+Rellena
+Filled
+Piena
+填充
+塗りつぶし
+Preenchida
+
+Solo el borde
+Outline only
+Solo il bordo
+仅边框
+枠線のみ
+Só a borda
+
+Solo se pinta en la zona elegida.
+You only paint in the selected area.
+Si dipinge solo nell'area scelta.
+只能在所选区域内绘制。
+選択した範囲だけに描けます。
+Só se pinta na área escolhida.
+
+Opacidad del color
+Color opacity
+Opacità del colore
+颜色不透明度
+色の不透明度
+Opacidade da cor
+
+Mi paleta
+My palette
+La mia tavolozza
+我的调色板
+マイパレット
+Minha paleta
+
+Guardar este color
+Save this color
+Salva questo colore
+保存此颜色
+この色を保存
+Salvar esta cor
+
+{0} · clic derecho para quitarlo
+{0} · right-click to remove it
+{0} · clic destro per toglierlo
+{0} · 右键移除
+{0} · 右クリックで削除
+{0} · clique direito para remover
+
+Mostrar u ocultar la textura y el UV
+Show or hide the texture and UV
+Mostra o nascondi la texture e l'UV
+显示或隐藏纹理与 UV
+テクスチャと UV の表示切り替え
+Mostrar ou ocultar a textura e o UV
+
+Panel de textura
+Texture panel
+Pannello della texture
+纹理面板
+テクスチャパネル
+Painel de textura

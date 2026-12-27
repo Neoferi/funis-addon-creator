@@ -1,0 +1,693 @@
+# Fase 3: exportar, versiones, rendimiento y relaciones entre archivos
+Archivo .mcaddon
+.mcaddon file
+File .mcaddon
+.mcaddon 文件
+.mcaddonファイル
+Arquivo .mcaddon
+
+Archivos .mcpack
+.mcpack files
+File .mcpack
+.mcpack 文件
+.mcpackファイル
+Arquivos .mcpack
+
+Todos los packs en un solo archivo. Al abrirlo, Minecraft los importa.
+All packs in a single file. Opening it imports them into Minecraft.
+Tutti i pacchetti in un solo file. Aprendolo, Minecraft li importa.
+所有包合为一个文件。打开后 Minecraft 会导入它们。
+すべてのパックを1つのファイルに。開くとMinecraftに取り込まれます。
+Todos os pacotes em um só arquivo. Ao abri-lo, o Minecraft os importa.
+
+Un archivo por pack, en la carpeta que elijas.
+One file per pack, in the folder you choose.
+Un file per pacchetto, nella cartella che scegli.
+每个包一个文件，保存到你选择的文件夹。
+パックごとに1ファイル。選んだフォルダーに保存します。
+Um arquivo por pacote, na pasta que você escolher.
+
+Un mundo
+A world
+Un mondo
+一个世界
+ワールド
+Um mundo
+
+Lo instala y lo activa dentro de un mundo tuyo. Antes se guarda una copia del mundo.
+Installs and activates it inside one of your worlds. A copy of the world is saved first.
+Lo installa e lo attiva in un tuo mondo. Prima viene salvata una copia del mondo.
+将其安装并在你的某个世界中启用。会先保存该世界的副本。
+自分のワールドに入れて有効にします。先にワールドのコピーを保存します。
+Instala e ativa dentro de um mundo seu. Antes é guardada uma cópia do mundo.
+
+Servidor dedicado
+Dedicated server
+Server dedicato
+专用服务器
+専用サーバー
+Servidor dedicado
+
+Lo instala en el mundo de un Bedrock Dedicated Server de este equipo.
+Installs it in the world of a Bedrock Dedicated Server on this computer.
+Lo installa nel mondo di un Bedrock Dedicated Server su questo computer.
+安装到本机 Bedrock Dedicated Server 的世界中。
+このパソコンのBedrock Dedicated Serverのワールドに入れます。
+Instala no mundo de um Bedrock Dedicated Server deste computador.
+
+Tal como lo tienes, sin archivos de trabajo. Para buscar fallos.
+Just as you have it, without working files. For finding bugs.
+Così com'è, senza file di lavoro. Per cercare errori.
+保持原样，不含工作文件。用于查找问题。
+作業用ファイルを除いてそのまま。不具合を探すとき用。
+Do jeito que está, sem arquivos de trabalho. Para procurar falhas.
+
+Scripts unidos y compactos, JSON sin comentarios ni espacios. Para publicar.
+Scripts bundled and compact, JSON without comments or spaces. For publishing.
+Script uniti e compatti, JSON senza commenti né spazi. Per pubblicare.
+脚本合并压缩，JSON 去除注释和空格。用于发布。
+スクリプトを1つに圧縮し、JSONのコメントと空白を削除。公開用。
+Scripts unidos e compactos, JSON sem comentários nem espaços. Para publicar.
+
+Exportar addon
+Export add-on
+Esporta addon
+导出附加包
+アドオンを書き出す
+Exportar addon
+
+Destino
+Destination
+Destinazione
+目标
+出力先
+Destino
+
+Elige un mundo
+Choose a world
+Scegli un mondo
+选择一个世界
+ワールドを選択
+Escolha um mundo
+
+No se encontró ningún mundo.
+No world was found.
+Non è stato trovato nessun mondo.
+未找到任何世界。
+ワールドが見つかりませんでした。
+Nenhum mundo foi encontrado.
+
+Sal del mundo antes de instalar. Se guardan las 5 últimas copias en la carpeta «data/mundos» del programa.
+Leave the world before installing. The last 5 copies are kept in the program's "data/mundos" folder.
+Esci dal mondo prima di installare. Le ultime 5 copie restano nella cartella «data/mundos» del programma.
+安装前请退出该世界。最近 5 份副本保存在程序的“data/mundos”文件夹中。
+入れる前にワールドを閉じてください。最新5つのコピーをプログラムの「data/mundos」に保存します。
+Saia do mundo antes de instalar. As 5 últimas cópias ficam na pasta «data/mundos» do programa.
+
+Preparando el addon…
+Preparing the add-on…
+Preparazione dell'addon…
+正在准备附加包…
+アドオンを準備しています…
+Preparando o addon…
+
+No se ha creado nada. Corrige esto y vuelve a intentarlo:
+Nothing was created. Fix this and try again:
+Non è stato creato nulla. Correggi questo e riprova:
+未创建任何内容。请修正以下问题后重试：
+何も作成されませんでした。次を直してもう一度お試しください：
+Nada foi criado. Corrija isto e tente de novo:
+
+Instalado y activado en el mundo.
+Installed and activated in the world.
+Installato e attivato nel mondo.
+已安装并在世界中启用。
+ワールドに入れて有効にしました。
+Instalado e ativado no mundo.
+
+Listo: {0} archivos, {1}.
+Done: {0} files, {1}.
+Fatto: {0} file, {1}.
+完成：{0} 个文件，{1}。
+完了：{0}ファイル、{1}。
+Pronto: {0} arquivos, {1}.
+
+\sSe dejaron fuera {0} archivos de trabajo.
+\s{0} working files were left out.
+\s{0} file di lavoro sono stati esclusi.
+\s已排除 {0} 个工作文件。
+\s作業用ファイル{0}個は除きました。
+\s{0} arquivos de trabalho ficaram de fora.
+
+Copia del mundo: {0}
+World copy: {0}
+Copia del mondo: {0}
+世界副本：{0}
+ワールドのコピー：{0}
+Cópia do mundo: {0}
+
+Crear pruebas automáticas…
+Create automatic tests…
+Crea test automatici…
+创建自动测试…
+自動テストを作成…
+Criar testes automáticos…
+
+Abrir carpeta
+Open folder
+Apri cartella
+打开文件夹
+フォルダーを開く
+Abrir pasta
+
+Exportar
+Export
+Esporta
+导出
+書き出す
+Exportar
+
+Pruebas automáticas
+Automatic tests
+Test automatici
+自动测试
+自動テスト
+Testes automáticos
+
+Crea otro pack, «Pruebas», que comprueba dentro del juego que tus criaturas aparecen y que tus objetos y bloques existen. Puedes añadirle las tuyas.
+Creates another pack, "Pruebas", that checks inside the game that your mobs spawn and your items and blocks exist. You can add your own tests.
+Crea un altro pacchetto, «Pruebas», che controlla nel gioco che le tue creature appaiano e che oggetti e blocchi esistano. Puoi aggiungere i tuoi test.
+创建另一个名为“Pruebas”的包，在游戏中检查你的生物能否生成、物品和方块是否存在。你可以添加自己的测试。
+別のパック「Pruebas」を作り、モブが出現するか、アイテムとブロックが存在するかをゲーム内で確認します。自分のテストも追加できます。
+Cria outro pacote, «Pruebas», que verifica dentro do jogo que suas criaturas aparecem e que seus itens e blocos existem. Você pode adicionar os seus.
+
+Usa GameTest, una API beta que puede cambiar con cada versión del juego. Por eso va aparte y no se publica con tu addon.
+It uses GameTest, a beta API that may change with every game version. That's why it is separate and not published with your add-on.
+Usa GameTest, un'API beta che può cambiare a ogni versione del gioco. Per questo è separato e non si pubblica con il tuo addon.
+它使用 GameTest，这是一个可能随每个游戏版本变化的测试版 API。因此它是独立的，不会随附加包发布。
+ゲームのバージョンごとに変わりうるベータAPI「GameTest」を使います。そのため別のパックにし、アドオンと一緒には公開しません。
+Usa o GameTest, uma API beta que pode mudar a cada versão do jogo. Por isso fica separado e não é publicado com o seu addon.
+
+Crear el pack
+Create the pack
+Crea il pacchetto
+创建包
+パックを作成
+Criar o pacote
+
+Creado «{0}». Ábrelo desde Proyectos; para usarlo escribe en el juego: /gametest runset {1}
+Created "{0}". Open it from Projects; to use it, type in the game: /gametest runset {1}
+Creato «{0}». Aprilo da Progetti; per usarlo scrivi nel gioco: /gametest runset {1}
+已创建“{0}”。可从“项目”中打开；在游戏中输入以下命令使用：/gametest runset {1}
+「{0}」を作成しました。「プロジェクト」から開けます。使うにはゲームで /gametest runset {1} と入力します。
+Criado «{0}». Abra-o em Projetos; para usá-lo escreva no jogo: /gametest runset {1}
+
+El manifest.json no se puede leer
+manifest.json can't be read
+Il manifest.json non si può leggere
+无法读取 manifest.json
+manifest.jsonを読み込めません
+O manifest.json não pode ser lido
+
+Este addon no usa scripts: su manifest no pide @minecraft/server
+This add-on doesn't use scripts: its manifest doesn't request @minecraft/server
+Questo addon non usa script: il suo manifest non richiede @minecraft/server
+此附加包不使用脚本：其 manifest 未请求 @minecraft/server
+このアドオンはスクリプトを使っていません：manifestに @minecraft/server がありません
+Este addon não usa scripts: o manifest não pede @minecraft/server
+
+Versión de la API de scripts
+Script API version
+Versione dell'API degli script
+脚本 API 版本
+スクリプトAPIのバージョン
+Versão da API de scripts
+
+Usar la API beta
+Use the beta API
+Usa l'API beta
+使用测试版 API
+ベータAPIを使う
+Usar a API beta
+
+Las betas cambian con cada versión y el mundo necesita el experimento «API beta».
+Betas change with every version and the world needs the "Beta APIs" experiment.
+Le beta cambiano a ogni versione e il mondo richiede l'esperimento «API beta».
+测试版随每个版本变化，且世界需要启用“测试版 API”实验。
+ベータはバージョンごとに変わり、ワールドで実験機能「ベータAPI」が必要です。
+As betas mudam a cada versão e o mundo precisa do experimento «APIs beta».
+
+Cambiar también la versión mínima del juego
+Also change the minimum game version
+Cambia anche la versione minima del gioco
+同时更改最低游戏版本
+ゲームの最低バージョンも変える
+Mudar também a versão mínima do jogo
+
+Cambiar la versión de la API de scripts
+Change the script API version
+Cambia la versione dell'API degli script
+更改脚本 API 版本
+スクリプトAPIのバージョンを変える
+Mudar a versão da API de scripts
+
+Revisa el manifest y guárdalo para aplicar el cambio
+Check the manifest and save it to apply the change
+Controlla il manifest e salvalo per applicare la modifica
+请检查 manifest 并保存以应用更改
+manifestを確認し、保存すると反映されます
+Revise o manifest e salve-o para aplicar a mudança
+
+«{0}» no existe en Minecraft {1}, la versión mínima de este addon.
+"{0}" doesn't exist in Minecraft {1}, this add-on's minimum version.
+«{0}» non esiste in Minecraft {1}, la versione minima di questo addon.
+“{0}”在此附加包的最低版本 Minecraft {1} 中不存在。
+「{0}」は、このアドオンの最低バージョンMinecraft {1} にはありません。
+«{0}» não existe no Minecraft {1}, a versão mínima deste addon.
+
+No existe la tabla de botín «{0}» en el addon ni en Minecraft.
+The loot table "{0}" doesn't exist in the add-on or in Minecraft.
+La tabella bottino «{0}» non esiste né nell'addon né in Minecraft.
+附加包和 Minecraft 中都没有战利品表“{0}”。
+ルートテーブル「{0}」はアドオンにもMinecraftにもありません。
+A tabela de saque «{0}» não existe no addon nem no Minecraft.
+
+Este addon funciona desde Minecraft {0}.\s
+This add-on works from Minecraft {0}.\s
+Questo addon funziona da Minecraft {0}.\s
+此附加包支持 Minecraft {0} 及以上版本。\s
+このアドオンはMinecraft {0} 以降で動きます。\s
+Este addon funciona a partir do Minecraft {0}.\s
+
+Descargar los datos oficiales de esa versión
+Download the official data for that version
+Scarica i dati ufficiali di quella versione
+下载该版本的官方数据
+そのバージョンの公式データをダウンロード
+Baixar os dados oficiais dessa versão
+
+\spara comprobar que no usa nada más nuevo.
+\sto check that it doesn't use anything newer.
+\sper controllare che non usi nulla di più recente.
+\s以检查是否使用了更新的内容。
+\sして、より新しいものを使っていないか確認できます。
+\spara verificar que não usa nada mais novo.
+
+Microsoft no publica datos de Minecraft {0}: no se puede comprobar si usas algo más nuevo.
+Microsoft doesn't publish data for Minecraft {0}: it can't be checked whether you use anything newer.
+Microsoft non pubblica dati di Minecraft {0}: non si può controllare se usi qualcosa di più recente.
+Microsoft 未发布 Minecraft {0} 的数据：无法检查是否使用了更新的内容。
+MicrosoftはMinecraft {0} のデータを公開していないため、より新しいものを使っていないか確認できません。
+A Microsoft não publica dados do Minecraft {0}: não dá para verificar se você usa algo mais novo.
+
+Hay {0} archivos abiertos sin guardar. Guárdalos para que entren en el addon exportado.
+There are {0} open files not saved. Save them so they are included in the exported add-on.
+Ci sono {0} file aperti non salvati. Salvali per includerli nell'addon esportato.
+有 {0} 个打开的文件未保存。请保存以便包含在导出的附加包中。
+保存していないファイルが{0}個あります。書き出しに含めるには保存してください。
+Há {0} arquivos abertos sem salvar. Salve-os para que entrem no addon exportado.
+
+El programa que une los scripts no es el original. Vuelve a descargar Funis Addon Creator.
+The program that bundles scripts is not the original one. Download Funis Addon Creator again.
+Il programma che unisce gli script non è l'originale. Scarica di nuovo Funis Addon Creator.
+用于合并脚本的程序不是原版。请重新下载 Funis Addon Creator。
+スクリプトをまとめるプログラムが元のものではありません。Funis Addon Creatorをもう一度ダウンロードしてください。
+O programa que une os scripts não é o original. Baixe o Funis Addon Creator novamente.
+
+{0}, línea {1}: {2}
+{0}, line {1}: {2}
+{0}, riga {1}: {2}
+{0}，第 {1} 行：{2}
+{0}、{1}行目：{2}
+{0}, linha {1}: {2}
+
+Unir los scripts tardó demasiado
+Bundling the scripts took too long
+L'unione degli script ha richiesto troppo tempo
+合并脚本耗时过长
+スクリプトの結合に時間がかかりすぎました
+Unir os scripts demorou demais
+
+Los scripts no se han unido: alguno decide sobre la marcha qué archivo importar.
+The scripts were not bundled: one of them decides on the fly which file to import.
+Gli script non sono stati uniti: uno decide al volo quale file importare.
+脚本未合并：其中有脚本在运行时才决定导入哪个文件。
+スクリプトは結合されませんでした：実行中に読み込むファイルを決めるものがあります。
+Os scripts não foram unidos: algum decide na hora qual arquivo importar.
+
+{0}: importa «{1}» y el juego no lee archivos .ts.
+{0}: imports "{1}" and the game doesn't read .ts files.
+{0}: importa «{1}» e il gioco non legge i file .ts.
+{0}：导入了“{1}”，而游戏不读取 .ts 文件。
+{0}：「{1}」を読み込んでいますが、ゲームは.tsを読めません。
+{0}: importa «{1}» e o jogo não lê arquivos .ts.
+
+{0}: el nombre «{1}» no se puede usar en un paquete.
+{0}: the name "{1}" can't be used in a package.
+{0}: il nome «{1}» non si può usare in un pacchetto.
+{0}：名称“{1}”不能用于包中。
+{0}：「{1}」という名前はパッケージに使えません。
+{0}: o nome «{1}» não pode ser usado em um pacote.
+
+{0}: «{1}» no se puede leer: {2}
+{0}: "{1}" can't be read: {2}
+{0}: «{1}» non si può leggere: {2}
+{0}：无法读取“{1}”：{2}
+{0}：「{1}」を読み込めません：{2}
+{0}: «{1}» não pode ser lido: {2}
+
+Perfil desconocido
+Unknown profile
+Profilo sconosciuto
+未知配置
+不明なプロファイル
+Perfil desconhecido
+
+No hay ningún pack que exportar
+There are no packs to export
+Non c'è nessun pacchetto da esportare
+没有可导出的包
+書き出すパックがありません
+Não há nenhum pacote para exportar
+
+El paquete no se escribió bien
+The package was not written correctly
+Il pacchetto non è stato scritto correttamente
+包写入不正确
+パッケージが正しく書き込まれませんでした
+O pacote não foi gravado corretamente
+
+El mundo está abierto. Sal de él (o para el servidor) y vuelve a intentarlo.
+The world is open. Leave it (or stop the server) and try again.
+Il mondo è aperto. Esci (o ferma il server) e riprova.
+该世界正在使用。请退出（或停止服务器）后重试。
+ワールドが開いています。閉じて（またはサーバーを止めて）もう一度お試しください。
+O mundo está aberto. Saia dele (ou pare o servidor) e tente de novo.
+
+No se pudo copiar el mundo, así que no se ha tocado: {0}
+The world couldn't be copied, so it was not touched: {0}
+Non è stato possibile copiare il mondo, quindi non è stato toccato: {0}
+无法复制该世界，因此未作改动：{0}
+ワールドをコピーできなかったため、変更していません：{0}
+Não foi possível copiar o mundo, então ele não foi tocado: {0}
+
+No se terminó de instalar: {0}. {1}
+The installation didn't finish: {0}. {1}
+L'installazione non è terminata: {0}. {1}
+安装未完成：{0}。{1}
+インストールが完了しませんでした：{0}。{1}
+A instalação não terminou: {0}. {1}
+
+Tienes el mundo como estaba en «{0}».
+The world as it was is in "{0}".
+Il mondo com'era si trova in «{0}».
+原来的世界保存在“{0}”。
+元のワールドは「{0}」にあります。
+O mundo como estava está em «{0}».
+
+Esa carpeta no es de un servidor dedicado: falta «server.properties»
+That folder is not a dedicated server: "server.properties" is missing
+Quella cartella non è di un server dedicato: manca «server.properties»
+该文件夹不是专用服务器：缺少“server.properties”
+専用サーバーのフォルダーではありません：「server.properties」がありません
+Essa pasta não é de um servidor dedicado: falta «server.properties»
+
+El nombre del mundo del servidor no es válido
+The server's world name is not valid
+Il nome del mondo del server non è valido
+服务器的世界名称无效
+サーバーのワールド名が正しくありません
+O nome do mundo do servidor não é válido
+
+No hay ningún proyecto abierto
+No project is open
+Non c'è nessun progetto aperto
+没有打开的项目
+開いているプロジェクトがありません
+Não há nenhum projeto aberto
+
+Ya se está exportando
+An export is already running
+Esportazione già in corso
+正在导出中
+すでに書き出し中です
+Já está exportando
+
+Addon de Minecraft
+Minecraft add-on
+Addon di Minecraft
+Minecraft 附加包
+Minecraftアドオン
+Addon do Minecraft
+
+Carpeta para los .mcpack
+Folder for the .mcpack files
+Cartella per i .mcpack
+.mcpack 文件夹
+.mcpackの保存先
+Pasta para os .mcpack
+
+Carpeta del servidor dedicado
+Dedicated server folder
+Cartella del server dedicato
+专用服务器文件夹
+専用サーバーのフォルダー
+Pasta do servidor dedicado
+
+Este proyecto no tiene behavior pack
+This project has no behavior pack
+Questo progetto non ha un behavior pack
+此项目没有行为包
+このプロジェクトにはビヘイビアーパックがありません
+Este projeto não tem behavior pack
+
+Los datos de esa versión no tienen el formato esperado
+The data for that version doesn't have the expected format
+I dati di quella versione non hanno il formato previsto
+该版本的数据格式不符合预期
+そのバージョンのデータの形式が想定と違います
+Os dados dessa versão não têm o formato esperado
+
+Recorre todas las entidades en cada tick. Acota la búsqueda (location y maxDistance, o type) o hazlo cada 10 o 20 ticks.
+Goes through every entity on each tick. Narrow the search (location and maxDistance, or type) or do it every 10 or 20 ticks.
+Scorre tutte le entità a ogni tick. Restringi la ricerca (location e maxDistance, o type) o fallo ogni 10 o 20 tick.
+每个 tick 都遍历所有实体。请缩小搜索范围（location 和 maxDistance，或 type），或改为每 10 或 20 tick 执行一次。
+毎tickすべてのエンティティを調べています。検索を絞る（locationとmaxDistance、またはtype）か、10～20tickごとにしてください。
+Percorre todas as entidades a cada tick. Restrinja a busca (location e maxDistance, ou type) ou faça a cada 10 ou 20 ticks.
+
+Ejecuta un comando en cada tick. Usa la función equivalente de la API o hazlo cada 10 o 20 ticks.
+Runs a command on each tick. Use the equivalent API function or do it every 10 or 20 ticks.
+Esegue un comando a ogni tick. Usa la funzione equivalente dell'API o fallo ogni 10 o 20 tick.
+每个 tick 都执行命令。请使用等效的 API 函数，或改为每 10 或 20 tick 执行一次。
+毎tickコマンドを実行しています。同じ働きのAPIを使うか、10～20tickごとにしてください。
+Executa um comando a cada tick. Use a função equivalente da API ou faça a cada 10 ou 20 ticks.
+
+Guarda datos en el mundo en cada tick. Guárdalos solo cuando cambien o cada varios segundos.
+Saves data to the world on each tick. Save it only when it changes or every few seconds.
+Salva dati nel mondo a ogni tick. Salvali solo quando cambiano o ogni qualche secondo.
+每个 tick 都向世界保存数据。请仅在变化时或每隔几秒保存。
+毎tickワールドにデータを保存しています。変わったときか数秒ごとに保存してください。
+Salva dados no mundo a cada tick. Salve só quando mudarem ou a cada vários segundos.
+
+Escribe en el registro en cada tick: lo llena y frena el juego.
+Writes to the log on each tick: it fills it up and slows the game.
+Scrive nel registro a ogni tick: lo riempie e rallenta il gioco.
+每个 tick 都写入日志：会占满日志并拖慢游戏。
+毎tickログに書き込んでいます：ログがあふれ、ゲームが遅くなります。
+Escreve no registro a cada tick: enche-o e deixa o jogo lento.
+
+Crea otro intervalo cada vez que se repite este: se acumulan sin parar. Ponlo fuera o páralo con system.clearRun.
+Creates another interval every time this one repeats: they pile up endlessly. Move it outside or stop it with system.clearRun.
+Crea un altro intervallo ogni volta che questo si ripete: si accumulano senza fine. Mettilo fuori o fermalo con system.clearRun.
+每次重复都会创建新的间隔任务，会不断累积。请移到外面或用 system.clearRun 停止。
+繰り返すたびに新しい間隔処理を作り、増え続けます。外に出すか system.clearRun で止めてください。
+Cria outro intervalo cada vez que este se repete: eles se acumulam sem parar. Coloque-o fora ou pare-o com system.clearRun.
+
+Se suscribe otra vez cada vez que esto se ejecuta: el aviso se repetirá más y más. Suscríbete una sola vez, fuera de esta función.
+Subscribes again every time this runs: the event will fire more and more times. Subscribe only once, outside this function.
+Si iscrive di nuovo a ogni esecuzione: l'evento si ripeterà sempre di più. Iscriviti una sola volta, fuori da questa funzione.
+每次执行都会再次订阅：事件会触发越来越多次。请在此函数外只订阅一次。
+実行するたびに登録し直すため、イベントの呼び出しが増え続けます。この関数の外で一度だけ登録してください。
+Inscreve-se de novo toda vez que isto é executado: o evento se repetirá cada vez mais. Inscreva-se uma só vez, fora desta função.
+
+Este bucle no termina nunca: el juego se congela y cierra los scripts. Usa system.runInterval o system.runJob.
+This loop never ends: the game freezes and shuts down the scripts. Use system.runInterval or system.runJob.
+Questo ciclo non finisce mai: il gioco si blocca e chiude gli script. Usa system.runInterval o system.runJob.
+此循环永不结束：游戏会卡死并关闭脚本。请使用 system.runInterval 或 system.runJob。
+このループは終わりません：ゲームが固まり、スクリプトが止められます。system.runInterval か system.runJob を使ってください。
+Este laço nunca termina: o jogo congela e encerra os scripts. Use system.runInterval ou system.runJob.
+
+Cambia o lee bloques en tres bucles seguidos y puede congelar el juego. Usa fillBlocks, o repártelo con system.runJob.
+Changes or reads blocks in three nested loops and can freeze the game. Use fillBlocks, or spread it with system.runJob.
+Cambia o legge blocchi in tre cicli annidati e può bloccare il gioco. Usa fillBlocks, o distribuiscilo con system.runJob.
+在三层循环中修改或读取方块，可能使游戏卡死。请使用 fillBlocks，或用 system.runJob 分摊。
+3重ループでブロックを読み書きしており、ゲームが固まる可能性があります。fillBlocks を使うか、system.runJob で分けてください。
+Muda ou lê blocos em três laços aninhados e pode congelar o jogo. Use fillBlocks, ou distribua com system.runJob.
+
+Estas tablas de botín se llaman en círculo: {0}
+These loot tables call each other in a circle: {0}
+Queste tabelle bottino si richiamano in cerchio: {0}
+这些战利品表循环引用：{0}
+これらのルートテーブルは循環しています：{0}
+Estas tabelas de saque se chamam em círculo: {0}
+
+Estas features se colocan en círculo: {0}
+These features place each other in a circle: {0}
+Queste feature si richiamano in cerchio: {0}
+这些地物循环放置：{0}
+これらのフィーチャーは循環しています：{0}
+Estas features se colocam em círculo: {0}
+
+«{0}» coloca «{1}», que no existe en el addon.
+"{0}" places "{1}", which doesn't exist in the add-on.
+«{0}» colloca «{1}», che non esiste nell'addon.
+“{0}”放置了附加包中不存在的“{1}”。
+「{0}」が配置する「{1}」はアドオンにありません。
+«{0}» coloca «{1}», que não existe no addon.
+
+El juego exige que el archivo se llame igual que su identificador: «{0}.json».
+The game requires the file to have the same name as its identifier: "{0}.json".
+Il gioco richiede che il file abbia lo stesso nome del suo identificatore: «{0}.json».
+游戏要求文件名与其标识符相同：“{0}.json”。
+ファイル名は識別子と同じである必要があります：「{0}.json」。
+O jogo exige que o arquivo tenha o mesmo nome do identificador: «{0}.json».
+
+«{0}» usa «{1}.{2}» y aquí no está en «{3}»: no se verá bien.
+"{0}" uses "{1}.{2}" and it isn't in "{3}" here: it won't look right.
+«{0}» usa «{1}.{2}» e qui non è in «{3}»: non si vedrà bene.
+“{0}”使用了“{1}.{2}”，但此处的“{3}”中没有：显示会不正确。
+「{0}」は「{1}.{2}」を使いますが、ここの「{3}」にありません：正しく表示されません。
+«{0}» usa «{1}.{2}» e aqui não está em «{3}»: não vai aparecer direito.
+
+«{0}», en el estado «{1}», usa la animación «{2}» y aquí no está en «animations».
+"{0}", in state "{1}", uses the animation "{2}" and it isn't in "animations" here.
+«{0}», nello stato «{1}», usa l'animazione «{2}» e qui non è in «animations».
+“{0}”在状态“{1}”中使用动画“{2}”，但此处的“animations”中没有。
+「{0}」は状態「{1}」でアニメーション「{2}」を使いますが、ここの「animations」にありません。
+«{0}», no estado «{1}», usa a animação «{2}» e aqui não está em «animations».
+
+«{0}», en el estado «{1}», usa «{2}» y aquí no está en «{3}».
+"{0}", in state "{1}", uses "{2}" and it isn't in "{3}" here.
+«{0}», nello stato «{1}», usa «{2}» e qui non è in «{3}».
+“{0}”在状态“{1}”中使用“{2}”，但此处的“{3}”中没有。
+「{0}」は状態「{1}」で「{2}」を使いますが、ここの「{3}」にありません。
+«{0}», no estado «{1}», usa «{2}» e aqui não está em «{3}».
+
+Desarrollo
+Development
+Sviluppo
+开发
+開発
+Desenvolvimento
+
+Producción
+Production
+Produzione
+发布
+公開
+Produção
+
+el identificador (uuid) de {0} no es válido.
+the identifier (uuid) of {0} is not valid.
+l'identificatore (uuid) di {0} non è valido.
+{0} 的标识符 (uuid) 无效。
+{0} の識別子 (uuid) が正しくありません。
+o identificador (uuid) de {0} não é válido.
+
+el identificador (uuid) de {0} está repetido en {1}.
+the identifier (uuid) of {0} is repeated in {1}.
+l'identificatore (uuid) di {0} è ripetuto in {1}.
+{0} 的标识符 (uuid) 与 {1} 重复。
+{0} の識別子 (uuid) が {1} と重複しています。
+o identificador (uuid) de {0} está repetido em {1}.
+
+falta el manifest.json o no se puede leer.
+manifest.json is missing or can't be read.
+il manifest.json manca o non si può leggere.
+缺少 manifest.json 或无法读取。
+manifest.jsonがないか、読み込めません。
+o manifest.json falta ou não pode ser lido.
+
+la versión del pack no es válida.
+the pack version is not valid.
+la versione del pacchetto non è valida.
+包版本无效。
+パックのバージョンが正しくありません。
+a versão do pacote não é válida.
+
+el pack no tiene nombre.
+the pack has no name.
+il pacchetto non ha un nome.
+包没有名称。
+パックに名前がありません。
+o pacote não tem nome.
+
+el manifest no tiene «modules».
+the manifest has no "modules".
+il manifest non ha «modules».
+manifest 中没有“modules”。
+manifestに「modules」がありません。
+o manifest não tem «modules».
+
+la versión de modules[{0}] no es válida.
+the version of modules[{0}] is not valid.
+la versione di modules[{0}] non è valida.
+modules[{0}] 的版本无效。
+modules[{0}] のバージョンが正しくありません。
+a versão de modules[{0}] não é válida.
+
+no existe el script de entrada «{0}».
+the entry script "{0}" doesn't exist.
+lo script di ingresso «{0}» non esiste.
+入口脚本“{0}”不存在。
+開始スクリプト「{0}」がありません。
+o script de entrada «{0}» não existe.
+
+falta «min_engine_version».
+"min_engine_version" is missing.
+manca «min_engine_version».
+缺少“min_engine_version”。
+「min_engine_version」がありません。
+falta «min_engine_version».
+
+no tiene icono (pack_icon.png).
+it has no icon (pack_icon.png).
+non ha un'icona (pack_icon.png).
+没有图标 (pack_icon.png)。
+アイコンがありません (pack_icon.png)。
+não tem ícone (pack_icon.png).
+
+depende de {0} {1}, pero su versión es {2}.
+it depends on {0} {1}, but its version is {2}.
+dipende da {0} {1}, ma la sua versione è {2}.
+依赖 {0} {1}，但其版本为 {2}。
+{0} {1} に依存していますが、実際のバージョンは {2} です。
+depende de {0} {1}, mas a versão dele é {2}.
+
+usa {0} {1}: el mundo necesita activar el experimento «API beta».
+it uses {0} {1}: the world needs the "Beta APIs" experiment turned on.
+usa {0} {1}: il mondo deve attivare l'esperimento «API beta».
+使用了 {0} {1}：世界需要启用“测试版 API”实验。
+{0} {1} を使っています：ワールドで実験機能「ベータAPI」を有効にしてください。
+usa {0} {1}: o mundo precisa ativar o experimento «APIs beta».
+
+@minecraft/server-ui {0} no funciona con @minecraft/server {1}: los dos tienen que ser de la serie {2} o de la {3}.
+@minecraft/server-ui {0} doesn't work with @minecraft/server {1}: both must be from series {2} or {3}.
+@minecraft/server-ui {0} non funziona con @minecraft/server {1}: devono essere entrambi della serie {2} o {3}.
+@minecraft/server-ui {0} 不能与 @minecraft/server {1} 一起使用：两者必须同属 {2} 或 {3} 系列。
+@minecraft/server-ui {0} は @minecraft/server {1} と一緒に使えません：両方とも {2} 系か {3} 系にしてください。
+@minecraft/server-ui {0} não funciona com @minecraft/server {1}: os dois precisam ser da série {2} ou da {3}.
+
+@minecraft/server-ui {0} es beta y necesita también la beta de @minecraft/server.
+@minecraft/server-ui {0} is a beta and also needs the beta of @minecraft/server.
+@minecraft/server-ui {0} è una beta e richiede anche la beta di @minecraft/server.
+@minecraft/server-ui {0} 是测试版，还需要 @minecraft/server 的测试版。
+@minecraft/server-ui {0} はベータなので、@minecraft/server もベータが必要です。
+@minecraft/server-ui {0} é beta e também precisa da beta do @minecraft/server.
+
+@minecraft/server {0} apareció en Minecraft {1}, pero el addon dice que funciona desde la {2}. En las anteriores, los scripts no cargarán.
+@minecraft/server {0} appeared in Minecraft {1}, but the add-on says it works from {2}. In earlier versions the scripts won't load.
+@minecraft/server {0} è apparso in Minecraft {1}, ma l'addon dichiara di funzionare dalla {2}. Nelle precedenti gli script non si caricheranno.
+@minecraft/server {0} 首次出现于 Minecraft {1}，但附加包声明支持 {2} 及以上。在更早的版本中脚本不会加载。
+@minecraft/server {0} はMinecraft {1} からですが、アドオンは {2} 以降で動くとしています。それより前ではスクリプトが読み込まれません。
+@minecraft/server {0} apareceu no Minecraft {1}, mas o addon diz que funciona a partir da {2}. Nas anteriores, os scripts não carregarão.

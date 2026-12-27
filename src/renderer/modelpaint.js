@@ -1,10 +1,10 @@
 /** Taller 3D: vista UV y pintura directa sobre el modelo. La imagen es la misma que abre el editor de texturas. */
-import { h, button, icon, toast, add } from './core.js';
+import { h, button, icon, toast, add, state } from './core.js';
 import { THREE } from './scene.js';
 import * as G from '../shared/geo.js';
 import * as Paint from '../shared/paint.js';
-import { MATERIAL } from './modeler.js';
-import { section, colorPlane } from './studio.js';
+import { MATERIAL, memory as shop } from './modeler.js';
+import { section, colorPlane, scrubbing, toHsv, fromHsv } from './studio.js';
 
 const FACE = { north: 'Frente', south: 'Atrás', east: 'Este', west: 'Oeste', up: 'Arriba', down: 'Abajo' };
 const COLOR = { north: '#ff8f8f', south: '#ffd27f', east: '#8fe3a0', west: '#c9a2ff', up: '#7fd1ff', down: '#5f93d6' };
@@ -15,21 +15,40 @@ export class UvView {
     this.m = m; this.zoom = 4; this.off = [0, 0]; this.face = 'north';
     this.canvas = h('canvas.uvview', { tabindex: 0, 'aria-label': 'Textura y UV. Rueda para acercar, botón derecho para mover.' });
     const c = this.canvas;
+    this.top = h('div.uvtop'); this.status = h('div.uvstatus'); this.tools = h('div.uvtools');
+    this.grip = h('div.uvgrip', { title: 'Arrastra para cambiar el ancho', onpointerdown: (e) => { const x = e.clientX, w = this.el.offsetWidth, g = e.currentTarget; g.setPointerCapture(e.pointerId); g.onpointermove = (q) => { shop.uvw = Math.min(720, Math.max(200, w + q.clientX - x)); this.el.style.width = shop.uvw + 'px'; }; g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; this.fit(); }; } });
+    this.el = h('aside.uvcol', { 'aria-label': 'Textura y UV', style: { width: shop.uvw + 'px' } }, this.top, h('div.uvwrapper', {}, c), this.status, this.tools, this.grip);
+    scrubbing(this.el);
     c.addEventListener('pointerdown', (e) => this.down(e));
     c.addEventListener('pointermove', (e) => this.move(e));
     c.addEventListener('pointerup', (e) => this.up(e));
     c.addEventListener('pointercancel', (e) => this.up(e));
-    c.addEventListener('pointerleave', () => { this.over = null; this.draw(); });
+    c.addEventListener('pointerleave', () => { this.over = null; this.m.painter.cursor(null); this.say(); this.draw(); });
+    c.addEventListener('dblclick', (e) => { if (e.button === 0 && this.m.mode === 'edit') this.fit(); });
     c.addEventListener('contextmenu', (e) => e.preventDefault());
     c.addEventListener('wheel', (e) => { e.preventDefault(); const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, z = Math.min(64, Math.max(0.2, this.zoom * (e.deltaY < 0 ? 1.25 : 0.8))), k = z / this.zoom; this.off = [x - (x - this.off[0]) * k, y - (y - this.off[1]) * k]; this.zoom = z; this.draw(); }, { passive: false });
     this.ro = new ResizeObserver(() => { const r = c.getBoundingClientRect(); if (!r.width) return; const w = Math.round(r.width * devicePixelRatio), hh = Math.round(r.height * devicePixelRatio); if (c.width === w && c.height === hh) return; c.width = w; c.height = hh; if (!this.fitted) this.fit(); this.draw(); });
     this.ro.observe(c);
   }
   get size() { const d = this.m.g.description; return [+d.texture_width || 64, +d.texture_height || 64]; }
-  fit() { const r = this.canvas.getBoundingClientRect(); this.fitted = r.width > 0; if (!this.fitted || !this.m.g) return; const [w, hh] = this.size; this.zoom = Math.max(0.2, Math.min((r.width - 12) / w, (r.height - 12) / hh)); this.off = [(r.width - w * this.zoom) / 2, (r.height - hh * this.zoom) / 2]; this.draw(); }
+  fit() { const r = this.canvas.getBoundingClientRect(); this.fitted = r.width > 0; if (!this.fitted || !this.m.g) return; const [w, hh] = this.size; this.zoom = Math.max(0.2, Math.min((r.width - 12) / w, (r.height - 12) / hh)); this.off = [(r.width - w * this.zoom) / 2, Math.min(8, (r.height - hh * this.zoom) / 2)]; this.draw(); }
+  get shown() { return ['edit', 'paint'].includes(this.m.mode) && (shop.uv ?? this.m.host.offsetWidth > 860); }
+  /** El modelo cambió: hay que volver a calcular qué píxeles usa. */
+  stale() { this.used = null; }
+  /** Oscurece lo que ninguna pieza usa, para ver de un vistazo dónde se puede pintar. */
+  shadow() {
+    const { img, g } = this.m;
+    if (this.used?.w !== img.width || this.used?.h !== img.height) {
+      const c = h('canvas', { width: img.width, height: img.height }), mask = Paint.usedMask(g, img.width, img.height), d = new ImageData(img.width, img.height);
+      for (let i = 0; i < mask.length; i++) if (!mask[i]) { d.data[i * 4] = 12; d.data[i * 4 + 1] = 14; d.data[i * 4 + 2] = 18; d.data[i * 4 + 3] = 176; }
+      c.getContext('2d').putImageData(d, 0, 0); this.used = { c, w: img.width, h: img.height };
+    }
+    return this.used.c;
+  }
+  say(text = '') { this.status.textContent = text || (this.m.img ? `${this.m.img.width} × ${this.m.img.height} px · ${Math.round(this.zoom * 100)} %` : ''); }
   /** Caras UV de lo seleccionado (o de todo el modelo al pintar). */
   rects() {
-    const m = this.m, out = [], all = m.mode === 'paint' && !m.sel.length;
+    const m = this.m, out = [], all = !m.sel.length;
     const add = (b, i) => { const c = G.cubesOf(b)[i]; if (c) for (const [face, q] of Object.entries(G.faceUv(c, G.vec(c.size), c.mirror ?? b.mirror ?? false))) out.push({ bone: b.name, index: i, face, r: q.r }); };
     if (all) { if (m.g.bones.reduce((n, b) => n + G.cubesOf(b).length, 0) <= 300) for (const b of m.g.bones) G.cubesOf(b).forEach((_, i) => add(b, i)); } else for (const s of m.sel) { const b = G.boneOf(m.g, s.bone); if (!b) continue; if (s.index == null) G.cubesOf(b).forEach((_, i) => add(b, i)); else add(b, s.index); }
     return out;
@@ -45,12 +64,24 @@ export class UvView {
       if (!this.checker) { const k = h('canvas', { width: 16, height: 16 }), x = k.getContext('2d'); x.fillStyle = '#2b303a'; x.fillRect(0, 0, 16, 16); x.fillStyle = '#383f4b'; x.fillRect(0, 0, 8, 8); x.fillRect(8, 8, 8, 8); this.checker = g.createPattern(k, 'repeat'); }
       g.fillStyle = this.checker; g.fillRect(ox, oy, w * z, hh * z);
       g.imageSmoothingEnabled = false;
-      if (m.img) g.drawImage(m.tex.ed.buffer, ox, oy, w * z, hh * z);
+      if (m.img) {
+        g.drawImage(m.tex.ed.buffer, ox, oy, w * z, hh * z);
+        if (m.mode === 'paint' && shop.used) g.drawImage(this.shadow(), ox, oy, w * z, hh * z);
+        // Rejilla: una línea por píxel de la imagen y otra más clara cada 16
+        const kx = (w * z) / m.img.width, ky = (hh * z) / m.img.height, W = c.width / d, H = c.height / d;
+        if (shop.pixels && Math.min(kx, ky) >= 3.5) for (const strong of [false, true]) {
+          const step = strong ? 16 : 1;
+          g.beginPath();
+          for (let x = Math.max(0, Math.ceil(-ox / kx / step) * step); x <= m.img.width && ox + x * kx <= W; x += step) { const X = Math.round(ox + x * kx) + 0.5; g.moveTo(X, Math.max(0, oy)); g.lineTo(X, Math.min(H, oy + hh * z)); }
+          for (let y = Math.max(0, Math.ceil(-oy / ky / step) * step); y <= m.img.height && oy + y * ky <= H; y += step) { const Y = Math.round(oy + y * ky) + 0.5; g.moveTo(Math.max(0, ox), Y); g.lineTo(Math.min(W, ox + w * z), Y); }
+          g.lineWidth = 1; g.strokeStyle = strong ? 'rgba(255,255,255,.3)' : `rgba(255,255,255,${Math.min(0.2, Math.min(kx, ky) * 0.02)})`; g.stroke();
+        }
+      }
       g.lineWidth = 1; g.strokeStyle = '#5b6575'; g.strokeRect(ox - 0.5, oy - 0.5, w * z + 1, hh * z + 1);
       const cur = m.main;
       for (const { r, face, bone, index } of this.rects()) {
         const x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]), W = Math.abs(r[2] - r[0]), H = Math.abs(r[3] - r[1]), on = m.mode === 'edit' && cur?.index === index && cur.bone === bone;
-        g.globalAlpha = m.mode === 'paint' ? 0.45 : 0.9;
+        g.globalAlpha = m.mode === 'paint' || !m.sel.length ? 0.5 : 0.9;
         g.strokeStyle = COLOR[face]; g.lineWidth = on && face === this.face ? 2.5 : 1;
         g.strokeRect(ox + x * z, oy + y * z, W * z, H * z);
         if (on && m.mode === 'edit') { g.globalAlpha = face === this.face ? 0.3 : 0.12; g.fillStyle = COLOR[face]; g.fillRect(ox + x * z, oy + y * z, W * z, H * z); }
@@ -58,7 +89,12 @@ export class UvView {
       }
       const f = this.active();
       if (f && !this.isBox()) { const [x, y] = this.corner(f.r); g.fillStyle = '#ffd400'; g.fillRect(ox + x * z - 4, oy + y * z - 4, 8, 8); }
-      if (this.over && m.mode === 'paint' && m.img) { const kx = w / m.img.width, s = m.painter.size, n = Math.floor((s - 1) / 2); g.strokeStyle = '#ffd400'; g.lineWidth = 1; g.strokeRect(ox + (this.over[0] - n) * kx * z, oy + (this.over[1] - n) * (hh / m.img.height) * z, s * kx * z, s * (hh / m.img.height) * z); }
+      if (m.mode === 'paint' && m.img) {
+        const kx = (w * z) / m.img.width, ky = (hh * z) / m.img.height, box = ([x0, y0, x1, y1]) => g.strokeRect(ox + x0 * kx, oy + y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky), a = m.painter.area;
+        g.lineWidth = 1;
+        if (a) { g.strokeStyle = '#000'; box(a); g.setLineDash([4, 4]); g.strokeStyle = '#fff'; box(a); g.setLineDash([]); }
+        if (this.over) { g.strokeStyle = '#000'; g.lineWidth = 3; box(m.painter.around(this.over)); g.strokeStyle = '#ffd400'; g.lineWidth = 1; box(m.painter.around(this.over)); }
+      }
     });
   }
   isBox() { const c = this.m.mainCube; return !c?.uv || Array.isArray(c.uv); }
@@ -90,7 +126,7 @@ export class UvView {
   move(e) {
     const m = this.m;
     if (this.pan) { this.off = [e.clientX - this.pan[0], e.clientY - this.pan[1]]; this.draw(); return; }
-    if (m.mode === 'paint') { if (m.img) { this.over = this.px(e); m.painter.move2d(e.getCoalescedEvents?.().map((x) => this.px(x)) ?? [this.over]); this.draw(); } return; }
+    if (m.mode === 'paint') { if (m.img) { this.over = this.px(e); m.painter.cursor(this.over); this.say(m.painter.describe(this.over)); m.painter.move2d(e.getCoalescedEvents?.().map((x) => this.px(x)) ?? [this.over]); this.draw(); } return; }
     if (!this.drag) return;
     const [u, v] = this.at(e), k = this.snap, d = [Math.round((u - this.drag.from[0]) / k) * k, Math.round((v - this.drag.from[1]) / k) * k], ops = [];
     for (const s of m.sel.filter((x) => x.index != null)) {
@@ -105,28 +141,36 @@ export class UvView {
     m.live(ops); this.draw();
   }
   up() { this.pan = null; if (this.m.mode === 'paint') { this.m.painter.up(); return; } if (this.drag) { this.drag = null; this.m.dragEnd(); } }
-  panel() {
-    const m = this.m, c = m.mainCube, off = m.readOnly || m.geoRead, kids = [this.canvas];
+  /** Rellena la columna. El lienzo no se vuelve a crear, para no perder el encuadre. */
+  fill() {
+    const m = this.m, c = m.mainCube, off = m.readOnly || m.geoRead, kids = [];
+    this.el.hidden = !this.shown;
+    if (this.el.hidden) return;
+    this.top.replaceChildren(m.textureRow()); this.say();
     if (c && m.mode === 'edit') {
+      kids.push(h('div.faces', { role: 'group', 'aria-label': 'Cara' }, G.FACES.map((f) => h('button', { type: 'button', style: { '--c': COLOR[f] }, class: !this.isBox() && !c.uv[f] ? 'none' : '', 'aria-pressed': String(f === this.face), title: !this.isBox() && !c.uv[f] ? 'Esta cara no se dibuja' : null, onclick: () => { this.face = f; this.fill(); this.draw(); } }, FACE[f]))));
       const box = this.isBox(), one = (o) => m.edit(m.sel.filter((s) => s.index != null).map((s) => ({ op: 'set_uv', bone: s.bone, index: s.index, ...o })));
       kids.push(h('div.row', {}, h('select', { disabled: off, 'aria-label': 'Tipo de UV', onchange: (e) => { if (e.target.value === 'face') m.edit([{ op: 'face_uv', bones: [m.main.bone] }]); else if (c.uv.north ?? Object.values(c.uv)[0]) { const q = Object.values(c.uv).map((x) => x.uv); one({ uv: [Math.floor(Math.min(...q.map((x) => x[0]))), Math.floor(Math.min(...q.map((x) => x[1])))] }); } } }, h('option', { value: 'box', selected: box }, 'UV de caja'), h('option', { value: 'face', selected: !box }, 'UV por cara')),
-        box ? h('label.check', {}, h('input', { type: 'checkbox', disabled: off, checked: !!(c.mirror ?? m.mainBone.mirror), onchange: (e) => { const mirror = e.target.checked; m.edit([{ op: 'set_cube', bone: m.main.bone, index: m.main.index, mirror }]); } }), h('span', {}, 'Reflejado')) : h('select', { 'aria-label': 'Cara', onchange: (e) => { this.face = G.FACES[e.target.selectedIndex]; m.panels(true); this.draw(); } }, G.FACES.map((f) => h('option', { selected: f === this.face }, FACE[f] + (c.uv[f] ? '' : ' (sin cara)'))))));
+        box ? h('label.check', {}, h('input', { type: 'checkbox', disabled: off, checked: !!(c.mirror ?? m.mainBone.mirror), onchange: (e) => { const mirror = e.target.checked; m.edit([{ op: 'set_cube', bone: m.main.bone, index: m.main.index, mirror }]); } }), h('span', {}, 'Reflejado')) : null));
       if (!box) {
         const q = c.uv[this.face], size = q && (q.uv_size ?? G.faceDims(G.vec(c.size), this.face)), nums = (label, v, set) => { const l = [0, 1].map((i) => h('input', { type: 'number', step: this.snap, value: v[i], disabled: off, 'aria-label': `${label} ${'XY'[i]}`, onchange: () => set(l.map((x) => +x.value || 0)) })); return h('div.field.inline', {}, h('span', {}, label), h('div.vec', {}, l)); };
         if (q) kids.push(nums('Posición', q.uv, (uv) => one({ face: this.face, uv })), nums('Tamaño', size, (uv_size) => one({ face: this.face, uv_size })), h('div.row', {}, button('', () => one({ face: this.face, uv: [q.uv[0] + size[0], q.uv[1]], uv_size: [-size[0], size[1]] }), { ic: 'mirror', cls: 'small', title: 'Reflejar en horizontal', disabled: off }), button('', () => one({ face: this.face, uv: [q.uv[0], q.uv[1] + size[1]], uv_size: [size[0], -size[1]] }), { ic: 'swap', cls: 'small', title: 'Reflejar en vertical', disabled: off }), button('90°', () => one({ face: this.face, rotation: ((q.uv_rotation ?? 0) + 90) % 360 }), { cls: 'small', title: 'Girar la textura de esta cara', disabled: off }), button('Quitar cara', () => one({ face: this.face, uv: null }), { cls: 'small', disabled: off })), h('label.field.inline', {}, h('span', { title: 'Nombre del material de esta cara en minecraft:material_instances' }, 'Material'), h('input', { value: q.material_instance ?? '', disabled: off, spellcheck: false, placeholder: '*', onchange: (e) => one({ face: this.face, material: e.target.value.trim() }) })));
         else kids.push(button('Añadir cara', () => one({ face: this.face, uv: [0, 0] }), { cls: 'small', disabled: off }));
       }
     }
-    if (m.mode === 'edit' && !off) kids.push(h('div.row', {}, button('Repartir la textura', () => m.autoUv(), { cls: 'small' }), button('Encajar', () => this.fit(), { cls: 'small' })));
-    requestAnimationFrame(() => this.draw());
-    return h('div.uvbox', {}, kids);
+    kids.push(h('div.row', {}, m.mode === 'edit' && !off && button('Repartir la textura', () => m.autoUv(), { cls: 'small' }), button('Encajar', () => { this.fit(); this.say(); }, { cls: 'small' }), h('span.grow'), h('button.tool', { type: 'button', title: 'Rejilla de píxeles', 'aria-label': 'Rejilla de píxeles', 'aria-pressed': String(shop.pixels), onclick: () => m.painter.toggle('pixels') }, icon('grid', 15))));
+    this.tools.replaceChildren(...kids);
+    this.draw();
   }
   dispose() { this.dead = true; this.ro.disconnect(); }
 }
 
 // ---------- Pintura ----------
-const TOOLS = [['brush', 'brush', 'Pincel', 'Pincel (B)', 'b'], ['eraser', 'eraser', 'Borrador', 'Borrador (E)', 'e'], ['fill', 'bucket', 'Rellenar', 'Rellenar (G)', 'g'], ['pick', 'pick', 'Cuentagotas', 'Tomar color (I)', 'i'], ['gradient', 'shade', 'Degradado', 'Degradado: arrastra sobre una cara (D)', 'd'], ['rect', 'rect', 'Rectángulo', 'Rectángulo (R)', 'r'], ['light', 'sun', 'Aclarar', 'Aclarar; con Alt oscurece (L)', 'l'], ['noise', 'spark', 'Ruido', 'Ruido: varía el tono (N)', 'n']];
-const memory = { tool: 'brush', color: [122, 160, 236, 255], second: [40, 48, 66, 255], size: 1, opacity: 1, soft: 0, round: false, mirror: false, lock: false, fill: 'zone', material: 'fur' };
+const TOOLS = [['area', 'marquee', 'Zona', 'Elegir una zona (M). Solo se pinta dentro. Ctrl+C la copia y Supr la borra', 'm'], ['brush', 'brush', 'Pincel', 'Pincel (B)', 'b'], ['eraser', 'eraser', 'Borrador', 'Borrador (E)', 'e'], ['fill', 'bucket', 'Rellenar', 'Rellenar (G)', 'g'], ['pick', 'pick', 'Cuentagotas', 'Tomar color (I)', 'i'], ['gradient', 'shade', 'Degradado', 'Degradado: arrastra sobre una cara (D)', 'd'], ['rect', 'rect', 'Forma', 'Rectángulo o elipse (R)', 'r'], ['stamp', 'stamp', 'Sello', 'Sello: pega lo copiado (T)', 't'], ['light', 'sun', 'Aclarar', 'Aclarar; con Alt oscurece (L)', 'l'], ['noise', 'spark', 'Ruido', 'Ruido: varía el tono (N)', 'n']];
+const memory = { tool: 'brush', color: [122, 160, 236, 255], second: [40, 48, 66, 255], size: 1, opacity: 1, soft: 0, round: false, mirror: false, lock: false, fill: 'zone', shape: 'rect', hollow: false, material: 'fur' };
+/** Colores guardados por la persona, los mismos en todos los modelos. */
+let mine = []; try { mine = JSON.parse(localStorage.getItem('paleta') ?? '[]').filter((x) => /^#[0-9a-f]{6,8}$/.test(x)).slice(0, 64); } catch { /* vacía */ }
+const keepColors = (l) => { mine = l; try { localStorage.setItem('paleta', JSON.stringify(l)); } catch { /* solo esta sesión */ } };
 
 export class Painter {
   constructor(m) {
@@ -136,25 +180,83 @@ export class Painter {
   get size() { return ['brush', 'eraser', 'light', 'noise'].includes(memory.tool) ? memory.size : 1; }
   set(t) { memory.tool = t; this.m.panels(); }
   resize(d) { memory.size = Math.min(64, Math.max(1, memory.size + d)); this.m.panels(); }
-  get busy() { return !!this.job; }
+  get busy() { return !!this.job || !!this.picking; }
+  toggle(k) { shop[k] = !shop[k]; this.m.paintU.pxOn.value = this.m.mode === 'paint' && shop.pixels ? 1 : 0; this.m.panels(); this.m.uv.draw(); this.m.view.draw(); }
+  /** Píxeles que tocará la herramienta si se usa en p. */
+  around(p) { const c = memory.tool === 'stamp' && state.clipPixels, [w, hh] = c ? [c.width, c.height] : [this.size, this.size], x = p[0] - Math.floor((w - 1) / 2), y = p[1] - Math.floor((hh - 1) / 2); return [x, y, x + w, y + hh]; }
+  /** Enseña el pincel sobre el modelo, también cuando el puntero está en la textura. */
+  cursor(p) {
+    const m = this.m, u = m.paintU, key = p ? this.around(p).join() + memory.tool : '';
+    if (key === this.curKey) return;
+    this.curKey = key;
+    u.pxCur.value.set(...(p ? this.around(p) : [0, 0, 0, 0]));
+    const c = memory.tool === 'eraser' ? [40, 44, 52] : ['brush', 'fill', 'rect', 'gradient'].includes(memory.tool) ? memory.color : [255, 255, 255];
+    u.pxTint.value.set(c[0] / 255, c[1] / 255, c[2] / 255);
+    m.view.draw();
+  }
+  describe(p) {
+    const { img, g } = this.m, c = img && Paint.getPx(img, ...p);
+    if (!c) return '';
+    if (this.zones?.g !== g || this.zones.img !== img || this.zones.text !== this.m.geoText) this.zones = { g, img, text: this.m.geoText, l: Paint.regions(g, img) };
+    const l = this.zones.l.filter((r) => { const t = this.turned(r); return p[0] >= r.X && p[1] >= r.Y && p[0] < r.X + (t ? r.h : r.w) && p[1] < r.Y + (t ? r.w : r.h); });
+    return `${p[0]}, ${p[1]} · ${c[3] ? Paint.hexOf(c) : 'transparente'}` + (l.length ? ` · ${l[0].bone.name} · ${FACE[l[0].face]}${l.length > 1 ? ` (+${l.length - 1})` : ''}` : ' · sin usar');
+  }
+
+  // ---------- Zona elegida, copiar y sellar ----------
+  setArea(a) { this.area = a; this.m.paintU.pxArea.value.set(...(a ?? [0, 0, 0, 0])); this.m.uv.draw(); this.m.view.draw(); }
+  selectAll() { const i = this.m.img; if (i) this.setArea([0, 0, i.width, i.height]); }
+  drag(p) {
+    const { from, z } = this.picking, i = this.m.img, t = z && this.turned(z), lim = z ? [z.X, z.Y, z.X + (t ? z.h : z.w), z.Y + (t ? z.w : z.h)] : [0, 0, i.width, i.height], k = (v, a, b) => Math.min(b, Math.max(a, v));
+    if (p.join() !== from.join()) this.picking.moved = true;
+    if (this.picking.moved) this.setArea([Math.max(0, k(Math.min(from[0], p[0]), lim[0], lim[2] - 1)), Math.max(0, k(Math.min(from[1], p[1]), lim[1], lim[3] - 1)), Math.min(i.width, k(Math.max(from[0], p[0]) + 1, lim[0] + 1, lim[2])), Math.min(i.height, k(Math.max(from[1], p[1]) + 1, lim[1] + 1, lim[3]))]);
+  }
+  copy() {
+    const a = this.area, i = this.m.img;
+    if (!a || !i) { toast('Elige primero una zona con la herramienta Zona (M)'); return; }
+    const w = a[2] - a[0], hh = a[3] - a[1], data = new Uint8ClampedArray(w * hh * 4);
+    for (let y = 0; y < hh; y++) data.set(i.data.subarray(((a[1] + y) * i.width + a[0]) * 4, ((a[1] + y) * i.width + a[2]) * 4), y * w * 4);
+    state.clipPixels = { width: w, height: hh, data };
+    toast(`Copiados ${w} × ${hh} píxeles. Pégalos con el sello (Ctrl+V).`);
+  }
+  paste() { if (!state.clipPixels) { toast('Todavía no has copiado ninguna zona'); return; } this.setArea(null); this.set('stamp'); }
+  remove() {
+    const a = this.area;
+    if (!a || !this.okNow()) return;
+    this.start({ altKey: false });
+    for (let y = a[1]; y < a[3]; y++) for (let x = a[0]; x < a[2]; x++) this.job.ed.put(x, y, [0, 0, 0, 0]);
+    this.up();
+  }
   tools() {
     return [...TOOLS.map(([id, ic, label, title]) => h('button.tool', { title, 'aria-label': label, 'aria-pressed': String(id === memory.tool), onclick: () => this.set(id) }, icon(ic, 17))),
-      h('button.tool', { title: 'Pintar a la vez en los dos lados', 'aria-label': 'Pintura simétrica', 'aria-pressed': String(memory.mirror), onclick: () => { memory.mirror = !memory.mirror; this.m.toolbar(); } }, icon('mirror', 17)), h('button.tool', { title: 'No pintar en lo transparente', 'aria-label': 'Bloquear transparencia', 'aria-pressed': String(memory.lock), onclick: () => { memory.lock = !memory.lock; this.m.toolbar(); } }, icon('lock', 17))];
+      h('button.tool', { title: 'Pintar a la vez en los dos lados', 'aria-label': 'Pintura simétrica', 'aria-pressed': String(memory.mirror), onclick: () => { memory.mirror = !memory.mirror; this.m.toolbar(); } }, icon('mirror', 17)), h('button.tool', { title: 'No pintar en lo transparente', 'aria-label': 'Bloquear transparencia', 'aria-pressed': String(memory.lock), onclick: () => { memory.lock = !memory.lock; this.m.toolbar(); } }, icon('lock', 17)), h('span.bar'),
+      h('button.tool', { title: 'Ver la división entre píxeles, también sobre el modelo', 'aria-label': 'Rejilla de píxeles', 'aria-pressed': String(shop.pixels), onclick: () => this.toggle('pixels') }, icon('grid', 17)), h('button.tool', { title: 'Oscurecer en la textura lo que ninguna pieza usa', 'aria-label': 'Marcar lo que se puede pintar', 'aria-pressed': String(shop.used), onclick: () => this.toggle('used') }, icon('used', 17))];
+  }
+  /** Opciones de la herramienta elegida, en una barra sobre la vista. */
+  options(bar) {
+    const t = memory.tool, brush = ['brush', 'eraser', 'light', 'noise'].includes(t), pct = (x) => Math.round(x * 100);
+    const slide = (label, k, min, max, step, scale = 1) => { const set = (v) => { memory[k] = Math.min(max, Math.max(min, v)); num.value = scale === 100 ? pct(memory[k]) : memory[k]; range.value = memory[k]; this.curKey = null; }; const num = h('input', { type: 'number', min: min * scale, max: max * scale, step: step * scale, value: scale === 100 ? pct(memory[k]) : memory[k], 'aria-label': label, onchange: (e) => set(+e.target.value / scale || min) }), range = h('input', { type: 'range', min, max, step, value: memory[k], 'aria-label': label, tabindex: -1, oninput: (e) => set(+e.target.value) }); return h('label.popt', {}, h('span', {}, label), range, num, scale === 100 && h('small', {}, '%')); };
+    const pick = (label, k, list) => h('div.seg', { role: 'group', 'aria-label': label }, list.map(([v, l]) => h('button.tool', { type: 'button', 'aria-pressed': String(memory[k] === v), onclick: () => { memory[k] = v; this.m.panels(); } }, l)));
+    const kids = t === 'area' ? [this.area ? h('span.dim', {}, `${this.area[2] - this.area[0]} × ${this.area[3] - this.area[1]} px`) : h('span.dim', {}, 'Arrastra sobre el modelo o la textura para elegir una zona.'), button('Copiar', () => this.copy(), { ic: 'copy', cls: 'small', disabled: !this.area }), button('Borrar', () => this.remove(), { ic: 'trash', cls: 'small', disabled: !this.area }), button('Quitar la zona', () => { this.setArea(null); this.m.panels(); }, { cls: 'small', disabled: !this.area })]
+      : t === 'pick' ? [h('span.dim', {}, 'Haz clic en un píxel para usar su color.')]
+      : [t === 'stamp' && h('span.dim', {}, state.clipPixels ? `${state.clipPixels.width} × ${state.clipPixels.height} px` : 'Copia primero una zona con Ctrl+C.'), brush && slide('Tamaño', 'size', 1, 64, 1), slide('Opacidad', 'opacity', 0.05, 1, 0.05, 100), ['brush', 'eraser'].includes(t) && slide('Suavidad', 'soft', 0, 1, 0.05, 100),
+        ['brush', 'eraser'].includes(t) && pick('Punta', 'round', [[false, 'Cuadrada'], [true, 'Redonda']]), t === 'rect' && pick('Forma', 'shape', [['rect', 'Rectángulo'], ['ellipse', 'Elipse']]), t === 'rect' && pick('Relleno', 'hollow', [[false, 'Rellena'], [true, 'Solo el borde']]),
+        t === 'fill' && h('select', { 'aria-label': 'Qué rellenar', onchange: (e) => { memory.fill = e.target.value; } }, [['zone', 'Zona del mismo color'], ['face', 'La cara entera'], ['cube', 'El cubo entero'], ['bone', 'El hueso entero'], ['color', 'Todo lo que tenga ese color']].map(([v, l]) => h('option', { value: v, selected: v === memory.fill }, l)))];
+    if (this.area && t !== 'area') kids.push(h('span.grow'), h('span.dim', {}, 'Solo se pinta en la zona elegida.'), button('Quitar la zona', () => { this.setArea(null); this.m.panels(); }, { cls: 'small' }));
+    bar.replaceChildren(...kids.filter(Boolean));
   }
   panel(side) {
     const m = this.m, hex = (c) => Paint.hexOf(c).slice(0, 7), ed = m.tex?.ed;
-    if (!ed || ed.dead) { add(side, m.textureRow(), h('p.hint', {}, 'Elige la textura de este modelo o crea una nueva para empezar a pintar.'), !m.readOnly && !m.geoRead && button('Nueva textura', () => m.newTexture(), { ic: 'plus', cls: 'primary' })); return; }
+    if (!ed || ed.dead) { add(side, h('p.hint', {}, 'Elige la textura de este modelo o crea una nueva para empezar a pintar.'), !m.readOnly && !m.geoRead && button('Nueva textura', () => m.newTexture(), { ic: 'plus', cls: 'primary' })); return; }
     const setColor = (c) => { memory.color = c; m.panels(); };
     const swatch = h('input', { type: 'color', value: hex(memory.color), 'aria-label': 'Color', oninput: (e) => { memory.color = Paint.parseColor(e.target.value); }, onchange: () => m.panels() });
-    const range = (label, k, min, max, step, show = (x) => x) => { const o = h('output', {}, show(memory[k])); return h('label.field.slim', {}, h('span', {}, label, ' ', o), h('input', { type: 'range', min, max, step, value: memory[k], oninput: (e) => { memory[k] = +e.target.value; o.textContent = show(memory[k]); } })); };
-    const pct = (x) => Math.round(x * 100) + ' %', code = h('input', { value: Paint.hexOf(memory.color), spellcheck: false, 'aria-label': 'Color en hexadecimal', onchange: (e) => { try { setColor(Paint.parseColor(e.target.value)); } catch { m.panels(); } } });
-    add(side, section('uv', 'Textura y UV', [m.textureRow(), m.uv.panel()]), section('color', 'Color', [
-      colorPlane(memory.color, (c) => { memory.color = c; swatch.value = hex(c); code.value = Paint.hexOf(c); }, () => m.panels()), h('div.row', {}, swatch, button('', () => { [memory.color, memory.second] = [memory.second, memory.color]; m.panels(); }, { ic: 'swap', cls: 'ghost small', title: 'Cambiar por el segundo color (X)' }), h('input', { type: 'color', value: hex(memory.second), 'aria-label': 'Segundo color', oninput: (e) => { memory.second = Paint.parseColor(e.target.value); } }), code),
-      h('div.swatches', {}, Paint.ramp(memory.color, 8).map((c) => h('button', { title: Paint.hexOf(c), 'aria-label': 'Usar ' + Paint.hexOf(c), style: { background: hex(c) }, onclick: () => setColor(c) })), this.palette().map((c) => h('button', { title: c, 'aria-label': 'Usar ' + c, style: { background: c }, onclick: () => setColor(Paint.parseColor(c)) })))]),
-      section('brush', 'Pincel', [
-      ['brush', 'eraser', 'light', 'noise'].includes(memory.tool) && range('Tamaño', 'size', 1, 32, 1), range('Opacidad', 'opacity', 0.05, 1, 0.05, pct), ['brush', 'eraser'].includes(memory.tool) && range('Suavidad', 'soft', 0, 1, 0.05, pct),
-      ['brush', 'eraser'].includes(memory.tool) && h('label.check', {}, h('input', { type: 'checkbox', checked: memory.round, onchange: (e) => { memory.round = e.target.checked; } }), h('span', {}, 'Pincel redondo')),
-      memory.tool === 'fill' && h('label.field', {}, 'Qué rellenar', h('select', { onchange: (e) => { memory.fill = e.target.value; } }, [['zone', 'Zona del mismo color'], ['face', 'La cara entera'], ['cube', 'El cubo entero'], ['bone', 'El hueso entero'], ['color', 'Todo lo que tenga ese color']].map(([v, l]) => h('option', { value: v, selected: v === memory.fill }, l))))].filter(Boolean)),
+    const code = h('input', { value: Paint.hexOf(memory.color), spellcheck: false, 'aria-label': 'Color en hexadecimal', onchange: (e) => { try { setColor(Paint.parseColor(e.target.value)); } catch { m.panels(); } } });
+    const hsv = () => { const [a, b, c] = toHsv(memory.color); return [a, b * 100, c * 100, ((memory.color[3] ?? 255) / 255) * 100].map(Math.round); }, nums = hsv().map((v, i) => h('input', { type: 'number', min: 0, max: i ? 100 : 359, value: v, 'aria-label': ['Tono', 'Saturación', 'Brillo', 'Opacidad del color'][i], onchange: () => { const [a, b, c, o] = nums.map((x) => Math.max(+x.min, Math.min(+x.max, +x.value || 0))); setColor([...fromHsv(a, b / 100, c / 100), Math.round(o * 2.55)]); } }));
+    add(side, section('color', 'Color', [
+      colorPlane(memory.color, (c) => { memory.color = c; swatch.value = hex(c); code.value = Paint.hexOf(c); hsv().forEach((v, i) => { nums[i].value = v; }); }, () => m.panels()), h('div.row', {}, swatch, button('', () => { [memory.color, memory.second] = [memory.second, memory.color]; m.panels(); }, { ic: 'swap', cls: 'ghost small', title: 'Cambiar por el segundo color (X)' }), h('input', { type: 'color', value: hex(memory.second), 'aria-label': 'Segundo color', oninput: (e) => { memory.second = Paint.parseColor(e.target.value); } }), code),
+      h('div.hsv', {}, nums.map((n, i) => h('label', {}, h('span', {}, 'HSVA'[i]), n))),
+      h('div.swatches', {}, Paint.ramp(memory.color, 8).map((c) => h('button', { title: Paint.hexOf(c), 'aria-label': 'Usar ' + Paint.hexOf(c), style: { background: hex(c) }, onclick: () => setColor(c) })), this.palette().map((c) => h('button', { title: c, 'aria-label': 'Usar ' + c, style: { background: c }, onclick: () => setColor(Paint.parseColor(c)) }))),
+      h('div.row', {}, h('small.dim.grow', {}, 'Mi paleta'), button('', () => { const c = Paint.hexOf(memory.color); if (!mine.includes(c)) keepColors([...mine, c].slice(-64)); m.panels(); }, { ic: 'plus', cls: 'ghost small', title: 'Guardar este color' })),
+      mine.length > 0 && h('div.swatches', {}, mine.map((c) => h('button', { title: `${c} · clic derecho para quitarlo`, 'aria-label': 'Usar ' + c, style: { background: c }, onclick: () => setColor(Paint.parseColor(c)), oncontextmenu: (e) => { e.preventDefault(); keepColors(mine.filter((x) => x !== c)); m.panels(); } })))].filter(Boolean)),
       h('details.fold', {}, h('summary', {}, 'Materiales y sombreado'), h('div.foldbody', {}, h('label.field', {}, 'Material', h('select', { onchange: (e) => { memory.material = e.target.value; } }, Object.keys(Paint.MATERIALS).map((k) => h('option', { value: k, selected: k === memory.material }, MATERIAL[k] ?? k)))), h('p.hint', {}, 'Se aplica a las piezas seleccionadas en la lista, o a todo el modelo si no hay ninguna.'), h('div.row.wrap', {}, button('Aplicar material', () => this.apply([{ op: 'fill', material: memory.material, color: Paint.hexOf(memory.color), edges: 0.7, seed: (Math.random() * 1e6) | 0 }]), { cls: 'small' }), button('Sombra de altura', () => this.apply([{ op: 'shade' }]), { cls: 'small' }), button('Marcar bordes', () => this.apply([{ op: 'edges' }]), { cls: 'small' }), button('Añadir ruido', () => this.apply([{ op: 'noise', seed: (Math.random() * 1e6) | 0 }]), { cls: 'small' })))),
       h('p.hint', {}, 'Shift + clic une con una línea. Alt + clic toma el color. Con el botón derecho se mueve la vista y arrastrando fuera del modelo se gira.'));
   }
@@ -192,6 +294,7 @@ export class Painter {
   down3d(e) {
     const m = this.m, x = m.img && this.find(e);
     if (!x?.uv) return false;
+    if (memory.tool === 'area') { this.picking = { from: this.pixel(x), z: this.zone(x), key: x.bone + '|' + x.index + '|' + x.face }; return true; }
     if (memory.tool === 'pick' || e.altKey && memory.tool !== 'light') { this.take(this.pixel(x)); return true; }
     if (!this.okNow()) return true;
     this.start(e);
@@ -212,26 +315,29 @@ export class Painter {
   }
   move3d(e) {
     const m = this.m;
-    if (this.job) { const x = this.find(e); if (x?.uv) this.stamp3d(x); return; }
+    if (this.picking) { const x = m.hit(e); if (x?.uv && x.bone + '|' + x.index + '|' + x.face === this.picking.key) this.drag(this.pixel(x)); return; }
+    if (this.job) { const x = this.find(e); if (x?.uv) { this.stamp3d(x); this.cursor(this.pixel(x)); } return; }
     if (e.buttons || !m.img) return;
     const x = m.hit(e);
-    m.uv.over = x?.uv ? this.pixel(x) : null; m.uv.draw();
+    m.uv.over = x?.uv ? this.pixel(x) : null; this.cursor(m.uv.over); m.uv.say(m.uv.over ? this.describe(m.uv.over) : ''); m.uv.draw();
     m.view.canvas.style.cursor = x ? 'crosshair' : '';
   }
-  leave() { this.m.uv.over = null; this.m.uv.draw(); this.m.view.canvas.style.cursor = ''; }
+  leave() { this.m.uv.over = null; this.cursor(null); this.m.uv.say(); this.m.uv.draw(); this.m.view.canvas.style.cursor = ''; }
   down2d(p, e) {
     if (memory.tool === 'pick' || e.altKey && memory.tool !== 'light') { this.take(p); return; }
+    if (memory.tool === 'area') { this.picking = { from: p, z: null }; return; }
     if (!this.okNow()) return;
     this.start(e);
     const z = Paint.regions(this.m.g, this.m.img).find((r) => p[0] >= r.X && p[1] >= r.Y && p[0] < r.X + (this.turned(r) ? r.h : r.w) && p[1] < r.Y + (this.turned(r) ? r.w : r.h));
-    this.job.flat = z ?? { X: 0, Y: 0, w: this.m.img.width, h: this.m.img.height };
+    this.job.flat = (memory.tool !== 'stamp' && z) || { X: 0, Y: 0, w: this.m.img.width, h: this.m.img.height };
     this.draw(p, e.shiftKey ? this.lastEnd?.[0]?.p : null, this.job.flat, { bone: z?.bone.name, index: z?.index, face: z?.face, first: p });
     this.job.last[0] = { p, first: p, key: '2d' }; this.flush();
   }
-  move2d(list) { if (!this.job?.flat) return; for (const p of list) { const l = this.job.last[0], z = this.job.flat; this.draw(p, l.p, z, { bone: z.bone?.name, index: z.index, face: z.face, first: l.first }); l.p = p; } this.flush(); }
+  move2d(list) { if (this.picking) { this.drag(list.at(-1)); return; } if (!this.job?.flat) return; for (const p of list) { const l = this.job.last[0], z = this.job.flat; this.draw(p, l.p, z, { bone: z.bone?.name, index: z.index, face: z.face, first: l.first }); l.p = p; } this.flush(); }
   turned(z) { const c = z.cube?.uv?.[z.face]; return c && ((c.uv_rotation ?? 0) / 90) & 1; }
   flush() { const ed = this.job.ed; ed.flush(); this.m.syncTexture(); }
   up() {
+    if (this.picking) { const { moved } = this.picking; this.picking = null; if (!moved) this.setArea(null); this.m.panels(); return; }
     if (!this.job) return;
     const { ed, last } = this.job, top = ed.undoStack.at(-1);
     this.lastEnd = last; this.job = null;
@@ -243,6 +349,7 @@ export class Painter {
   px(x, y, z, k, make) {
     const { ed, mask } = this.job, W = this.turned(z) ? z.h : z.w, H = this.turned(z) ? z.w : z.h;
     if (x < z.X || y < z.Y || x >= z.X + W || y >= z.Y + H || x < 0 || y < 0 || x >= ed.img.width || y >= ed.img.height) return;
+    const a = this.area; if (a && (x < a[0] || y < a[1] || x >= a[2] || y >= a[3])) return;
     const id = y * ed.img.width + x, was = mask.get(id) ?? 0;
     if (k <= was) return;
     mask.set(id, k);
@@ -257,10 +364,18 @@ export class Painter {
   draw(p, prev, z, info) {
     const { ed } = this.job, t = memory.tool, op = memory.opacity;
     if (t === 'fill') { if (!this.job.done) { this.fill(p, z, info); if (!memory.mirror || this.job.half) this.job.done = true; this.job.half = true; } return; }
+    if (t === 'stamp') {
+      const c = state.clipPixels;
+      if (this.job.done || !c) return;
+      this.job.done = !memory.mirror || this.job.half; this.job.half = true;
+      const [X, Y] = this.around(p);
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const i = (y * c.width + x) * 4; if (c.data[i + 3]) this.px(X + x, Y + y, z, op, () => [...c.data.subarray(i, i + 4)]); }
+      return;
+    }
     if (t === 'rect' || t === 'gradient') {
       const a = info.first, x0 = Math.min(a[0], p[0]), x1 = Math.max(a[0], p[0]), y0 = Math.min(a[1], p[1]), y1 = Math.max(a[1], p[1]), old = ed.box;
       if (this.job.last[1] === null || !memory.mirror) { ed.img.data.set(ed.before); this.job.mask.clear(); ed.box = [...old]; }
-      if (t === 'rect') { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.px(x, y, z, op, () => [...memory.color]); return; }
+      if (t === 'rect') { for (const [x, y] of Paint.shapePixels(memory.shape, x0, y0, x1, y1, memory.hollow)) this.px(x, y, z, op, () => [...memory.color]); return; }
       const dx = p[0] - a[0], dy = p[1] - a[1], n = dx * dx + dy * dy || 1, W = this.turned(z) ? z.h : z.w, H = this.turned(z) ? z.w : z.h;
       for (let y = z.Y; y < z.Y + H; y++) for (let x = z.X; x < z.X + W; x++) { const k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / n)); this.px(x, y, z, op, () => memory.color.map((v, i) => Math.round(v + (memory.second[i] - v) * k))); }
       return;

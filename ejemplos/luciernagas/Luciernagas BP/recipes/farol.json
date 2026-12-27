@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "luci:farol_receta"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "HHH",
+      "HFH",
+      "HHH"
+    ],
+    "key": {
+      "H": {
+        "item": "minecraft:iron_nugget"
+      },
+      "F": {
+        "item": "luci:frasco_lleno"
+      }
+    },
+    "unlock": [
+      {
+        "item": "luci:frasco_lleno"
+      }
+    ],
+    "result": {
+      "item": "luci:farol",
+      "count": 1
+    }
+  }
+}

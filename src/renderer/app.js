@@ -1,5 +1,5 @@
 /** Arranque, inicio, proyecto, librerías y conexión con Claude. */
-import { h, $, api, on, emit, listen, button, icon, state, packs, packOf, setIndex, indexing, indexReady, clearLibs, lib, toast, fail, dialog, confirmBox, readText, fillWith } from './core.js';
+import { h, $, api, on, emit, listen, button, icon, state, packs, packOf, setIndex, indexing, indexReady, clearLibs, lib, toast, fail, dialog, confirmBox, readText, fillWith, lite } from './core.js';
 import { loadLibData, loadTypes, loadScripts, scriptsChanged, validateText, pickVersion, projectModules } from './lang.js';
 import { searchPanel } from './search.js';
 import { problemsPanel } from './problems.js';
@@ -15,14 +15,21 @@ import { tryJsonc } from '../shared/jsonc.js';
 import { newProject } from './newproject.js';
 import { particleList } from './newparticle.js';
 import { uiList, askUi } from './newui.js';
+import { gitPanel } from './git.js';
+import { exportDialog, versionDialog } from './exporter.js';
+import { updateDialog, updateBoot } from './appupdate.js';
 
 const settings = await api('getSettings');
+lite.start(settings.software);
 let projects = [], users = [], recent = [], libStatus = 'idle', changes = [], claude = await api('claudeState');
 const log = [];
 
 // ---------- Armazón ----------
 const homeBtn = button('Proyectos', () => goHome(), { ic: 'back', cls: 'ghost', hidden: true });
 const title = h('span.title', {}, 'Funis Addon Creator');
+const exportBtn = button('Exportar', () => exportDialog(async () => { const l = ws.dirtyTabs; return !l.length || ((await confirmBox('Cambios sin guardar', `Hay ${l.length} archivos abiertos sin guardar. Guárdalos para que entren en el addon exportado.`, 'Guardar')) && ws.saveAll()); }).catch(fail), { ic: 'cube', cls: 'ghost', hidden: true });
+let newApp = null;
+const appBtn = h('button.link.appversion', { type: 'button', title: 'Versión del programa', onclick: () => updateDialog({ settings, isDirty: () => ws.dirtyTabs.length > 0, found: newApp }).catch(fail) }, `v${settings.version}`);
 const libBtn = button('Librerías', () => libsDialog(), { ic: 'book', cls: 'ghost' });
 const claudeBtn = button('Claude', () => claudeDialog(), { ic: 'power', cls: 'ghost' });
 /** Nombres guardados con las librerías -> nombre que se muestra. */
@@ -35,18 +42,21 @@ const langSel = h('select.lang', { 'aria-label': 'Idioma', title: 'Idioma', onch
   await api('setLang', l);
 } }, LANGS.map(([v, t]) => h('option', { value: v, selected: v === window.funis.lang, lang: v }, t)));
 const home = h('main.home'), work = h('main.work', { hidden: true });
-$('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), langSel, libBtn, claudeBtn), home, work);
+$('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), appBtn, langSel, exportBtn, libBtn, claudeBtn), home, work);
 
 const side = h('aside.sidebar'), area = h('section.area');
-const panels = { files: h('div.panel'), search: h('div.panel', { hidden: true }), problems: h('div.panel', { hidden: true }), game: h('div.panel', { hidden: true }), ai: h('div.panel.ai', { hidden: true }), models: h('div.panel', { hidden: true }), particles: h('div.panel', { hidden: true }), ui: h('div.panel', { hidden: true }), docs: h('div.panel', { hidden: true }), plugins: h('div.panel', { hidden: true }) };
-const rail = h('nav.rail', {}, [['files', 'folder', 'Archivos'], ['ai', 'chat', 'Asistente'], ['search', 'search', 'Buscar'], ['problems', 'warn', 'Problemas'], ['game', 'bug', 'Juego'], ['models', 'model', 'Modelos 3D'], ['particles', 'spark', 'Partículas'], ['ui', 'window', 'Interfaces'], ['docs', 'book', 'Docs'], ['plugins', 'plug', 'Extras']].map(([id, ic, label]) => h('button', { data: { p: id }, 'aria-pressed': String(id === 'files'), onclick: () => showPanel(id), title: label }, icon(ic, 20), h('span', {}, label))));
+const panels = { files: h('div.panel'), search: h('div.panel', { hidden: true }), problems: h('div.panel', { hidden: true }), git: h('div.panel', { hidden: true }), game: h('div.panel', { hidden: true }), ai: h('div.panel.ai', { hidden: true }), models: h('div.panel', { hidden: true }), particles: h('div.panel', { hidden: true }), ui: h('div.panel', { hidden: true }), docs: h('div.panel', { hidden: true }), plugins: h('div.panel', { hidden: true }) };
+const rail = h('nav.rail', {}, [['files', 'folder', 'Archivos'], ['ai', 'chat', 'Asistente'], ['search', 'search', 'Buscar'], ['problems', 'warn', 'Problemas'], ['git', 'branch', 'Versiones'], ['game', 'bug', 'Juego'], ['models', 'model', 'Modelos 3D'], ['particles', 'spark', 'Partículas'], ['ui', 'window', 'Interfaces'], ['docs', 'book', 'Docs'], ['plugins', 'plug', 'Extras']].map(([id, ic, label]) => h('button', { data: { p: id }, 'aria-pressed': String(id === 'files'), onclick: () => showPanel(id), title: label }, icon(ic, 20), h('span', {}, label))));
 side.append(...Object.values(panels));
 const grip = h('div.grip', { role: 'separator', 'aria-label': 'Ancho del panel', onpointerdown: (e) => { grip.setPointerCapture(e.pointerId); const move = (x) => side.style.setProperty('width', Math.min(640, Math.max(200, x.clientX - 64)) + 'px'); grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', () => grip.removeEventListener('pointermove', move), { once: true }); } });
-const apiStatus = h('span.dim');
+const apiStatus = h('button.link', { type: 'button', title: 'Cambiar la versión de la API de scripts', onclick: () => versionDialog(async (id, rel, text, before) => { await ws.editFiles(id, [{ rel, text: before, edits: [{ start: 0, length: before.length, text }] }]); await ws.open(id, rel); toast('Revisa el manifest y guárdalo para aplicar el cambio'); }) });
+const liteBtn = h('button.link', { type: 'button', title: 'Menos calidad en las vistas 3D y animaciones a 30 fotogramas para equipos modestos. Se aplica a las vistas que abras a partir de ahora.', onclick: () => { lite.set(!lite.on); liteBadge(); } });
+function liteBadge() { liteBtn.textContent = lite.on ? 'Modo ligero: sí' : 'Modo ligero: no'; liteBtn.setAttribute('aria-pressed', String(lite.on)); }
+liteBadge();
 work.append(rail, side, grip, area);
-$('#app').append(h('footer.status', {}, h('div#filestatus'), h('span.grow'), apiStatus));
+$('#app').append(h('footer.status', {}, h('div#filestatus'), h('span.grow'), liteBtn, apiStatus));
 const explorer = new Explorer(panels.files), ws = new Workspace(area), docs = docsPanel(panels.docs), particles = particleList(panels.particles), models = modelList(panels.models), interfaces = uiList(panels.ui), assistant = assistantPanel(panels.ai), plugins = pluginPanel(panels.plugins);
-const search = searchPanel(panels.search, ws), game = gamePanel(panels.game);
+const search = searchPanel(panels.search, ws), game = gamePanel(panels.game), git = gitPanel(panels.git, ws);
 const problems = problemsPanel(panels.problems, { textOf: (id, rel) => { const t = ws.find(id, rel); return t?.model && t.dirty ? t.model.getValue() : null; }, onCount: (n) => { const b = rail.querySelector('[data-p=problems]'); b.classList.toggle('count', n > 0); b.dataset.n = n > 99 ? '99+' : n; } });
 state.toLine = (id, rel, line) => ws.open(id, rel, { line });
 state.showDebug = () => { showPanel('game'); game.set('debug'); };
@@ -58,6 +68,7 @@ function showPanel(id) {
   if (id === 'docs') { docs.show(); docs.focus(); }
   if (id === 'search') search.focus();
   if (id === 'problems') problems.show();
+  if (id === 'git') git.show();
   if (id === 'game') { if (side.offsetWidth < 340) side.style.width = '380px'; game.show(); } else game.hide();
   if (id === 'particles') particles.show();
   if (id === 'models') models.show();
@@ -121,12 +132,13 @@ async function openProject(p) {
     state.files = new Map(Object.entries(files));
     setIndex('index', {});
     indexing(true);
-    home.hidden = true; work.hidden = false; homeBtn.hidden = false;
+    home.hidden = true; work.hidden = false; homeBtn.hidden = exportBtn.hidden = false;
     explorer.reset(); search.clear();
     showPanel('files');
     ws.render();
     await syncApi();
     state.scriptsReady = loadScripts().catch(() => {});
+    ws.offerDrafts().catch(fail);
   } catch (e) { if (n !== opening) return; if (!state.project) title.textContent = 'Funis Addon Creator'; fail(e); }
 }
 async function goHome() {
@@ -139,7 +151,7 @@ async function goHome() {
   projectModules.manifest = null;
   emit('projectClosed'); game.hide();
   loadScripts().catch(() => {}); // sin proyecto solo retira los scripts anteriores
-  work.hidden = true; home.hidden = false; homeBtn.hidden = true;
+  work.hidden = true; home.hidden = false; homeBtn.hidden = exportBtn.hidden = true;
   title.textContent = 'Funis Addon Creator';
   apiStatus.textContent = '';
   await api('closeProject');
@@ -165,7 +177,7 @@ on('index', (data) => { if (state.project) { setIndex('index', data); indexing(f
 on('changed', async ({ id, rels, files, index, removed }) => {
   if (!packOf(id)) return;
   state.files.set(id, files);
-  if (index) setIndex('index', index);
+  if (index) setIndex('index', index, true);
   emit('fsChange', { id, rels });
   explorer.update(id);
   await ws.external(id, rels, removed);
@@ -315,6 +327,7 @@ const noLibs = !(await api('libsInfo').catch(() => true));
 await Promise.all([scan().catch(fail), !noLibs && loadLibData().then((v) => setIndex('vanilla', v)).catch((e) => fail(new Error('No se pudieron cargar las librerías: ' + e.message)))]);
 plugins.boot().catch(fail);
 if (settings.software) toast('La tarjeta gráfica no respondió y los visores 3D van más lentos. Suele arreglarse moviendo el programa a una carpeta con ruta corta, como C:\\Funis.', 'info', 12000);
+updateBoot(settings, (r) => { newApp = r; appBtn.classList.add('new'); toast(`Hay una versión nueva del programa: ${r.version}`, 'info', 9000); }).catch(fail);
 if (noLibs) firstLibs().catch(fail);
 else if (settings.autoCheck) checkLibs().then(() => { if (changes.length) toast('Hay actualizaciones de las librerías de Bedrock'); }).catch(() => {});
 export { pickVersion };

@@ -2,8 +2,10 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { indexable, needsContent, indexFile, mergeIndex } from '../shared/indexer.js';
+import { indexable, needsContent, indexFile, mergeIndex, touched } from '../shared/indexer.js';
+import { review, mentions, mentioned, forms } from '../shared/usage.js';
 import { finder, TEXTUAL } from '../shared/scripts.js';
+import { chained, checkChains } from '../shared/chains.js';
 
 globalThis.__texts = workerData?.texts;
 const MAX = 8 * 1024 * 1024;
@@ -29,7 +31,7 @@ async function indexOne(p, rel) {
   } catch { p.files.delete(rel); }
 }
 
-const merged = (s) => mergeIndex([...s].map(([id, p]) => [id, p.files]));
+const merged = (s, only) => mergeIndex([...s].map(([id, p]) => [id, p.files]), only);
 
 const ops = {
   async open({ packs }) {
@@ -40,15 +42,49 @@ const ops = {
     await opening;
     return merged(mine);
   },
-  /** @param {string[]} rels archivos que cambiaron y @param {string[]} files todos los que hay ahora */
+  /**
+   * @param {string[]} rels archivos que cambiaron y @param {string[]} files todos los que hay ahora
+   * @returns solo las listas que cambian, o null si los identificadores siguen igual (lo normal al guardar)
+   */
   async change({ id, rels, files }) {
     const mine = state, p = mine.get(id);
     if (!p) return null;
     await opening; // un cambio durante la primera lectura no puede dar un índice a medias
-    const now = new Set(files);
-    for (const r of p.files.keys()) if (!now.has(r)) p.files.delete(r);
-    await pool(rels.filter((r) => now.has(r)), 16, (r) => indexOne(p, r));
-    return merged(mine);
+    const now = new Set(files), lists = new Set(), note = (a, b) => { for (const l of touched(a, b)) lists.add(l); };
+    for (const [r, e] of p.files) if (!now.has(r)) { note(e, []); p.files.delete(r); }
+    await pool(rels.filter((r) => now.has(r)), 16, async (r) => { const old = p.files.get(r); await indexOne(p, r); note(old, p.files.get(r)); });
+    return lists.size ? merged(mine, lists) : null;
+  },
+  /** Lo que se define dos veces y lo que nadie usa. Se lee en el momento: no ocupa memoria mientras se edita. */
+  async review({ packs }) {
+    const mine = state;
+    await opening;
+    const linked = [], res = await review([...mine].map(([id, p]) => [id, p.files]), async (add) => {
+      for (const p of packs) await pool(p.files.filter(mentions), 16, async (rel) => {
+        if (state !== mine) return;
+        try {
+          const full = path.join(p.root, rel);
+          if ((await fsp.stat(full)).size > MAX) return;
+          const text = await fsp.readFile(full, /\.mcstructure$/i.test(rel) ? 'latin1' : 'utf8'), kind = mine.get(p.id)?.kind;
+          add(p.id, rel, text);
+          if (chained(kind, rel)) linked.push({ id: p.id, kind, rel, text });
+        } catch { /* archivo ilegible */ }
+      });
+    });
+    return { ...res, chains: checkChains(linked.sort((a, b) => a.rel.localeCompare(b.rel))) };
+  },
+  /** Archivos que nombran algo. names: [{ list, name, id, rel }], con el archivo que lo define. */
+  async uses({ names, packs }) {
+    const all = names.flatMap((n) => forms(n.list, n.name)), own = new Set(names.map((n) => n.id + '/' + n.rel)), out = [];
+    for (const p of packs) await pool(p.files.filter((f) => mentions(f) && !own.has(p.id + '/' + f)), 16, async (rel) => {
+      try {
+        const full = path.join(p.root, rel);
+        if ((await fsp.stat(full)).size > MAX) return;
+        const line = mentioned(rel, await fsp.readFile(full, /\.mcstructure$/i.test(rel) ? 'latin1' : 'utf8'), all);
+        if (line) out.push({ id: p.id, rel, line });
+      } catch { /* archivo ilegible */ }
+    });
+    return out.sort((a, b) => a.rel.localeCompare(b.rel));
   },
   /** count: solo cuenta las apariciones de cada archivo, sin límite (para reemplazar). */
   async search({ packs, query, limit, exact, word, count }) {

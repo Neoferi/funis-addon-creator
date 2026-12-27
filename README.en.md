@@ -5,7 +5,8 @@
 <p align="center">
   <a href="../../releases/latest"><b>Download for Windows</b></a> ·
   <a href="#guide-from-scratch">Guide from scratch</a> ·
-  <a href="docs/MANUAL.md">Full manual (Spanish)</a> ·
+  <a href="docs/FEATURES.en.md">Everything you can do</a> ·
+  <a href="docs/MANUAL.md">Manual (Spanish)</a> ·
   <a href="CHANGELOG.md">Changes (Spanish)</a> ·
   <a href="https://ko-fi.com/neoferi">Support on Ko-fi</a>
 </p>
@@ -28,11 +29,21 @@ Pick a template, move the elements around and choose what each button does. The 
 
 ![Particle editor showing a campfire](docs/img/particulas.png)
 
+In the next version you will be able to [draw each particle's texture or use your own image](docs/FEATURES.en.md#draw-a-particles-texture-new).
+
 ## Code with help
 
 ![Code editor next to the 3D view](docs/img/codigo.png)
 
 Suggestions, error checking and a preview right beside it.
+
+**[See everything you can do with the program](docs/FEATURES.en.md)**
+
+## An example add-on
+
+![Lantern from the example add-on](docs/img/ejemplo-farol.png)
+
+[**Fireflies**](ejemplos/luciernagas/README.md#fireflies) is a complete add-on, made with the program and tested in Minecraft. Play it, or open it to learn from it.
 
 ## Download
 

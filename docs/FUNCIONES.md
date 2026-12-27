@@ -1,0 +1,168 @@
+# Todo lo que puedes hacer con Funis Addon Creator
+
+[English](FEATURES.en.md) · [Volver a la portada](../README.md) · [Manual](MANUAL.md)
+
+**Nuevo** marca lo que todavía no está en la versión 1.5.0 que se descarga. Llegará con la siguiente.
+
+- [Proyectos](#proyectos)
+- [Crear contenido](#crear-contenido)
+- [Modelos 3D](#modelos-3d)
+- [Texturas](#texturas)
+- [Animaciones](#animaciones)
+- [Partículas](#partículas)
+- [Interfaces](#interfaces)
+- [Código](#código)
+- [Revisar y probar](#revisar-y-probar)
+- [Exportar](#exportar)
+- [Guardar y volver atrás](#guardar-y-volver-atrás)
+- [Inteligencia artificial](#inteligencia-artificial)
+- [Extras y actualizaciones](#extras-y-actualizaciones)
+- [Lo que no hace](#lo-que-no-hace)
+
+## Proyectos
+
+- Crear un addon desde cero, con sus dos packs ya unidos, icono, prefijo y versión del juego.
+- Abrir los addons que ya tienes en Minecraft. El programa los encuentra solo.
+- Añadir skins, plantilla de mundo y experimentos.
+- Organizar archivos: copiar, mover, duplicar, cambiar nombres y arrastrar desde Windows.
+- Ver dónde se usa un archivo antes de tocarlo. **Nuevo**
+- Encontrar archivos que nadie usa y los que están repetidos. **Nuevo**
+
+## Crear contenido
+
+| Qué | Opciones |
+| --- | --- |
+| Criaturas | En blanco, humanoide o copia de una de Minecraft |
+| Objetos | En blanco, con modelo 3D, armadura, herramientas, espada, comida y arrojadizo |
+| Bloques | En blanco, con modelo propio y mineral que sale bajo tierra |
+| Mundo | Biomas, generación de plantas y estructuras, niebla, dimensiones |
+| Lo demás | Recetas, botín, diálogos, cámaras, sonidos, comandos y scripts |
+
+Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
+
+## Modelos 3D
+
+![Farol del addon de ejemplo en el editor](img/ejemplo-farol.png)
+
+- Empezar con una base (dragón, humanoide, cuadrúpedo…), con un modelo de Minecraft o con un cubo.
+- Traer modelos `.bbmodel` y `.geo.json`.
+- Mover, girar, cambiar de tamaño, alinear, repartir y hacer simetría.
+- Añadir cilindros, esferas, conos y otras formas hechas con cubos.
+- Usar una imagen de referencia de fondo.
+- Colocar cómo se ve un bloque en la mano, en el suelo o en un marco.
+- Exportar a GLB, OBJ, `.bbmodel` y PNG.
+
+## Texturas
+
+- Pintar sobre el modelo o sobre la imagen, con simetría, degradados y materiales.
+- Ver la rejilla de cada píxel en la textura y en el modelo. **Nuevo**
+- Pintar solo dentro de una zona, copiarla y usarla como sello. **Nuevo**
+- Guardar una paleta propia. **Nuevo**
+- Repartir la textura entre las piezas automáticamente.
+
+## Animaciones
+
+- Línea de tiempo con claves, curvas y Molang.
+- Movimientos listos: reposo, andar, volar, atacar y más.
+- Arrastrar una pata o un brazo y que el resto se doble solo.
+- Añadir sonidos y partículas en un momento de la animación.
+- Dibujar cuándo cambia de una animación a otra, y simularlo.
+- Guardar el resultado como GIF.
+
+## Partículas
+
+- Crear fuego, humo, chispas, magia, explosiones, nieve o lluvia desde un preajuste.
+- Copiar una de Minecraft y cambiarla.
+- Ver el efecto en movimiento mientras cambias ritmo, forma, tamaño y colores.
+
+### Dibujar la textura de una partícula (nuevo)
+
+![Ventana para crear la textura de una partícula](img/texturas-particulas.png)
+
+1. Abre **Partículas** y elige la tuya.
+2. En **Tamaño y textura**, pulsa **Crear textura**.
+3. Elige una de las 17 formas y sus dos colores.
+4. En **Animación** elige si crece, se encoge, gira, se desvanece, se deshace, parpadea o se mueve por dentro.
+5. Pulsa **Crear y usar**. Con **Crear y pintar a mano** se abre además en el editor.
+
+### Usar tu propia imagen (nuevo)
+
+1. En la misma ventana, abre **Mi imagen** y elige un archivo PNG, JPG, WebP o TGA.
+2. Si la imagen trae varios fotogramas, indica cuántas columnas y filas tiene. Casi siempre se detectan solas.
+3. Si hace falta, reduce el tamaño o quita el fondo.
+4. Pulsa **Crear y usar**. Tu imagen original no cambia.
+
+## Interfaces
+
+- Diseñar menús, tiendas, diálogos, formularios, fichas y HUD arrastrando elementos.
+- Decir qué hace cada botón: abrir otra, comprar, vender, ejecutar un comando o avisar a tu script.
+- Abrirlas con un objeto, una criatura o un bloque.
+- Mostrar datos del jugador: nombre, vida, nivel o dinero.
+- Probarlas antes de entrar al juego.
+- Usar los formularios oficiales de Minecraft, que no dependen del JSON UI. **Nuevo**
+- Pasar un menú de JSON UI a formularios oficiales. **Nuevo**
+
+## Código
+
+- Sugerencias en JSON, Molang, comandos, JavaScript y TypeScript, con los nombres de tu addon.
+- Ir a donde se define algo y cambiar un nombre en todos los scripts.
+- Convertir TypeScript a JavaScript al guardar.
+- Cambiar la versión de la API de scripts sin tocar el manifest a mano. **Nuevo**
+- Consultar la documentación dentro del programa.
+
+## Revisar y probar
+
+- **Problemas** revisa todo el addon y te lleva a cada error.
+- Avisa de scripts lentos, tablas de botín en círculo y componentes más nuevos que tu versión. **Nuevo**
+- **Juego** muestra los errores de Minecraft mientras juegas.
+- El depurador para un script en la línea que marques y enseña sus valores.
+- Crear un pack con pruebas automáticas para el juego. **Nuevo**
+- [Lista para probar un addon en Minecraft](PROBAR-EN-EL-JUEGO.md).
+
+## Exportar
+
+![Ventana de exportar](img/exportar.png)
+
+Todo este apartado es **nuevo**.
+
+- Un archivo `.mcaddon` para compartir, o un `.mcpack` por pack.
+- Instalarlo en un mundo o en un servidor. Antes se guarda una copia del mundo.
+- **Desarrollo** lo deja como está. **Producción** une los scripts y ocupa menos.
+- El archivo se vuelve a abrir y se comprueba antes de darlo por bueno.
+
+## Guardar y volver atrás
+
+- Deshacer y rehacer en todos los editores.
+- El botón del reloj guarda versiones de cada archivo durante 14 días.
+- Lo que eliminas va a la papelera de Windows.
+- Recuperar lo que no habías guardado si el programa se cierra de golpe. **Nuevo**
+- Guardar fotos de todo el addon con Git y probar ideas en ramas. **Nuevo**
+
+## Inteligencia artificial
+
+Es opcional y está apagada hasta que la configuras.
+
+- Pedir cambios con tus palabras o con una imagen de referencia.
+- Usar una IA gratis en tu equipo (Ollama, LM Studio) o la tuya con su clave.
+- Ver el plan, dar permiso antes de cada cambio y deshacer el encargo entero.
+- Conectar Claude Code al proyecto abierto.
+
+## Extras y actualizaciones
+
+- Instalar complementos, que piden permiso y funcionan aislados.
+- Usar el programa en seis idiomas.
+- Trabajar sin internet después de la primera descarga.
+- Actualizar con un clic y volver a la versión anterior si algo falla. **Nuevo**
+- Instalador opcional, además del ZIP. **Nuevo**
+
+## Lo que no hace
+
+- No crea addons para Minecraft Java.
+- No funciona en el móvil, aunque los addons que haces sí.
+- No admite mallas de Blockbench: Bedrock usa modelos de cubos.
+- Las vistas previas son una aproximación. Prueba siempre en el juego.
+- No publica en el Marketplace.
+
+## Un ejemplo completo
+
+[Luciérnagas](../ejemplos/luciernagas/README.md) es un addon hecho con el programa: criatura, objetos, bloques, partículas, misiones y scripts. Puedes jugarlo o abrirlo para ver cómo está hecho.

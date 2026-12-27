@@ -1,0 +1,35 @@
+# Fase 1: uso de archivos y modo ligero
+«{0}» también está en «{1}»: el juego solo usará uno de los dos.
+"{0}" is also in "{1}": the game will only use one of them.
+«{0}» è anche in «{1}»: il gioco ne userà solo uno.
+“{0}”也在“{1}”中：游戏只会使用其中一个。
+「{0}」は「{1}」にもあります。ゲームはどちらか一方だけを使います。
+«{0}» também está em «{1}»: o jogo só usará um dos dois.
+
+Nada en el addon usa «{0}». Puede sobrar, salvo que lo uses con comandos dentro del juego.
+Nothing in the add-on uses "{0}". It may be unnecessary, unless you use it with commands in the game.
+Niente nell'addon usa «{0}». Potrebbe essere superfluo, a meno che tu non lo usi con i comandi nel gioco.
+附加包中没有任何内容使用“{0}”。它可能是多余的，除非你在游戏中通过命令使用它。
+アドオン内で「{0}」は使われていません。ゲーム内のコマンドで使わないなら、不要かもしれません。
+Nada no addon usa «{0}». Pode ser desnecessário, a menos que você o use com comandos dentro do jogo.
+
+Menos calidad en las vistas 3D y animaciones a 30 fotogramas para equipos modestos. Se aplica a las vistas que abras a partir de ahora.
+Lower quality in 3D views and 30-frame animations for modest computers. It applies to views you open from now on.
+Meno qualità nelle viste 3D e animazioni a 30 fotogrammi per computer modesti. Vale per le viste che aprirai da ora in poi.
+降低 3D 视图质量并以 30 帧播放动画，适合配置较低的电脑。对此后打开的视图生效。
+性能の低いパソコン向けに、3Dビューの品質を下げ、アニメーションを30フレームにします。これから開くビューに適用されます。
+Menos qualidade nas vistas 3D e animações a 30 quadros para computadores modestos. Vale para as vistas que você abrir a partir de agora.
+
+Modo ligero: sí
+Light mode: on
+Modalità leggera: sì
+轻量模式：开
+軽量モード：オン
+Modo leve: sim
+
+Modo ligero: no
+Light mode: off
+Modalità leggera: no
+轻量模式：关
+軽量モード：オフ
+Modo leve: não

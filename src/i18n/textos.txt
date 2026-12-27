@@ -553,13 +553,6 @@ A janela parou de funcionar
 \s（メモリ不足のため）。
 \spor falta de memória.
 
-Lo que ya estaba guardado no se ha perdido.
-Anything already saved has not been lost.
-Ciò che era già salvato non è andato perso.
-已保存的内容没有丢失。
-保存済みの内容は失われていません。
-O que já estava salvo não se perdeu.
-
 El proyecto no tiene packs
 The project has no packs
 Il progetto non ha pack

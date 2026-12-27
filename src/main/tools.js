@@ -13,6 +13,7 @@ import { linkAnimation, BASES } from '../shared/bases.js';
 import { tryJsonc, parseJsonc, stripJsonc } from '../shared/jsonc.js';
 import { GUIDES } from '../shared/guides.js';
 import * as U from '../shared/ui.js';
+import { FORM_TEMPLATES, FORM_KINDS, isOfficial } from '../shared/uiforms.js';
 
 const TEXT = /\.(json|js|ts|mcfunction|lang|material|txt|md|properties|mcmeta)$/i;
 const VIEWS = ['front', 'back', 'left', 'right', 'top', 'bottom', 'three_quarter', 'three_quarter_back'];
@@ -47,7 +48,7 @@ export const TOOLS = [
   { name: 'analyze_reference', description: 'Mide una imagen de referencia del usuario: colores reales, proporción y anchura de la silueta por alturas. area recorta una zona para medirla aparte.', input: obj({ index: n('Número de la imagen, desde 1'), area: arr(n('0 a 1'), 'Zona [x0, y0, x1, y1] en fracciones') }, ['index']) },
   { name: 'compare_reference', description: 'Compara el modelo con una imagen de referencia: parecido de silueta y de colores, e imagen de las dos juntas. Úsala tras cada cambio importante.', input: obj({ index: n('Número de la imagen, desde 1'), model: MODEL, geometry: GEOID, texture: TEX, view: s('Vista equivalente a la imagen', { enum: VIEWS }) }, ['index', 'model', 'view']) },
   { name: 'ui_info', description: 'Interfaces diseñadas en el proyecto (menús, tiendas, formularios, HUD). Con id devuelve su diseño completo.', input: obj({ id: s('Identificador de la interfaz') }) },
-  { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: Object.keys(U.TEMPLATES) }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
+  { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template. Con los formularios oficiales de Minecraft, lo recomendado para menús, tiendas y formularios: ${Object.entries(FORM_TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. De diseño libre, con JSON UI, para HUD o un aspecto propio: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: [...Object.keys(FORM_TEMPLATES), ...Object.keys(U.TEMPLATES)] }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
   { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1') }, ['id']) },
 ];
 const BY = new Map(TOOLS.map((t) => [t.name, t]));
@@ -111,34 +112,39 @@ export function createTools({ project, files, search, askUi, libs }) {
   // ---------- Interfaces ----------
   const text8 = (d) => Buffer.from(d.data).toString('utf8').replace(/^\uFEFF/, '');
   const uiRel = (id) => { if (!/^[a-z0-9_]{1,40}$/.test(id)) throw new Error('El identificador solo admite minúsculas, números y _'); return U.FOLDER + id + '.json'; };
-  const uiAll = async () => { const id = idOf('RP'); return Promise.all(files(id).filter(U.isDesign).map(async (rel) => { try { return U.parseDesign(text8(await load(id, rel))); } catch (e) { throw new Error(`«${rel}»: ${e.message}`); } })); };
+  /** Los diseños van en el RP; sin él, en el BP. */
+  const uiHome = () => (need().rp ? idOf('RP') : idOf('BP')), sizeOf = (d) => (d.items ?? d.elements).length, kindOf = (d) => (isOfficial(d) ? FORM_KINDS[d.kind] + ', formularios oficiales' : U.KINDS[d.kind]);
+  const uiAll = async () => { const id = uiHome(); return Promise.all(files(id).filter(U.isDesign).map(async (rel) => { try { return U.parseDesign(text8(await load(id, rel))); } catch (e) { throw new Error(`«${rel}»: ${e.message}`); } })); };
   const uiReport = (l) => (l.length ? `Problemas encontrados:\n${l.map((x) => '- ' + x).join('\n')}` : 'Sin problemas.');
 
   const RUN = {
     async ui_info(a) {
       const all = await uiAll();
-      if (!a.id) return all.map((d) => `${d.id}: ${d.title} (${U.KINDS[d.kind]}, ${d.elements.length} elementos)`).join('\n') || 'Todavía no hay ninguna. Créala con edit_ui.';
+      if (!a.id) return all.map((d) => `${d.id}: ${d.title} (${kindOf(d)}, ${sizeOf(d)} elementos)`).join('\n') || 'Todavía no hay ninguna. Créala con edit_ui.';
       const d = all.find((x) => x.id === a.id);
       if (!d) throw new Error(`No existe la interfaz «${a.id}». Hay: ${all.map((x) => x.id).join(', ') || 'ninguna'}`);
       return d;
     },
     async edit_ui(a, ctx) {
-      const c = need(), id = idOf('RP'), rel = uiRel(a.id), all = await uiAll(), old = await load(id, rel).catch(absent);
+      const c = need(), id = uiHome(), rel = uiRel(a.id), all = await uiAll(), old = await load(id, rel).catch(absent);
       if (old && a.template) throw new Error('Esa interfaz ya existe. Para cambiar de plantilla usa la operación «template».');
       const ns = all[0]?.ns ?? (String((await askUi('active', {}))?.namespace ?? '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 40) || 'custom');
       const d = U.uiOps(old ? U.parseDesign(text8(old)) : U.fromTemplate(a.template ?? 'blank', { ns, id: a.id, title: a.title }), a.ops ?? []);
-      const meta = new Map(), at = { RP: id, BP: c.bp };
+      if (!c.rp && !isOfficial(d)) throw new Error('Las interfaces de diseño libre necesitan un resource pack');
+      const meta = new Map(), at = { RP: c.rp, BP: c.bp };
       const read = async (pack, r) => { const f = at[pack] && await load(at[pack], r).catch(absent); if (!f) return null; meta.set(pack + r, f); return text8(f); };
       const { writes } = await U.buildUi([...all.filter((x) => x.id !== a.id), d], { read, exists: (pack, r) => files(at[pack] ?? '').some((f) => f.toLowerCase() === r.toLowerCase()), bp: !!c.bp });
       for (const w of writes) await save(ctx, at[w.pack], w.path, w.data, meta.get(w.pack + w.path));
       // El diseño se guarda el último: al verlo cambiar, la ventana comprueba que todo lo demás ya está
       await save(ctx, id, rel, U.printDesign(d), old);
       const r = await askUi('ui', { design: d }, 60000).catch(() => null);
-      return `Guardado: ${rel} y ${writes.length} archivos del juego. ${d.elements.length} elementos: ${d.elements.map((e) => e.id).join(', ')}. ${r ? uiReport(r.problems) : ''}${c.bp ? ` Para probarla: /scriptevent ${d.ns}:${d.id}` : ' El proyecto no tiene BP: falta el script que la abre.'}`;
+      return `Guardado: ${rel} y ${writes.length} archivos del juego. ${sizeOf(d)} elementos: ${(d.items ?? d.elements).map((e) => e.id).join(', ')}. ${r ? uiReport(r.problems) : ''}${c.bp ? ` Para probarla: /scriptevent ${d.ns}:${d.id}` : ' El proyecto no tiene BP: falta el script que la abre.'}`;
     },
     async render_ui(a, ctx) {
-      const id = idOf('RP'), rel = uiRel(a.id), d = U.parseDesign(text8(await load(id, rel))), ref = a.reference === undefined || a.reference === null ? null : await refOf(ctx, a.reference);
-      const r = await askUi('ui', { design: d, shot: true, screen: U.SCREENS[a.screen ?? 'pc'].slice(1) }, 60000), [W, H] = d.size;
+      const id = uiHome(), rel = uiRel(a.id), d = U.parseDesign(text8(await load(id, rel))), ref = a.reference === undefined || a.reference === null ? null : await refOf(ctx, a.reference);
+      const r = await askUi('ui', { design: d, shot: true, screen: U.SCREENS[a.screen ?? 'pc'].slice(1) }, 60000);
+      if (isOfficial(d)) return `Es una interfaz con formularios oficiales: su aspecto lo decide el juego y no se puede fotografiar. Contenido, de arriba abajo: ${d.items.map((e) => `${e.id} (${e.type})`).join(', ')}. ${uiReport(r.problems)}`;
+      const [W, H] = d.size;
       ctx.onRender?.(rel);
       const text = `${d.kind === 'hud' ? 'Pantalla entera' : `Ventana de ${W} × ${H}`}. ${uiReport(r.problems)}`;
       if (!ctx.vision) return `${text} El modelo de IA no ve imágenes; estas son las cajas [x, y, ancho, alto]: ${JSON.stringify(Object.fromEntries(d.elements.map((e) => [e.id, U.rectOf(d, e).map(Math.round)])))}`;

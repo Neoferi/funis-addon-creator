@@ -14,6 +14,7 @@ import { pretty } from './geo.js';
 import { encodePng } from './image.js';
 import { targets } from './project.js';
 import { runtime, SCRIPT_MARK } from './uiscript.js';
+import { isOfficial, normalizeForm, checkForm, FORM_OPS, FORM_TEMPLATES, formTemplate, formsCode, formData } from './uiforms.js';
 
 export const FOLDER = 'funis_ui/';
 export const isDesign = (rel) => /^funis_ui\/[^/]+\.json$/i.test(rel);
@@ -40,13 +41,21 @@ const DEFAULTS = {
 const ACTION = { close: {}, open: { target: '' }, command: { command: '' }, buy: { item: 'minecraft:diamond', amount: 1, price: 10, objective: 'monedas' }, sell: { item: 'minecraft:diamond', amount: 1, price: 5, objective: 'monedas' }, hud: { target: '', show: true }, event: { name: '' } };
 const FIELD = { text: { placeholder: '', value: '' }, toggle: { value: false }, slider: { min: 0, max: 10, step: 1, value: 0 }, dropdown: { options: ['A', 'B'], value: 0 } };
 
+const str = (v, def, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : def), num = (v, def, a = -4000, b = 4000) => (Number.isFinite(v) ? clamp(Math.round(v * 100) / 100, a, b) : def);
+const list = (v) => (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()).slice(0, 50);
+function act(a) {
+  const type = Object.hasOwn(ACTION, a?.type ?? '') ? a.type : 'close', r = { type };
+  for (const [k, v] of Object.entries(ACTION[type])) r[k] = typeof v === 'number' ? num(a[k], v, k === 'amount' ? 1 : 0, k === 'amount' ? 2304 : 1e9) : typeof v === 'boolean' ? (typeof a[k] === 'boolean' ? a[k] : v) : str(a[k], v).trim();
+  if ('amount' in r) { r.amount = Math.round(r.amount); r.price = Math.round(r.price); }
+  return r;
+}
 /** Rellena lo que falte y rechaza lo que no se pueda usar. Devuelve una copia. */
 export function normalize(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) bad('El diseño no es válido');
-  const str = (v, def, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : def), num = (v, def, a = -4000, b = 4000) => (Number.isFinite(v) ? clamp(Math.round(v * 100) / 100, a, b) : def);
-  const list = (v) => (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()).slice(0, 50);
   if (!ID.test(d.id ?? '')) bad('El identificador de la interfaz solo admite minúsculas, números y _');
   if (!ID.test(d.ns ?? '')) bad('El prefijo de la interfaz solo admite minúsculas, números y _');
+  if (isOfficial(d)) return normalizeForm(d, { str, num, list, act });
+  if (d.target !== undefined && d.target !== 'json-ui') bad(`Este diseño es para «${d.target}», que esta versión del programa no conoce`);
   if (!Object.hasOwn(KINDS, d.kind ?? '')) bad('«kind» debe ser: ' + Object.keys(KINDS).join(', '));
   const hud = d.kind === 'hud', size = Array.isArray(d.size) ? d.size : [];
   const o = { format: 1, ns: d.ns, id: d.id, kind: d.kind, title: str(d.title, d.id, 200), size: hud ? [480, 270] : [num(size[0], 260, 16, 1000), num(size[1], 180, 16, 1000)] };
@@ -67,12 +76,6 @@ export function normalize(d) {
       return q;
     });
     o.submit = act(d.submit ?? { type: 'command', command: '' });
-  }
-  function act(a) {
-    const type = Object.hasOwn(ACTION, a?.type ?? '') ? a.type : 'close', r = { type };
-    for (const [k, v] of Object.entries(ACTION[type])) r[k] = typeof v === 'number' ? num(a[k], v, k === 'amount' ? 1 : 0, k === 'amount' ? 2304 : 1e9) : typeof v === 'boolean' ? (typeof a[k] === 'boolean' ? a[k] : v) : str(a[k], v).trim();
-    if ('amount' in r) { r.amount = Math.round(r.amount); r.price = Math.round(r.price); }
-    return r;
   }
   if (d.elements !== undefined && !Array.isArray(d.elements)) bad('«elements» debe ser una lista');
   if ((d.elements ?? []).length > MAX) bad(`Una interfaz admite hasta ${MAX} elementos`);
@@ -256,6 +259,7 @@ function mergeDefs(text, files) {
 
 // ---------- Script ----------
 function dataOf(d) {
+  if (isOfficial(d)) return formData(d);
   const { buttons, live } = slots(d), o = { key: keyOf(d), kind: d.kind, messages: d.messages };
   const info = (e) => (e.type === 'bar' ? { bar: e.value, max: e.max, steps: e.steps } : { text: e.text });
   if (d.kind === 'hud') return { ...o, auto: d.auto, live: live.filter((e) => e.type !== 'button').map((e) => ({ key: keyOf(d, e.id), ...info(e) })) };
@@ -263,7 +267,7 @@ function dataOf(d) {
   if (d.kind === 'form') return { ...o, fields: d.fields, submit: d.submit };
   return { ...o, buttons: buttons.map((e) => ({ id: e.id, text: e.text, action: e.action, ...(e.keep ? { keep: true } : {}) })), live: live.map(info) };
 }
-function scriptOf(list, major) { return runtime({ ns: list[0].ns, screens: Object.fromEntries(list.map((d) => [d.id, dataOf(d)])), modern: major >= 2 }); }
+function scriptOf(list, { major, ui, server }) { return runtime({ forms: formsCode(list.filter(isOfficial), { ui, server }), ns: list[0].ns, screens: Object.fromEntries(list.map((d) => [d.id, dataOf(d)])), modern: major >= 2 }); }
 
 /** Módulo de scripts y dependencias que necesita la interfaz. */
 function mergeManifest(text, uuid) {
@@ -276,7 +280,7 @@ function mergeManifest(text, uuid) {
   const mods = Array.isArray(m.modules) ? m.modules : [], script = mods.find((x) => x?.type === 'script');
   if (!script) text = put(text, ['modules'], [...mods, { type: 'script', language: 'javascript', uuid: uuid(), version: [1, 0, 0], entry: 'scripts/main.js' }]);
   const u = ver('@minecraft/server-ui') ?? need.find((x) => x.module_name.endsWith('-ui')).version;
-  return { text, entry: typeof script?.entry === 'string' ? script.entry : 'scripts/main.js', major: parseInt(u, 10) || 2 };
+  return { text, entry: typeof script?.entry === 'string' ? script.entry : 'scripts/main.js', major: parseInt(u, 10) || 2, ui: u, server: s ?? need[0].version };
 }
 function mergeEntry(text, entry) {
   const up = entry.split('/').slice(1, -1).map(() => '..').join('/'), path = up ? up + '/funis_ui.js' : './funis_ui.js';
@@ -297,18 +301,18 @@ export async function buildUi(designs, { read, exists, bp = true, uuid = () => c
   for (const d of list) { const k = `${d.ns}:${d.id}`; if (seen.has(k)) bad(`Hay dos interfaces con el identificador «${d.id}»`); seen.add(k); }
   if (new Set(list.map((d) => d.ns)).size > 1) bad('Todas las interfaces de un addon deben usar el mismo prefijo');
   const text = async (pack, path, data) => { if (data !== null && await read(pack, path) !== data) writes.push({ pack, path, data }); };
-  const files = [], ns = list[0]?.ns;
-  for (const d of list) { const f = `ui/fui_${ns}/${d.id}.json`; files.push(f); await text('RP', f, pretty(screenOf(d))); }
-  if (list.length) {
-    const f = `ui/fui_${ns}/_index.json`, of = (kind) => list.filter((d) => d.kind === kind).map((d) => ({ [`${d.id}@${space(d)}.main`]: {} })), all = (kind, size) => ({ type: 'panel', size, controls: of(kind) });
+  const files = [], ns = list[0]?.ns, free = list.filter((d) => !isOfficial(d)); // los oficiales no necesitan nada en el resource pack
+  for (const d of free) { const f = `ui/fui_${ns}/${d.id}.json`; files.push(f); await text('RP', f, pretty(screenOf(d))); }
+  if (free.length) {
+    const f = `ui/fui_${ns}/_index.json`, of = (kind) => free.filter((d) => d.kind === kind).map((d) => ({ [`${d.id}@${space(d)}.main`]: {} })), all = (kind, size) => ({ type: 'panel', size, controls: of(kind) });
     files.push(f);
     await text('RP', f, pretty({ namespace: `${ns}__fui`, menus: all('menu', [1000, 1000]), forms: all('form', [1000, 1000]), huds: all('hud', ['100%', '100%']) }));
   }
   files.forEach((f) => keep.add(f));
-  const h = hooks(list);
+  const h = hooks(free);
   for (const [f, x] of Object.entries(h)) await text('RP', f, mergeHook(await read('RP', f), f, x));
   await text('RP', 'ui/_ui_defs.json', mergeDefs(await read('RP', 'ui/_ui_defs.json'), files));
-  for (const d of list) for (const [name, [s, c, st]] of skinsOf(d)) {
+  for (const d of free) for (const [name, [s, c, st]] of skinsOf(d)) {
     const f = `textures/ui/fui_${ns}/${name}`;
     if (keep.has(f + '.png')) continue;
     keep.add(f + '.png'); keep.add(f + '.json');
@@ -321,7 +325,7 @@ export async function buildUi(designs, { read, exists, bp = true, uuid = () => c
     if (list.length) {
       const now = await read('BP', 'manifest.json') ?? bad('Falta el manifest.json del behavior pack'), m = mergeManifest(now, uuid);
       await text('BP', 'manifest.json', m.text);
-      await text('BP', SCRIPT, scriptOf(list, m.major));
+      await text('BP', SCRIPT, scriptOf(list, m));
       const ts = m.entry.replace(/\.js$/i, '.ts'), src = ts !== m.entry && await read('BP', ts);
       if (typeof src === 'string') await text('BP', ts, mergeEntry(src, m.entry));
       await text('BP', m.entry, mergeEntry(await read('BP', m.entry), m.entry));
@@ -334,7 +338,8 @@ export const isMade = (rel) => /^(textures\/)?ui\/fui_[a-z0-9_]+\/[^/]+\.(json|p
 
 // ---------- Revisión ----------
 /** Fallos que se notarían en el juego. texture(ruta) y screen(id) dicen si existen. */
-export function checkDesign(d, { texture = () => true, screens = [], name = (e) => e.name ?? e.id } = {}) {
+export function checkDesign(d, { texture = () => true, screens = [], name = (e) => e.name ?? e.id, ui, server } = {}) {
+  if (isOfficial(d)) return checkForm(d, { texture, screens, ui, server });
   const out = [], add = (e, m) => out.push({ id: e?.id ?? null, message: e ? `${TYPES[e.type]} «${name(e)}»: ${m}` : m });
   const btn = d.elements.filter((e) => e.type === 'button'), box = new Map(d.elements.map((e) => [e, rectOf(d, e)])), need = (id, hud) => screens.some((s) => s.id === id && (s.kind === 'hud') === hud);
   if (!d.elements.length) add(null, 'La interfaz está vacía.');
@@ -386,10 +391,13 @@ const OPS = {
   template(d, { name, title }) { if (!Object.hasOwn(TEMPLATES, name ?? '')) bad(`Plantilla desconocida. Hay: ${Object.keys(TEMPLATES).join(', ')}`); const n = fromTemplate(name, { ns: d.ns, id: d.id, title: title ?? d.title }); for (const k of Object.keys(d)) delete d[k]; Object.assign(d, n); },
 };
 export const UI_OPS = Object.keys(OPS);
+/** Versiones de los módulos que pide un manifest, para la revisión. */
+export function moduleVersions(manifest) { const l = tryJsonc(manifest ?? '')?.dependencies, v = (n) => { const x = (Array.isArray(l) ? l : []).find((d) => d?.module_name === n)?.version; return x === undefined ? undefined : [].concat(x).join('.'); }; return { ui: v('@minecraft/server-ui'), server: v('@minecraft/server') }; }
 /** Aplica operaciones sobre una copia; si una falla no queda nada a medias. */
 export function uiOps(design, ops) {
   let d = normalize(design);
-  ops.forEach((o, i) => { try { (Object.hasOwn(OPS, o?.op ?? '') ? OPS[o.op] : bad(`Operación desconocida. Hay: ${UI_OPS.join(', ')}`))(d, o); d = normalize(d); } catch (e) { throw new Error(`Operación ${i + 1} (${o?.op}): ${e.message}`); } });
+  const can = isOfficial(d) ? FORM_OPS : OPS;
+  ops.forEach((o, i) => { try { (Object.hasOwn(can, o?.op ?? '') ? can[o.op] : bad(`Operación desconocida. Hay: ${Object.keys(can).join(', ')}`))(d, o); d = normalize(d); } catch (e) { throw new Error(`Operación ${i + 1} (${o?.op}): ${e.message}`); } });
   return d;
 }
 
@@ -412,6 +420,7 @@ export const TEMPLATES = {
   blank: { label: 'En blanco', ic: 'plus', desc: 'Una ventana vacía para empezar de cero.', kind: 'menu', size: [240, 160], make: () => [P(0, 0, 240, 160, 'classic', '#3b4256'), X(240)] },
 };
 export function fromTemplate(name, { ns, id, title }) {
+  if (Object.hasOwn(FORM_TEMPLATES, name)) return normalize({ ...formTemplate(name), ns, id, title: title || FORM_TEMPLATES[name].label });
   const t = TEMPLATES[name] ?? bad('Plantilla desconocida');
   return normalize({ ns, id, kind: t.kind, title: title || t.label, size: t.size, elements: t.make(title || t.label), ...t.more?.() });
 }

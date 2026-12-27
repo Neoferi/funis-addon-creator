@@ -4,7 +4,8 @@ import { h, button, idx, api, emit, fail, toast, state, debounce } from './core.
 import { texture, textureFile } from './assets.js';
 import { validate, MolangContext } from '../shared/molang.js';
 import { compileCurve, compileColor } from '../shared/particles.js';
-import { copyVanilla, paintTexture } from './newparticle.js';
+import { copyVanilla } from './newparticle.js';
+import { makeParticleTexture } from './particletex.js';
 
 const C = (k) => ['particle_effect', 'components', 'minecraft:' + k];
 const at = (o, path) => path.reduce((a, k) => a?.[k], o);
@@ -75,6 +76,14 @@ export class ParticlePanel {
     if (focus) this.host.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus();
   }
 
+  /** Crea una textura y la pone en la partícula, con su animación si la tiene. */
+  async newTexture(path) {
+    const id = String(at(this.json, ['particle_effect', 'description', 'identifier']) ?? '').split(':').pop().replace(/[^a-z0-9_]+/gi, '_').toLowerCase(), r = await makeParticleTexture({ path: path ?? 'textures/particle/' + (id || 'nueva'), use: true });
+    if (!r || this.dead) return;
+    const b = C('particle_appearance_billboard');
+    this.write([[['particle_effect', 'description', 'basic_render_parameters', 'texture'], r.path], ...(at(this.view.json, b) === undefined ? [] : [[[...b, 'uv'], r.uv]])]);
+    if (r.edit) r.open();
+  }
   effect() {
     const d = ['particle_effect', 'description'], r = [...d, 'basic_render_parameters'], mat = at(this.json, [...r, 'material']);
     return this.fold('efecto', 'Efecto',
@@ -144,7 +153,7 @@ export class ParticlePanel {
     if (!img) {
       canvas.hidden = true;
       wrap.lastChild.textContent = 'No se encontró la textura.';
-      if (this.view.apply && /^textures\/[\w./-]+$/.test(name) && state.project?.rp) wrap.append(button('Crear textura de 16 × 16', async () => { try { const r = await api('write', state.project.rp.id, name + '.png', await paintTexture('punto'), null); if (r.exists) throw new Error('Ese archivo ya existe'); toast('Textura creada: ' + name + '.png'); } catch (e) { fail(e); } }, { cls: 'small' }));
+      if (this.view.apply && /^textures\/[\w./-]+$/.test(name) && state.project?.rp) wrap.append(button('Crear textura', () => this.newTexture(name), { ic: 'plus', cls: 'primary small' }));
       return;
     }
     const s = Math.min(16, 230 / img.width, 230 / img.height), g = canvas.getContext('2d'), src = h('canvas', { width: img.width, height: img.height });
@@ -165,6 +174,7 @@ export class ParticlePanel {
     const now = at(this.view.json, base), formula = !!now && [now.uv, now.uv_size, now.flipbook?.base_UV, now.flipbook?.size_UV].flat().some((x) => typeof x === 'string'); // arrastrar borraría la fórmula
     if (formula || mode === 'full' || !this.view.apply) canvas.style.cursor = 'default';
     wrap.lastChild.textContent = `${img.width} × ${img.height}` + (mode === 'full' || !this.view.apply ? '' : formula ? ' · la zona se calcula con una fórmula' : ' · arrastra para elegir la zona');
+    if (this.view.apply && state.project?.rp) wrap.append(button('Crear otra textura', () => this.newTexture(), { ic: 'plus', cls: 'small' }));
     if (own && !own[0].startsWith('vanilla')) wrap.append(button('Editar textura', () => emit('open', { id: own[0], rel: own[1] }), { ic: 'pencil', cls: 'small' }));
     if (mode === 'full' || formula || !this.view.apply) return;
     canvas.onpointerdown = (e) => {

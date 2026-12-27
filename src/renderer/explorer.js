@@ -195,7 +195,7 @@ export class Explorer {
       '-', r.rel && { label: 'Cortar', key: 'Ctrl+X', run: () => this.copy(items, true) }, r.rel && { label: 'Copiar', key: 'Ctrl+C', run: () => this.copy(items, false) }, this.clip && { label: 'Pegar', key: 'Ctrl+V', run: () => this.paste(r) },
       r.rel && { label: many ? 'Duplicar' : 'Duplicar…', key: 'Ctrl+D', run: () => duplicate(this, items) },
       '-', r.rel && { label: 'Copiar ruta', run: () => navigator.clipboard.writeText(items.map((x) => x.rel).join('\n')).catch(fail) }, id && !many && { label: 'Copiar identificador', run: () => navigator.clipboard.writeText(id).then(() => toast('Copiado: ' + id)).catch(fail) }, { label: 'Mostrar en el Explorador de Windows', run: () => api('reveal', r.id, r.rel).catch(fail) },
-      r.rel && !r.dir && !many && { label: 'Historial de versiones…', run: () => emit('history', { id: r.id, rel: r.rel }) },
+      r.rel && !r.dir && !many && { label: '¿Dónde se usa?', run: () => usesOf(r) }, r.rel && !r.dir && !many && { label: 'Historial de versiones…', run: () => emit('history', { id: r.id, rel: r.rel }) },
       r.rel && '-', r.rel && !many && { label: 'Cambiar nombre o mover…', key: 'F2', run: () => rename(r) }, r.rel && { label: many ? `Eliminar ${items.length} elementos` : 'Eliminar', key: 'Supr', danger: true, run: () => remove(items) },
     ]);
   }
@@ -242,6 +242,14 @@ async function duplicate(ex, items) {
   } catch (e) { fail(e); }
 }
 
+/** Archivos del addon que nombran lo que define este. */
+async function usesOf(r) {
+  const names = [];
+  for (const [list, m] of state.index) for (const [name, [id, rel]] of m) if (id === r.id && rel === r.rel && !['family', 'event', 'property', 'lang', 'blockState'].includes(list)) names.push({ list, name, id, rel });
+  if (!names.length) { toast('Este archivo no define nada que otros puedan nombrar'); return; }
+  const l = await api('uses', names.slice(0, 2000)), to = await dialog(`¿Dónde se usa «${r.rel.split('/').pop()}»?`, (close) => [h('p.hint', {}, names.slice(0, 4).map((n) => n.name).join(' · ') + (names.length > 4 ? ' …' : '')), l.length ? h('div.pick', {}, l.map((x) => h('button', { onclick: () => close(x) }, h('span', {}, x.rel.split('/').pop()), h('small', {}, `${packOf(x.id)?.kind}/${x.rel} : ${x.line}`)))) : h('p.empty', {}, 'Ningún otro archivo del addon lo nombra.')], { wide: true });
+  if (to) emit('open', to);
+}
 export async function refresh(id) { const l = await api('list', id); state.files.set(id, l); emit('files', id); }
 async function rename(r) {
   const v = await prompt('Cambiar nombre o mover', 'Ruta dentro del pack', r.rel, { check: checkPath, hint: 'Las referencias en otros archivos no se cambian.' });

@@ -1,0 +1,168 @@
+# Everything you can do with Funis Addon Creator
+
+[Español](FUNCIONES.md) · [Back to the front page](../README.en.md) · [Manual (Spanish)](MANUAL.md)
+
+**New** marks what is not yet in version 1.5.0, the one you can download. It arrives with the next version. The pictures show the program in Spanish.
+
+- [Projects](#projects)
+- [Create content](#create-content)
+- [3D models](#3d-models)
+- [Textures](#textures)
+- [Animations](#animations)
+- [Particles](#particles)
+- [Interfaces](#interfaces)
+- [Code](#code)
+- [Check and test](#check-and-test)
+- [Export](#export)
+- [Save and go back](#save-and-go-back)
+- [Artificial intelligence](#artificial-intelligence)
+- [Plugins and updates](#plugins-and-updates)
+- [What it does not do](#what-it-does-not-do)
+
+## Projects
+
+- Create an add-on from scratch, with both packs already linked, an icon, a prefix and a game version.
+- Open the add-ons you already have in Minecraft. The program finds them by itself.
+- Add skins, a world template and experiments.
+- Organize files: copy, move, duplicate, rename and drag from Windows.
+- See where a file is used before you touch it. **New**
+- Find files nobody uses and files that are repeated. **New**
+
+## Create content
+
+| What | Options |
+| --- | --- |
+| Creatures | Blank, humanoid, or a copy of a Minecraft one |
+| Items | Blank, with a 3D model, armor, tools, sword, food and throwable |
+| Blocks | Blank, with your own model, and ore that generates underground |
+| World | Biomes, plant and structure generation, fog, dimensions |
+| The rest | Recipes, loot, dialogue, cameras, sounds, commands and scripts |
+
+You see the list of files before anything is created. Your files are never overwritten.
+
+## 3D models
+
+![Lantern from the example add-on in the editor](img/ejemplo-farol.png)
+
+- Start from a base (dragon, humanoid, four-legged…), a Minecraft model or a cube.
+- Bring in `.bbmodel` and `.geo.json` models.
+- Move, rotate, resize, align, distribute and mirror.
+- Add cylinders, spheres, cones and other shapes made of cubes.
+- Use a reference image in the background.
+- Set how a block looks in the hand, on the ground or in a frame.
+- Export to GLB, OBJ, `.bbmodel` and PNG.
+
+## Textures
+
+- Paint on the model or on the image, with symmetry, gradients and materials.
+- See the grid of every pixel on the texture and on the model. **New**
+- Paint only inside an area, copy it and use it as a stamp. **New**
+- Keep your own palette. **New**
+- Spread the texture over the pieces automatically.
+
+## Animations
+
+- Timeline with keyframes, curves and Molang.
+- Ready-made movements: idle, walk, fly, attack and more.
+- Drag a leg or an arm and the rest bends by itself.
+- Add sounds and particles at a point of the animation.
+- Draw when one animation changes to another, and simulate it.
+- Save the result as a GIF.
+
+## Particles
+
+- Create fire, smoke, sparks, magic, explosions, snow or rain from a preset.
+- Copy a Minecraft one and change it.
+- Watch the effect move while you change its rate, shape, size and colors.
+
+### Draw a particle's texture (new)
+
+![Window for creating a particle texture](img/texturas-particulas.png)
+
+1. Open **Particles** and choose yours.
+2. In the size and texture section, press the button to create a texture.
+3. Choose one of the 17 shapes and its two colors.
+4. Choose an animation: grow, shrink, spin, fade, dissolve, blink or move inside.
+5. Create it and use it. You can also open it in the texture editor to paint by hand.
+
+### Use your own image (new)
+
+1. In the same window, open the tab for your own image and choose a PNG, JPG, WebP or TGA file.
+2. If the image holds several frames, say how many columns and rows it has. They are usually detected.
+3. If needed, make it smaller or remove the background.
+4. Create it and use it. Your original image does not change.
+
+## Interfaces
+
+- Design menus, shops, dialogs, forms, player cards and HUDs by dragging elements.
+- Choose what each button does: open another one, buy, sell, run a command or tell your script.
+- Open them with an item, a creature or a block.
+- Show player data: name, health, level or money.
+- Try them before you enter the game.
+- Use Minecraft's official forms, which do not depend on JSON UI. **New**
+- Turn a JSON UI menu into official forms. **New**
+
+## Code
+
+- Suggestions in JSON, Molang, commands, JavaScript and TypeScript, using the names in your add-on.
+- Go to where something is defined, and rename it in every script.
+- Convert TypeScript to JavaScript when you save.
+- Change the script API version without editing the manifest by hand. **New**
+- Read the documentation inside the program.
+
+## Check and test
+
+- The problems panel checks the whole add-on and takes you to each error.
+- Warnings about slow scripts, loot tables that call each other in a circle, and components newer than your version. **New**
+- The game panel shows Minecraft's errors while you play.
+- The debugger stops a script on the line you mark and shows its values.
+- Create a pack with automatic in-game tests. **New**
+- [Checklist for testing an add-on in Minecraft (Spanish)](PROBAR-EN-EL-JUEGO.md).
+
+## Export
+
+![Export window](img/exportar.png)
+
+This whole section is **new**.
+
+- One `.mcaddon` file to share, or one `.mcpack` per pack.
+- Install it in a world or on a server. The world is backed up first.
+- The development profile leaves it as it is. The production profile joins the scripts and takes less space.
+- The file is opened again and checked before it is accepted.
+
+## Save and go back
+
+- Undo and redo in every editor.
+- The clock button keeps versions of each file for 14 days.
+- What you delete goes to the Windows recycle bin.
+- Recover unsaved work if the program closes suddenly. **New**
+- Take snapshots of the whole add-on with Git, and try ideas in branches. **New**
+
+## Artificial intelligence
+
+It is optional, and off until you set it up.
+
+- Ask for changes in your own words or with a reference image.
+- Use a free AI on your computer (Ollama, LM Studio) or your own with its key.
+- See the plan, allow each change, and undo the whole task.
+- Connect Claude Code to the open project.
+
+## Plugins and updates
+
+- Install plugins, which ask for permission and run isolated.
+- Use the program in six languages.
+- Work without internet after the first download.
+- Update in one click, and go back to the previous version if something fails. **New**
+- Optional installer, besides the ZIP. **New**
+
+## What it does not do
+
+- It does not make add-ons for Minecraft Java.
+- It does not run on phones, although the add-ons you make do.
+- It does not support Blockbench meshes: Bedrock uses models made of cubes.
+- Previews are an approximation. Always test in the game.
+- It does not publish to the Marketplace.
+
+## A complete example
+
+[Fireflies](../ejemplos/luciernagas/README.md) is an add-on made with the program: a creature, items, blocks, particles, quests and scripts. You can play it, or open it to see how it is made.

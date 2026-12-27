@@ -31,6 +31,10 @@
     "libs": "node scripts/fetch-libs.js",
     "package": "node scripts/build.js && node scripts/package.js",
     "package:public": "node scripts/build.js && node scripts/package.js --public",
-    "test": "node --test test/unit.test.js test/model.test.js test/assistant.test.js test/extras.test.js test/studio.test.js test/code.test.js test/preview.test.js test/ui.test.js"
+    "test:ui": "node scripts/test-ui.js",
+    "bench": "node scripts/benchmark.js",
+    "test": "node --test test/unit.test.js test/model.test.js test/assistant.test.js test/extras.test.js test/studio.test.js test/code.test.js test/preview.test.js test/ui.test.js test/usage.test.js test/ipc.test.js test/git.test.js test/forms.test.js test/build.test.js test/installer.test.js test/appupdate.test.js test/solid.test.js test/particletex.test.js",
+    "release": "node scripts/build.js && node scripts/package.js --public && node scripts/sign.js && node scripts/release.js && node scripts/sign.js --setup",
+    "sign": "node scripts/sign.js"
   }
 }

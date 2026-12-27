@@ -3,17 +3,20 @@ import { h, api, button, icon, dialog, state, emit, listen, toast, fail, idx, is
 import { namespace, refresh, checkPath } from './explorer.js';
 import { textureFile, texture } from './assets.js';
 import { shootUi, pngOf } from './uidraw.js';
-import { FOLDER, KINDS, TEMPLATES, fromTemplate, parseDesign, printDesign, normalize, isDesign, isMade, buildUi, checkDesign } from '../shared/ui.js';
+import { TARGETS, FORM_KINDS, FORM_TEMPLATES, isOfficial, convert } from '../shared/uiforms.js';
+import { FOLDER, KINDS, TEMPLATES, fromTemplate, parseDesign, printDesign, normalize, isDesign, isMade, buildUi, checkDesign, moduleVersions } from '../shared/ui.js';
 
 const rp = () => state.project?.rp?.id, bp = () => state.project?.bp?.id, enc = new TextEncoder();
+/** Pack donde se guardan los diseños: el de recursos o, si no hay, el de comportamiento. */
+const home = () => rp() ?? bp();
 const filesOf = (id) => state.files.get(id)?.files ?? [];
 
 /** Diseños del proyecto tal como están en el disco: { rel, design } o { rel, error }. */
 export async function designs() {
-  const id = rp();
+  const id = home();
   return Promise.all((id ? filesOf(id) : []).filter(isDesign).sort().map(async (rel) => {
-    try { const t = strictText((await api('read', id, rel)).data); if (t === null) throw new Error('No está en UTF-8'); return { rel, design: parseDesign(t.replace(/^\uFEFF/, '')) }; } catch (e) { return { rel, error: e.message }; }
-  }));
+    try { const t = strictText((await api('read', id, rel)).data); if (t === null) throw new Error('No está en UTF-8'); return { rel, design: parseDesign(t.replace(/^\uFEFF/, '')) }; } catch (e) { return e.code === 'ENOENT' ? null : { rel, error: e.message }; } // se borró hace un momento
+  })).then((l) => l.filter(Boolean));
 }
 
 // ---------- Archivos del juego ----------
@@ -27,13 +30,15 @@ export function syncUi({ quiet = false } = {}) {
 /** La limpieza espera a que termine p: así no toca los mismos archivos a la vez. */
 export function holdUi(p) { chain = chain.then(() => p).catch(() => {}); return p; }
 async function sync(quiet) {
-  const R = rp(), B = bp();
-  if (!R) return null;
-  const list = await designs(), sign = R + JSON.stringify(list);
+  const R = rp(), B = bp(), H = home();
+  if (!H) return null;
+  const list = await designs(), sign = H + JSON.stringify(list);
   if (quiet && sign === lastTry) return null;
   lastTry = sign;
   const bad = list.find((x) => x.error);
   if (bad) throw new Error(`«${bad.rel}»: ${bad.error}`);
+  if (!R && list.some((x) => !isOfficial(x.design))) throw new Error('Las interfaces de diseño libre necesitan un resource pack');
+  if (!R && !list.length && !filesOf(B).some((f) => f === 'scripts/funis_ui.js')) return 0;
   const idOf = { RP: R, BP: B }, meta = new Map(), real = (id, rel) => filesOf(id).find((f) => f.toLowerCase() === rel.toLowerCase());
   const read = async (pack, rel) => {
     const id = idOf[pack], r = id && real(id, rel);
@@ -48,30 +53,39 @@ async function sync(quiet) {
   const touched = new Set();
   try {
     for (const w of writes) {
-      if (rp() !== R) return null; // se abrió otro proyecto
+      if (home() !== H) return null; // se abrió otro proyecto
       const id = idOf[w.pack], m = meta.get(w.pack + w.path), data = typeof w.data === 'string' ? enc.encode((m?.bom ? '\uFEFF' : '') + w.data) : w.data;
       const r = await api('write', id, m?.rel ?? w.path, data, m?.mtime ?? null);
       if (r.conflict || r.exists) throw new Error(`«${w.path}» cambió mientras se escribía. Vuelve a intentarlo.`);
       touched.add(id);
     }
     // Lo generado que ya no usa ningún diseño va a la papelera
-    for (const f of filesOf(R)) if (isMade(f) && !keep.has(f)) { await api('trash', R, f).catch(async (e) => { await refresh(R); if (filesOf(R).includes(f)) throw e; }); emit('removed', { id: R, rel: f }); touched.add(R); }
+    if (R) for (const f of filesOf(R)) if (isMade(f) && !keep.has(f)) { await api('trash', R, f).catch(async (e) => { await refresh(R); if (filesOf(R).includes(f)) throw e; }); emit('removed', { id: R, rel: f }); touched.add(R); }
   } catch (e) { lastTry = ''; throw e; } finally { for (const id of touched) await refresh(id).catch(fail); }
   return writes.length;
 }
-const later = debounce(() => syncUi({ quiet: true }).catch(fail), 500);
-listen('fsChange', ({ id, rels }) => { if (id === rp() && rels.some(isDesign)) later(); });
+let again = 0;
+/** Si se borran archivos mientras se leen (al deshacer, o desde otro programa), se actualiza la lista y se repite. */
+const later = debounce(() => syncUi({ quiet: true }).then(() => { again = 0; }, async (e) => {
+  if (e.code !== 'ENOENT' || again++ > 3) { again = 0; fail(e); return; }
+  lastTry = '';
+  for (const id of [rp(), bp()]) if (id) await refresh(id).catch(() => {});
+  later();
+}), 500);
+listen('fsChange', ({ id, rels }) => { if (id === home() && rels.some(isDesign)) later(); });
 
+/** Versiones de los módulos de scripts que pide el addon. */
+async function versions() { const r = bp() && await api('read', bp(), 'manifest.json').catch(() => null); return moduleVersions(r ? strictText(r.data) : null); }
 /** Comprueba un diseño con los archivos del proyecto. */
 export async function problemsOf(d) {
   await indexReady();
   const others = (await designs()).filter((x) => x.design).map((x) => x.design);
-  return checkDesign(d, { texture: (t) => !!textureFile(t), screens: [...others.filter((x) => x.id !== d.id), d].map((x) => ({ id: x.id, kind: x.kind })) });
+  return checkDesign(d, { ...await versions(), texture: (t) => !!textureFile(t), screens: [...others.filter((x) => x.id !== d.id), d].map((x) => ({ id: x.id, kind: x.kind })) });
 }
 /** Para el asistente: problemas del diseño y, si se pide, su foto. */
 export async function askUi({ design, shot, screen = [480, 270] }) {
   const d = normalize(design), out = { problems: (await problemsOf(d)).map((p) => p.message) };
-  if (shot) out.png = await pngOf(await shootUi(d, { W: screen[0], H: screen[1], k: d.kind === 'hud' ? 2 : 3, crop: d.kind !== 'hud' }));
+  if (shot && !isOfficial(d)) out.png = await pngOf(await shootUi(d, { W: screen[0], H: screen[1], k: d.kind === 'hud' ? 2 : 3, crop: d.kind !== 'hud' }));
   return out;
 }
 
@@ -93,14 +107,15 @@ function thumb(key) {
 export const askAi = () => emit('askAi', 'Crea una interfaz para ');
 
 export async function newUi() {
-  if (!rp()) { toast('Las interfaces van en el resource pack y este proyecto no tiene', 'error'); return; }
-  const ns = await uiNamespace(), taken = new Set(filesOf(rp()).map((f) => f.toLowerCase()));
+  if (!home()) { toast('Este proyecto no tiene ningún pack donde guardar interfaces', 'error'); return; }
+  const ns = await uiNamespace(), taken = new Set(filesOf(home()).map((f) => f.toLowerCase()));
   const r = await dialog('Nueva interfaz', (close) => {
-    let key = 'menu', typed = false;
+    let free_ = false, key = 'official_menu', typed = false;
     const err = h('p.error', { role: 'alert' }), cards = h('div.basecards.uicards'), id = h('input', { spellcheck: false, maxLength: 40, placeholder: 'mi_interfaz', oninput: () => { typed = !!id.value; } }), title = h('input', { maxLength: 100, autofocus: true, oninput: () => { if (!typed) id.value = slug(title.value); } });
     const free = (s) => { let n = s, i = 2; while (taken.has(`${FOLDER}${n}.json`)) n = `${s}_${i++}`; return n; };
-    const draw = () => { fillWith(cards, Object.entries(TEMPLATES).map(([k, t]) => { const img = h('img', { alt: '', width: 150, height: 91 }); thumb(k).then((u) => { img.src = u; }).catch(() => {}); return h('button.basecard', { type: 'button', 'aria-pressed': String(k === key), title: t.desc, onclick: () => pick(k) }, img, h('span', {}, t.label)); }), h('button.basecard', { type: 'button', 'aria-pressed': 'false', title: 'El asistente la crea a partir de lo que le cuentes o de una imagen', onclick: () => close('ai') }, h('span.aicard', {}, icon('spark', 34)), h('span', {}, 'Con una imagen o descripción'))); info.textContent = TEMPLATES[key].desc; };
-    const info = h('p.hint'), pick = (k) => { key = k; title.placeholder = TEMPLATES[k].label; if (!typed && !title.value) id.placeholder = free(slug(TEMPLATES[k].label) || k); draw(); };
+    const draw = () => { fillWith(kinds, [[false, TARGETS.forms], [true, TARGETS['json-ui']]].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === free_), disabled: v && !rp(), title: v && !rp() ? 'Las interfaces de diseño libre necesitan un resource pack' : '', onclick: () => { free_ = v; pick(v ? 'menu' : 'official_menu'); } }, l))); note.textContent = free_ ? 'Colocas y coloreas cada pieza. Usa JSON UI, que Mojang está sustituyendo: una versión futura del juego podría cambiarlo.' : 'Usa los formularios de Minecraft: funciona en todos los dispositivos y no depende del JSON UI. El aspecto lo decide el juego.'; fillWith(cards, Object.entries(free_ ? TEMPLATES : FORM_TEMPLATES).map(([k, t]) => { if (!free_) return h('button.basecard', { type: 'button', 'aria-pressed': String(k === key), title: t.desc, onclick: () => pick(k) }, h('span.aicard', {}, icon(t.ic, 34)), h('span', {}, t.label)); const img = h('img', { alt: '', width: 150, height: 91 }); thumb(k).then((u) => { img.src = u; }).catch(() => {}); return h('button.basecard', { type: 'button', 'aria-pressed': String(k === key), title: t.desc, onclick: () => pick(k) }, img, h('span', {}, t.label)); }), h('button.basecard', { type: 'button', 'aria-pressed': 'false', title: 'El asistente la crea a partir de lo que le cuentes o de una imagen', onclick: () => close('ai') }, h('span.aicard', {}, icon('spark', 34)), h('span', {}, 'Con una imagen o descripción'))); info.textContent = def().desc; };
+    const def = () => TEMPLATES[key] ?? FORM_TEMPLATES[key], kinds = h('div.seg.full'), note = h('p.hint');
+    const info = h('p.hint'), pick = (k) => { key = k; title.placeholder = def().label; if (!typed && !title.value) id.placeholder = free(slug(def().label) || k); draw(); };
     pick(key);
     const go = async (e) => {
       e.preventDefault();
@@ -109,20 +124,37 @@ export async function newUi() {
       if (err.textContent) return;
       try {
         const rel = `${FOLDER}${name}.json`, d = fromTemplate(key, { ns, id: name, title: title.value.trim() });
-        const w = await api('write', rp(), rel, enc.encode(printDesign(d)), null);
+        const w = await api('write', home(), rel, enc.encode(printDesign(d)), null);
         if (w.exists) throw new Error('Ya existe una interfaz con ese identificador');
-        await refresh(rp());
+        await refresh(home());
         close(rel);
       } catch (x) { err.textContent = x.message; }
     };
-    return h('form', { onsubmit: go }, h('p.hint', {}, '¿Para qué es? Elige lo más parecido: después podrás mover y cambiar todo.'), cards, info,
+    return h('form', { onsubmit: go }, h('p.hint', {}, '¿Para qué es? Elige lo más parecido: después podrás mover y cambiar todo.'), kinds, note, cards, info,
       h('div.formgrid', {}, h('label.field', {}, 'Título', title), h('label.field', {}, 'Identificador', id)), !bp() && h('p.hint', {}, 'Este proyecto no tiene behavior pack: se creará el diseño, pero hace falta un script para abrirlo en el juego.'), err,
       h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, icon('plus'), h('span', {}, 'Crear'))));
   }, { wide: true });
   if (r === 'ai') { askAi(); return; }
   if (!r) return;
-  emit('open', { id: rp(), rel: r });
+  emit('open', { id: home(), rel: r });
   await syncUi().catch(fail);
+}
+
+/** Crea una copia de un diseño libre con formularios oficiales. Antes enseña qué se conserva y qué no. */
+export async function convertUi(d) {
+  const taken = new Set(filesOf(home()).map((f) => f.toLowerCase()));
+  let id = d.id.slice(0, 32) + '_oficial', i = 2;
+  while (taken.has(`${FOLDER}${id}.json`)) id = d.id.slice(0, 30) + '_oficial' + i++;
+  try {
+    const { design, kept, lost } = convert(d, id), l = (t) => h('ul.uireview', {}, t.map((x) => h('li', {}, x)));
+    const go = await dialog('Copiar a formularios oficiales', (close) => [h('p', {}, `Se crea «${id}». Esta interfaz no se toca.`), h('strong', {}, 'Se conserva'), l(kept.length ? kept : ['El título']), h('strong', {}, 'Se pierde'), l(lost), Object.values(d.open).some((x) => x.length) && h('p.hint', {}, 'Las dos se abrirán con lo mismo y el juego usará la primera: quita esa forma de abrir en una de ellas.'), h('footer', {}, button('Cancelar', () => close()), button('Crear la copia', () => close(true), { cls: 'primary' }))]);
+    if (!go) return;
+    const rel = `${FOLDER}${id}.json`, w = await api('write', home(), rel, enc.encode(printDesign(design)), null);
+    if (w.exists) throw new Error('Ya existe una interfaz con ese identificador');
+    await refresh(home());
+    emit('open', { id: home(), rel });
+    await syncUi();
+  } catch (e) { fail(e); }
 }
 
 // ---------- Elegir imagen ----------
@@ -170,8 +202,8 @@ export function uiList(host) {
     if (k !== n) return;
     fillWith(list, all.length ? all.map(({ rel, design: d, error }) => {
       const pic = h('div.uithumb');
-      if (d) shootUi(d, d.kind === 'hud' ? { k: 0.75 } : { W: d.size[0] + 40, H: d.size[1] + 24, k: 1 }).then((c) => pic.append(c)).catch(() => {});
-      return h('button.uirow', { title: rel, 'aria-current': String(state.active?.rel === rel && packOf(state.active.id)?.kind === 'RP'), onclick: () => emit('open', { id: rp(), rel }) }, pic, h('span', {}, h('strong', {}, d?.title || rel.split('/').pop().replace(/\.json$/, '')), h('small', {}, error ?? KINDS[d.kind])));
+      if (d && isOfficial(d)) pic.append(icon(Object.values(FORM_TEMPLATES).find((t) => { const m = t.make(); return (m.kind ?? 'panel') === d.kind; })?.ic ?? 'list', 30)); else if (d) shootUi(d, d.kind === 'hud' ? { k: 0.75 } : { W: d.size[0] + 40, H: d.size[1] + 24, k: 1 }).then((c) => pic.append(c)).catch(() => {});
+      return h('button.uirow', { title: rel, 'aria-current': String(state.active?.rel === rel && state.active.id === home()), onclick: () => emit('open', { id: home(), rel }) }, pic, h('span', {}, h('strong', {}, d?.title || rel.split('/').pop().replace(/\.json$/, '')), h('small', {}, error ?? (isOfficial(d) ? FORM_KINDS[d.kind] : `${KINDS[d.kind]} · JSON UI`))));
     }) : h('div.pad', {}, h('p.dim', {}, 'Diseña menús, tiendas, diálogos, formularios y pantallas de información sin programar.'), h('p.dim', {}, 'Elige un tipo, mueve los elementos y di qué hace cada botón.'), button('Nueva interfaz', () => newUi(), { ic: 'plus', cls: 'primary' }), button('Crear con el asistente', askAi, { ic: 'spark' })));
   }
   const soon = debounce(render, 200);

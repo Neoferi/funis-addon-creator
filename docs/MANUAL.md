@@ -1,6 +1,8 @@
 # Funis Addon Creator: manual
 
-Editor de addons para Minecraft Bedrock en Windows. Versión 1.5.0.
+Editor de addons para Minecraft Bedrock en Windows. Este manual describe la próxima versión; [Todo lo que puedes hacer](FUNCIONES.md) marca lo que aún no está en la 1.5.0.
+
+¿Prefieres aprender con algo hecho? Abre el addon de ejemplo [Luciérnagas](../ejemplos/luciernagas/README.md).
 
 ## Abrir el programa
 
@@ -12,6 +14,10 @@ El programa no tiene firma digital, así que Windows puede mostrar el aviso de S
 El idioma se elige arriba a la derecha: español, inglés, italiano, chino, japonés o portugués. El programa se reinicia para aplicarlo. Las traducciones no las ha revisado un hablante nativo, y en portugués parte de los menús del editor de código sale en inglés.
 
 Tus ajustes, las librerías actualizadas y las copias de seguridad se guardan en la carpeta `data`, junto al `.exe`.
+
+Para actualizarlo, pulsa el número de versión, arriba a la derecha. Solo consulta GitHub cuando tú lo pides, o al iniciar si marcas la casilla. Antes de cambiar nada guarda una copia de tus ajustes y del proyecto abierto en `data/antes-de-actualizar`.
+
+Si usaste el instalador, puedes quitar el programa desde **Configuración → Aplicaciones**. La carpeta `data` se queda.
 
 ## Proyectos
 
@@ -77,6 +83,7 @@ También puedes arrastrar para mover (con Ctrl, copiar), arrastrar archivos desd
 - **TypeScript:** al guardar un `.ts` se crea su `.js` al lado. Nunca se reemplaza un `.js` que no haya creado el programa, y si el addon tiene `tsconfig.json` se respeta su propio sistema.
 - **Problemas:** revisa de una vez todos los JSON y scripts, también los cerrados. Avisa de módulos sin declarar en el manifest, archivos que faltan y scripts que nadie importa.
 - **Historial:** el botón del reloj compara un archivo con sus versiones anteriores y las recupera.
+- **Cierre de golpe:** lo que no habías guardado se conserva aparte cada pocos segundos. Al volver a abrir el proyecto puedes recuperarlo o descartarlo.
 - Los avisos azules («no se encontró…») son orientativos: el recurso puede venir de otro pack.
 
 ## Juego: registro y depurador
@@ -115,7 +122,7 @@ La calidad depende de la IA elegida. Revisa siempre el resultado en el juego.
 El panel **Modelos 3D** crea entidades, bloques e ítems a partir de una base, copia los de Minecraft e importa `.bbmodel` o `.geo.json`. Cada modelo se abre con cuatro modos:
 
 - **Modelar:** cubos y huesos, mover, tamaño, girar, pivote, simetría, formas complejas (cilindros, esferas, conos, pirámides…), UV por caja o por cara e imagen de referencia. Elige varias piezas para alinearlas o repartirlas y une vértices con X.
-- **Pintar:** directamente sobre el modelo o sobre la textura, con simetría, degradados y materiales.
+- **Pintar:** directamente sobre el modelo o sobre la textura, con simetría, degradados y materiales. La rejilla enseña cada píxel, también sobre las piezas, y lo que ningún cubo usa sale oscurecido. Con **Zona** (M) solo se pinta dentro; Ctrl+C la copia y el **Sello** (T) la pega. `[` y `]` cambian el tamaño del pincel.
 - **Animar:** línea de tiempo, claves, curvas de aceleración, Molang, movimientos listos (reposo, andar, volar, atacar…), sonidos y partículas. Arrastra la punta de una pata o un brazo y los demás huesos se doblan solos, usa papel cebolla, reproduce varias animaciones a la vez y guarda el resultado como GIF.
 - **Mostrar:** cómo se ve un bloque en la mano, el suelo, un marco y el inventario.
 
@@ -150,6 +157,19 @@ El panel **Extras** instala complementos `.js` o crea uno de ejemplo para empeza
 El panel **Partículas** muestra las de tu addon y las de Minecraft. **Nueva** crea una a partir de un preajuste (fuego, humo, chispas, magia, explosión, nieve, lluvia…) con su propia textura. Las de Minecraft son de solo lectura: **Copiar a mi addon** crea una copia que puedes editar.
 
 Al abrir una partícula se reproduce en 3D junto a un panel para cambiar ritmo, forma, movimiento, tamaño, textura, flipbook, colores, curvas y eventos. Cada cambio se escribe en el JSON sin tocar el resto y se puede deshacer. **Código** muestra el JSON al lado.
+
+### La textura de la partícula
+
+En **Tamaño y textura**, pulsa **Crear textura** (o **Crear otra textura**). También puedes abrirla con el botón de imagen, junto a **Nueva**.
+
+- **Dibujar:** 17 formas, dos colores, borde difuminado, irregularidad, giro y acabado suave o de píxeles. **Otra variación** cambia el dibujo sin tocar tus ajustes.
+- **Animación:** crece, se encoge, gira, se desvanece, se deshace, parpadea o se mueve por dentro. Se guarda como una tira de fotogramas y la partícula queda configurada para reproducirla.
+- **Mi imagen:** PNG, JPG, WebP o TGA de tu equipo. Si es una hoja con varios fotogramas, indica columnas y filas. Puedes reducirla y quitarle el fondo. El original no cambia.
+- **Crear y pintar a mano** la abre después en el editor de texturas, que enseña la animación mientras pintas.
+
+Lo que dejes en blanco toma el color del apartado **Color** de la partícula.
+
+### Vista previa
 
 - **Valores de prueba:** variables y consultas que en el juego da un script, una animación o la entidad.
 - **Vista:** velocidad, suelo, altura y movimiento del emisor. No cambian el archivo.

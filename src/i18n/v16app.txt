@@ -1,0 +1,238 @@
+# Fase 4: versiones nuevas del programa
+Windows no pudo comprobar la firma del programa
+Windows couldn't check the program's signature
+Windows non ha potuto controllare la firma del programma
+Windows 无法检查程序的签名
+Windowsがプログラムの署名を確認できませんでした
+O Windows não conseguiu verificar a assinatura do programa
+
+El programa descargado no es de la versión anunciada
+The downloaded program is not the announced version
+Il programma scaricato non è della versione annunciata
+下载的程序与公布的版本不符
+ダウンロードしたプログラムは公開されたバージョンと違います
+O programa baixado não é da versão anunciada
+
+La firma de la versión nueva no es del mismo autor. No se ha instalado.
+The new version's signature is not from the same author. It was not installed.
+La firma della nuova versione non è dello stesso autore. Non è stata installata.
+新版本的签名并非来自同一作者。未安装。
+新しいバージョンの署名が同じ作者のものではありません。インストールしていません。
+A assinatura da nova versão não é do mesmo autor. Não foi instalada.
+
+No hay conexión con github.com
+No connection to github.com
+Nessuna connessione a github.com
+无法连接 github.com
+github.comに接続できません
+Sem conexão com github.com
+
+Primero busca si hay una versión nueva
+First check whether there is a new version
+Prima controlla se c'è una nuova versione
+请先检查是否有新版本
+先に新しいバージョンがあるか確認してください
+Primeiro verifique se há uma versão nova
+
+No se puede escribir en la carpeta del programa
+The program's folder can't be written to
+Non si può scrivere nella cartella del programma
+无法写入程序文件夹
+プログラムのフォルダーに書き込めません
+Não é possível gravar na pasta do programa
+
+Dirección de descarga no permitida
+Download address not allowed
+Indirizzo di download non consentito
+不允许的下载地址
+許可されていないダウンロード先です
+Endereço de download não permitido
+
+La descarga no tiene el tamaño anunciado
+The download doesn't have the announced size
+Il download non ha la dimensione annunciata
+下载大小与公布的不符
+ダウンロードのサイズが公開された値と違います
+O download não tem o tamanho anunciado
+
+La descarga llegó dañada. Vuelve a intentarlo.
+The download arrived damaged. Try again.
+Il download è arrivato danneggiato. Riprova.
+下载已损坏。请重试。
+ダウンロードが壊れています。もう一度お試しください。
+O download chegou danificado. Tente de novo.
+
+Descargando…
+Downloading…
+Scaricamento…
+正在下载…
+ダウンロード中…
+Baixando…
+
+Preparando…
+Preparing…
+Preparazione…
+正在准备…
+準備中…
+Preparando…
+
+Comprobando…
+Checking…
+Controllo…
+正在检查…
+確認中…
+Verificando…
+
+La versión nueva está incompleta
+The new version is incomplete
+La nuova versione è incompleta
+新版本不完整
+新しいバージョンが不完全です
+A versão nova está incompleta
+
+No se pudo guardar la copia de seguridad, así que no se actualiza: {0}
+The backup couldn't be saved, so it won't update: {0}
+Non è stato possibile salvare la copia di sicurezza, quindi non si aggiorna: {0}
+无法保存备份，因此不更新：{0}
+バックアップを保存できなかったため、更新しません：{0}
+Não foi possível guardar a cópia de segurança, então não atualiza: {0}
+
+Primero descarga la versión nueva
+Download the new version first
+Prima scarica la nuova versione
+请先下载新版本
+先に新しいバージョンをダウンロードしてください
+Primeiro baixe a versão nova
+
+Versión del programa
+Program version
+Versione del programma
+程序版本
+プログラムのバージョン
+Versão do programa
+
+Consultando a GitHub…
+Checking with GitHub…
+Consultazione di GitHub…
+正在查询 GitHub…
+GitHubに問い合わせています…
+Consultando o GitHub…
+
+Ya tienes la última versión.
+You already have the latest version.
+Hai già l'ultima versione.
+你已是最新版本。
+すでに最新バージョンです。
+Você já tem a última versão.
+
+Guardando una copia…
+Saving a copy…
+Salvataggio di una copia…
+正在保存副本…
+コピーを保存しています…
+Guardando uma cópia…
+
+Guarda antes los archivos abiertos.
+Save the open files first.
+Salva prima i file aperti.
+请先保存打开的文件。
+先に開いているファイルを保存してください。
+Salve antes os arquivos abertos.
+
+Tienes la versión {0}.
+You have version {0}.
+Hai la versione {0}.
+当前版本为 {0}。
+現在のバージョンは {0} です。
+Você tem a versão {0}.
+
+Versión {0}
+Version {0}
+Versione {0}
+版本 {0}
+バージョン {0}
+Versão {0}
+
+Descargada y comprobada. Su firma digital es válida.
+Downloaded and checked. Its digital signature is valid.
+Scaricata e controllata. La firma digitale è valida.
+已下载并检查。数字签名有效。
+ダウンロードして確認しました。デジタル署名は有効です。
+Baixada e verificada. A assinatura digital é válida.
+
+Descargada y comprobada con la huella que publica GitHub. No lleva firma digital.
+Downloaded and checked against the fingerprint GitHub publishes. It has no digital signature.
+Scaricata e controllata con l'impronta pubblicata da GitHub. Non ha firma digitale.
+已下载，并与 GitHub 公布的指纹核对。没有数字签名。
+ダウンロードし、GitHubが公開するハッシュと照合しました。デジタル署名はありません。
+Baixada e verificada com a impressão que o GitHub publica. Não tem assinatura digital.
+
+Al instalarla se guarda una copia de tus ajustes y del proyecto abierto, y el programa se reinicia. Si la nueva no arranca, vuelve sola la anterior.
+Installing it saves a copy of your settings and the open project, and restarts the program. If the new version doesn't start, the previous one comes back by itself.
+Installandola si salva una copia delle impostazioni e del progetto aperto, e il programma si riavvia. Se la nuova non parte, torna da sola la precedente.
+安装时会保存设置和已打开项目的副本，并重启程序。如果新版本无法启动，会自动恢复旧版本。
+インストールすると設定と開いているプロジェクトのコピーを保存し、再起動します。新しいバージョンが起動しない場合は、自動で前のものに戻ります。
+Ao instalá-la é guardada uma cópia dos seus ajustes e do projeto aberto, e o programa reinicia. Se a nova não iniciar, a anterior volta sozinha.
+
+Esta copia no se puede actualizar sola. Descarga la nueva desde la página del programa.
+This copy can't update itself. Download the new one from the program's page.
+Questa copia non può aggiornarsi da sola. Scarica la nuova dalla pagina del programma.
+此副本无法自动更新。请从程序页面下载新版本。
+このコピーは自動更新できません。プログラムのページから新しいものをダウンロードしてください。
+Esta cópia não pode se atualizar sozinha. Baixe a nova na página do programa.
+
+Buscar versiones nuevas al iniciar (consulta GitHub)
+Check for new versions at startup (contacts GitHub)
+Cerca nuove versioni all'avvio (consulta GitHub)
+启动时检查新版本（会访问 GitHub）
+起動時に新しいバージョンを確認（GitHubに接続します）
+Buscar versões novas ao iniciar (consulta o GitHub)
+
+Buscar ahora
+Check now
+Cerca ora
+立即检查
+今すぐ確認
+Buscar agora
+
+Abrir la página
+Open the page
+Apri la pagina
+打开页面
+ページを開く
+Abrir a página
+
+Instalar y reiniciar
+Install and restart
+Installa e riavvia
+安装并重启
+インストールして再起動
+Instalar e reiniciar
+
+Actualizado a la versión {0}
+Updated to version {0}
+Aggiornato alla versione {0}
+已更新到版本 {0}
+バージョン {0} に更新しました
+Atualizado para a versão {0}
+
+La versión nueva no funcionó y se ha vuelto a la anterior. Tus archivos no han cambiado.
+The new version didn't work and the previous one is back. Your files haven't changed.
+La nuova versione non ha funzionato e si è tornati alla precedente. I tuoi file non sono cambiati.
+新版本无法运行，已恢复旧版本。你的文件没有变化。
+新しいバージョンが動かなかったため、前のものに戻しました。ファイルは変わっていません。
+A versão nova não funcionou e voltou a anterior. Seus arquivos não mudaram.
+
+Hay una versión nueva del programa: {0}
+There is a new version of the program: {0}
+C'è una nuova versione del programma: {0}
+程序有新版本：{0}
+プログラムの新しいバージョンがあります：{0}
+Há uma versão nova do programa: {0}
+
+Windows no dejó abrir el programa que actualiza
+Windows didn't allow opening the updater
+Windows non ha permesso di aprire il programma di aggiornamento
+Windows 不允许打开更新程序
+Windowsが更新プログラムの起動を許可しませんでした
+O Windows não deixou abrir o programa que atualiza

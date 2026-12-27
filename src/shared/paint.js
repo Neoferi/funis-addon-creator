@@ -105,6 +105,22 @@ export function regions(g, img, { bone, bones, index, cubes, faces } = {}) {
   });
   return out;
 }
+/** Píxeles de la textura que alguna pieza usa: 1 usado, 2 compartido por varias caras, 0 libre. */
+export function usedMask(g, w, h) {
+  const m = new Uint8Array(w * h);
+  for (const r of regions(g, { width: w, height: h })) {
+    const side = (((r.cube.uv?.[r.face]?.uv_rotation ?? 0) / 90) & 1) === 1, W = side ? r.h : r.w, H = side ? r.w : r.h;
+    for (let y = Math.max(0, r.Y); y < Math.min(h, r.Y + H); y++) for (let x = Math.max(0, r.X); x < Math.min(w, r.X + W); x++) if (m[y * w + x] < 2) m[y * w + x]++;
+  }
+  return m;
+}
+/** Píxeles de un rectángulo o una elipse entre dos esquinas, rellenos o solo el borde. */
+export function shapePixels(kind, x0, y0, x1, y1, hollow = false) {
+  const rx = (x1 - x0 + 1) / 2, ry = (y1 - y0 + 1) / 2, out = [];
+  const inside = (x, y) => x >= x0 && y >= y0 && x <= x1 && y <= y1 && (kind !== 'ellipse' || ((x + 0.5 - x0 - rx) / rx) ** 2 + ((y + 0.5 - y0 - ry) / ry) ** 2 <= 1);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inside(x, y) && !(hollow && inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1))) out.push([x, y]);
+  return out;
+}
 const LIGHT = { up: 0.14, down: -0.26, north: 0.02, south: -0.02, east: -0.07, west: -0.07 };
 const tone = (rp, t) => rp[clamp(Math.floor(t * rp.length), 0, rp.length - 1)];
 

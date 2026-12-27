@@ -370,7 +370,8 @@ editor.registerEditorOpener({
 const js = monaco.typescript.javascriptDefaults, ts = monaco.typescript.typescriptDefaults;
 /** checkJs: revisa también los tipos de los .js. strict: reglas estrictas. */
 export function setScriptOptions({ checkJs, strict }) {
-  for (const d of [js, ts]) d.setCompilerOptions({ target: 9, module: 99, moduleResolution: 2, allowJs: true, checkJs, allowNonTsExtensions: true, noEmit: d === js, sourceMap: d === ts, lib: ['es2023'], esModuleInterop: true, strict });
+  // suppressOutputPathCheck: sin él, TypeScript no convierte x.ts si x.js ya está en el addon. Qué .js se puede reemplazar lo decide emitJs (code.js)
+  for (const d of [js, ts]) d.setCompilerOptions({ suppressOutputPathCheck: true, target: 9, module: 99, moduleResolution: 2, allowJs: true, checkJs, allowNonTsExtensions: true, noEmit: d === js, sourceMap: d === ts, lib: ['es2023'], esModuleInterop: true, strict });
 }
 setScriptOptions({ checkJs: false, strict: false });
 for (const d of [js, ts]) {

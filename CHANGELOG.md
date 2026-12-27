@@ -1,5 +1,85 @@
 # Cambios
 
+## Sin publicar
+
+**Corregido**
+- TypeScript: si el `.js` de un script ya existía, el programa no volvía a convertir el `.ts` y decía «TypeScript no generó nada». La 1.5.0 tiene este fallo.
+- El botón «Estado» del editor de controladores salía en español en todos los idiomas.
+
+**Addon de ejemplo**
+- [Luciérnagas](ejemplos/luciernagas/README.md): criatura, objetos, bloques, partículas, misiones y scripts, probado dentro de Minecraft.
+
+**Guía**
+- [Todo lo que puedes hacer](docs/FUNCIONES.md), en español y en inglés.
+
+**Texturas de partículas**
+- Creador nuevo: 17 formas, dos colores, bordes, irregularidad y siete animaciones por fotogramas, con vista previa en movimiento.
+- También admite tu propia imagen (PNG, JPG, WebP o TGA), aunque traiga varios fotogramas en una hoja. Puede reducirla y quitarle el fondo.
+- La partícula queda enlazada con su animación. El editor de texturas enseña en movimiento las tiras de fotogramas mientras las pintas.
+
+**Trabajo a salvo**
+- Si el programa o el equipo se cierran de golpe, al abrir el proyecto te ofrece recuperar lo que no habías guardado: textos, texturas y estructuras.
+- Cada guardado llega al disco antes de sustituir el archivo anterior. Los restos de un guardado cortado salen del addon y pasan al historial.
+- Los ajustes tienen copia: si el archivo se daña, se usa la anterior.
+- Al cerrar un modelo se cierran también la textura y las animaciones que abrió él, si no tienen cambios.
+- Exportar avisa de dos archivos que solo se distinguen en las mayúsculas, y es más rápido con addons grandes.
+
+**Modelar y pintar (rediseñado)**
+- La textura y el UV tienen su propia columna a la izquierda, que se puede ensanchar u ocultar. Las propiedades, el color y la lista de piezas quedan a la derecha.
+- Rejilla de píxeles: al pintar se ve la división de cada píxel en la textura y sobre cada pieza del modelo, y el hueco exacto que tocará el pincel.
+- Lo que ninguna pieza usa aparece oscurecido en la textura, para saber dónde merece la pena pintar.
+- Herramienta «Zona» para pintar solo dentro, copiar y borrar; «Sello» para pegar lo copiado; elipses y formas sin relleno.
+- Opciones del pincel sobre la vista, campos de tono, saturación, brillo y opacidad, y una paleta propia que se conserva.
+- Pestañas para elegir la cara y contorno de la pieza que hay bajo el puntero.
+
+**Instalar y actualizar (nuevo)**
+- Instalador opcional, además del ZIP. No pide permisos de administrador y no toca la carpeta `data`, ni al actualizar ni al desinstalar.
+- El programa puede buscar versiones nuevas en GitHub. Está apagado hasta que lo enciendas, y se abre desde el número de versión, arriba a la derecha.
+- Actualizar con un clic: guarda antes tus ajustes y el proyecto abierto, comprueba la descarga y su firma, y vuelve a la versión anterior si la nueva no arranca.
+- Preparado para llevar firma digital con marca de tiempo. Una versión oficial sin firma válida no se puede preparar.
+
+**Exportar el addon (nuevo)**
+- Botón «Exportar»: un `.mcaddon`, un `.mcpack` por pack, o instalado en un mundo o en un servidor dedicado.
+- Perfil «Desarrollo» (tal cual) y «Producción» (scripts unidos y compactos, JSON sin comentarios). Los archivos de trabajo se quedan fuera.
+- El paquete se vuelve a abrir y se compara antes de darlo por bueno. Si algo está roto, lo explica y no crea nada.
+- Antes de tocar un mundo se guarda una copia entera. Si está abierto, no lo toca.
+- «Crear pruebas automáticas» hace un pack aparte con pruebas de GameTest para tus criaturas, objetos y bloques.
+
+**Scripts y revisión**
+- Cambiar a la vez la versión de `@minecraft/server` y `@minecraft/server-ui` desde la barra inferior. Avisa de parejas que no funcionan juntas.
+- Avisos de rendimiento: trabajo pesado en cada tick, bucles sin fin y suscripciones o intervalos que se acumulan.
+- Tablas de botín y features que se llaman en círculo, tablas que no existen y texturas, modelos o materiales que pide un render controller y la entidad no tiene.
+- Componentes más nuevos que la versión mínima del addon, con los datos oficiales de Microsoft.
+
+**Interfaces con los formularios oficiales de Minecraft (nuevo)**
+- Menús, tiendas, formularios y preguntas que no dependen del JSON UI. Son ahora la opción por defecto.
+- Campos con reglas (obligatorio, número, largo): si algo no vale, se vuelve a pedir sin perder lo escrito.
+- Botones que preguntan antes, compra y venta con marcador, y apertura con un comando propio sin trucos.
+- «Panel en vivo»: sus datos cambian mientras está abierto (Minecraft 1.26.70 o posterior).
+- «Copiar a formularios oficiales» convierte un menú de JSON UI y avisa de lo que se pierde. El original no se toca.
+- Problemas avisa de los menús que dependen del JSON UI.
+- Los proyectos con solo behavior pack también pueden tener interfaces.
+
+**Versiones del addon con Git (nuevo, opcional)**
+- Panel «Versiones»: guarda fotos de todo el pack, compara archivos y vuelve a cualquiera de ellas.
+- Ramas para probar ideas aparte, y unión de ramas; si chocan, no se toca nada.
+- El historial del botón del reloj sigue igual, y recibe lo que hubiera antes de volver atrás.
+- No ejecuta nada de lo que traiga un repositorio ajeno, y no usa internet.
+
+**Archivos**
+- «¿Dónde se usa?» en el menú de cada archivo.
+- «Guardar todo» trabaja por tandas: un fallo no detiene los demás.
+- Las texturas que no se ven dejan de ocupar lienzos, sin perder su «deshacer».
+
+**Problemas**
+- Avisa de los nombres definidos en dos archivos del addon: el juego solo usa uno.
+- Señala, como nota, lo que ningún archivo usa: texturas, modelos, animaciones, sonidos, partículas y tablas de botín.
+
+**Rendimiento**
+- Modo ligero, abajo a la derecha: vistas 3D con menos calidad y animaciones a 30 fotogramas. Se enciende solo en equipos modestos.
+- Las animaciones de una pestaña que no se ve ya no se dibujan.
+- Al guardar solo se actualizan los identificadores que cambiaron.
+
 ## 1.5.0 — 27/12/2026
 
 **Interfaces (nuevo)**

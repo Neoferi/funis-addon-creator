@@ -17,6 +17,16 @@ import { createGameLog } from './gamelog.js';
 import { isPng } from '../shared/image.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { targets, checkProject } from '../shared/project.js';
+import { IPC } from '../shared/ipc.js';
+import { createGit } from './git.js';
+import { createExporter } from './export.js';
+import { createDrafts, readSafe, writeSafe } from './drafts.js';
+import { createAppUpdate } from './appupdate.js';
+import { spawn } from 'node:child_process';
+import realFs from 'original-fs';
+import { PROFILES } from '../shared/build.js';
+import { indexFile } from '../shared/indexer.js';
+import { arena, testScript, testManifest, ARENA } from '../shared/gametest.js';
 
 const DIST = __dirname;
 let dirty = false;
@@ -41,10 +51,10 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // ---------- Ajustes ----------
 const settingsFile = path.join(dataDir, 'settings.json');
-const DEFAULTS = { usersDir: '', autoCheck: true, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
+const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
 let settings = { ...DEFAULTS };
 try {
-  const s = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  const s = readSafe(settingsFile) ?? {};
   for (const k of Object.keys(DEFAULTS)) if (typeof s[k] === typeof DEFAULTS[k] && s[k] !== null && Array.isArray(s[k]) === Array.isArray(DEFAULTS[k])) settings[k] = s[k];
   settings.recent = Array.isArray(settings.recent) ? settings.recent.filter((x) => typeof x === 'string').slice(0, 12) : [];
   if (!Number.isInteger(settings.claudePort) || settings.claudePort < 1024 || settings.claudePort > 65535) settings.claudePort = DEFAULTS.claudePort;
@@ -52,10 +62,7 @@ try {
 settings.lang = lang;
 /** Si el disco está lleno o el archivo ocupado, los ajustes siguen valiendo en esta sesión. */
 function saveSettings() {
-  try {
-    fs.writeFileSync(settingsFile + '.tmp', JSON.stringify(settings, null, 2));
-    fs.renameSync(settingsFile + '.tmp', settingsFile);
-  } catch (e) { console.error('No se guardaron los ajustes:', e.code); }
+  try { writeSafe(settingsFile, settings); } catch (e) { console.error('No se guardaron los ajustes:', e.code); }
 }
 
 function claudeToken(reset = false) {
@@ -75,11 +82,14 @@ function claudeToken(reset = false) {
 const defaultUsers = path.join(app.getPath('appData'), 'Minecraft Bedrock', 'Users');
 P.configurePacks({ usersDir: (dev && process.env.FAC_USERS_DIR) || settings.usersDir || defaultUsers, backupDir: path.join(dataDir, 'backups') });
 
+const drafts = createDrafts(path.join(dataDir, 'borradores'));
 const libs = createLibs({
   fetch: (u, o) => net.fetch(u, o),
   dir: path.join(dataDir, 'libs'),
   bundled: dev && process.env.FAC_NO_LIBS ? null : path.join(app.getAppPath(), 'libs'),
 });
+
+const appUpdate = createAppUpdate({ fetch: (u, o) => net.fetch(u, o), fs: realFs, version: app.getVersion(), appDir: (dev && process.env.FAC_APP_DIR) || path.dirname(process.execPath), dataDir });
 
 // ---------- Hilo de trabajo ----------
 let worker, seq = 0, crashed = 0;
@@ -118,7 +128,7 @@ async function serve(req) {
   try { return new Response(await fsp.readFile(file), { headers: { ...headers, 'Content-Type': type } }); } catch { return new Response('', { status: 404, headers }); }
 }
 
-const EXTERNAL = new Set(['learn.microsoft.com', 'wiki.bedrock.dev', 'bedrock.dev', 'www.npmjs.com', 'github.com', 'jaylydev.github.io', 'ollama.com', 'lmstudio.ai', 'platform.claude.com', 'platform.openai.com', 'aistudio.google.com', 'openrouter.ai']);
+const EXTERNAL = new Set(['learn.microsoft.com', 'wiki.bedrock.dev', 'bedrock.dev', 'www.npmjs.com', 'github.com', 'jaylydev.github.io', 'ollama.com', 'lmstudio.ai', 'platform.claude.com', 'platform.openai.com', 'aistudio.google.com', 'openrouter.ai', 'git-scm.com']);
 function openExternal(u) {
   try { const x = new URL(u); if (x.protocol === 'https:' && EXTERNAL.has(x.hostname)) shell.openExternal(x.href); } catch { /* enlace no válido */ }
 }
@@ -140,7 +150,7 @@ function createWindow() {
   win.on('close', (e) => {
     if (!dirty) return;
     const r = dialog.showMessageBoxSync(win, { type: 'warning', buttons: ['Volver al editor', 'Salir sin guardar'], defaultId: 0, cancelId: 0, title: 'Cambios sin guardar', message: 'Hay archivos con cambios sin guardar.' });
-    if (r === 0) e.preventDefault();
+    if (r === 0) e.preventDefault(); else try { drafts.clear(current?.ids ?? []); } catch { /* se ofrecerán la próxima vez */ }
   });
   win.on('closed', () => { win = null; });
   // Si el proceso de la ventana se cae, se vuelve a cargar en lugar de dejarla en blanco
@@ -150,7 +160,7 @@ function createWindow() {
     closeProject();
     for (const a of asks.values()) a.reject(new Error('La ventana se cerró'));
     asks.clear();
-    const r = await dialog.showMessageBox(win, { type: 'error', buttons: ['Volver a abrir', 'Salir'], defaultId: 0, cancelId: 1, title: 'Funis Addon Creator', message: 'La ventana dejó de funcionar' + (d.reason === 'oom' ? ' por falta de memoria.' : '.'), detail: 'Lo que ya estaba guardado no se ha perdido.' });
+    const r = await dialog.showMessageBox(win, { type: 'error', buttons: ['Volver a abrir', 'Salir'], defaultId: 0, cancelId: 1, title: 'Funis Addon Creator', message: 'La ventana dejó de funcionar' + (d.reason === 'oom' ? ' por falta de memoria.' : '.'), detail: 'Lo que ya estaba guardado no se ha perdido. Al abrir otra vez el proyecto podrás recuperar lo demás.' });
     if (!win) return;
     if (r.response === 0) win.loadURL(ORIGIN + '/index.html'); else app.exit(0);
   });
@@ -198,7 +208,7 @@ function watch(id, tries = 0) {
   };
   try {
     const w = fs.watch(root, { recursive: true }, (_t, f) => {
-      if (f && /\.tmp$/.test(f)) return;
+      if (f && /\.tmp$|^\.git([\\/]|$)/.test(f)) return;
       // Sin nombre: hubo tantos cambios que Windows perdió la cuenta, así que se revisa todo
       if (f) pending.add(String(f).replace(/\\/g, '/')); else all = true;
       later();
@@ -218,7 +228,7 @@ async function openProject({ bp, rp, sp, wt }) {
   if (!ids.length) throw new Error('El proyecto no tiene packs');
   closeProject();
   const n = visit, res = {};
-  for (const id of ids) res[id] = await P.listFiles(id);
+  await Promise.all(ids.map(async (id) => { const temps = []; res[id] = await P.listFiles(id, temps); await P.rescue(id, temps); }));
   if (n !== visit) throw Object.assign(new Error('Se abrió otro proyecto'), { code: 'STALE' });
   for (const id of ids) fileCache.set(id, res[id].files);
   current = { bp: bp ?? null, rp: rp ?? null, ids };
@@ -290,7 +300,7 @@ const assistant = createAssistant({
     if (!st && !w.before) return null; // ya no está, que es lo que se buscaba
     if (!st || Math.abs(st.mtimeMs - w.mtime) > 1) return 'cambió después';
     if (w.before) { const r = await P.writeFile(w.id, w.rel, w.before, st.mtimeMs); return r.conflict ? 'cambió después' : null; }
-    await shell.trashItem(p);
+    await toTrash(p);
     return null;
   },
 });
@@ -333,8 +343,59 @@ function aiSend(text, list) {
 }
 const plugins = createPlugins({
   dir: path.join(dataDir, 'complementos'), tools, enabled: () => settings.plugins, setEnabled: (v) => { settings.plugins = v; saveSettings(); },
-  trash: (p) => shell.trashItem(p), open: (p) => shell.openPath(p),
+  trash: toTrash, open: (p) => shell.openPath(p),
 });
+
+const git = createGit({ dir: path.join(dataDir, 'git'), root: (id) => P.packById(id).real, keep: P.keepCopy, unsaved: () => dirty });
+
+// Dentro del paquete, los .exe quedan fuera del archivo .asar para que Windows pueda abrirlos
+const exporter = createExporter({ exe: path.join(DIST.replace(/app\.asar(?=[\\/]|$)/, 'app.asar.unpacked'), 'esbuild.exe'), sha: __ESBUILD_SHA__, temp: path.join(dataDir, 'temp'), copies: path.join(dataDir, 'mundos') });
+let lastExport = '', exporting = false;
+async function exportAddon({ profile, to, world }) {
+  if (!Object.hasOwn(PROFILES, profile) || !['mcaddon', 'mcpack', 'world', 'bds'].includes(to)) throw new Error('Argumentos no válidos');
+  if (!current) throw new Error('No hay ningún proyecto abierto');
+  if (exporting) throw new Error('Ya se está exportando');
+  exporting = true;
+  try {
+    const target = to === 'world' ? P.worldDir(String(world)) : null;
+    if (to === 'world' && !target) throw new Error('El mundo elegido ya no existe');
+    // La plantilla de mundo no va dentro de un .mcaddon
+    const list = await Promise.all(current.ids.map((id) => P.packById(id)).filter((p) => p.kind !== 'WT').map(async (p) => ({ name: path.basename(p.path), kind: p.kind, path: p.path, files: (await P.listFiles(p.id)).files })));
+    const b = await exporter.build(list, profile), res = { problems: b.problems, bad: b.bad, files: b.files, skipped: b.skipped };
+    if (b.bad) return res;
+    const start = settings.exportDir && fs.existsSync(settings.exportDir) ? settings.exportDir : app.getPath('documents'), auto = dev && process.env.FAC_EXPORT_DIR, name = path.basename(list[0].path).replace(/[\s_-]*(BP|RP)$/i, '') || 'addon';
+    const folder = async (title, defaultPath) => { if (auto) return auto; const r = await dialog.showOpenDialog(win, { title, defaultPath, properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0]; };
+    if (to === 'mcaddon') {
+      const r = auto ? { filePath: path.join(auto, name + '.mcaddon') } : await dialog.showSaveDialog(win, { title: 'Exportar addon', defaultPath: path.join(start, name + '.mcaddon'), filters: [{ name: 'Addon de Minecraft', extensions: ['mcaddon'] }] });
+      if (r.canceled || !r.filePath) return { ...res, canceled: true };
+      res.bytes = await exporter.addon(b, r.filePath); res.path = r.filePath; settings.exportDir = path.dirname(r.filePath);
+    } else if (to === 'mcpack') {
+      const dir = await folder('Carpeta para los .mcpack', start);
+      if (!dir) return { ...res, canceled: true };
+      const l = await exporter.mcpacks(b, dir);
+      res.bytes = l.reduce((a, x) => a + x.bytes, 0); res.path = l[0].path; settings.exportDir = dir;
+    } else {
+      let dir = target;
+      if (to === 'bds') { const s = await folder('Carpeta del servidor dedicado', settings.bdsDir || start); if (!s) return { ...res, canceled: true }; dir = await exporter.serverWorld(s); settings.bdsDir = s; }
+      Object.assign(res, await exporter.install(b, dir));
+    }
+    lastExport = res.path; saveSettings();
+    return res;
+  } finally { exporting = false; }
+}
+/** Pack aparte con pruebas de GameTest para el addon abierto. */
+async function createTests() {
+  if (!current?.bp) throw new Error('Este proyecto no tiene behavior pack');
+  const bp = P.packById(current.bp), base = path.basename(bp.path).replace(/[\s_-]*BP$/i, '') || path.basename(bp.path), ids = { entity: [], item: [], block: [] };
+  for (const rel of (await P.listFiles(bp.id)).files) if (/^(entities|items|blocks)\/.+\.json$/i.test(rel)) for (const [l, id] of indexFile('BP', rel, (await fsp.readFile(path.join(bp.path, rel), 'utf8').catch(() => '')).replace(/^\uFEFF/, ''))) if (ids[l] && !id.startsWith('minecraft:')) ids[l].push(id);
+  const m = tryJsonc(await fsp.readFile(path.join(bp.path, 'manifest.json'), 'utf8').catch(() => '')), t = targets(await refreshLibs(), tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => '')))[0], first = [...ids.entity, ...ids.item, ...ids.block][0];
+  const tag = (first ? first.split(':')[0] : base.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'addon').slice(0, 24) + '_pruebas', uuids = [1, 2, 3].map(() => crypto.randomUUID());
+  const folder = await P.createBeside(bp.id, `${base} Pruebas BP`, [
+    ['manifest.json', testManifest({ name: base, uuids, engine: t.v.split('.').map(Number), server: t.serverBeta, dependsOn: m?.header?.uuid ? { uuid: m.header.uuid, version: m.header.version } : null })],
+    ['scripts/main.js', testScript({ ns: tag, name: base, entities: ids.entity, items: ids.item, blocks: ids.block })], [`structures/${tag}/${ARENA}.mcstructure`, arena()],
+  ]);
+  return { folder, tag };
+}
 
 const debug = createDebugger({ emit: (e) => send('debug', e) });
 // Los registros están junto a la carpeta Users; si se eligió otra, también se mira la habitual
@@ -346,13 +407,17 @@ const claudeState = () => ({
 });
 
 // ---------- IPC: cada mensaje comprueba quién lo envía y el tipo de sus argumentos ----------
+/** A la papelera. Si otra limpieza se adelantó y el archivo ya no está, no es un fallo. */
+async function toTrash(p) { try { await shell.trashItem(p); } catch (e) { if (fs.existsSync(p)) throw e; } }
 const T = {
   t: (v) => typeof v === 'string' && v.length < 200000,
   s: (v) => typeof v === 'string' && v.length < 4096, S: (v) => v === null || v === undefined || (typeof v === 'string' && v.length < 4096),
   b: (v) => typeof v === 'boolean', o: (v) => v && typeof v === 'object', N: (v) => v === null || Number.isFinite(v),
   n: (v) => typeof v === 'number', d: (v) => (v instanceof Uint8Array || typeof v === 'string') && v.length <= P.MAX_READ, x: () => true,
 };
-function handle(name, types, fn) {
+function handle(name, fn) {
+  const types = IPC[name];
+  if (types === undefined) throw new Error('Función sin declarar en shared/ipc.js: ' + name);
   ipcMain.handle(name, async (ev, ...args) => {
     const f = ev.senderFrame;
     if (!win || ev.sender !== win.webContents || !f || f !== win.webContents.mainFrame || !f.url.startsWith(ORIGIN + '/')) throw new Error('Origen no permitido');
@@ -362,24 +427,28 @@ function handle(name, types, fn) {
 }
 
 function registerIpc() {
-  handle('scan', '', async () => ({ ...(await P.scanPacks()), recent: settings.recent }));
-  handle('openProject', 'SSSS', (bp, rp, sp, wt) => openProject({ bp, rp, sp, wt }));
-  handle('closeProject', '', () => closeProject());
-  handle('list', 's', async (id) => { const l = await P.listFiles(id); fileCache.set(id, l.files); return l; });
-  handle('read', 'ss', (id, rel) => P.readFile(id, rel));
-  handle('write', 'ssdNx', (id, rel, data, expected, keep) => P.writeFile(id, rel, data, expected, keep === true));
-  handle('history', 'ss', (id, rel) => P.history(id, rel));
-  handle('historyRead', 'ssn', (id, rel, time) => P.historyRead(id, rel, time));
-  handle('mkdir', 'ss', (id, rel) => P.makeDir(id, rel));
-  handle('rename', 'sssS', (id, a, b, toId) => P.renamePath(id, a, b, toId ?? id));
-  handle('copy', 'ssss', (id, a, toId, b) => P.copyPath(id, a, toId, b));
-  handle('trash', 'ss', async (id, rel) => {
+  handle('scan', async () => ({ ...(await P.scanPacks()), recent: settings.recent }));
+  handle('openProject', (bp, rp, sp, wt) => openProject({ bp, rp, sp, wt }));
+  handle('closeProject', () => closeProject());
+  handle('list', async (id) => { const l = await P.listFiles(id); fileCache.set(id, l.files); return l; });
+  handle('read', (id, rel) => P.readFile(id, rel));
+  handle('write', (id, rel, data, expected, keep) => P.writeFile(id, rel, data, expected, keep === true));
+  handle('draftSave', (id, rel, data, mtime) => { P.packById(id); P.checkRel(rel); return drafts.save(id, rel, data, mtime); });
+  handle('draftDrop', (id, rel) => drafts.drop(id, rel));
+  handle('draftList', () => drafts.list(current?.ids ?? []));
+  handle('draftRead', (id, rel) => drafts.read(id, rel));
+  handle('history', (id, rel) => P.history(id, rel));
+  handle('historyRead', (id, rel, time) => P.historyRead(id, rel, time));
+  handle('mkdir', (id, rel) => P.makeDir(id, rel));
+  handle('rename', (id, a, b, toId) => P.renamePath(id, a, b, toId ?? id));
+  handle('copy', (id, a, toId, b) => P.copyPath(id, a, toId, b));
+  handle('trash', async (id, rel) => {
     const p = await P.resolveIn(id, rel);
     if (!fs.existsSync(p)) throw new Error('«' + rel + '» ya no está en el disco');
-    await shell.trashItem(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
+    await toTrash(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
   });
-  handle('reveal', 'ss', async (id, rel) => shell.showItemInFolder(await P.resolveIn(id, rel, { allowEmpty: true })));
-  handle('createProject', 'o', async (o) => {
+  handle('reveal', async (id, rel) => shell.showItemInFolder(await P.resolveIn(id, rel, { allowEmpty: true })));
+  handle('createProject', async (o) => {
     const bad = checkProject(o);
     if (bad) throw new Error(bad.message);
     const meta = await refreshLibs(), types = tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''));
@@ -389,31 +458,61 @@ function registerIpc() {
     if (own && (own.length > 2 * 1024 * 1024 || Buffer.from(own.subarray(0, 8)).toString('hex') !== '89504e470d0a1a0a')) throw new Error('El icono no es un PNG válido');
     return P.createProject(o, { api, version: app.getVersion(), icon: own ?? await fsp.readFile(path.join(DIST, 'ui', 'icon.png')), lib: (rel) => fsp.readFile(path.join(libsDir, rel)).catch(() => null) });
   });
-  handle('worlds', '', () => P.listWorlds());
-  handle('search', 'sx', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o?.exact, word: o?.word })));
-  handle('searchFiles', 'so', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));
-  handle('debugStart', 'sn', (mode, port) => debug.start(mode, port));
-  handle('debugStop', '', () => debug.stop());
-  handle('debugBegin', 'SS', (uuid, pass) => debug.begin(uuid, pass));
-  handle('debugBreaks', 'ob', (list, errors) => debug.breakpoints(list, errors));
-  handle('debugCommand', 'so', (c, args) => debug.command(c, args));
-  handle('logStart', '', () => gamelog.start());
-  handle('logStop', '', () => gamelog.stop());
-  handle('logReveal', '', async () => { const p = await gamelog.folder(); if (!p) throw new Error('Todavía no hay ningún registro del juego'); shell.showItemInFolder(p); });
-  handle('libsInfo', '', () => refreshLibs());
-  handle('libsCheck', '', async () => libs.check(await wantedTypes()));
-  handle('libsUpdate', '', async () => { const m = await libs.update(await wantedTypes(), (message, fraction) => send('progress', { message, fraction })); await refreshLibs(); return m; });
-  handle('external', 's', (u) => openExternal(u));
-  handle('setDirty', 'b', (v) => { dirty = v; });
-  handle('getSettings', '', () => ({ autoCheck: settings.autoCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software }));
-  handle('setLang', 's', (l) => {
+  handle('worlds', () => P.listWorlds());
+  handle('search', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o?.exact, word: o?.word })));
+  handle('searchFiles', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));
+  handle('review', () => work('review', { packs: searchArgs('', current?.ids ?? []).packs }));
+  handle('uses', (names) => { if (!Array.isArray(names) || names.length > 2000) throw new Error('Argumentos no válidos'); return work('uses', { names, packs: searchArgs('', current?.ids ?? []).packs }); });
+  handle('appStarted', () => appUpdate.started(process.argv));
+  handle('appCheck', () => appUpdate.check());
+  handle('appDownload', () => appUpdate.download((message, fraction) => send('appProgress', { message, fraction })));
+  handle('appApply', async () => {
+    if (dirty) throw new Error('Guarda antes los archivos abiertos.');
+    const { tool, args } = await appUpdate.apply((current?.ids ?? []).map((id) => { const p = P.packById(id); return [path.basename(p.path), p.path]; }));
+    const c = spawn(tool, args, { detached: true, stdio: 'ignore', windowsHide: true, cwd: dataDir });
+    await new Promise((resolve, reject) => { c.once('spawn', resolve); c.once('error', () => reject(new Error('Windows no dejó abrir el programa que actualiza'))); });
+    c.unref();
+    setTimeout(() => app.quit(), 200);
+  });
+  handle('setAppCheck', (v) => { settings.appCheck = v; saveSettings(); });
+  handle('exportAddon', (o) => exportAddon(o));
+  handle('exportReveal', () => { if (lastExport) shell.showItemInFolder(lastExport); });
+  handle('testsCreate', () => createTests());
+  handle('apiTargets', async () => targets(await refreshLibs(), tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''))));
+  handle('components', (v, get) => libs.components(v, get));
+  handle('gitAvailable', () => git.available());
+  handle('gitStatus', (id) => git.status(id));
+  handle('gitLog', (id) => git.log(id));
+  handle('gitChanges', (id, hash) => git.changes(id, hash));
+  handle('gitFile', (id, rel, hash, parent) => git.file(id, rel, hash, parent === true));
+  handle('gitInit', (id) => git.init(id));
+  handle('gitWho', (id, name, email) => git.setWho(id, name, email));
+  handle('gitCommit', (id, rels, message) => git.commit(id, rels, message));
+  handle('gitBranch', (id, op, name) => { const f = { create: git.createBranch, switch: git.switchBranch, merge: git.merge }; if (!Object.hasOwn(f, op)) throw new Error('Argumentos no válidos'); return f[op](id, name); });
+  handle('gitRestore', (id, hash) => git.restore(id, hash));
+  handle('gitDiscard', (id, rels) => git.discard(id, rels));
+  handle('debugStart', (mode, port) => debug.start(mode, port));
+  handle('debugStop', () => debug.stop());
+  handle('debugBegin', (uuid, pass) => debug.begin(uuid, pass));
+  handle('debugBreaks', (list, errors) => debug.breakpoints(list, errors));
+  handle('debugCommand', (c, args) => debug.command(c, args));
+  handle('logStart', () => gamelog.start());
+  handle('logStop', () => gamelog.stop());
+  handle('logReveal', async () => { const p = await gamelog.folder(); if (!p) throw new Error('Todavía no hay ningún registro del juego'); shell.showItemInFolder(p); });
+  handle('libsInfo', () => refreshLibs());
+  handle('libsCheck', async () => libs.check(await wantedTypes()));
+  handle('libsUpdate', async () => { const m = await libs.update(await wantedTypes(), (message, fraction) => send('progress', { message, fraction })); await refreshLibs(); return m; });
+  handle('external', (u) => openExternal(u));
+  handle('setDirty', (v) => { dirty = v; });
+  handle('getSettings', () => ({ autoCheck: settings.autoCheck, appCheck: settings.appCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software }));
+  handle('setLang', (l) => {
     if (!LANGS.includes(l)) throw new Error('Argumentos no válidos');
     if (assistant.busy) throw new Error('Espera a que el asistente termine o detenlo antes de cambiar de idioma');
     settings.lang = l; dirty = false; saveSettings();
     app.releaseSingleInstanceLock(); app.relaunch(); setTimeout(() => app.exit(0), 100);
   });
-  handle('setAutoCheck', 'b', (v) => { settings.autoCheck = v; saveSettings(); });
-  handle('chooseUsersDir', '', async () => {
+  handle('setAutoCheck', (v) => { settings.autoCheck = v; saveSettings(); });
+  handle('chooseUsersDir', async () => {
     const r = await dialog.showOpenDialog(win, { title: 'Carpeta Users de Minecraft Bedrock', properties: ['openDirectory'], defaultPath: P.getUsersDir() });
     if (r.canceled) return false;
     settings.usersDir = r.filePaths[0];
@@ -421,43 +520,43 @@ function registerIpc() {
     P.configurePacks({ usersDir: settings.usersDir, backupDir: path.join(dataDir, 'backups') });
     return true;
   });
-  handle('claudeState', '', () => claudeState());
-  handle('claudeToggle', 'b', async (on) => {
+  handle('claudeState', () => claudeState());
+  handle('claudeToggle', async (on) => {
     if (on) await claude.start(claudeToken(), settings.claudePort); else await claude.stop();
     settings.claudeOn = on;
     saveSettings();
     return claudeState();
   });
-  handle('claudeWrite', 'b', (v) => { settings.claudeWrite = v; saveSettings(); return claudeState(); });
-  handle('claudeResetKey', '', async () => {
+  handle('claudeWrite', (v) => { settings.claudeWrite = v; saveSettings(); return claudeState(); });
+  handle('claudeResetKey', async () => {
     const was = claude.running;
     await claude.stop();
     const t = claudeToken(true);
     if (was) await claude.start(t, settings.claudePort);
     return claudeState();
   });
-  handle('claudeCopy', '', () => { clipboard.writeText(claudeState().command); });
-  handle('aiState', '', () => aiState());
-  handle('aiConfig', 'o', (o) => setAi(o));
-  handle('aiKey', 'sS', (p, k) => setAiKey(p, k));
-  handle('aiModels', '', () => assistant.models());
-  handle('aiSend', 'to', (text, refs) => aiSend(text, refs));
-  handle('aiStop', '', () => assistant.stop());
-  handle('aiApprove', 'ns', (n, v) => assistant.answer(n, v));
-  handle('aiClear', '', () => assistant.clear());
-  handle('aiUndo', '', () => assistant.undo());
-  handle('plugins', '', () => plugins.list());
-  handle('pluginInstall', '', async () => {
+  handle('claudeCopy', () => { clipboard.writeText(claudeState().command); });
+  handle('aiState', () => aiState());
+  handle('aiConfig', (o) => setAi(o));
+  handle('aiKey', (p, k) => setAiKey(p, k));
+  handle('aiModels', () => assistant.models());
+  handle('aiSend', (text, refs) => aiSend(text, refs));
+  handle('aiStop', () => assistant.stop());
+  handle('aiApprove', (n, v) => assistant.answer(n, v));
+  handle('aiClear', () => assistant.clear());
+  handle('aiUndo', () => assistant.undo());
+  handle('plugins', () => plugins.list());
+  handle('pluginInstall', async () => {
     const r = await dialog.showOpenDialog(win, { title: 'Elegir complemento', properties: ['openFile'], filters: [{ name: 'Complemento', extensions: ['js'] }] });
     return r.canceled ? null : plugins.install(r.filePaths[0]);
   });
-  handle('pluginCreate', 't', (text) => plugins.create(text));
-  handle('pluginEnable', 'sbs', (id, on, hash) => plugins.enable(id, on, hash));
-  handle('pluginCode', 's', (id) => plugins.code(id));
-  handle('pluginRemove', 's', (id) => plugins.remove(id));
-  handle('pluginFolder', '', () => plugins.folder());
-  handle('pluginTool', 'sso', (id, name, args) => plugins.tool(id, name, args));
-  handle('answer', 'nxS', (n, value, error) => { const a = asks.get(n); asks.delete(n); if (error) a?.reject(new Error(error)); else a?.resolve(value); });
+  handle('pluginCreate', (text) => plugins.create(text));
+  handle('pluginEnable', (id, on, hash) => plugins.enable(id, on, hash));
+  handle('pluginCode', (id) => plugins.code(id));
+  handle('pluginRemove', (id) => plugins.remove(id));
+  handle('pluginFolder', () => plugins.folder());
+  handle('pluginTool', (id, name, args) => plugins.tool(id, name, args));
+  handle('answer', (n, value, error) => { const a = asks.get(n); asks.delete(n); if (error) a?.reject(new Error(error)); else a?.resolve(value); });
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
@@ -477,5 +576,5 @@ app.whenReady().then(async () => {
   await refreshLibs();
   if (settings.claudeOn) await claude.start(claudeToken(), settings.claudePort).catch(() => {});
   createWindow();
-  P.pruneBackups().catch(() => {});
+  drafts.prune().catch(() => {}); P.pruneBackups().catch(() => {});
 });

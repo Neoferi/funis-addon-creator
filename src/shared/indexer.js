@@ -93,10 +93,17 @@ export function indexFile(kind, rel, text) {
   return out;
 }
 
-/** Une varios índices por archivo en { lista: { id: [pack, ruta] } }. */
-export function mergeIndex(sources) {
-  const lists = {};
+/** Listas que cambian cuando un archivo pasa de definir `before` a definir `after`. */
+export function touched(before = [], after = []) {
+  const key = (e) => e.join('|'), a = new Set(before.map(key)), b = new Set(after.map(key));
+  return new Set([...before.filter((e) => !b.has(key(e))), ...after.filter((e) => !a.has(key(e)))].map((e) => e[0]));
+}
+
+/** Une varios índices por archivo en { lista: { id: [pack, ruta] } }. only: solo esas listas, aunque queden vacías. */
+export function mergeIndex(sources, only = null) {
+  const lists = Object.fromEntries([...(only ?? [])].map((l) => [l, new Map()]));
   for (const [pack, files] of sources) for (const [rel, entries] of files) for (const [list, id] of entries) {
+    if (only && !only.has(list)) continue;
     const l = (lists[list] ??= new Map());
     if (!l.has(id)) l.set(id, [pack, rel]);
   }

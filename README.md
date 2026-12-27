@@ -5,7 +5,8 @@
 <p align="center">
   <a href="../../releases/latest"><b>Descargar para Windows</b></a> ·
   <a href="#guía-desde-cero">Guía desde cero</a> ·
-  <a href="docs/MANUAL.md">Manual completo</a> ·
+  <a href="docs/FUNCIONES.md">Todo lo que puedes hacer</a> ·
+  <a href="docs/MANUAL.md">Manual</a> ·
   <a href="CHANGELOG.md">Cambios</a> ·
   <a href="https://ko-fi.com/neoferi">Apoyar en Ko-fi</a>
 </p>
@@ -26,11 +27,21 @@ Elige una plantilla, mueve los elementos y di qué hace cada botón. El programa
 
 ![Editor de partículas con una fogata](docs/img/particulas.png)
 
+En la próxima versión podrás [dibujar la textura de cada partícula o usar tu propia imagen](docs/FUNCIONES.md#dibujar-la-textura-de-una-partícula-nuevo).
+
 ## Código con ayuda
 
 ![Editor de código junto a la vista 3D](docs/img/codigo.png)
 
 Sugerencias, revisión de errores y vista previa al lado.
+
+**[Ver todo lo que puedes hacer con el programa](docs/FUNCIONES.md)**
+
+## Un addon de ejemplo
+
+![Farol del addon de ejemplo](docs/img/ejemplo-farol.png)
+
+[**Luciérnagas**](ejemplos/luciernagas/README.md) es un addon completo, hecho con el programa y probado en Minecraft. Puedes jugarlo o abrirlo para aprender.
 
 ## Descargar
 

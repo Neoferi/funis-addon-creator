@@ -1,0 +1,13 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "luci:farol": {
+    "sound": "lantern"
+  },
+  "luci:flor_luna": {
+    "sound": "grass"
+  }
+}
