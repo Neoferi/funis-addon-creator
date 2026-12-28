@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+**Estructuras para Claude y el asistente**
+- Herramientas nuevas para archivos `.mcstructure`: `structure_info`, `read_structure`, `edit_structure`, `render_structure`, `check_structure` y `check_mob_space`.
+- `edit_structure` construye con más de 30 operaciones (formas, túneles, cuevas, agrandar salas, copiar, girar, unir, repartir adornos, cambiar cofres, vaults y generadores, entidades). Si una falla no se guarda nada, y `dry_run` enseña el resultado sin guardar.
+- `render_structure` fotografía por fuera, por dentro, cortada o comparada con la versión anterior.
+- Guía nueva «estructura» para la IA.
+
 **Claude y el asistente**
 - `check_project` revisa el addon entero, agrupa los avisos iguales con su número, separa errores, advertencias y avisos leves, y deja filtrar por gravedad. Con `ignore_problem` se aparta un aviso concreto en ese proyecto.
 - `search_docs` responde según la versión de `@minecraft/server` del manifest, marca lo que es más nuevo y recorta las listas largas de valores.

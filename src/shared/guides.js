@@ -30,6 +30,40 @@ RESPUESTAS
 GUÍAS: antes de modelar, pintar, animar, diseñar interfaces, crear entidades, bloques, ítems o scripts, o recrear una imagen, lee la guía del tema con get_guide.`;
 
 export const GUIDES = {
+  estructura: { title: 'edificios, cuevas y salas en archivos .mcstructure con edit_structure', text: `ESTRUCTURA
+Las estructuras (.mcstructure, carpeta structures/ del BP) se leen y cambian con herramientas; no hace falta ningún script.
+Coordenadas [x, y, z] desde 0: x crece al este, y hacia arriba, z al sur. «aire» borra lo que haya al colocarla; «void» (vacío de estructura) deja lo que ya hubiera en el mundo.
+
+PROCESO
+1. structure_info da tamaño, bloques, cofres, vaults, generadores y entidades con su posición.
+2. read_structure con pocas capas (from, to) o render_structure con cut (solo esa caja) o inside (desde dentro). Una cueva vista por fuera solo enseña roca.
+3. edit_structure con dry_run: true. Lee los problemas nuevos. render_structure con ops enseña el antes y el después sin guardar.
+4. Guarda, y comprueba con render_structure (compare: "previous"), check_structure y, si hay criaturas, check_mob_space.
+Haz los cambios de una sala en una sola llamada: si una operación falla no se guarda ninguna.
+
+BLOQUES
+"stone", "oak_stairs[weirdo_direction=1,upside_down_bit=true]" o {name, states}. Lo que no se indica toma su valor normal. Donde se dice «block» vale también una lista para mezclar: ["stone", {block: "andesite", weight: 0.3}], con seed para repetir el mismo reparto.
+Filtros (find, support, mask): un bloque con o sin estados, comodines ("*_log"), o air, void, solid, water, decor, data. waterlogged: true pone agua en la segunda capa.
+mask en cualquier operación: {only: "air"} cambia solo eso; {protect: ["data", "*_ore"]} no lo toca.
+
+OPERACIONES
+- set {at o cells, block}. fill y box {from, to, block, hollow, thickness, inside}. clear {from, to, to_void}. hollow {from, to, block, thickness, inside}. walls {from, to, block, thickness}: solo los cuatro lados. line {points, block, radius}.
+- replace {find, block, from, to, keep_states}. replace_palette {map: {"oak_planks": "spruce_planks", "oak_stairs": "spruce_stairs"}}: cambia el estilo y conserva orientación y datos.
+- sphere {center, radius}, ellipsoid {center, radii}, dome {center, radius, height}, cylinder {base, radius, height, axis, caps}, cone {base, radius, height}: con block y, si quieres, hollow, thickness e inside.
+- tunnel {points, width, height, round, wall, floor}. stairs {from, to, block, width, headroom, under}: orienta los escalones sola.
+- carve {from, to o center, radii, seed, roughness 0 a 1, scale, floor, flat, wall}: cueva irregular con suelo por el que se camina y toda unida.
+- expand_room {at, size: [ancho, alto, largo], thickness, exit: [ancho, alto], floor, wall, protect, grow, seed}: agranda un hueco. Empuja la pared hacia fuera con sus mismos materiales, deja al menos thickness de roca, conserva cofres, vaults, generadores, muebles y la entrada, y recoloca lo que colgaba del techo. at es el centro. Si no cabe, lo dice; grow amplía la estructura.
+- copy {from, to, name}, paste {name, at, degrees, mirror, skip_air}, move {from, to, at u offset}, rotate {degrees}, mirror {axis: "x" o "z"}, resize {size, offset, fill, allow_loss}, crop {} o {from, to}, join {path, at, degrees, mirror}: une otra estructura. Al girar cambian también escaleras, puertas, troncos, antorchas, datos y entidades.
+- scatter {on: "floor", "ceiling" o "wall", blocks, density 0 a 1, spacing, support, from, to, seed}: reparte adornos donde se sostienen.
+- set_block_data {at, …}: loot_table e items (cofres, barriles), text y back_text (carteles), key_item y loot_table (vault), spawner {entity o entities, spawn_range, total_mobs, simultaneous_mobs, player_range, loot_tables, only: "normal" u "ominous"}, o data con los nombres del juego. Pon antes el bloque con set.
+- add_entity {id, at, yaw, name}, move_entity {index, to, yaw}, remove_entity {index, id o zona}. index es el de structure_info.
+
+QUE FUNCIONE EN EL JUEGO
+- 64 × 64 × 64 como máximo por pieza: con más puede no generarse y el juego no avisa. Parte lo grande con copy y piezas aparte.
+- Una criatura necesita su ancho y alto redondeados hacia arriba, libres. Si no cabe alrededor del generador, no aparece: check_mob_space lo dice.
+- Una sala natural no es una caja: después de expand_room usa replace con mezcla, scatter y algún carve en las esquinas.
+- En un trial spawner, spawn_range es la distancia a la que aparecen; en un vault, el botín y la llave van con set_block_data.
+- Las estructuras se colocan con /structure load, con una feature o con jigsaw. Falta siempre probarlo en un mundo nuevo.` },
   interfaz: { title: 'menús, tiendas, diálogos, formularios y HUD con edit_ui', text: `INTERFAZ
 Las interfaces se diseñan con edit_ui, nunca escribiendo JSON UI a mano: el programa genera los archivos del juego y el script que la abre y rellena.
 Medidas en píxeles de interfaz. x, y desde la esquina superior izquierda de la ventana. Una pantalla de PC mide 480 × 270 y un teléfono 427 × 197: una ventana de hasta 300 × 190 cabe en todas.

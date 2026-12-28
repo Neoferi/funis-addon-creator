@@ -14,15 +14,14 @@ import { tryJsonc, parseJsonc, stripJsonc } from '../shared/jsonc.js';
 import { GUIDES } from '../shared/guides.js';
 import * as U from '../shared/ui.js';
 import { groupProblems, printGroups, LEVELS } from '../shared/report.js';
+import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, OPSLIST } from './toolkit.js';
+import { STRUCT_TOOLS, structRun } from './toolstruct.js';
 import { FORM_TEMPLATES, FORM_KINDS, isOfficial } from '../shared/uiforms.js';
 
 const TEXT = /\.(json|js|ts|mcfunction|lang|material|txt|md|properties|mcmeta)$/i;
 const BATCH = 60;
 const VIEWS = ['front', 'back', 'left', 'right', 'top', 'bottom', 'three_quarter', 'three_quarter_back'];
-const s = (description, more) => ({ type: 'string', description, ...more }), n = (description) => ({ type: 'number', description }), b = (description) => ({ type: 'boolean', description });
-const arr = (items, description) => ({ type: 'array', items, description }), obj = (properties, required = [], description) => ({ type: 'object', properties, required, ...(description ? { description } : {}) });
-const PACK = s('BP (comportamiento) o RP (recursos)', { enum: ['BP', 'RP'] }), PATH = s('Ruta relativa al pack, con /. Ejemplo: entities/zombie.json');
-const MODEL = s('Ruta del .geo.json en el RP'), TEX = s('Ruta de la textura .png en el RP'), OPSLIST = (d) => arr({ type: 'object', properties: { op: { type: 'string' } }, required: ['op'], additionalProperties: true }, d);
+const MODEL = s('Ruta del .geo.json en el RP'), TEX = s('Ruta de la textura .png en el RP');
 const GEOID = s('Identificador, si el archivo tiene varios modelos');
 
 export const TOOLS = [
@@ -53,6 +52,7 @@ export const TOOLS = [
   { name: 'ui_info', description: 'Interfaces diseñadas en el proyecto (menús, tiendas, formularios, HUD). Con id devuelve su diseño completo.', input: obj({ id: s('Identificador de la interfaz') }) },
   { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template. Con los formularios oficiales de Minecraft, lo recomendado para menús, tiendas y formularios: ${Object.entries(FORM_TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. De diseño libre, con JSON UI, para HUD o un aspecto propio: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: [...Object.keys(FORM_TEMPLATES), ...Object.keys(U.TEMPLATES)] }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
   { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1') }, ['id']) },
+  ...STRUCT_TOOLS,
 ];
 const BY = new Map(TOOLS.map((t) => [t.name, t]));
 
@@ -284,6 +284,9 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       return { text: JSON.stringify({ silhouette_match_percent: Math.round(k * 100), width_to_height: { reference: x?.width_to_height, model: y?.width_to_height }, reference_rows: x?.rows_top_to_bottom, model_rows: y?.rows_top_to_bottom, missing_colors: far.map((c) => c.color), note: 'La coincidencia compara solo contornos y supone la misma vista; el fondo de una foto puede alterarla. Mira también la imagen.' }), images: ctx.vision ? [await encodePng(sideBySide(r.img, shot))] : [] };
     },
   };
+
+  const kit = { need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
+  Object.assign(RUN, structRun(kit));
 
   return {
     /** @returns {Promise<{text:string, images:Uint8Array[]}>} */

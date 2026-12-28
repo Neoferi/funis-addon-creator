@@ -301,6 +301,8 @@ on('ask', async ({ n, type, args }) => {
     else if (type === 'ui') v = await askUi(args);
     else if (type === 'presets') v = (await import('./newfile.js')).listPresets();
     else if (type === 'create') { const r = await (await import('./newfile.js')).createPreset(args); v = { written: r.written }; } else if (type === 'snapshot') v = await (await import('./snapshot.js')).snapshot(args);
+    else if (type === 'structshot') v = await (await import('./structshot.js')).structshot(args);
+    else if (type === 'names') { await indexReady(); v = Object.fromEntries(args.lists.map((k) => [k, [...new Map([...(state.vanilla.get(k) ?? []), ...(state.index.get(k) ?? [])])].map(([id, f]) => [id, ...(Array.isArray(f) ? f : [])])])); }
     await api('answer', n, v);
   } catch (e) { await api('answer', n, null, e.message).catch(() => {}); }
 });
