@@ -11,6 +11,7 @@ import { grouped } from './recent.js';
 import { addScriptModule } from '../shared/ui.js';
 
 const EXTRA = [
+  { id: 'systems', group: 'file', label: 'Sistemas de juego', ic: 'code', pack: 'BP', folder: 'scripts/sistemas', wizard: true, desc: 'Jefes con fases, misiones, economía, habilidades, armas, mascotas, oleadas, mazmorras y más: scripts completos que después editas a tu gusto.', fields: [], noNs: true },
   { id: 'java_structure', group: 'file', label: 'Construcción de Java', ic: 'download', pack: 'BP', folder: 'structures', wizard: true, desc: 'Convierte un .nbt, .schem o .litematic de Java en una estructura de Bedrock y te dice qué bloques no tienen equivalente.', fields: [] },
   { id: 'structure', group: 'file', label: 'Estructura', ic: 'cube', pack: 'BP', folder: 'structures', desc: 'Un espacio vacío para construir en el editor de estructuras.', fields: [], noNs: true, build: (c) => ({ write: [['BP', `structures/${c.sub}${c.id}.mcstructure`, Structure.create([16, 16, 16]).toBytes()]], merge: [], lang: {}, open: ['BP', `structures/${c.sub}${c.id}.mcstructure`] }) },
 ];
@@ -102,7 +103,7 @@ export async function linkToEntity([id, rel], anim, when) {
 
 /** Para el asistente: los preajustes con sus opciones, y crear uno sin abrir la ventana. */
 export const listPresets = () => PRESETS.filter((p) => !p.wizard).map((p) => ({ id: p.id, group: GROUPS.find((g) => g[0] === p.group)?.[1], label: p.label, description: p.desc, options: p.fields.filter((f) => f.type === 'number' || f.type === 'select').map((f) => ({ key: f.key, label: f.label, default: f.value, ...(f.options ? { values: f.options.map((o) => o[0]) } : {}) })) }));
-export async function createPreset({ preset, id, name, namespace: ns, folder = '', options = {}, files = {} }) {
+export async function createPreset({ preset, id, name, namespace: ns, folder = '', options = {}, files = {}, at = null }) {
   await indexReady();
   const p = PRESETS.find((x) => x.id === preset && !x.wizard);
   if (!p) throw new Error(`No existe el preajuste «${preset}». Usa list_presets.`);
@@ -124,6 +125,7 @@ export async function createPreset({ preset, id, name, namespace: ns, folder = '
   const c = { ns: prefix, id, name: (name || id.replace(/[_.-]+/g, ' ').replace(/^./, (x) => x.toUpperCase())).slice(0, 100), sub: sub ? sub + '/' : '', fv, has: (k) => kinds.has(k), files: { ...files }, opt };
   c.json = Object.fromEntries(await Promise.all(Object.entries(p.lib ?? {}).map(async ([k, f]) => [k, parseJsonc(await lib(f, 'text'))])));
   const r = plan(await p.build(c));
+  if (at) { r.write[0].path = at; r.open[1] = at; } // el sitio exacto que ya nombra otro archivo
   return { written: await create(r), open: r.open && { id: idOf(r.open[0]), rel: r.open[1] } };
 }
 
@@ -223,7 +225,7 @@ export async function newFile(id, base = '') {
           !kinds.has('RP') && cur.named && h('p.hint', {}, 'Este proyecto no tiene resource pack: solo se crea la parte de comportamiento.'),
           h('div.willbox', { hidden: true }, h('strong', {}, 'Se creará'), out)]),
         h('span.grow'), h('footer.sticky', {}, err, button('Cancelar', () => close()), submit)].filter(Boolean));
-      submit.lastChild.textContent = cur.id === 'java_structure' ? 'Elegir archivo' : cur.wizard ? 'Elegir preajuste' : 'Crear';
+      submit.lastChild.textContent = cur.id === 'systems' ? 'Elegir sistemas' : cur.id === 'java_structure' ? 'Elegir archivo' : cur.wizard ? 'Elegir preajuste' : 'Crear';
       if (!out.parentElement) h('div', {}, out);
       (form.querySelector(`[data-k="${keep ?? 'id'}"]`) ?? submit).focus();
       preview();
@@ -245,6 +247,7 @@ export async function newFile(id, base = '') {
   }, { wide: 'huge presetdialog' });
   if (!r) return;
   if (r.wizard === 'java_structure') { await (await import('./structimportui.js')).importJavaDialog(); return; }
+  if (r.wizard === 'systems') { await (await import('./newsystem.js')).newSystems().catch(fail); return; }
   if (r.wizard) { (await import('./newparticle.js')).newParticle(); return; }
   emit('open', { id: idOf(r.open[0]), rel: r.open[1] });
   if (r.n > 1) toast(`Listo: ${r.n} archivos creados o actualizados`);

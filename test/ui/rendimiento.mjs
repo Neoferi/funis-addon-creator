@@ -32,7 +32,9 @@ await file('entities criatura_3.json'); await w.waitForTimeout(1200); await stal
 // Guardar un archivo: hasta que la ventana recibe el índice nuevo
 await w.locator('.monaco-editor').first().click(); await w.keyboard.press('Control+End'); await w.keyboard.type(' '); await w.waitForTimeout(500); await w.evaluate(() => { window.__long = 0; });
 a = performance.now(); await w.keyboard.press('Control+s'); await w.waitForFunction(() => !document.querySelector('.tab .mod')); out['guardar ms'] = since(a); await w.waitForTimeout(1500); await stall('guardar');
-a = performance.now(); await w.click('.rail [data-p=problems]'); await w.waitForSelector('.panel:not([hidden]) .sum', { timeout: 70000 }).then(() => { out['revisar todo ms'] = since(a); }, () => { out['revisar todo ms'] = 'más de 70 s'; });
+// Se mide dentro de la ventana: desde fuera solo se mira cada medio segundo
+await w.evaluate(() => { window.__rev = 0; const t = performance.now(), look = () => { if (document.querySelector('.panel:not([hidden]) .sum')) window.__rev = Math.round(performance.now() - t); else setTimeout(look, 5); }; look(); });
+await w.click('.rail [data-p=problems]'); await w.waitForFunction(() => window.__rev, null, { timeout: 70000 }).then(async () => { out['revisar todo ms'] = await w.evaluate(() => window.__rev); }, () => { out['revisar todo ms'] = 'más de 70 s'; });
 await stall('revisar');
 for (const n of [300, 1000]) {
   await w.evaluate(() => { window.__long = 0; }); a = performance.now(); await file(`grande_${n}.geo`); await w.waitForFunction((x) => [...document.querySelectorAll('.outliner .obj')].some((e) => e.offsetParent && e.textContent.includes('pieza' + x)), n / 25 - 1, { timeout: 40000 }); out[`abrir modelo de ${n} cubos ms`] = since(a); await w.waitForTimeout(1200); await stall('modelo ' + n);

@@ -137,11 +137,11 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | --- | --- | --- |
 | TypeScript, o JavaScript con tipos | ✅ | `renderer/code.js`, `shared/scripts.js` |
 | No subir de versión sin permiso | ✅ | `shared/apiversion.js` |
-| Plantillas de sistemas (jefes, misiones, economía…) | ❌ | Solo fragmentos en `shared/snippets.js` |
-| Análisis de scripts | 🟡 | `shared/perf.js`, `renderer/scriptcheck.js`. Falta: suscripciones repetidas, API obsoleta y permisos de `beforeEvents` |
-| Asistente para subir de versión | ❌ | Se cambian manifest y tipos, no el contenido |
-| Formularios enlazados para el contenido | 🟡 | `shared/presets.js` crea; después se edita en JSON |
-| Vista de relaciones | 🟡 | «¿Dónde se usa?» y `rename_id`. Sin mapa a la vista |
+| Plantillas de sistemas (jefes, misiones, economía…) | ✅ | `plantillas/`, `shared/systems.js`, `test/systems.test.js`. Probadas con un juego simulado, no en Minecraft |
+| Análisis de scripts | ✅ | `shared/perf.js`, `shared/apicheck.js`, `test/apicheck.test.js` |
+| Asistente para subir de versión | ✅ | `shared/upgrade.js`, `test/upgrade.test.js`, `test/ui/programar.mjs` |
+| Formularios enlazados para el contenido | ✅ | `renderer/jsonform.js`, `shared/formschema.js`, `test/form.test.js`, `test/ui/formulario.mjs` |
+| Vista de relaciones | ✅ | `renderer/relationsui.js`, `test/relations.test.js` |
 | GameTest | ✅ | `shared/gametest.js`, sin probar en el juego |
 | Servidor desechable | 🟡 | `main/bds.js`, probado solo con un servidor simulado |
 
@@ -295,3 +295,16 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | Error corregido | Arrastrar un punto, un color o un evento justo después de guardar se cancelaba. Con prueba |
 
 **Sin comprobar en el juego:** la orientación de un efecto en un localizador, lo menos seguro; la luz, que es aproximada; y los avisos para móviles, cuyos límites son del programa.
+
+## Fase H · Resultado (28/12/2026)
+
+| Qué | Resultado real |
+| --- | --- |
+| Pruebas | `npm test`: 309 de 309. Ventanas nuevas: `programar` y `formulario`. Batería de ventanas: pasan las 31 |
+| Sistemas de juego | Los 10 pasan los tipos oficiales en modo estricto y se juegan enteros en un Minecraft simulado |
+| Formularios con el addon grande | Copia, en memoria: 3.773 archivos y 210.201 campos sin fallos. Cambiar un número no toca nada más. El más lento, 0,24 s |
+| Análisis con el addon grande | 82 scripts en 0,4 s: 66 tareas repetidas, unas 497 ejecuciones por segundo, 22 en cada tick y 5 eventos escuchados en 6 a 11 sitios |
+| Rendimiento con 5.000 archivos | Igual que en la fase E: revisar todo unos 1.980 ms en las dos, medidas seguidas, y 900 a 953 MB al final. La medida nueva es exacta; la antigua redondeaba a medio segundo y no se puede comparar |
+| Errores corregidos | Cámaras y piezas jigsaw no se validaban nunca. `check_scripts` contestaba con datos viejos justo después de un cambio. Los dos con prueba |
+
+**Sin comprobar en el juego:** ninguno de los 10 sistemas, y la fuerza de los empujones que convierte el asistente de actualización. Las pruebas con un servidor dedicado de verdad esperan a que el usuario indique su carpeta y acepte la EULA. La ayuda de los campos del formulario está en inglés, porque viene de los esquemas.

@@ -43,6 +43,7 @@ No van en el instalador ni en el repositorio. El programa los baja de su fuente 
 | Datos | Fuente | Licencia |
 |---|---|---|
 | Tipos de la API de scripts y datos vanilla | npm, `@minecraft/*` | MIT |
+| Historia de la API de scripts (`src/shared/apihistory.js`) | Sacada de los tipos de `@minecraft/server` y `@minecraft/server-ui` publicados en npm: solo nombres y versiones | MIT |
 | Esquemas oficiales | npm, `@minecraft/bedrock-schemas` | MIT |
 | Esquemas de validación | GitHub, `Blockception/Minecraft-bedrock-json-schemas` | BSD-3-Clause |
 | Modelos, texturas, animaciones, Molang y documentación del juego | GitHub, `Mojang/bedrock-samples` | © Mojang AB. Sujeto a la EULA de Minecraft: no se puede redistribuir |

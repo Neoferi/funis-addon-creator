@@ -139,6 +139,10 @@ You see the list of files before anything is created. Your files are never overw
 
 - Suggestions in JSON, Molang, commands, JavaScript and TypeScript, using the names in your add-on.
 - Go to where something is defined, and rename it in every script.
+- Add complete systems: bosses with phases, missions, economy, abilities, weapons, pets, waves and dungeons. **New**
+- Fill in mobs, items, recipes, loot and more with a form, without writing JSON. **New**
+- See what each thing uses, what uses it, and what breaks if you delete it. **New**
+- Upgrade an add-on to another Minecraft version in parts, seeing the changes first. **New**
 - Convert TypeScript to JavaScript when you save.
 - Change the script API version without editing the manifest by hand.
 - Read the documentation inside the program.
@@ -149,6 +153,7 @@ You see the list of files before anything is created. Your files are never overw
 - The problems panel checks the whole add-on and takes you to each error.
 - Warns about components that do not exist and suggests the closest name. **New**
 - A log of the program's own errors, without your data, to copy if you want to report one. **New**
+- Warnings about script functions that no longer exist or that your version does not have yet. **New**
 - Warnings about slow scripts, loot tables that call each other in a circle, and components newer than your version.
 - Warnings about Molang variables the game does not provide while generating the world. **New**
 - The game panel shows Minecraft's errors while you play.

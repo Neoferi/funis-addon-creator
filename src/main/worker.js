@@ -4,10 +4,12 @@ import fsp from 'node:fs/promises';
 import vm from 'node:vm';
 import path from 'node:path';
 import { indexable, needsContent, indexFile, mergeIndex, touched } from '../shared/indexer.js';
-import { review, mentions, mentioned, forms } from '../shared/usage.js';
+import { review, mentions, forms } from '../shared/usage.js';
 import { finder, TEXTUAL } from '../shared/scripts.js';
+import { parseJsonc } from '../shared/jsonc.js';
 import { nameFinder } from '../shared/bulk.js';
 import { chained, checkChains } from '../shared/chains.js';
+import { selfOf, usedBy } from '../shared/relations.js';
 
 globalThis.__texts = workerData?.texts;
 const MAX = 8 * 1024 * 1024;
@@ -75,18 +77,14 @@ const ops = {
     });
     return { ...res, chains: checkChains(linked.sort((a, b) => a.rel.localeCompare(b.rel))) };
   },
-  /** Archivos que nombran algo. names: [{ list, name, id, rel }], con el archivo que lo define. */
-  async uses({ names, packs }) {
-    const all = names.flatMap((n) => forms(n.list, n.name)), own = new Set(names.map((n) => n.id + '/' + n.rel)), out = [];
-    for (const p of packs) await pool(p.files.filter((f) => mentions(f) && !own.has(p.id + '/' + f)), 16, async (rel) => {
-      try {
-        const full = path.join(p.root, rel);
-        if ((await fsp.stat(full)).size > MAX) return;
-        const line = mentioned(rel, await fsp.readFile(full, /\.mcstructure$/i.test(rel) ? 'latin1' : 'utf8'), all);
-        if (line) out.push({ id: p.id, rel, line });
-      } catch { /* archivo ilegible */ }
-    });
-    return out.sort((a, b) => a.rel.localeCompare(b.rel));
+  /** Qué usa y quién usa un archivo o un identificador. */
+  async relations({ id, rel, name, packs }) {
+    await opening;
+    const defs = [...state].flatMap(([p, x]) => [...x.files].map(([r, entries]) => ({ id: p, rel: r, entries }))), self = selfOf(defs, { id, rel, name }), own = new Set(self.map((x) => x.id + '/' + x.rel)), texts = [];
+    // Un script o una función no define nada, pero sí usa cosas
+    for (const s of self.length ? self : rel ? [{ id, rel }] : []) { const p = state.get(s.id); if (!p || !(TEXTUAL.test(s.rel) || /\.mcstructure$/i.test(s.rel))) continue; let text = await fsp.readFile(path.join(p.root, s.rel), /\.mcstructure$/i.test(s.rel) ? 'latin1' : 'utf8').catch(() => ''); if (name && self.length === 1 && s.names.length < (p.files.get(s.rel)?.length ?? 0)) { try { const cut = (o) => (!o || typeof o !== 'object' ? undefined : Object.hasOwn(o, name) ? o[name] : Object.values(o).map(cut).find((x) => x !== undefined)); text = JSON.stringify(cut(parseJsonc(text)) ?? ''); } catch { /* se mira entero */ } } texts.push({ rel: s.rel, text }); }
+    const names = self.flatMap((s) => s.names.map(([list, n]) => ({ list, name: n }))), users = names.length ? await ops.usages({ names: names.slice(0, 400), own: self, packs, max: 3 }) : [];
+    return { self, uses: usedBy(texts, defs, new Set([...own, ...(rel ? [id + '/' + rel] : [])])), users: users.map((u) => ({ ...u, names: (state.get(u.id)?.files.get(u.rel) ?? []).slice(0, 3) })) };
   },
   /** Lo que definen unos archivos: pares [lista, nombre]. */
   async defs({ id, rels }) { await opening; return rels.flatMap((r) => state.get(id)?.files.get(r) ?? []); },

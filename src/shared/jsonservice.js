@@ -10,7 +10,9 @@ import { refFor, isCommand, looksMolang, allowsMolang } from './refs.js';
 import { validate as validateMolang, featureVars, near } from './molang.js';
 import { KIND_NAME } from './calibrate.js';
 import { bindsFrom } from './geo.js';
-import { fixSchema, componentNames } from './schemafix.js';
+import { fixSchema, componentNames, MOVED } from './schemafix.js';
+import { level, starter, childSchemas } from './formschema.js';
+import { tryJsonc } from './jsonc.js';
 
 const MAX_REFS = 4000;
 const versionOf = (d) => d.json.root?.properties?.find((p) => p.keyNode.value === 'format_version')?.valueNode?.value;
@@ -34,7 +36,7 @@ export function createJsonService({ load, base }) {
         if (!u.startsWith(base)) throw new Error('Esquema externo no permitido');
         // Microsoft enlaza algún esquema que no publica: sin esto se perderían todos los avisos de ese tipo de archivo
         const path = u.slice(base.length);
-        return Promise.resolve(load(path)).then((t) => { const fixed = fixSchema(path, t), of = { 'bc/behavior/items/items.json': 'bp_item', 'bc/behavior/blocks/blocks.json': 'bp_block' }[path]; if (of) components.set(of, new Set(componentNames(fixed))); return fixed; }).catch((e) => { if (TYPES.some((t) => t[key] && u === base + folder + t[key])) throw e; return '{}'; });
+        return Promise.resolve(load(path)).catch((e) => { if (MOVED[path]) return load(MOVED[path]); throw e; }).then((t) => { const fixed = fixSchema(path, t), of = { 'bc/behavior/items/items.json': 'bp_item', 'bc/behavior/blocks/blocks.json': 'bp_block' }[path]; if (of) components.set(of, new Set(componentNames(fixed))); return fixed; }).catch((e) => { if (TYPES.some((t) => t[key] && u === base + folder + t[key])) throw e; return '{}'; });
       },
       workspaceContext: { resolveRelativePath: (r, b) => new URL(r, b).href },
       clientCapabilities: { textDocument: { completion: { completionItem: { documentationFormat: ['markdown'], commitCharactersSupport: false } }, hover: { contentFormat: ['markdown'] } } },
@@ -60,6 +62,12 @@ export function createJsonService({ load, base }) {
     return d;
   };
 
+  /** Esquemas que casan con cada parte del archivo. Se guarda hasta que cambia el texto. */
+  async function schemasOf(d) {
+    if (!d.match) d.match = Promise.all([bc, ms].map((s) => s.getMatchingSchemas(d.doc, d.json).catch(() => []))).then((l) => { const by = new Map(); for (const m of l.flat()) { if (m.inverted) continue; if (!by.has(m.node)) by.set(m.node, []); by.get(m.node).push(m.schema); } return by; });
+    const by = await d.match;
+    return (n) => by.get(n) ?? [];
+  }
   /** Ruta JSON (/a/b/0) de un nodo. */
   const pathOf = (n) => {
     const p = [];
@@ -243,6 +251,29 @@ export function createJsonService({ load, base }) {
       const text = (h) => (h ? (Array.isArray(h.contents) ? h.contents : [h.contents]).map((c) => (typeof c === 'string' ? c : c.value)).filter(Boolean).join('\n\n') : '');
       const parts = [...new Set([text(a), text(b)].filter(Boolean))];
       return { text: parts.join('\n\n---\n\n'), range: (a ?? b)?.range ?? null, ctx: context(d, req.offset) };
+    },
+
+    /**
+     * Campos de uno o varios sitios del archivo, para rellenarlo con un formulario.
+     * paths: rutas como ['minecraft:entity', 'components']. Las que no existen se devuelven como null.
+     */
+    async form(req) {
+      const d = open(req);
+      if (!d) return null;
+      const json = tryJsonc(d.doc.getText());
+      if (!d.type || !json || typeof json !== 'object') return { bad: true };
+      const at = await schemasOf(d);
+      const names = locals(d, d.json.root); return { version: d.version, locals: Object.fromEntries(Object.entries(names ?? {}).map(([k, v]) => [k, v.map(([x]) => x).filter(Boolean)])), levels: req.paths.map((p) => {
+        let v = json, n = d.json.root; for (const k of p) { v = v?.[k]; n = n && (typeof k === 'number' ? n.items?.[k] : child(n, k)); }
+        if (!v || typeof v !== 'object' || !n) return null;
+        return level(v, at(n), '/' + p.join('/'), d.type, (k) => at(typeof k === 'number' ? n.items?.[k] : child(n, k)));
+      }) };
+    },
+    /** Valor con el que empieza un campo nuevo en un sitio. key: el nombre, o un número si es una lista. */
+    async formNew(req) {
+      const d = open(req); if (!d?.type) return null;
+      const at = await schemasOf(d); let n = d.json.root; for (const k of req.path) n = n && (typeof k === 'number' ? n.items?.[k] : child(n, k));
+      return { value: n ? starter(childSchemas(at(n), req.key), 0, req.want) : '' };
     },
 
     context(req) { const d = open(req); return d ? context(d, req.offset) : null; },

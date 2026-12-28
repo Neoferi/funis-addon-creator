@@ -139,6 +139,10 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 
 - Sugerencias en JSON, Molang, comandos, JavaScript y TypeScript, con los nombres de tu addon.
 - Ir a donde se define algo y cambiar un nombre en todos los scripts.
+- Añadir sistemas completos: jefes con fases, misiones, economía, habilidades, armas, mascotas, oleadas y mazmorras. **Nuevo**
+- Rellenar criaturas, objetos, recetas, botín y más con un formulario, sin escribir JSON. **Nuevo**
+- Ver qué usa cada cosa, quién la usa y qué se rompe si la borras. **Nuevo**
+- Actualizar un addon a otra versión de Minecraft por partes, viendo antes los cambios. **Nuevo**
 - Convertir TypeScript a JavaScript al guardar.
 - Cambiar la versión de la API de scripts sin tocar el manifest a mano.
 - Consultar la documentación dentro del programa.
@@ -147,6 +151,7 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 ## Revisar y probar
 
 - **Problemas** revisa todo el addon y te lleva a cada error.
+- Avisa de funciones de scripts que ya no existen o que tu versión aún no tiene. **Nuevo**
 - Avisa de scripts lentos, tablas de botín en círculo y componentes más nuevos que tu versión.
 - Avisa de variables Molang que el juego no da al generar el mundo. **Nuevo**
 - Avisa de componentes que no existen y propone el nombre parecido. **Nuevo**

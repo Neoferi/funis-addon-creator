@@ -43,6 +43,10 @@ Las pruebas automáticas comprueban los archivos. Lo que ocurre dentro del juego
 | Pregunta de dos respuestas | Contesta una vez cada cosa | El sí y el no no están cambiados | – |
 | Formulario | Mándalo mal y luego bien | Vuelve a pedirlo sin borrar lo escrito | – |
 | Menú con JSON UI | Ábrelo en PC y, si puedes, en móvil | No se sale de la pantalla | Sin `UI` ni `binding` |
+| Sistemas de juego | Añade uno, entra con otro jugador si puedes y prueba su comando o su objeto | Hace lo que dice su descripción; al salir y volver se conserva el progreso | Sin `[Scripting]` |
+| Jefe con fases | Bájale la vida poco a poco | Avisa antes de cada ataque y cambia de fase | – |
+| Mazmorra generada | Ábrela y sal a mitad | Se construye sin tirones y se borra al quedar vacía | Sin `watchdog` |
+| Addon actualizado de versión | Prueba empujones, comandos y formularios de tus scripts | Hacen lo mismo que antes | Sin `[Scripting]` |
 | Rendimiento | Diez criaturas a la vez durante un minuto | No hay tirones | Sin `watchdog` |
 | Salir y volver | Cierra el mundo y ábrelo otra vez | Se conservan los datos | Igual que al principio |
 

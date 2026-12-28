@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+**Programación y contenido**
+- **Sistemas de juego** listos para añadir y editar: guardado por jugador, economía, misiones, habilidades, armas, mascotas, oleadas, jefes con fases, mazmorras generadas y componentes propios. Cada uno en su carpeta, con sus ajustes aparte. Nuevo archivo › Sistemas de juego.
+- **Formulario**: criaturas, objetos, bloques, recetas, botín, aparición, biomas, features, dimensiones, diálogos, cámaras y más se rellenan sin escribir JSON. Los campos y su ayuda salen de los esquemas; lo que nombra otro archivo se abre o se crea desde ahí. El código sigue a la vista y conserva comentarios.
+- **Relaciones**: qué usa cada criatura, objeto o archivo, quién lo usa, qué deja de funcionar si se borra, y cambiar su identificador en todo el addon.
+- **Asistente para actualizar** el addon a otra versión de Minecraft: informe, cambios por partes con vista previa, copia antes y lista de lo que hay que mirar a mano.
+- **Más avisos en los scripts**: funciones quitadas o más nuevas que el manifest, solo beta, lo que un before-event no permite, uso del mundo antes de tiempo, eventos escuchados muchas veces y cuántas tareas se repiten por segundo.
+- Corregido: las cámaras y las piezas jigsaw no se validaban nunca, porque su esquema había cambiado de carpeta.
+- Corregido: `check_scripts` podía contestar con lo que había antes del último cambio.
+- Para Claude: `add_system`, `upgrade_addon`, `relations`, `describe_fields` y la guía `sistemas`.
+
 **Partículas**
 - **Tiradores 3D** para mover la salida, girar la dirección y cambiar el tamaño del emisor.
 - **Editor de curvas** arrastrando puntos, también `bezier_chain`, y degradado con doble clic para añadir colores.

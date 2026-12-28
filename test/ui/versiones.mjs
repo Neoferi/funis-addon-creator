@@ -26,8 +26,8 @@ await open('f3.mcfunction'); await w.click('.actions [title="Historial de versio
 await t.shot('versiones');
 await pan('[title="Nueva rama"]').click(); await w.fill('dialog input', 'prueba-1'); await w.click('dialog .btn.primary'); await toast('Ahora estás en'); await w.waitForTimeout(1500); ok(await pan('select').nth(1).inputValue() === 'prueba-1', 'crea una rama y pasa a ella');
 // Dónde se usa
-await w.click('.rail [data-p=files]'); await open('t0.png'); await w.waitForTimeout(500); await w.locator('.sidebar .row, .sidebar [role=treeitem]').filter({ hasText: 't0.png' }).first().click({ button: 'right' }); await w.locator('.menu button', { hasText: '¿Dónde se usa?' }).click(); await w.waitForSelector('dialog .pick button');
-ok(/item_texture\.json/.test(await w.locator('dialog .pick').textContent()), 'dice dónde se usa una textura'); await w.keyboard.press('Escape');
+await w.click('.rail [data-p=files]'); await open('t0.png'); await w.waitForTimeout(500); await w.locator('.sidebar .row, .sidebar [role=treeitem]').filter({ hasText: 't0.png' }).first().click({ button: 'right' }); await w.locator('.menu button', { hasText: 'Relaciones' }).click(); await w.waitForSelector('dialog .relcard');
+ok(/item_texture\.json/.test(await w.locator('dialog .relbox section').last().innerHTML()), 'dice dónde se usa una textura'); await w.keyboard.press('Escape');
 // Texturas en reposo
 for (let i = 1; i < 12; i++) await open(`t${i}.png`);
 const live = await w.evaluate(() => [...document.querySelectorAll('.viewer canvas.pixels')].filter((c) => c.width > 0).length); ok(live === 1, 'solo la textura visible ocupa lienzo: ' + live); ok(await w.locator('.viewer canvas.pixels').count() <= 8, 'las que solo se miraron se sueltan');

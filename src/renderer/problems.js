@@ -1,7 +1,7 @@
 /** Panel «Problemas»: revisa todos los archivos del addon, no solo los abiertos. */
 import { h, api, emit, listen, button, state, packs, packOf, fail, toast, fillWith, indexReady, strictText, debounce, lib, lite } from './core.js';
 import { validateText, projectModules, scriptText } from './lang.js';
-import { perfOf } from './scriptcheck.js';
+import { perfOf, plain, workOfAll } from './scriptcheck.js';
 import { diagnose, prefs, setPref, emitAll } from './code.js';
 import { legacyNotice } from '../shared/uiforms.js';
 import { tryJsonc } from '../shared/jsonc.js';
@@ -45,9 +45,10 @@ export function problemsPanel(host, { textOf, onCount }) {
     for (const [r, l] of own) if (r !== 'manifest.json') put(bp.id, r, l);
     const vers = checkVersions(projectModules.manifest, await api('apiTargets').catch(() => [])).map((x) => ({ line: 1, ...x }));
     found.set(bp.id + '/:manifest', { id: bp.id, rel: 'manifest.json', items: [...(own.get('manifest.json') ?? []), ...vers] });
+    const heavy = Map.groupBy((await workOfAll(bp.id, src)).problems, (x) => x.rel);
     for (const r of src.keys()) {
       if (/\.d\.ts$/i.test(r) || isGenerated(src.get(r))) continue;
-      const l = [...await diagnose(bp.id, r).catch(() => []), ...await perfOf(bp.id, r, src.get(r))];
+      const l = [...plain(await diagnose(bp.id, r).catch(() => [])), ...await perfOf(bp.id, r, src.get(r)), ...(heavy.get(r) ?? [])];
       if (!live()) return;
       put(bp.id, r, [...(own.get(r) ?? []), ...l]);
     }

@@ -39,6 +39,7 @@ Nunca escribe dentro de una carpeta que ya exista.
 - **Entidad:** en blanco, humanoide o copia de una de Minecraft (abeja, vaca, zombi, aldeano…). Crea el comportamiento y la parte visual.
 - **Ítem:** en blanco, armadura, herramientas, espada, comida y arrojadizo.
 - **Bloque:** en blanco, con modelo propio y mineral que aparece al generar el mundo.
+- **Sistemas de juego:** jefes con fases, misiones, economía, habilidades, armas, mascotas, oleadas, mazmorras, guardado y componentes propios. Se escriben en `scripts/sistemas/`; cambia números y textos en el `ajustes.js` de cada uno. Los mensajes del juego están en español. Necesitan Minecraft 1.21.100 o más nuevo.
 - **Archivos sueltos:** recetas, botín, biomas, niebla, cámaras, diálogos, animaciones, dimensiones, estructuras jigsaw, scripts y los demás tipos.
 
 Puedes elegir tu textura, icono o modelo `.geo.json`; si no, se usa uno de ejemplo o de Minecraft. El nombre se añade a tus archivos de idioma y los iconos a `item_texture.json` o `terrain_texture.json`, sin cambiar lo que ya tenían. `format_version` sale de la versión mínima de tu manifest. Nunca sobrescribe archivos.
@@ -78,6 +79,9 @@ También puedes arrastrar para mover (con Ctrl, copiar), arrastrar archivos desd
 | Ctrl+W / Ctrl+Shift+T | Cerrar / reabrir pestaña |
 
 - **JSON:** cada carpeta tiene su propio esquema. En una entidad solo aparecen componentes de entidad, en un controlador de animación solo sus propiedades, y lo mismo con ítems, bloques, biomas, features, partículas, sonidos y los demás tipos. Los identificadores salen de tu addon y de vanilla.
+- **Formulario:** el botón **Formulario** abre al lado del código los datos del archivo como campos. **Añadir** busca entre lo que ese sitio admite, con su explicación (en inglés, viene de los esquemas). Si un campo nombra otro archivo, **Abrir** te lleva a él y **Crear** lo hace si falta. Todo pasa por el código: se deshace con Ctrl+Z y respeta tus comentarios. Si el código tiene un error, el formulario espera a que lo corrijas.
+- **Relaciones:** clic derecho en un archivo › **Relaciones** enseña qué usa, quién lo usa y qué dejaría de funcionar sin él. Pulsa una tarjeta para seguir el hilo. Desde ahí se cambia el identificador en todo el addon; los mundos ya creados conservan el nombre antiguo.
+- **Actualizar de versión:** pulsa la versión de `@minecraft/server`, abajo a la derecha, y **Asistente para actualizar**. Marca las partes que quieras, mira los cambios y aplica. Lo que no se puede cambiar solo queda en la lista de la izquierda. En versiones anteriores del juego el addon dejará de cargar.
 - **Molang y comandos:** se completan dentro de los JSON, en `.mcfunction` y en `runCommand`.
 - **Scripts:** usan la versión de `@minecraft/server` que pide tu manifest. Añaden solos los `import`, traen plantillas (escribe `mc-`) y pueden revisar los tipos también en JavaScript.
 - **TypeScript:** al guardar un `.ts` se crea su `.js` al lado. Nunca se reemplaza un `.js` que no haya creado el programa, y si el addon tiene `tsconfig.json` se respeta su propio sistema.
@@ -293,6 +297,7 @@ Qué puede hacer, además de modelos, texturas y animaciones:
 - **Archivos:** mover, copiar, buscar dónde se usa algo, cambiar un identificador en todo el addon y editar muchos archivos a la vez. Si algo falla, no se guarda nada.
 - **Volver atrás:** historial de cada archivo y versiones de Git. Volver a una versión de Git siempre te pregunta en la ventana.
 - **Ver:** objetos en primera y tercera persona, criaturas con sus capas y animaciones activas, y partículas en varios momentos.
+- **Programar:** añadir sistemas de juego, consultar qué campos admite un archivo, ver qué usa y quién usa algo, y actualizar el addon de versión.
 - **Revisar:** criaturas completas, scripts, generación de mundo, probabilidades del botín y registro del juego.
 
 Permisos aparte, apagados al principio:

@@ -328,34 +328,6 @@ Non è stato possibile salvare {0} file. {1}
 {0} 個のファイルを保存できませんでした。{1}
 Não foi possível salvar {0} arquivos. {1}
 
-¿Dónde se usa?
-Where is it used?
-Dove si usa?
-在哪里使用？
-どこで使われている？
-Onde é usado?
-
-¿Dónde se usa «{0}»?
-Where is "{0}" used?
-Dove si usa «{0}»?
-“{0}”在哪里使用？
-「{0}」はどこで使われている？
-Onde «{0}» é usado?
-
-Ningún otro archivo del addon lo nombra.
-No other file in the add-on mentions it.
-Nessun altro file dell'addon lo nomina.
-附加包中没有其他文件提到它。
-アドオン内の他のファイルでは使われていません。
-Nenhum outro arquivo do addon o menciona.
-
-Este archivo no define nada que otros puedan nombrar
-This file doesn't define anything others can mention
-Questo file non definisce nulla che altri possano nominare
-此文件没有定义其他文件可引用的内容
-このファイルには他から参照できる定義がありません
-Este arquivo não define nada que outros possam mencionar
-
 Git no está instalado en este equipo
 Git is not installed on this computer
 Git non è installato su questo computer

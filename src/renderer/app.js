@@ -1,6 +1,6 @@
 /** Arranque, inicio, proyecto, librerías y conexión con Claude. */
 import { h, $, api, on, emit, listen, button, icon, state, packs, packOf, setIndex, indexing, indexReady, clearLibs, lib, toast, fail, dialog, confirmBox, readText, fillWith, lite } from './core.js';
-import { loadLibData, loadTypes, loadScripts, scriptsChanged, validateText, pickVersion, projectModules } from './lang.js';
+import { loadLibData, loadTypes, loadScripts, scriptsChanged, validateText, fieldsOf, pickVersion, projectModules } from './lang.js';
 import { searchPanel } from './search.js';
 import { problemsPanel } from './problems.js';
 import { gamePanel } from './debug.js';
@@ -183,8 +183,8 @@ on('changed', async ({ id, rels, files, index, removed }) => {
   emit('fsChange', { id, rels });
   explorer.update(id);
   await ws.external(id, rels, removed);
-  scriptsChanged(id, rels, removed).catch(() => {});
-  if (id === state.project?.bp?.id && rels.includes('manifest.json')) syncApi();
+  // Quien revisa los scripts espera a que se hayan vuelto a leer
+  state.scriptsReady = Promise.all([state.scriptsReady, scriptsChanged(id, rels, removed).catch(() => {}), id === state.project?.bp?.id && rels.includes('manifest.json') ? syncApi() : null]);
 });
 listen('askAi', (text) => { showPanel('ai'); assistant.fill(text); });
 on('gone', ({ id }) => { const p = packOf(id); if (p) toast(`La carpeta «${p.folder}» ya no está en el disco. Vuelve a «Proyectos» para actualizar la lista.`, 'error', 8000); });
@@ -304,7 +304,7 @@ on('ask', async ({ n, type, args }) => {
   try {
     let v = null;
     if (type === 'active') { await indexReady(); v = { namespace: namespace(), file: ws.active && !ws.active.vanilla ? { pack: ws.active.packKind, path: ws.active.rel, unsaved: ws.active.dirty } : null }; }
-    else if (type === 'validate') v = await validateText(args.id, args.rel, args.text);
+    else if (type === 'validate') v = await validateText(args.id, args.rel, args.text); else if (type === 'fields') { await indexReady(); v = await fieldsOf(args.id, args.rel, args.text, args.at, args.add); }
     else if (type === 'validateMany') { await indexReady(); v = await Promise.all(args.files.map((f) => validateText(f.id, f.rel, f.text).then((r) => r.problems ?? [], () => []))); }
     else if (type === 'open') { await ws.open(args.id, args.rel); v = 'Abierto: ' + args.rel; } else if (type === 'isDirty') v = !!ws.find(args.id, args.rel)?.dirty;
     else if (type === 'docs') v = await searchDocs(args.query);
@@ -315,7 +315,7 @@ on('ask', async ({ n, type, args }) => {
     else if (type === 'confirm') v = await confirmBox('Volver a una versión', `Claude o el asistente pide dejar el pack ${args.pack} como estaba en «${args.message}» (${new Date(args.time).toLocaleString(window.funis.lang)}). Lo de ahora queda en el historial de cada archivo.`, 'Volver a esa versión', true) === true;
     else if (type === 'openProject') { const p = (await api('scan')).projects.find((x) => x.id === args.id); if (!p) throw new Error('Ese proyecto ya no está'); if (ws.dirtyTabs.length || !(await ws.close([...ws.tabs]))) throw new Error('El usuario tiene cambios sin guardar'); await scan(); await openProject(p); if (state.project?.id !== p.id) throw new Error('No se pudo abrir el proyecto'); await indexReady(); v = true; }
     else if (type === 'itemshot' || type === 'entityshot' || type === 'particleshot') { await indexReady(); const g = await import('./gameshot.js'); v = await { itemshot: g.itemShot, entityshot: g.entityShot, particleshot: g.particleShot }[type](args); }
-    else if (type === 'scripts') { await Promise.all([indexReady(), state.scriptsReady]); v = await (await import('./scriptcheck.js')).checkScripts(args.rel); }
+    else if (type === 'scripts') { await indexReady(); await new Promise((y) => setTimeout(y, 60)); await state.scriptsReady; v = await (await import('./scriptcheck.js')).checkScripts(args.rel); }
     else if (type === 'refimage') { const { shrink } = await import('./assistant.js'), tga = /\.tga$/i.test(args.name); v = await shrink(tga ? new Blob([await (await import('../shared/image.js')).encodePng(await (await import('../shared/image.js')).decodeImage(args.data, args.name))], { type: 'image/png' }) : new Blob([args.data])); }
     else if (type === 'structshot') v = await (await import('./structshot.js')).structshot(args);
     else if (type === 'names') { await indexReady(); v = Object.fromEntries(args.lists.map((k) => [k, [...new Map([...(state.vanilla.get(k) ?? []), ...(state.index.get(k) ?? [])])].map(([id, f]) => [id, ...(Array.isArray(f) ? f : [])])])); }

@@ -50,6 +50,7 @@ export function fileRun(kit, host) {
     }
     for (const w of done) ctx.onWrite?.(w);
   }
+  kit.saveAll = saveAll;
   /** Quién nombra lo que define un archivo. byPath: solo lo que depende de su ruta, que es lo que se rompe al moverlo. */
   async function users(id, rel, byPath) {
     const defs = (await host.defs(id, [rel])).filter(([l]) => !byPath || ['texture', 'soundFile', 'lootTable', 'tradeTable', 'function', 'structure'].includes(l));

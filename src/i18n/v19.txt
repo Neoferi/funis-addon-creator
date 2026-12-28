@@ -6906,3 +6906,1354 @@ Crea le mappe di brillo e rilievo
 创建光泽和凹凸贴图
 光沢と凹凸のマップを作る
 Cria os mapas de brilho e relevo
+
+Número
+Number
+Numero
+数字
+数値
+Número
+
+Grupo
+Group
+Gruppo
+组
+グループ
+Grupo
+
+Lista
+List
+Lista
+列表
+リスト
+Lista
+
+El código tiene un error: corrígelo para seguir con el formulario.
+The code has an error: fix it to go on with the form.
+Il codice ha un errore: correggilo per continuare con il modulo.
+代码有错误：修正后才能继续使用表单。
+コードに誤りがあります。直すとフォームを続けられます。
+O código tem um erro: corrija-o para continuar com o formulário.
+
+Ya hay uno con ese nombre
+There is already one with that name
+Ce n'è già uno con questo nome
+已有同名的项
+その名前は既にあります
+Já existe um com esse nome
+
+Hay {0} más: edítalos en el código.
+There are {0} more: edit them in the code.
+Ce ne sono altri {0}: modificali nel codice.
+还有 {0} 个：请在代码中编辑。
+あと {0} 個あります。コードで編集してください。
+Há mais {0}: edite-os no código.
+
+La lista está vacía.
+The list is empty.
+L'elenco è vuoto.
+列表为空。
+リストは空です。
+A lista está vazia.
+
+Aún no tiene nada.
+Nothing here yet.
+Non c'è ancora nulla.
+这里还没有内容。
+まだ何もありません。
+Ainda não tem nada.
+
+Añadir a la lista
+Add to the list
+Aggiungi all'elenco
+添加到列表
+リストに追加
+Adicionar à lista
+
+Y {0} más: escribe para encontrarlos.
+And {0} more: type to find them.
+E altri {0}: scrivi per trovarli.
+还有 {0} 个：输入文字查找。
+あと {0} 個：入力して探せます。
+E mais {0}: escreva para encontrá-los.
+
+Añadir «{0}»
+Add “{0}”
+Aggiungi «{0}»
+添加“{0}”
+「{0}」を追加
+Adicionar «{0}»
+
+No hay ninguno con ese nombre.
+There is none with that name.
+Nessuno con questo nome.
+没有该名称的项。
+その名前のものはありません。
+Não há nenhum com esse nome.
+
+Buscar o escribir un nombre
+Search or type a name
+Cerca o scrivi un nome
+搜索或输入名称
+検索または名前を入力
+Pesquisar ou escrever um nome
+
+Buscar qué añadir
+Search what to add
+Cerca cosa aggiungere
+搜索要添加的内容
+追加するものを検索
+Pesquisar o que adicionar
+
+Cómo se escribe este dato
+How this value is written
+Come si scrive questo dato
+此数据的写法
+この値の書き方
+Como se escreve este dado
+
+Cómo se escribe {0}
+How {0} is written
+Come si scrive {0}
+{0} 的写法
+{0} の書き方
+Como se escreve {0}
+
+Quitar (es obligatorio)
+Remove (it is required)
+Togli (è obbligatorio)
+移除（此项必填）
+削除（必須です）
+Remover (é obrigatório)
+
+obligatorio
+required
+obbligatorio
+必填
+必須
+obrigatório
+
+No existe en el addon: crear el archivo
+It is not in the addon: create the file
+Non esiste nell'addon: crea il file
+附加包中不存在：创建该文件
+アドオンにありません：ファイルを作成
+Não existe no addon: criar o arquivo
+
+{0} en la lista
+{0} in the list
+{0} nell'elenco
+列表中 {0} 个
+リストに {0} 個
+{0} na lista
+
+{0} datos
+{0} values
+{0} dati
+{0} 项数据
+{0} 項目
+{0} dados
+
+1 dato
+1 value
+1 dato
+1 项数据
+1 項目
+1 dado
+
+sin datos
+no values
+nessun dato
+无数据
+項目なし
+sem dados
+
+Rellenar con un formulario
+Fill in with a form
+Compila con un modulo
+用表单填写
+フォームで入力
+Preencher com um formulário
+
+Sistemas de juego
+Game systems
+Sistemi di gioco
+游戏系统
+ゲームシステム
+Sistemas de jogo
+
+Subir la versión de scripts y de Minecraft que pide el manifest
+Raise the script and Minecraft version the manifest asks for
+Alza la versione di script e di Minecraft richiesta dal manifest
+提高 manifest 要求的脚本与 Minecraft 版本
+manifest が求めるスクリプトと Minecraft のバージョンを上げる
+Subir a versão de scripts e de Minecraft que o manifest pede
+
+Ya está en el addon
+Already in the addon
+Già nell'addon
+已在附加包中
+すでにアドオンにあります
+Já está no addon
+
+Añadir sistemas de juego
+Add game systems
+Aggiungi sistemi di gioco
+添加游戏系统
+ゲームシステムを追加
+Adicionar sistemas de jogo
+
+Cada sistema es una carpeta de scripts tuya: ajustes.js guarda lo que se suele cambiar. Los mensajes del juego están en español y se editan ahí mismo.
+Each system is a script folder of your own: ajustes.js holds what is usually changed. The in-game messages are in Spanish and are edited right there.
+Ogni sistema è una tua cartella di script: ajustes.js contiene ciò che si cambia di solito. I messaggi di gioco sono in spagnolo e si modificano lì.
+每个系统都是你自己的脚本文件夹：ajustes.js 保存常改的内容。游戏内的消息为西班牙语，可在其中修改。
+各システムは自分のスクリプトフォルダーです。よく変える設定は ajustes.js にあります。ゲーム内の文はスペイン語で、そこで編集できます。
+Cada sistema é uma pasta de scripts sua: ajustes.js guarda o que se costuma mudar. As mensagens do jogo estão em espanhol e são editadas ali mesmo.
+
+Sistemas añadidos. Empieza por sus ajustes.
+Systems added. Start with their settings.
+Sistemi aggiunti. Inizia dalle loro impostazioni.
+系统已添加。先从设置开始。
+システムを追加しました。まず設定から始めましょう。
+Sistemas adicionados. Comece pelas configurações.
+
+Guarda antes los cambios de los scripts y del manifest
+First save the changes in the scripts and the manifest
+Prima salva le modifiche di script e manifest
+请先保存脚本和 manifest 的更改
+先にスクリプトと manifest の変更を保存してください
+Salve antes as mudanças dos scripts e do manifest
+
+El addon ya pide una versión más nueva que las que conoce el programa. Actualiza las librerías.
+The addon already asks for a newer version than the ones this program knows. Update the libraries.
+L'addon richiede già una versione più recente di quelle note al programma. Aggiorna le librerie.
+附加包要求的版本比本程序已知的更新。请更新资料库。
+アドオンはこのプログラムが知るものより新しいバージョンを求めています。ライブラリを更新してください。
+O addon já pede uma versão mais nova que as que o programa conhece. Atualize as bibliotecas.
+
+Actualizar el addon
+Update the addon
+Aggiorna l'addon
+更新附加包
+アドオンを更新
+Atualizar o addon
+
+Aplicar lo marcado
+Apply what is ticked
+Applica ciò che è selezionato
+应用勾选项
+選んだものを適用
+Aplicar o marcado
+
+Para mirar a mano ({0})
+To check by hand ({0})
+Da controllare a mano ({0})
+需手动检查（{0}）
+手で確認するもの（{0}）
+Para conferir à mão ({0})
+
+Nada queda por mirar a mano
+Nothing left to check by hand
+Non resta nulla da controllare a mano
+没有需要手动检查的内容
+手で確認するものはありません
+Nada fica para conferir à mão
+
+No hay nada que cambiar para esa versión.
+There is nothing to change for that version.
+Non c'è nulla da cambiare per quella versione.
+该版本无需更改。
+そのバージョンで変えるものはありません。
+Não há nada para mudar nessa versão.
+
+No hay nada que cambiar.
+There is nothing to change.
+Non c'è nulla da cambiare.
+没有需要更改的内容。
+変えるものはありません。
+Não há nada para mudar.
+
+Llevarlo a Minecraft
+Take it to Minecraft
+Portalo a Minecraft
+升级到 Minecraft
+移行先の Minecraft
+Levar para o Minecraft
+
+Hacer antes una copia completa del proyecto
+Make a full copy of the project first
+Fai prima una copia completa del progetto
+先完整备份项目
+先にプロジェクト全体をコピーする
+Fazer antes uma cópia completa do projeto
+
+{0} archivos cambiados. Quedan {1} cosas por mirar: están en Problemas.
+{0} files changed. {1} things left to check: they are in Problems.
+{0} file modificati. Restano {1} cose da controllare: sono in Problemi.
+已更改 {0} 个文件。还有 {1} 项需检查：见“问题”。
+{0} 個のファイルを変更しました。確認が必要なもの {1} 件は「問題」にあります。
+{0} arquivos alterados. Restam {1} coisas para conferir: estão em Problemas.
+
+{0} archivos cambiados
+{0} files changed
+{0} file modificati
+已更改 {0} 个文件
+{0} 個のファイルを変更
+{0} arquivos alterados
+
+{0} cambios
+{0} changes
+{0} modifiche
+{0} 处更改
+{0} 件の変更
+{0} mudanças
+
+1 cambio
+1 change
+1 modifica
+1 处更改
+1 件の変更
+1 mudança
+
+Relaciones
+Relations
+Relazioni
+关系
+関係
+Relações
+
+Buscar un identificador
+Search an identifier
+Cerca un identificatore
+搜索标识符
+識別子を検索
+Pesquisar um identificador
+
+«{0}» no se define en este addon.
+“{0}” is not defined in this addon.
+«{0}» non è definito in questo addon.
+“{0}”未在此附加包中定义。
+「{0}」はこのアドオンで定義されていません。
+«{0}» não é definido neste addon.
+
+Usa ({0})
+Uses ({0})
+Usa ({0})
+使用（{0}）
+使うもの（{0}）
+Usa ({0})
+
+Nada más del addon.
+Nothing else from the addon.
+Nient'altro dell'addon.
+没有使用附加包的其他内容。
+アドオンのほかのものは使いません。
+Nada mais do addon.
+
+Si lo borras
+If you delete it
+Se lo elimini
+如果删除它
+削除すると
+Se você apagar
+
+1 archivo se queda sin él.
+1 file is left without it.
+1 file resta senza.
+1 个文件会失去它。
+1 個のファイルが参照を失います。
+1 arquivo fica sem ele.
+
+{0} archivos se quedan sin él.
+{0} files are left without it.
+{0} file restano senza.
+{0} 个文件会失去它。
+{0} 個のファイルが参照を失います。
+{0} arquivos ficam sem ele.
+
+Ningún archivo del addon lo nombra. Puede estar en uso en un mundo o en un comando escrito a mano.
+No file in the addon names it. It may still be used in a world or in a command typed by hand.
+Nessun file dell'addon lo nomina. Potrebbe essere usato in un mondo o in un comando scritto a mano.
+附加包中没有文件提到它。它可能仍用于某个世界或手动输入的命令。
+アドオンのどのファイルにも名前がありません。ワールドや手入力のコマンドで使われている可能性はあります。
+Nenhum arquivo do addon o menciona. Pode estar em uso em um mundo ou em um comando escrito à mão.
+
+Cambiar el identificador en todo el addon…
+Change the identifier in the whole addon…
+Cambia l'identificatore in tutto l'addon…
+在整个附加包中更改标识符…
+アドオン全体で識別子を変更…
+Mudar o identificador em todo o addon…
+
+Lo usan ({0})
+Used by ({0})
+Lo usano ({0})
+被使用（{0}）
+使っているもの（{0}）
+Usado por ({0})
+
+línea {0}{1}
+line {0}{1}
+riga {0}{1}
+第 {0}{1} 行
+{0}{1} 行目
+linha {0}{1}
+
+Nadie en el addon.
+Nobody in the addon.
+Nessuno nell'addon.
+附加包中没有。
+アドオン内にはありません。
+Ninguém no addon.
+
+Cambiar el identificador
+Change the identifier
+Cambia l'identificatore
+更改标识符
+識別子を変更
+Mudar o identificador
+
+Se cambia en los packs, los scripts, las funciones, los textos y las estructuras: {0} archivos. No cambia el nombre de los archivos.
+It is changed in the packs, scripts, functions, texts and structures: {0} files. File names stay the same.
+Cambia nei pack, negli script, nelle funzioni, nei testi e nelle strutture: {0} file. I nomi dei file non cambiano.
+将在包、脚本、函数、文本和结构中更改：{0} 个文件。文件名不变。
+パック、スクリプト、関数、テキスト、構造物で変更します：{0} 個のファイル。ファイル名は変わりません。
+Muda nos packs, scripts, funções, textos e estruturas: {0} arquivos. O nome dos arquivos não muda.
+
+Los mundos ya creados guardan el nombre antiguo: lo que hubiera colocado con él desaparece.
+Worlds already created keep the old name: anything placed with it disappears.
+I mondi già creati conservano il vecchio nome: ciò che era piazzato con esso scompare.
+已创建的世界保留旧名称：用它放置的内容会消失。
+作成済みのワールドは古い名前を保持します。それで置いたものは消えます。
+Os mundos já criados guardam o nome antigo: o que foi colocado com ele desaparece.
+
+Identificador nuevo
+New identifier
+Nuovo identificatore
+新标识符
+新しい識別子
+Identificador novo
+
+«{0}» ahora es «{1}»
+“{0}” is now “{1}”
+«{0}» ora è «{1}»
+“{0}”现为“{1}”
+「{0}」は「{1}」になりました
+«{0}» agora é «{1}»
+
+Guardado por jugador
+Per-player saving
+Salvataggio per giocatore
+按玩家保存
+プレイヤーごとの保存
+Dados por jogador
+
+Datos de cada jugador que se conservan al cerrar el mundo, con versión para poder cambiarlos después.
+Data for each player, kept when the world closes, with a version so you can change it later.
+Dati di ogni giocatore che restano alla chiusura del mondo, con versione per poterli cambiare in seguito.
+每位玩家的数据，关闭世界后仍保留，并带版本号以便日后更改。
+ワールドを閉じても残る各プレイヤーのデータ。後で変えられるようバージョン付き。
+Dados de cada jogador que continuam ao fechar o mundo, com versão para poder mudá-los depois.
+
+Economía
+Economy
+Economia
+经济
+経済
+Economia
+
+Dinero por jugador: se gana al matar criaturas, se paga a otros y se cobra desde tus scripts sin trampas.
+Money per player: earned by killing mobs, paid to others and charged from your scripts without cheating.
+Denaro per giocatore: si guadagna uccidendo creature, si paga ad altri e si riscuote dai tuoi script senza trucchi.
+每位玩家的金钱：击杀生物获得，可付给他人，也可由脚本安全扣除。
+プレイヤーごとのお金：モブを倒して稼ぎ、他人に払い、スクリプトから不正なく請求できます。
+Dinheiro por jogador: ganha-se ao matar criaturas, paga-se a outros e cobra-se dos seus scripts sem trapaças.
+
+Dinero al empezar
+Starting money
+Denaro iniziale
+初始金钱
+最初のお金
+Dinheiro ao começar
+
+Misiones
+Missions
+Missioni
+任务
+ミッション
+Missões
+
+Matar, romper, traer o llegar a un sitio, con progreso guardado, premios y misiones que abren otras.
+Kill, break, bring or reach a place, with saved progress, rewards and missions that unlock others.
+Uccidere, rompere, portare o raggiungere un luogo, con progressi salvati, premi e missioni che ne aprono altre.
+击杀、破坏、收集或到达某地，进度会保存，有奖励，并可解锁其他任务。
+倒す、壊す、届ける、到達する。進行は保存され、報酬があり、次のミッションが開きます。
+Matar, quebrar, trazer ou chegar a um lugar, com progresso salvo, prêmios e missões que abrem outras.
+
+Misiones a la vez
+Missions at once
+Missioni contemporanee
+同时进行的任务数
+同時に受けられる数
+Missões ao mesmo tempo
+
+Habilidades
+Abilities
+Abilità
+技能
+アビリティ
+Habilidades
+
+Impulso, onda, curación y rayo con objetos en la mano, con energía y tiempo de espera.
+Dash, wave, healing and beam with items in hand, with energy and cooldown.
+Scatto, onda, cura e raggio con oggetti in mano, con energia e tempo di attesa.
+手持物品施放冲刺、冲击波、治疗和射线，带能量与冷却。
+手に持ったアイテムで突進、衝撃波、回復、光線。エネルギーと待ち時間付き。
+Impulso, onda, cura e raio com itens na mão, com energia e tempo de espera.
+
+Usa una pluma, una vara de blaze, una lágrima de ghast o un fragmento de eco
+Use a feather, a blaze rod, a ghast tear or an echo shard
+Usa una piuma, una verga di blaze, una lacrima di ghast o un frammento d'eco
+使用羽毛、烈焰棒、恶魂之泪或回响碎片
+羽根、ブレイズロッド、ガストの涙、残響の欠片を使う
+Use uma pena, uma vara de blaze, uma lágrima de ghast ou um fragmento de eco
+
+Energía máxima
+Maximum energy
+Energia massima
+最大能量
+最大エネルギー
+Energia máxima
+
+Armas especiales
+Special weapons
+Armi speciali
+特殊武器
+特殊武器
+Armas especiais
+
+Golpes con crítico, efecto, daño alrededor o robo de vida, y armas que disparan a lo que miras con munición.
+Hits with critical, effect, area damage or life steal, and weapons that shoot what you look at using ammunition.
+Colpi con critico, effetto, danno ad area o furto di vita, e armi che sparano a ciò che guardi con munizioni.
+带暴击、效果、范围伤害或吸血的攻击，以及消耗弹药射击所看目标的武器。
+会心、効果、範囲ダメージ、体力吸収の攻撃と、見ている相手を弾薬で撃つ武器。
+Golpes com crítico, efeito, dano em volta ou roubo de vida, e armas que disparam no que você olha com munição.
+
+Pega con una espada de hierro o de oro, o usa un catalejo con esquirlas de amatista
+Hit with an iron or golden sword, or use a spyglass with amethyst shards
+Colpisci con una spada di ferro o d'oro, o usa un cannocchiale con schegge d'ametista
+用铁剑或金剑攻击，或携带紫水晶碎片使用望远镜
+鉄か金の剣で殴る、またはアメジストの欠片を持って望遠鏡を使う
+Bata com uma espada de ferro ou de ouro, ou use uma luneta com fragmentos de ametista
+
+Mascotas
+Pets
+Animali da compagnia
+宠物
+ペット
+Mascotes
+
+Una mascota por jugador que se llama con un objeto, sigue a su dueño, sube de nivel y se guarda.
+One pet per player, called with an item; it follows its owner, levels up and is saved.
+Un animale per giocatore che si chiama con un oggetto, segue il padrone, sale di livello e si salva.
+每位玩家一只宠物：用物品召唤，跟随主人，可升级并保存。
+プレイヤーごとに 1 匹。アイテムで呼び、主人について行き、レベルが上がり、保存されます。
+Uma mascote por jogador que se chama com um item, segue o dono, sobe de nível e fica salva.
+
+Agáchate y usa el objeto elegido
+Sneak and use the chosen item
+Accovacciati e usa l'oggetto scelto
+潜行并使用所选物品
+しゃがんで選んだアイテムを使う
+Agache-se e use o item escolhido
+
+Objeto que la llama
+Item that calls it
+Oggetto che lo chiama
+召唤用物品
+呼ぶためのアイテム
+Item que a chama
+
+Oleadas
+Waves
+Ondate
+波次
+ウェーブ
+Ondas
+
+Tandas de criaturas alrededor de un sitio, con descanso, premio y limpieza si no queda nadie.
+Groups of mobs around a place, with rest, a prize and clean-up if nobody is left.
+Gruppi di creature attorno a un luogo, con pausa, premio e pulizia se non resta nessuno.
+在某地周围分批出现生物，有休息、奖励，无人时自动清理。
+場所のまわりに波状で現れるモブ。休憩と報酬があり、誰もいなくなると片付きます。
+Grupos de criaturas em volta de um lugar, com descanso, prêmio e limpeza se não sobrar ninguém.
+
+Segundos sin nadie para acabar
+Seconds with nobody before it ends
+Secondi senza nessuno prima di finire
+无人多少秒后结束
+誰もいないと終わるまでの秒数
+Segundos sem ninguém para acabar
+
+Jefes con fases
+Bosses with phases
+Boss a fasi
+多阶段首领
+段階のあるボス
+Chefes com fases
+
+Una criatura que cambia de fase según su vida, avisa antes de atacar, invoca ayudantes y deja botín.
+A mob that changes phase with its health, warns before attacking, summons helpers and drops loot.
+Una creatura che cambia fase in base alla vita, avvisa prima di attaccare, evoca aiutanti e lascia bottino.
+随血量改变阶段的生物：攻击前有预警，会召唤帮手并掉落战利品。
+体力で段階が変わり、攻撃前に予告し、手下を呼び、戦利品を落とすモブ。
+Uma criatura que muda de fase conforme a vida, avisa antes de atacar, invoca ajudantes e deixa saque.
+
+Criatura que hace de jefe
+Mob that acts as the boss
+Creatura che fa da boss
+作为首领的生物
+ボスになるモブ
+Criatura que faz de chefe
+
+Nombre en pantalla
+Name on screen
+Nome sullo schermo
+屏幕上的名称
+画面に出る名前
+Nome na tela
+
+Mazmorras generadas
+Generated dungeons
+Dungeon generati
+生成式地牢
+自動生成ダンジョン
+Masmorras geradas
+
+Salas al azar unidas entre sí, con criaturas, cofres y un final. Se construye lejos y se borra al terminar.
+Random rooms joined together, with mobs, chests and an ending. It is built far away and removed when finished.
+Stanze casuali collegate, con creature, forzieri e un finale. Si costruisce lontano e si cancella alla fine.
+随机相连的房间，有生物、箱子和终点。在远处建造，结束后删除。
+つながったランダムな部屋にモブ、チェスト、終点。遠くに作られ、終わると消えます。
+Salas aleatórias ligadas entre si, com criaturas, baús e um final. É construída longe e apagada ao terminar.
+
+Salas
+Rooms
+Stanze
+房间数
+部屋数
+Salas
+
+Criatura del final
+Final mob
+Creatura finale
+最终生物
+最後のモブ
+Criatura do final
+
+Componentes propios
+Custom components
+Componenti personalizzati
+自定义组件
+カスタムコンポーネント
+Componentes próprios
+
+Cuatro componentes para el JSON de tus objetos y bloques: efecto al comer, comando al usar, trampolín y pulsar.
+Four components for the JSON of your items and blocks: effect when eaten, command on use, trampoline and press.
+Quattro componenti per il JSON di oggetti e blocchi: effetto quando si mangia, comando all'uso, trampolino e pressione.
+用于物品和方块 JSON 的四个组件：食用效果、使用时执行命令、蹦床和按下。
+アイテムとブロックの JSON 用の 4 つのコンポーネント：食べたときの効果、使用時のコマンド、トランポリン、押す。
+Quatro componentes para o JSON dos seus itens e blocos: efeito ao comer, comando ao usar, trampolim e apertar.
+
+Añade "{ns}:trampolin": {} a los components de un bloque
+Add "{ns}:trampolin": {} to the components of a block
+Aggiungi "{ns}:trampolin": {} ai components di un blocco
+在方块的 components 中添加 "{ns}:trampolin": {}
+ブロックの components に "{ns}:trampolin": {} を追加
+Adicione "{ns}:trampolin": {} aos components de um bloco
+
+Los sistemas necesitan @minecraft/server {0} (Minecraft 1.21.100) y el addon pide la {1}. Súbela tú en el manifest o acepta el cambio.
+The systems need @minecraft/server {0} (Minecraft 1.21.100) and the addon asks for {1}. Raise it yourself in the manifest or accept the change.
+I sistemi richiedono @minecraft/server {0} (Minecraft 1.21.100) e l'addon chiede {1}. Alzala nel manifest o accetta la modifica.
+这些系统需要 @minecraft/server {0}（Minecraft 1.21.100），而附加包要求 {1}。请在 manifest 中自行提高或接受更改。
+システムには @minecraft/server {0}（Minecraft 1.21.100）が必要ですが、アドオンは {1} を求めています。manifest で上げるか、変更を受け入れてください。
+Os sistemas precisam de @minecraft/server {0} (Minecraft 1.21.100) e o addon pede a {1}. Suba-a no manifest ou aceite a mudança.
+
+No existe el sistema «{0}». Hay: {1}
+There is no system “{0}”. Available: {1}
+Il sistema «{0}» non esiste. Ci sono: {1}
+没有系统“{0}”。可用：{1}
+システム「{0}」はありません。あるもの：{1}
+Não existe o sistema «{0}». Há: {1}
+
+Elige al menos un sistema
+Choose at least one system
+Scegli almeno un sistema
+请至少选择一个系统
+システムを 1 つ以上選んでください
+Escolha pelo menos um sistema
+
+Ya está en el addon: {0}. Se cambia en {1}{2}/ajustes.js
+Already in the addon: {0}. It is changed in {1}{2}/ajustes.js
+Già nell'addon: {0}. Si cambia in {1}{2}/ajustes.js
+已在附加包中：{0}。请在 {1}{2}/ajustes.js 中更改
+すでにアドオンにあります：{0}。{1}{2}/ajustes.js で変更します
+Já está no addon: {0}. Muda-se em {1}{2}/ajustes.js
+
+El manifest.json del behavior pack no se puede leer
+The behavior pack manifest.json cannot be read
+Il manifest.json del behavior pack non si può leggere
+无法读取行为包的 manifest.json
+ビヘイビアパックの manifest.json を読めません
+Não é possível ler o manifest.json do behavior pack
+
+El manifest pasa a pedir @minecraft/server {0} y Minecraft {1}. Repasa tus scripts antiguos: cambian varios nombres.
+The manifest now asks for @minecraft/server {0} and Minecraft {1}. Review your old scripts: several names change.
+Il manifest ora richiede @minecraft/server {0} e Minecraft {1}. Rivedi i vecchi script: cambiano diversi nomi.
+manifest 现要求 @minecraft/server {0} 和 Minecraft {1}。请检查旧脚本：多个名称有变。
+manifest は @minecraft/server {0} と Minecraft {1} を求めるようになります。古いスクリプトを見直してください。いくつかの名前が変わります。
+O manifest passa a pedir @minecraft/server {0} e Minecraft {1}. Revise seus scripts antigos: vários nomes mudam.
+
+El manifest pasa a pedir Minecraft {0}.
+The manifest now asks for Minecraft {0}.
+Il manifest ora richiede Minecraft {0}.
+manifest 现要求 Minecraft {0}。
+manifest は Minecraft {0} を求めるようになります。
+O manifest passa a pedir Minecraft {0}.
+
+«{0}» usa la criatura {1}: créala si aún no existe.
+“{0}” uses the mob {1}: create it if it does not exist yet.
+«{0}» usa la creatura {1}: creala se non esiste ancora.
+“{0}”使用生物 {1}：若尚不存在请创建。
+「{0}」はモブ {1} を使います。まだなければ作成してください。
+«{0}» usa a criatura {1}: crie-a se ainda não existir.
+
+En {0} no se puede cambiar «{1}»: hazlo dentro de system.run(() => { … }).
+In {0} you cannot change “{1}”: do it inside system.run(() => { … }).
+In {0} non si può cambiare «{1}»: fallo dentro system.run(() => { … }).
+在 {0} 中不能更改“{1}”：请放在 system.run(() => { … }) 内。
+{0} では「{1}」を変更できません。system.run(() => { … }) の中で行ってください。
+Em {0} não se pode mudar «{1}»: faça isso dentro de system.run(() => { … }).
+
+En {0} no se puede usar «{1}»: ponlo dentro de system.run(() => { … }) para que se haga en el tick siguiente.
+In {0} you cannot use “{1}”: put it inside system.run(() => { … }) so it happens on the next tick.
+In {0} non si può usare «{1}»: mettilo dentro system.run(() => { … }) così avviene al tick successivo.
+在 {0} 中不能使用“{1}”：请放在 system.run(() => { … }) 内，于下一刻执行。
+{0} では「{1}」を使えません。system.run(() => { … }) に入れて次のティックで実行してください。
+Em {0} não se pode usar «{1}»: coloque dentro de system.run(() => { … }) para que aconteça no tick seguinte.
+
+la función de un comando
+a command's function
+la funzione di un comando
+命令的函数
+コマンドの関数
+a função de um comando
+
+«world.{0}» aún no se puede usar al cargar el script. Úsalo dentro de world.afterEvents.worldLoad.subscribe(() => { … }).
+“world.{0}” cannot be used yet while the script loads. Use it inside world.afterEvents.worldLoad.subscribe(() => { … }).
+«world.{0}» non si può ancora usare al caricamento dello script. Usalo dentro world.afterEvents.worldLoad.subscribe(() => { … }).
+脚本加载时还不能使用“world.{0}”。请放在 world.afterEvents.worldLoad.subscribe(() => { … }) 内。
+スクリプトの読み込み中は「world.{0}」をまだ使えません。world.afterEvents.worldLoad.subscribe(() => { … }) の中で使ってください。
+«world.{0}» ainda não pode ser usado ao carregar o script. Use-o dentro de world.afterEvents.worldLoad.subscribe(() => { … }).
+
+usa runCommand
+use runCommand
+usa runCommand
+请用 runCommand
+runCommand を使ってください
+use runCommand
+
+usa worldLoad, o system.beforeEvents.startup para registrar componentes
+use worldLoad, or system.beforeEvents.startup to register components
+usa worldLoad, o system.beforeEvents.startup per registrare i componenti
+请用 worldLoad，注册组件则用 system.beforeEvents.startup
+worldLoad を、コンポーネント登録には system.beforeEvents.startup を使ってください
+use worldLoad, ou system.beforeEvents.startup para registrar componentes
+
+usa playerInteractWithBlock
+use playerInteractWithBlock
+usa playerInteractWithBlock
+请用 playerInteractWithBlock
+playerInteractWithBlock を使ってください
+use playerInteractWithBlock
+
+usa resetHudElementsVisibility
+use resetHudElementsVisibility
+usa resetHudElementsVisibility
+请用 resetHudElementsVisibility
+resetHudElementsVisibility を使ってください
+use resetHudElementsVisibility
+
+usa onPlayerBreak
+use onPlayerBreak
+usa onPlayerBreak
+请用 onPlayerBreak
+onPlayerBreak を使ってください
+use onPlayerBreak
+
+usa setPermissionCategory
+use setPermissionCategory
+usa setPermissionCategory
+请用 setPermissionCategory
+setPermissionCategory を使ってください
+use setPermissionCategory
+
+escribe el nombre: 'overworld', 'nether' o 'the_end'
+write the name: 'overworld', 'nether' or 'the_end'
+scrivi il nome: 'overworld', 'nether' o 'the_end'
+请写名称：'overworld'、'nether' 或 'the_end'
+名前を書いてください：'overworld'、'nether'、'the_end'
+escreva o nome: 'overworld', 'nether' ou 'the_end'
+
+ya no hay ese daño
+that damage no longer exists
+quel danno non esiste più
+该伤害类型已不存在
+そのダメージはもうありません
+esse dano não existe mais
+
+usa dimension.playSound
+use dimension.playSound
+usa dimension.playSound
+请用 dimension.playSound
+dimension.playSound を使ってください
+use dimension.playSound
+
+«{0}» se quitó en {1} {2}{3}.
+“{0}” was removed in {1} {2}{3}.
+«{0}» è stato rimosso in {1} {2}{3}.
+“{0}”已在 {1} {2} 中移除{3}。
+「{0}」は {1} {2} でなくなりました{3}。
+«{0}» foi removido em {1} {2}{3}.
+
+«{0}» existe desde {1} {2}{3} y el manifest pide la {4}.
+“{0}” exists since {1} {2}{3} and the manifest asks for {4}.
+«{0}» esiste da {1} {2}{3} e il manifest richiede {4}.
+“{0}”自 {1} {2}{3} 起才有，而 manifest 要求 {4}。
+「{0}」は {1} {2}{3} からですが、manifest は {4} を求めています。
+«{0}» existe desde {1} {2}{3} e o manifest pede a {4}.
+
+«{0}» solo está en la versión beta de {1}. Con ella el addon necesita el experimento «API beta».
+“{0}” is only in the beta version of {1}. With it the addon needs the “Beta APIs” experiment.
+«{0}» è solo nella versione beta di {1}. Con essa l'addon richiede l'esperimento «API beta».
+“{0}”仅存在于 {1} 的测试版。使用它需要开启“测试版 API”实验。
+「{0}」は {1} のベータ版にしかありません。使うにはアドオンに「ベータ API」の実験が必要です。
+«{0}» só está na versão beta de {1}. Com ela o addon precisa do experimento «APIs beta».
+
+«{0}» se escucha en {1} sitios y cada uno se ejecuta siempre. Júntalos en uno que reparta según el objeto, la criatura o el bloque.
+“{0}” is listened to in {1} places and each one always runs. Merge them into one that dispatches by item, mob or block.
+«{0}» è ascoltato in {1} punti e ognuno viene sempre eseguito. Uniscili in uno che smista per oggetto, creatura o blocco.
+“{0}”在 {1} 处被监听，每处都会执行。请合并为一个，按物品、生物或方块分派。
+「{0}」は {1} か所で受け取られ、毎回すべて実行されます。1 つにまとめ、アイテム、モブ、ブロックで振り分けてください。
+«{0}» é escutado em {1} lugares e cada um sempre é executado. Junte-os em um que distribua conforme o item, a criatura ou o bloco.
+
+Hay {0} tareas que se repiten en cada tick. Júntalas en una o repártelas cada 10 o 20 ticks.
+{0} tasks repeat every tick. Merge them into one or spread them every 10 or 20 ticks.
+Ci sono {0} attività che si ripetono a ogni tick. Uniscile in una o distribuiscile ogni 10 o 20 tick.
+有 {0} 个任务每刻重复。请合并为一个，或改为每 10 或 20 刻执行。
+毎ティック繰り返す処理が {0} 個あります。1 つにまとめるか、10～20 ティックごとに分けてください。
+Há {0} tarefas que se repetem a cada tick. Junte-as em uma ou distribua-as a cada 10 ou 20 ticks.
+
+Tareas repetidas: {0}. Ejecuciones por segundo: {1}. En cada tick: {2}.
+Repeated tasks: {0}. Runs per second: {1}. Every tick: {2}.
+Attività ripetute: {0}. Esecuzioni al secondo: {1}. A ogni tick: {2}.
+重复任务：{0}。每秒执行：{1}。每刻执行：{2}。
+繰り返し処理：{0}。1 秒あたりの実行：{1}。毎ティック：{2}。
+Tarefas repetidas: {0}. Execuções por segundo: {1}. A cada tick: {2}.
+
+Sin tareas repetidas.
+No repeated tasks.
+Nessuna attività ripetuta.
+没有重复任务。
+繰り返し処理はありません。
+Sem tarefas repetidas.
+
+menos de 1
+less than 1
+meno di 1
+少于 1
+1 未満
+menos de 1
+
+Ahora el comando se ejecuta en el momento y devuelve el resultado sin esperar.
+The command now runs at once and returns the result without waiting.
+Ora il comando si esegue subito e restituisce il risultato senza attendere.
+命令现在立即执行并直接返回结果，无需等待。
+コマンドはその場で実行され、待たずに結果を返します。
+Agora o comando é executado na hora e devolve o resultado sem esperar.
+
+GameMode con mayúscula
+GameMode with a capital letter
+GameMode con la maiuscola
+GameMode 首字母大写
+GameMode を大文字に
+GameMode com maiúscula
+
+GameMode.creative se escribe GameMode.Creative.
+GameMode.creative is written GameMode.Creative.
+GameMode.creative si scrive GameMode.Creative.
+GameMode.creative 改写为 GameMode.Creative。
+GameMode.creative は GameMode.Creative と書きます。
+GameMode.creative se escreve GameMode.Creative.
+
+Comparar el modo de juego con un texto
+Comparing the game mode with a text
+Confrontare la modalità di gioco con un testo
+将游戏模式与文本比较
+ゲームモードと文字列の比較
+Comparar o modo de jogo com um texto
+
+getGameMode() devuelve ahora 'Creative' en lugar de 'creative'.
+getGameMode() now returns 'Creative' instead of 'creative'.
+getGameMode() ora restituisce 'Creative' invece di 'creative'.
+getGameMode() 现在返回 'Creative' 而非 'creative'。
+getGameMode() は 'creative' ではなく 'Creative' を返すようになりました。
+getGameMode() agora devolve 'Creative' em vez de 'creative'.
+
+Ya no es una función.
+It is no longer a function.
+Non è più una funzione.
+它不再是函数。
+もう関数ではありません。
+Já não é uma função.
+
+worldInitialize → startup y worldLoad
+worldInitialize → startup and worldLoad
+worldInitialize → startup e worldLoad
+worldInitialize → startup 和 worldLoad
+worldInitialize → startup と worldLoad
+worldInitialize → startup e worldLoad
+
+Los componentes propios se registran en system.beforeEvents.startup.
+Custom components are registered in system.beforeEvents.startup.
+I componenti personalizzati si registrano in system.beforeEvents.startup.
+自定义组件在 system.beforeEvents.startup 中注册。
+カスタムコンポーネントは system.beforeEvents.startup で登録します。
+Os componentes próprios são registrados em system.beforeEvents.startup.
+
+En los componentes de bloque, destroyedBlockPermutation pasa a llamarse brokenBlockPermutation.
+In block components, destroyedBlockPermutation is now called brokenBlockPermutation.
+Nei componenti dei blocchi, destroyedBlockPermutation ora si chiama brokenBlockPermutation.
+在方块组件中，destroyedBlockPermutation 改名为 brokenBlockPermutation。
+ブロックのコンポーネントで destroyedBlockPermutation は brokenBlockPermutation になりました。
+Nos componentes de bloco, destroyedBlockPermutation passa a se chamar brokenBlockPermutation.
+
+applyKnockback con la forma nueva
+applyKnockback in the new form
+applyKnockback nella nuova forma
+applyKnockback 的新写法
+applyKnockback の新しい書き方
+applyKnockback na forma nova
+
+Recibe {x, z} y la fuerza vertical. Comprueba en el juego que el empujón es el que querías.
+It takes {x, z} and the vertical strength. Check in the game that the push is the one you wanted.
+Riceve {x, z} e la forza verticale. Verifica nel gioco che la spinta sia quella voluta.
+它接收 {x, z} 和垂直力度。请在游戏中确认击退效果符合预期。
+{x, z} と垂直の強さを受け取ります。押し出しが望みどおりかゲームで確認してください。
+Recebe {x, z} e a força vertical. Confira no jogo se o empurrão é o que você queria.
+
+MinecraftDimensionTypes → el nombre de la dimensión
+MinecraftDimensionTypes → the dimension's name
+MinecraftDimensionTypes → il nome della dimensione
+MinecraftDimensionTypes → 维度名称
+MinecraftDimensionTypes → ディメンションの名前
+MinecraftDimensionTypes → o nome da dimensão
+
+La lista desapareció: se escribe el nombre.
+The list is gone: the name is written.
+L'elenco è sparito: si scrive il nome.
+该列表已移除：直接写名称。
+一覧はなくなりました。名前を書きます。
+A lista desapareceu: escreve-se o nome.
+
+Mismo daño con otro nombre.
+Same damage with another name.
+Stesso danno con un altro nome.
+相同伤害，名称不同。
+同じダメージの別名です。
+Mesmo dano com outro nome.
+
+Mismo efecto con otro nombre.
+Same effect with another name.
+Stesso effetto con un altro nome.
+相同效果，名称不同。
+同じ効果の別名です。
+Mesmo efeito com outro nome.
+
+Formularios: valores iniciales en un objeto
+Forms: starting values in an object
+Moduli: valori iniziali in un oggetto
+表单：初始值放在对象中
+フォーム：初期値をオブジェクトに
+Formulários: valores iniciais em um objeto
+
+textField, toggle, slider y dropdown reciben {defaultValue: …} en lugar de un valor suelto.
+textField, toggle, slider and dropdown take {defaultValue: …} instead of a bare value.
+textField, toggle, slider e dropdown ricevono {defaultValue: …} invece di un valore semplice.
+textField、toggle、slider 和 dropdown 现接收 {defaultValue: …} 而非单独的值。
+textField、toggle、slider、dropdown は値そのものではなく {defaultValue: …} を受け取ります。
+textField, toggle, slider e dropdown recebem {defaultValue: …} em vez de um valor solto.
+
+itemUseOn desapareció: usa playerInteractWithBlock. El jugador se llama player en lugar de source.
+itemUseOn is gone: use playerInteractWithBlock. The player is called player instead of source.
+itemUseOn è sparito: usa playerInteractWithBlock. Il giocatore si chiama player invece di source.
+itemUseOn 已移除：请用 playerInteractWithBlock。玩家字段为 player 而非 source。
+itemUseOn はなくなりました。playerInteractWithBlock を使ってください。プレイヤーは source ではなく player です。
+itemUseOn desapareceu: use playerInteractWithBlock. O jogador se chama player em vez de source.
+
+world.playSound desapareció: usa dimension.playSound(sonido, sitio).
+world.playSound is gone: use dimension.playSound(sound, place).
+world.playSound è sparito: usa dimension.playSound(suono, luogo).
+world.playSound 已移除：请用 dimension.playSound(声音, 位置)。
+world.playSound はなくなりました。dimension.playSound(音, 位置) を使ってください。
+world.playSound desapareceu: use dimension.playSound(som, lugar).
+
+runCommandAsync desapareció y aquí se usa con then: cámbialo por runCommand, que da el resultado en el momento.
+runCommandAsync is gone and here it is used with then: change it to runCommand, which gives the result at once.
+runCommandAsync è sparito e qui è usato con then: cambialo con runCommand, che dà subito il risultato.
+runCommandAsync 已移除，而此处配合 then 使用：请改用会立即返回结果的 runCommand。
+runCommandAsync はなくなり、ここでは then と使われています。すぐ結果を返す runCommand に変えてください。
+runCommandAsync desapareceu e aqui é usado com then: troque por runCommand, que dá o resultado na hora.
+
+isValid ya no es una función en las entidades y bloques del juego. Tu addon tiene una propia con ese nombre: quita los paréntesis solo en las del juego.
+isValid is no longer a function on the game's entities and blocks. Your addon has its own with that name: remove the parentheses only on the game's ones.
+isValid non è più una funzione in entità e blocchi del gioco. Il tuo addon ne ha una propria con quel nome: togli le parentesi solo in quelle del gioco.
+游戏的实体和方块中 isValid 不再是函数。你的附加包有同名函数：只去掉游戏对象上的括号。
+ゲームのエンティティとブロックでは isValid はもう関数ではありません。アドオンに同名の独自関数があります。括弧はゲーム側だけ外してください。
+isValid já não é uma função nas entidades e blocos do jogo. Seu addon tem uma própria com esse nome: tire os parênteses só nas do jogo.
+
+Los permisos de entrada del jugador se cambian con inputPermissions.setPermissionCategory.
+The player's input permissions are changed with inputPermissions.setPermissionCategory.
+I permessi di input del giocatore si cambiano con inputPermissions.setPermissionCategory.
+玩家的输入权限通过 inputPermissions.setPermissionCategory 更改。
+プレイヤーの入力権限は inputPermissions.setPermissionCategory で変えます。
+As permissões de entrada do jogador são mudadas com inputPermissions.setPermissionCategory.
+
+El daño dehydration desapareció.
+The dehydration damage is gone.
+Il danno dehydration è sparito.
+dehydration 伤害已移除。
+dehydration ダメージはなくなりました。
+O dano dehydration desapareceu.
+
+El addon ya pide @minecraft/server {0}, que es más nueva que la {1}
+The addon already asks for @minecraft/server {0}, which is newer than {1}
+L'addon richiede già @minecraft/server {0}, più recente della {1}
+附加包已要求 @minecraft/server {0}，比 {1} 更新
+アドオンはすでに {1} より新しい @minecraft/server {0} を求めています
+O addon já pede @minecraft/server {0}, que é mais nova que a {1}
+
+El addon ya pide Minecraft {0}
+The addon already asks for Minecraft {0}
+L'addon richiede già Minecraft {0}
+附加包已要求 Minecraft {0}
+アドオンはすでに Minecraft {0} を求めています
+O addon já pede Minecraft {0}
+
+Versión en el manifest
+Version in the manifest
+Versione nel manifest
+manifest 中的版本
+manifest のバージョン
+Versão no manifest
+
+{0}{1}En versiones anteriores del juego el addon dejará de cargar.
+{0}{1}The addon will stop loading in earlier game versions.
+{0}{1}Nelle versioni precedenti del gioco l'addon non si caricherà più.
+{0}{1}在更早的游戏版本中附加包将无法加载。
+{0}{1}これより前のゲームではアドオンが読み込まれなくなります。
+{0}{1}Em versões anteriores do jogo o addon deixará de carregar.
+
+Componentes propios escritos como cualquier otro
+Custom components written like any other
+Componenti personalizzati scritti come gli altri
+自定义组件按普通组件书写
+カスタムコンポーネントを普通の書き方に
+Componentes próprios escritos como qualquer outro
+
+Sin cambiar: {0} ({1})
+Not changed: {0} ({1})
+Non modificato: {0} ({1})
+未更改：{0}（{1}）
+未変更：{0}（{1}）
+Sem mudar: {0} ({1})
+
+No aparecerá ni se podrá invocar.
+It will not appear and cannot be summoned.
+Non apparirà e non si potrà evocare.
+不会生成，也无法召唤。
+出現せず、召喚もできません。
+Não aparecerá nem poderá ser invocada.
+
+La criatura será invisible.
+The mob will be invisible.
+La creatura sarà invisibile.
+该生物将不可见。
+モブが見えなくなります。
+A criatura ficará invisível.
+
+El objeto no se podrá dar, fabricar ni soltar.
+The item cannot be given, crafted or dropped.
+L'oggetto non si potrà dare, fabbricare né lasciare.
+该物品无法给予、合成或掉落。
+アイテムを与える、作る、落とすことができなくなります。
+O item não poderá ser dado, fabricado nem solto.
+
+En la mano se verá solo el icono.
+Only the icon will be seen in the hand.
+In mano si vedrà solo l'icona.
+手持时只显示图标。
+手に持つとアイコンだけになります。
+Na mão só se verá o ícone.
+
+Donde estaba el bloque quedará uno desconocido.
+An unknown block will be left where it was.
+Dove c'era il blocco ne resterà uno sconosciuto.
+原方块处会变成未知方块。
+ブロックがあった所は不明なブロックになります。
+Onde estava o bloco ficará um desconhecido.
+
+Se verá con cuadros negros y magenta.
+It will show black and magenta squares.
+Si vedrà a quadri neri e magenta.
+会显示为黑紫格子。
+黒とマゼンタの市松模様になります。
+Aparecerá com quadrados pretos e magenta.
+
+El icono saldrá con cuadros negros y magenta.
+The icon will show black and magenta squares.
+L'icona sarà a quadri neri e magenta.
+图标会显示为黑紫格子。
+アイコンが黒とマゼンタの市松模様になります。
+O ícone aparecerá com quadrados pretos e magenta.
+
+El bloque saldrá con cuadros negros y magenta.
+The block will show black and magenta squares.
+Il blocco sarà a quadri neri e magenta.
+方块会显示为黑紫格子。
+ブロックが黒とマゼンタの市松模様になります。
+O bloco aparecerá com quadrados pretos e magenta.
+
+No se verá: se queda sin modelo.
+It will not be seen: it has no model.
+Non si vedrà: resta senza modello.
+不会显示：没有模型。
+モデルがなくなり、見えなくなります。
+Não será visto: fica sem modelo.
+
+No se verá: se queda sin material.
+It will not be seen: it has no material.
+Non si vedrà: resta senza materiale.
+不会显示：没有材质。
+マテリアルがなくなり、見えなくなります。
+Não será visto: fica sem material.
+
+Dejará de moverse con esa animación.
+It will stop moving with that animation.
+Smetterà di muoversi con quell'animazione.
+将不再播放该动画。
+そのアニメーションで動かなくなります。
+Deixará de se mover com essa animação.
+
+Sus animaciones no se activarán.
+Its animations will not start.
+Le sue animazioni non si attiveranno.
+其动画不会触发。
+アニメーションが始まらなくなります。
+Suas animações não serão ativadas.
+
+Lo que hacía esa animación dejará de pasar.
+What that animation did will stop happening.
+Ciò che faceva quell'animazione non accadrà più.
+该动画执行的操作将不再发生。
+そのアニメーションがしていたことが起きなくなります。
+O que essa animação fazia deixará de acontecer.
+
+El efecto no se verá.
+The effect will not be seen.
+L'effetto non si vedrà.
+不会显示该效果。
+エフェクトが見えなくなります。
+O efeito não será visto.
+
+No sonará.
+It will not sound.
+Non suonerà.
+不会发出声音。
+音が鳴らなくなります。
+Não vai soar.
+
+No soltará nada.
+It will drop nothing.
+Non lascerà nulla.
+不会掉落任何物品。
+何も落とさなくなります。
+Não vai soltar nada.
+
+No tendrá nada que vender.
+It will have nothing to sell.
+Non avrà nulla da vendere.
+没有可出售的物品。
+売る物がなくなります。
+Não terá nada para vender.
+
+No se podrá fabricar.
+It cannot be crafted.
+Non si potrà fabbricare.
+无法合成。
+作れなくなります。
+Não poderá ser fabricado.
+
+No se generará en el mundo.
+It will not generate in the world.
+Non si genererà nel mondo.
+不会在世界中生成。
+ワールドに生成されなくなります。
+Não será gerado no mundo.
+
+Lo que dependa de ese bioma no aparecerá.
+Whatever depends on that biome will not appear.
+Ciò che dipende da quel bioma non apparirà.
+依赖该生物群系的内容不会出现。
+そのバイオームに頼るものは現れません。
+O que depender desse bioma não aparecerá.
+
+No se podrá colocar.
+It cannot be placed.
+Non si potrà piazzare.
+无法放置。
+置けなくなります。
+Não poderá ser colocado.
+
+El comando que la llama fallará.
+The command that calls it will fail.
+Il comando che la chiama fallirà.
+调用它的命令会失败。
+それを呼ぶコマンドが失敗します。
+O comando que a chama vai falhar.
+
+Se verá la niebla normal.
+The normal fog will be shown.
+Si vedrà la nebbia normale.
+会显示普通的雾。
+通常の霧になります。
+Aparecerá a névoa normal.
+
+La cámara no se podrá usar.
+The camera cannot be used.
+La telecamera non si potrà usare.
+无法使用该摄像机。
+カメラが使えなくなります。
+A câmera não poderá ser usada.
+
+Escribe el identificador nuevo
+Type the new identifier
+Scrivi il nuovo identificatore
+请输入新标识符
+新しい識別子を入力してください
+Escreva o identificador novo
+
+Es el mismo identificador
+It is the same identifier
+È lo stesso identificatore
+标识符相同
+同じ識別子です
+É o mesmo identificador
+
+Escríbelo con la misma forma que «{0}»
+Write it in the same form as “{0}”
+Scrivilo nella stessa forma di «{0}»
+请使用与“{0}”相同的格式
+「{0}」と同じ形で書いてください
+Escreva na mesma forma que «{0}»
+
+El prefijo «minecraft» es del juego
+The “minecraft” prefix belongs to the game
+Il prefisso «minecraft» è del gioco
+“minecraft”前缀属于游戏本身
+「minecraft」はゲームの接頭辞です
+O prefixo «minecraft» é do jogo
+
+Jefes con fases, misiones, economía, habilidades, armas, mascotas, oleadas, mazmorras y más: scripts completos que después editas a tu gusto.
+Bosses with phases, missions, economy, abilities, weapons, pets, waves, dungeons and more: complete scripts you then edit as you like.
+Boss a fasi, missioni, economia, abilità, armi, animali, ondate, dungeon e altro: script completi che poi modifichi a piacere.
+多阶段首领、任务、经济、技能、武器、宠物、波次、地牢等：完整脚本，之后可随意修改。
+段階のあるボス、ミッション、経済、アビリティ、武器、ペット、ウェーブ、ダンジョンなど。完成したスクリプトを後から自由に編集できます。
+Chefes com fases, missões, economia, habilidades, armas, mascotes, ondas, masmorras e mais: scripts completos que depois você edita como quiser.
+
+Elegir sistemas
+Choose systems
+Scegli i sistemi
+选择系统
+システムを選ぶ
+Escolher sistemas
+
+Esto solo cambia los números del manifest. Para subir de versión un addon ya hecho, el asistente busca además lo que hay que cambiar en tus scripts.
+This only changes the numbers in the manifest. To upgrade a finished addon, the assistant also finds what must change in your scripts.
+Questo cambia solo i numeri del manifest. Per aggiornare un addon già fatto, l'assistente cerca anche ciò che va cambiato negli script.
+这只更改 manifest 中的数字。要升级已完成的附加包，助手还会找出脚本中需要更改的内容。
+これは manifest の数字だけを変えます。完成したアドオンを更新するなら、アシスタントがスクリプトで変えるべき所も探します。
+Isto só muda os números do manifest. Para subir a versão de um addon já feito, o assistente também procura o que é preciso mudar nos seus scripts.
+
+Asistente para actualizar
+Update assistant
+Assistente di aggiornamento
+更新助手
+更新アシスタント
+Assistente de atualização
+
+Relaciones: qué usa y quién lo usa…
+Relations: what it uses and what uses it…
+Relazioni: cosa usa e chi lo usa…
+关系：它使用什么、谁使用它…
+関係：使うものと使っているもの…
+Relações: o que usa e quem o usa…
+
+No hay esquema para este tipo de archivo
+There is no schema for this file type
+Non c'è uno schema per questo tipo di file
+此文件类型没有架构
+この種類のファイルにはスキーマがありません
+Não há esquema para este tipo de arquivo
+
+Añade sistemas de juego
+Adds game systems
+Aggiunge sistemi di gioco
+添加游戏系统
+ゲームシステムを追加する
+Adiciona sistemas de jogo
+
+Actualiza el addon de versión
+Upgrades the addon version
+Aggiorna la versione dell'addon
+升级附加包版本
+アドオンのバージョンを上げる
+Atualiza a versão do addon
+
+Mira quién usa qué
+Looks at what uses what
+Guarda chi usa cosa
+查看谁使用什么
+何が何を使うか調べる
+Olha quem usa o quê
+
+Consulta qué campos admite
+Checks which fields are allowed
+Controlla quali campi sono ammessi
+查询可用字段
+使える項目を調べる
+Consulta quais campos são aceitos
+
+Cambia la lista minecraft:custom_components por la forma nueva y sube el formato del archivo a 1.21.90. Es opcional: la lista sigue valiendo en los formatos anteriores.
+Changes the minecraft:custom_components list to the new form and raises the file format to 1.21.90. It is optional: the list still works in earlier formats.
+Cambia l'elenco minecraft:custom_components nella nuova forma e porta il formato del file a 1.21.90. È facoltativo: l'elenco vale ancora nei formati precedenti.
+将 minecraft:custom_components 列表改为新写法，并把文件格式提升到 1.21.90。此项可选：旧格式中该列表仍有效。
+minecraft:custom_components の一覧を新しい形に変え、ファイル形式を 1.21.90 に上げます。任意です。以前の形式では一覧も使えます。
+Muda a lista minecraft:custom_components para a forma nova e sobe o formato do arquivo para 1.21.90. É opcional: a lista continua valendo nos formatos anteriores.
+
+Textos
+Texts
+Testi
+文本
+テキスト
+Textos

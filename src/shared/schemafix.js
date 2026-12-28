@@ -7,6 +7,10 @@ const priority = { type: 'integer', title: 'Priority', description: 'When severa
 const oneOrMany = (title, description) => ({ title, description, oneOf: [{ $ref: '#/definitions/H' }, { type: 'array', items: { $ref: '#/definitions/H' } }] });
 
 const FIX = {
+  // «element» solo admitía element_type, así que marcaba como sobrantes location, processors y projection
+  'bc/behavior/worldgen/template_pools/template_pool.json'(s) { for (const d of Object.values(s.definitions ?? {})) { const e = d?.properties?.element; if (e?.allOf && e.additionalProperties === false) delete e.additionalProperties; } },
+  // Los datos de la cámara están sueltos en lugar de dentro de «properties», y así no se revisa ninguno
+  'bc/behavior/cameras/presets/cameras.json'(s) { const c = s.properties?.['minecraft:camera_preset']; if (c?.identifier && !c.properties) s.properties['minecraft:camera_preset'] = { type: 'object', title: 'Camera Preset', required: ['identifier'], properties: Object.fromEntries(Object.entries(c).filter(([, v]) => v && typeof v === 'object' && !Array.isArray(v))) }; },
   'bc/behavior/recipes/recipes.json'(s) {
     const d = s.definitions; if (!d?.H || !d.A?.properties) return;
     add(d.A.properties, 'priority', priority); add(d.I?.properties, 'priority', priority);
@@ -34,6 +38,8 @@ const FIX = {
   'bc/resource/textures/terrain_texture.json'(s) { const n = s.properties?.texture_data?.propertyNames; if (n?.pattern === '^[a-z0-9_:.\\-]*$') n.pattern = '^[A-Za-z0-9_:.\\-]*$'; },
   'bc/resource/attachables/attachables.json'(s) { for (const o of s.definitions?.F?.oneOf ?? []) if (o.pattern === '^([1-9]+)\\.([0-9]+)\\.([0-9]+)$') o.pattern = '^([1-9]+)\\.([0-9]+)(\\.([0-9]+))?$'; },
 };
+/** Rutas que tenían antes algunos esquemas: las librerías descargadas hace tiempo aún los guardan ahí. */
+export const MOVED = { 'bc/behavior/cameras/presets/cameras.json': 'bc/behavior/cameras/cameras.json', 'bc/behavior/worldgen/processors/processor_list.json': 'bc/behavior/worldgen/processor_list.json', 'bc/behavior/worldgen/structure_sets/structure_set.json': 'bc/behavior/worldgen/structure_set.json', 'bc/behavior/worldgen/template_pools/template_pool.json': 'bc/behavior/worldgen/template_pool.json', 'bc/behavior/worldgen/jigsaw_structures/jigsaw.json': 'bc/behavior/worldgen/jigsaw.json' };
 function severalAnimations(s) { for (const o of s.definitions?.animationspec?.anyOf ?? []) if (o.type === 'object' && o.maxProperties === 1) delete o.maxProperties; }
 
 /** @param {string} path ruta del esquema  @param {string} text su contenido */

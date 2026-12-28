@@ -300,7 +300,7 @@ const askUi = (type, args, ms = 20000) => new Promise((resolve, reject) => {
 const fresh = new Map();
 async function settle() { for (let i = 0; i < 60 && fresh.size; i++) { for (const [k, t] of fresh) if (Date.now() - t > 2500) fresh.delete(k); if (fresh.size) await new Promise((r) => setTimeout(r, 50)); } }
 const tools = createTools({
-  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi: async (type, ...a) => { if (['names', 'entityshot', 'itemshot', 'particleshot', 'validateMany'].includes(type)) await settle(); return type === 'create' ? recent.lend(() => askUi(type, ...a)) : askUi(type, ...a); },
+  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi: async (type, ...a) => { if (['names', 'entityshot', 'itemshot', 'particleshot', 'validateMany', 'scripts'].includes(type)) await settle(); return type === 'create' ? recent.lend(() => askUi(type, ...a)) : askUi(type, ...a); },
   search: (o, ids) => work('find', { ...o, packs: searchArgs('', ids).packs }),
   allowed: (k) => settings.allow?.[k] === true,
   host: {
@@ -308,7 +308,8 @@ const tools = createTools({
     touch: (id, rel) => fresh.set(id + '/' + rel, Date.now()), log: () => gamelog.recent(),
     serverTest: async (plan, o) => { if (!settings.mcEula) throw new Error('El usuario no ha aceptado la EULA de Minecraft. Puede hacerlo en el botón Claude de la aplicación.'); return bds.run(settings.testServer, await packList(), plan, o); }, refDir: () => settings.refDir || null, addRef: (png, label) => assistant.addRef(png, label),
     ignored: () => (current && Array.isArray(settings.ignored[current.ids[0]]) ? settings.ignored[current.ids[0]] : []),
-    defs: async (id, rels) => { await settle(); return work('defs', { id, rels }); }, whereDefined: async (name) => { await settle(); return work('defined', { name }); }, usages: (names, own, max) => work('usages', { names, own, max, packs: searchArgs('', current?.ids ?? []).packs }),
+    defs: async (id, rels) => { await settle(); return work('defs', { id, rels }); }, relations: async (o) => { await settle(); return work('relations', { ...o, packs: searchArgs('', current?.ids ?? []).packs }); }, whereDefined: async (name) => { await settle(); return work('defined', { name }); }, usages: (names, own, max) => work('usages', { names, own, max, packs: searchArgs('', current?.ids ?? []).packs }),
+    targets: async () => targets(await refreshLibs(), tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''))),
     find: async (o, ids) => (await work('find', { ...o, packs: searchArgs('', ids).packs })).list, replace: (text, list) => work('replace', { text, list }), backup: () => backupProject(), lastBackup: async () => { const l = await backupList(); return l.length ? new Date(l[0].time).toLocaleString('es') : null; },
   },
   libs: async () => ({ dir: libsDir, versions: (await libs.activeDir()).meta?.versions }),
@@ -546,7 +547,8 @@ function registerIpc() {
   handle('search', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o?.exact, word: o?.word })));
   handle('searchFiles', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));
   handle('review', () => work('review', { packs: searchArgs('', current?.ids ?? []).packs }));
-  handle('uses', (names) => { if (!Array.isArray(names) || names.length > 2000) throw new Error('Argumentos no válidos'); return work('uses', { names, packs: searchArgs('', current?.ids ?? []).packs }); });
+  handle('relations', async (o) => { if (!current || (o.rel !== undefined && !current.ids.includes(o.id))) throw new Error('Argumentos no válidos'); await settle(); return work('relations', { id: o.id, rel: o.rel === undefined ? undefined : String(o.rel), name: o.name === undefined ? undefined : String(o.name).slice(0, 300), packs: searchArgs('', current.ids).packs }); });
+  handle('renameId', async (from, to) => (await tools.call('rename_id', { from, to }, {})).text);
   handle('appStarted', () => appUpdate.started(process.argv));
   handle('appCheck', () => appUpdate.check());
   handle('appDownload', () => appUpdate.download((message, fraction) => send('appProgress', { message, fraction })));

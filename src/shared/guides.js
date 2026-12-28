@@ -288,6 +288,7 @@ Un número alto de coincidencia no basta: compara también cara, colores y propo
 Adapta a cubos: conserva silueta, proporción y rasgos; simplifica las curvas pequeñas y lleva el detalle fino a la textura.` },
 
   entidad: { title: 'mobs completos: archivos, comportamiento y generación', text: `ENTIDAD
+- describe_fields dice qué componentes y campos admite cada sitio; relations, qué usa la criatura y qué se rompe si la borras.
 Archivos: BP entities/x.json · RP entity/x.entity.json · RP models/entity/x.geo.json · RP textures/entity/x.png · RP animations/ · RP animation_controllers/ · RP texts/*.lang. Opcionales: BP loot_tables/, spawn_rules/, trading/, scripts/.
 Empieza con create_from_preset e_blank {base, behavior, colors}, o con e_<mob vanilla> si se parece a uno existente.
 
@@ -343,8 +344,31 @@ Prueba: /give @s prefijo:id.` },
 - Componentes personalizados de bloque e ítem: se registran en system.beforeEvents.startup.
 - Valores ajustables (daños, tiempos, distancias) juntos en un objeto CONFIG al principio.
 - Añade tus módulos importándolos desde el archivo de entrada que ya existe; no lo reemplaces.
-COMPRUEBA con check_scripts: sintaxis, importaciones, funciones que no existen y trabajo pesado. Con server_test, si el usuario lo permite, se ejecuta en un servidor de verdad. Después de que el usuario pruebe en el juego, read_game_log dice los errores.` },
+- Para jefes, misiones, dinero, habilidades, armas, mascotas, oleadas o mazmorras empieza por add_system (get_guide sistemas) en lugar de escribirlo desde cero.
+COMPRUEBA con check_scripts: sintaxis, importaciones, funciones que no existen o que se quitaron, lo que un before-event no permite, y cuántas tareas se repiten por segundo. Para subir de versión usa upgrade_addon, solo si el usuario lo pide. Con server_test, si el usuario lo permite, se ejecuta en un servidor de verdad. Después de que el usuario pruebe en el juego, read_game_log dice los errores.` },
 
+  sistemas: { title: 'jefes, misiones, economía, habilidades, armas, mascotas, oleadas y mazmorras con add_system', text: `SISTEMAS DE JUEGO (scripts/sistemas/)
+Son módulos completos, probados y con tipos. Cada uno tiene ajustes.js (lo que se cambia) e index.js (lo que hace). comun/ lo comparten todos. enlaces.js une unos con otros.
+CÓMO
+1. add_system sin systems: qué hay y qué tiene ya el addon. Necesitan @minecraft/server 2.1.0; si el manifest pide menos, pregunta al usuario antes de usar upgrade: true.
+2. add_system {systems:["jefes","economia"], options:{"jefes":{"criatura":"miaddon:rey"}}, dry_run:true} y luego sin dry_run. Escribe los archivos y los importa desde la entrada del addon.
+3. Cambia scripts/sistemas/<sistema>/ajustes.js con edit_file. No hace falta tocar index.js para cambiar números, textos o listas.
+4. check_scripts.
+QUÉ SE CAMBIA EN CADA UNO
+- guardado: ficha, datos de cada jugador. Al cambiar su forma, sube la versión y añade cómo pasar de la anterior al último argumento, con la versión vieja como clave: { 2: (viejo) => ({ ...viejo, nuevo: 0 }) }.
+- economia: DINERO (inicial, maximo, texto con {0}, porMatar con lo que da cada criatura). Desde otro script: import { saldo, dar, cobrar } from './sistemas/economia/index.js'. cobrar devuelve false si no alcanza: compruébalo siempre antes de dar algo.
+- misiones: MISIONES. objetivo.tipo: matar, romper, traer o llegar. antes: ids que hay que terminar primero. repetir: true para que vuelva a salir.
+- habilidades: HABILIDADES (objeto, tipo impulso, onda, curar o rayo; espera en segundos y energia que gasta) y ENERGIA.
+- armas: ARMAS. tipo golpe (critico, efecto, area, robarVida) o disparo (danio, alcance, espera, municion).
+- mascotas: MASCOTAS (objeto que la llama y criatura). La criatura debe existir en el addon.
+- oleadas: OLEADAS y RADIO. Empieza con su comando o con empezar(dimension, centro).
+- jefes: JEFES. fases con vida de 1 a 0 de mayor a menor; ataques invocar, onda, lluvia y curar; aviso en segundos: deja al menos 1.
+- mazmorras: MAZMORRA (salas, bloques, criaturas, final, botin, minutos o estructuras propias). abrir([jugador]) la construye por partes con system.runJob.
+- componentes: cuatro componentes propios para el JSON de objetos y bloques. Su nombre completo está en index.js.
+REGLAS
+- Lo tuyo va en archivos aparte que importan estos. comun/base.js da cada() para tareas repetidas, porJugador() y porEntidad() para datos que se borran solos al salir o morir, y comun/datos.js da crearDatos().
+- Las recompensas se dan en el script, nunca según lo que diga un menú.
+- Los textos del juego están en español en ajustes.js: tradúcelos si el addon es de otro idioma.` },
   particula: { title: 'partículas y efectos', text: `PARTÍCULAS (RP particles/x.particle.json)
 Estructura: description {identifier, basic_render_parameters {material, texture}} y components.
 - Emisión: emitter_rate_steady {spawn_rate, max_particles} o emitter_rate_instant {num_particles}. Duración: emitter_lifetime_once o _looping {active_time}.

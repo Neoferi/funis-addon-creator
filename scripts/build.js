@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readTexts, wrap, LANGS as IDIOMAS } from './texts.js';
 import { notices, packagesIn } from './licenses.js';
+import { pack } from './plantillas.js';
 
 const require = createRequire(import.meta.url);
 const min = !process.argv.includes('--dev');
@@ -27,9 +28,11 @@ const slimMonaco = {
 };
 // esbuild une los scripts de los addons. Va junto al programa con su huella: si alguien lo cambia, no se usa
 const tool = 'node_modules/@esbuild/win32-x64/esbuild.exe', sha = fs.existsSync(tool) ? createHash('sha256').update(fs.readFileSync(tool)).digest('hex') : '';
+// Las plantillas de sistemas viajan dentro del programa
+fs.writeFileSync('src/shared/systemfiles.js', pack());
 const texts = readTexts('.'), own = path.resolve('src') + path.sep;
 /** Los textos del programa pasan por el traductor. Las guías y herramientas de la IA se quedan en español. */
-const translate = { name: 'translate', setup(b) { b.onLoad({ filter: /\.js$/ }, (a) => (a.path.startsWith(own) && !/[\\/](guides|tools|i18n|start)\.js$/.test(a.path) ? { contents: wrap(fs.readFileSync(a.path, 'utf8'), texts), loader: 'js' } : null)); } };
+const translate = { name: 'translate', setup(b) { b.onLoad({ filter: /\.js$/ }, (a) => (a.path.startsWith(own) && !/[\\/](guides|tools|toolcode|i18n|start)\.js$/.test(a.path) ? { contents: wrap(fs.readFileSync(a.path, 'utf8'), texts), loader: 'js' } : null)); } };
 const common = { inject: ['src/shared/i18n.js'], plugins: [translate], bundle: true, minify: min, legalComments: 'none', logLevel: 'warning', metafile: true, define: { 'process.env.NODE_ENV': '"production"' } };
 const node = { ...common, platform: 'node', format: 'cjs', target: 'node22', external: ['electron', 'original-fs'] };
 node.define = { ...common.define, __ESBUILD_SHA__: JSON.stringify(sha) };

@@ -123,6 +123,13 @@ export function patchJson(text, path, value, unit = '\t', eol = text.includes('\
   return text.slice(0, node.offset) + print(value, /^[ \t]*/.exec(text.slice(lineAt(node.offset)))[0]) + text.slice(node.offset + node.length);
 }
 
+/** Cambia el nombre de una clave sin tocar nada más. */
+export function renameKey(text, path, to) {
+  const node = findNodeAtLocation(parseTree(text, [], OPT), path), key = node?.parent?.type === 'property' ? node.parent.children[0] : null;
+  if (!key) throw new Error('El archivo cambió de forma inesperada');
+  return text.slice(0, key.offset) + JSON.stringify(to) + text.slice(key.offset + key.length);
+}
+
 /** Texto completo de un archivo ya cambiado en memoria. «raw» es lo que hay en el disco (con su BOM) o null si es nuevo. */
 export function rewriteJson(raw, json) {
   if (raw == null) return pretty(json);
