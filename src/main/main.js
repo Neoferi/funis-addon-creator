@@ -8,6 +8,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import * as P from './packs.js';
 import { createChanges } from './changes.js';
+import { createErrorLog } from './errorlog.js';
+import os from 'node:os';
 import { createLibs, MODULES } from './libs.js';
 import { createClaudeServer } from './claude.js';
 import { createTools } from './tools.js';
@@ -38,11 +40,23 @@ const ORIGIN = 'app://funis';
 
 app.setPath('userData', path.join(dataDir, 'app'));
 
+// ---------- Registro de errores: solo en este equipo ----------
+const errors = createErrorLog({
+  file: path.join(dataDir, 'errores.json'),
+  about: () => [`Funis Addon Creator ${app.getVersion()}`, `Electron ${process.versions.electron} · Windows ${os.release()} · ${lang}${software ? ' · dibujo por software' : ''}`],
+  secret: () => [secrets.token, ...secrets.ai.values(), ...P.allPacks().flatMap((p) => [p.path, path.basename(p.path), p.user])],
+});
+/** Un fallo del programa o del disco, no un aviso normal como «ya existe ese archivo». */
+const unexpected = (e) => !(e instanceof Error) || ['TypeError', 'RangeError', 'ReferenceError', 'SyntaxError', 'AssertionError'].includes(e.name) || (!!e.syscall && e.code !== 'ENOENT');
+process.on('uncaughtExceptionMonitor', (e) => { errors.add('programa', e); errors.flush(); });
+process.on('unhandledRejection', (e) => errors.add('programa', e));
+
 // Si la tarjeta gráfica no arranca (por ejemplo, con el programa en una ruta demasiado larga),
 // se reinicia una vez con dibujo por software para que los visores 3D sigan funcionando.
 const SOFT = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const software = process.argv.includes(SOFT[0]);
 app.on('child-process-gone', (_e, d) => {
+  if (d.reason !== 'clean-exit' && d.reason !== 'killed') errors.add('proceso ' + d.type, { message: `${d.reason} (${d.exitCode})` });
   if (d.type !== 'GPU' || d.reason === 'clean-exit' || software || dirty || process.uptime() > 15) return;
   app.releaseSingleInstanceLock();
   app.relaunch({ args: [...process.argv.slice(1), ...SOFT] });
@@ -115,7 +129,7 @@ function startWorker() {
     waiting.delete(s);
     if (error) w?.reject(new Error(error)); else w?.resolve(result);
   });
-  worker.on('error', (e) => { for (const w of waiting.values()) w.reject(e); waiting.clear(); startWorker(); if (current && Date.now() - crashed > 30000) openIndex(); crashed = Date.now(); });
+  worker.on('error', (e) => { errors.add('hilo de trabajo', e); for (const w of waiting.values()) w.reject(e); waiting.clear(); startWorker(); if (current && Date.now() - crashed > 30000) openIndex(); crashed = Date.now(); });
 }
 const work = (op, args) => new Promise((resolve, reject) => { waiting.set(++seq, { resolve, reject }); worker.postMessage({ seq, op, args }); });
 
@@ -149,6 +163,7 @@ function openExternal(u) {
 
 app.on('web-contents-created', (_e, wc) => {
   wc.on('will-navigate', (e) => e.preventDefault());
+  wc.on('will-frame-navigate', (e) => e.preventDefault());
   wc.on('will-redirect', (e) => e.preventDefault());
   wc.on('will-attach-webview', (e) => e.preventDefault());
   wc.setWindowOpenHandler(({ url }) => { openExternal(url); return { action: 'deny' }; });
@@ -170,6 +185,7 @@ function createWindow() {
   // Si el proceso de la ventana se cae, se vuelve a cargar en lugar de dejarla en blanco
   win.webContents.on('render-process-gone', async (_e, d) => {
     if (d.reason === 'clean-exit') return;
+    errors.add('ventana', { message: `${d.reason} (${d.exitCode})` });
     dirty = false;
     closeProject();
     for (const a of asks.values()) a.reject(new Error('La ventana se cerró'));
@@ -331,7 +347,7 @@ const claude = createClaudeServer({
   canWrite: () => settings.claudeWrite, allowed: (k) => settings.allow?.[k] === true,
   onEvent: (e) => send('claude', { ...e, time: Date.now() }),
   canAsk: () => !!settings.ai.fromClaude && assistant.ready(),
-  call: async (tool, a) => (tool === 'ask_assistant' ? { text: await recent.run(`Asistente: ${a.task}`, () => assistant.run(a.task, { auto: true, from: 'claude' })), images: [] } : recent.run(`Claude: ${tool}`, () => tools.call(tool, a, { vision: true, refs: assistant.refs }))),
+  call: async (tool, a) => (tool === 'ask_assistant' ? { text: await recent.run(`Asistente: ${a.task}`, () => assistant.run(a.task, { auto: true, from: 'claude' })), images: [] } : recent.run(`Claude: ${tool}`, () => tools.call(tool, a, { vision: true, refs: assistant.refs })).catch((e) => { if (unexpected(e)) errors.add('herramienta ' + tool, e); throw e; })),
 });
 
 // ---------- Asistente ----------
@@ -488,7 +504,7 @@ function handle(name, fn) {
     const f = ev.senderFrame;
     if (!win || ev.sender !== win.webContents || !f || f !== win.webContents.mainFrame || !f.url.startsWith(ORIGIN + '/')) throw new Error('Origen no permitido');
     if (args.length > types.length || [...types].some((t, i) => !T[t](args[i]))) throw new Error('Argumentos no válidos');
-    try { return { ok: await fn(...args) }; } catch (x) { const e = P.friendly(x); return { error: e.message || 'Error desconocido', code: e.code }; }
+    try { return { ok: await fn(...args) }; } catch (x) { if (unexpected(x)) errors.add('petición ' + name, x); const e = P.friendly(x); return { error: e.message || 'Error desconocido', code: e.code }; }
   });
 }
 
@@ -613,6 +629,10 @@ function registerIpc() {
     if (was) await claude.start(t, settings.claudePort);
     return claudeState();
   });
+  handle('errorAdd', (where, e) => errors.add('ventana: ' + where, { name: e.name, message: e.message, stack: e.stack, code: e.code }));
+  handle('errorList', () => ({ count: errors.count, text: errors.text() }));
+  handle('errorCopy', () => { clipboard.writeText(errors.text()); });
+  handle('errorClear', () => errors.clear());
   handle('claudeCopy', () => { clipboard.writeText(claudeState().command); });
   handle('aiState', () => aiState());
   handle('aiConfig', (o) => setAi(o));
@@ -639,7 +659,7 @@ function registerIpc() {
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());
-app.on('before-quit', () => { closeWatchers(); bds.stop(); claude.stop(); debug.stop().catch(() => {}); gamelog.stop(); });
+app.on('before-quit', () => { errors.flush(); closeWatchers(); bds.stop(); claude.stop(); debug.stop().catch(() => {}); gamelog.stop(); });
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);

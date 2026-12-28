@@ -7,9 +7,10 @@
 import { getLanguageService, TextDocument } from 'vscode-json-languageservice';
 import { TYPES } from './filetypes.js';
 import { refFor, isCommand, looksMolang, allowsMolang } from './refs.js';
-import { validate as validateMolang, featureVars } from './molang.js';
+import { validate as validateMolang, featureVars, near } from './molang.js';
 import { KIND_NAME } from './calibrate.js';
 import { bindsFrom } from './geo.js';
+import { fixSchema, componentNames } from './schemafix.js';
 
 const MAX_REFS = 4000;
 const versionOf = (d) => d.json.root?.properties?.find((p) => p.keyNode.value === 'format_version')?.valueNode?.value;
@@ -32,7 +33,8 @@ export function createJsonService({ load, base }) {
       schemaRequestService: async (u) => {
         if (!u.startsWith(base)) throw new Error('Esquema externo no permitido');
         // Microsoft enlaza algún esquema que no publica: sin esto se perderían todos los avisos de ese tipo de archivo
-        return Promise.resolve(load(u.slice(base.length))).catch((e) => { if (TYPES.some((t) => t[key] && u === base + folder + t[key])) throw e; return '{}'; });
+        const path = u.slice(base.length);
+        return Promise.resolve(load(path)).then((t) => { const fixed = fixSchema(path, t), of = { 'bc/behavior/items/items.json': 'bp_item', 'bc/behavior/blocks/blocks.json': 'bp_block' }[path]; if (of) components.set(of, new Set(componentNames(fixed))); return fixed; }).catch((e) => { if (TYPES.some((t) => t[key] && u === base + folder + t[key])) throw e; return '{}'; });
       },
       workspaceContext: { resolveRelativePath: (r, b) => new URL(r, b).href },
       clientCapabilities: { textDocument: { completion: { completionItem: { documentationFormat: ['markdown'], commitCharactersSupport: false } }, hover: { contentFormat: ['markdown'] } } },
@@ -44,6 +46,8 @@ export function createJsonService({ load, base }) {
   const docs = new Map();
   let known = null;
   let real = new Map();
+  /** Tipo → componentes que conoce el esquema de validación. */
+  const components = new Map();
 
   const open = ({ uri, type, version, text }) => {
     let d = docs.get(uri);
@@ -110,8 +114,35 @@ export function createJsonService({ load, base }) {
       if (set.has(`${pair}:${KIND_NAME[value?.type]}`)) return true;
     }
     if (/^Duplicate/.test(x.message)) return false;
+    // Un grupo de botín vacío no da nada, y así lo escribe Minecraft para el soporte de armaduras
+    if (d.type === 'bp_loot' && /^Missing property/.test(x.message) && n?.type === 'object' && !n.properties.length) return true;
+    if (second && isSure(d, x, n, pair, set)) return false;
     if (second) return !second.some((y) => d.doc.offsetAt(y.range.start) <= to && d.doc.offsetAt(y.range.end) >= from);
     return /^Missing property|^Matches multiple/.test(x.message) && d.type !== 'manifest';
+  }
+
+  /** Avisos que se muestran aunque el esquema de Microsoft calle: muchos de sus datos no dicen de qué tipo son ni qué valores admiten. */
+  function isSure(d, x, n, pair, set) {
+    if (/^Value is above the maximum/.test(x.message)) return true;
+    const value = n?.type === 'property' ? n.valueNode : n?.parent?.type === 'property' ? (n.parent.keyNode === n ? n.parent.valueNode : n) : null;
+    if (/^Incorrect type/.test(x.message)) return !!value && !!set && Object.values(KIND_NAME).some((k) => set.has(`${pair}:${k}`));
+    const list = /^Value is not accepted\. Valid values: (.+)\.$/.exec(x.message)?.[1];
+    if (!list || value?.type !== 'string') return false;
+    const v = value.value.toLowerCase(), all = [...list.matchAll(/"([^"]*)"/g)].map((m) => m[1].toLowerCase());
+    return v.length > 2 && !all.includes(v) && all.some((a) => near(a, v));
+  }
+
+  /** Componentes «minecraft:» que no existen: el esquema los deja pasar como si fueran componentes propios del addon. */
+  function unknownComponents(d) {
+    const root = child(d.json.root, d.type === 'bp_item' ? 'minecraft:item' : 'minecraft:block'), set = real.get(d.type), own = components.get(d.type), out = [];
+    if (!root || !set || !own) return out;
+    const lists = [child(root, 'components'), ...(child(root, 'permutations')?.items ?? []).map((p) => child(p, 'components'))];
+    for (const c of lists) for (const [k, at] of names(c)) {
+      if (!k.startsWith('minecraft:') || own.has(k) || ['?', ...Object.values(KIND_NAME)].some((t) => set.has(`components>${k}:${t}`))) continue;
+      const like = [...own].find((o) => near(o, k));
+      out.push({ message: `El componente «${k}» no existe en la versión instalada de las librerías.${like ? ` ¿Querías escribir «${like}»?` : ''}`, severity: 'warning', range: range(d, at, at + k.length + 2) });
+    }
+    return out;
   }
 
   /** Información del lugar donde está el cursor. */
@@ -150,6 +181,7 @@ export function createJsonService({ load, base }) {
         if (x.severity !== 1 && isFalseAlarm(d, x, second)) continue;
         out.push({ message: translate(x.message), severity: x.severity === 1 ? 'error' : SOFT.has(d.type) ? 'info' : 'warning', range: x.range });
       }
+      if (d.type === 'bp_item' || d.type === 'bp_block') out.push(...unknownComponents(d));
       const refs = [];
       const localCache = new Map();
       if (d.type && d.json.root) d.json.visit((n) => {

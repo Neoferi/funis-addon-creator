@@ -95,7 +95,16 @@ export function parse(src) {
   const primary = () => {
     const k = tk[p];
     if (k.k === 'num' || k.k === 'str') { p++; return { t: 'lit', v: k.v, s: k.s, e: k.e }; }
-    if (k.k === '(') { p++; const e = expr(); take(')'); return e; }
+    if (k.k === '(') {
+      p++;
+      const a = expr();
+      if (!at('=')) { take(')'); return a; }
+      // «condición ? ( v.x = 1 )»: los paréntesis pueden llevar una asignación
+      if (a.t !== 'ref' || !/^(variable|temp)\./.test(a.name)) throw new MolangError('Solo se puede asignar a variable.* o temp.*', a.s, a.e);
+      p++;
+      const b = expr(), c = take(')');
+      return { t: 'set', name: a.name, a: b, s: a.s, e: c.e };
+    }
     if (k.k === '{') return block();
     if (k.k === 'id') {
       p++;
@@ -168,7 +177,9 @@ export function validate(src, known) {
       const end = n.ne ?? n.e;
       if (!ROOT_OK.has(root)) out.push({ message: `Molang: «${n.name}» no se reconoce. ¿Faltan comillas simples o el prefijo query./variable.?`, start: n.s, end, severity: 'warning' });
       else if (known && (root === 'query' || root === 'math')) {
-        const d = known.get(n.name);
+        const d = known.get(n.name), owner = n.name.split('.').slice(0, 2).join('.');
+        // «query.spellcolor.r»: una parte de una consulta que devuelve varios valores
+        if (!d && root === 'query' && n.t === 'ref' && owner !== n.name && known.has(owner)) return;
         if (!d) out.push({ message: `Molang: «${n.name}» no existe en la versión instalada de las librerías`, start: n.s, end, severity: 'warning' });
         else {
           const c = n.args?.length ?? 0;
@@ -189,7 +200,7 @@ export function validate(src, known) {
 /** Variables que da el juego al evaluar features. */
 const FEATURE_VARS = new Set(['worldx', 'worldy', 'worldz', 'originx', 'originy', 'originz'].map((v) => 'variable.' + v));
 /** Letras que separan dos nombres, sin pasar de 2. */
-const near = (a, b) => {
+export const near = (a, b) => {
   if (Math.abs(a.length - b.length) > 2) return false;
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))); row = next; }

@@ -11,6 +11,8 @@ import { TOOLS, checkInput, labelOf } from './tools.js';
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 8 * 1024 * 1024;
+/** Límite de llamadas: un cliente en bucle no puede dejar el programa sin responder. */
+const PER_MINUTE = 600, AT_ONCE = 16;
 
 const ASK = { name: 'ask_assistant', write: true, description: 'Encarga una tarea al asistente integrado del programa, que usa la IA configurada por el usuario (puede tener coste). Trabaja solo sobre el proyecto abierto y devuelve su respuesta. Útil para repartir trabajo sencillo.', input: { type: 'object', properties: { task: { type: 'string', description: 'Tarea completa, con todo el contexto necesario' } }, required: ['task'] } };
 
@@ -22,7 +24,16 @@ const same = (a, b) => {
 /** @param {{version:string, call:(tool:string,args:object)=>Promise<any>, canWrite:()=>boolean, canAsk:()=>boolean, onEvent:(e:object)=>void}} opts */
 export function createClaudeServer({ version, call, canWrite, canAsk = () => false, allowed = () => false, onEvent }) {
   const list = () => [...TOOLS, ...(canAsk() ? [ASK] : [])].filter((t) => (!t.write || canWrite()) && (!t.allow || allowed(t.allow)));
-  let server = null, token = '', port = 0;
+  let server = null, token = '', port = 0, running = 0, recent = [];
+  /** Mensaje si hay demasiadas llamadas, o null. */
+  function busy() {
+    const now = Date.now();
+    recent = recent.filter((t) => now - t < 60000);
+    if (running >= AT_ONCE) return `Ya hay ${AT_ONCE} herramientas trabajando a la vez. Espera a que terminen.`;
+    if (recent.length >= PER_MINUTE) return `Más de ${PER_MINUTE} llamadas en un minuto. Espera un poco y agrupa los cambios, por ejemplo con edit_files.`;
+    recent.push(now);
+    return null;
+  }
 
   async function handle(msg) {
     if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return { jsonrpc: '2.0', id: msg?.id ?? null, error: { code: -32600, message: 'Petición no válida' } };
@@ -49,7 +60,10 @@ export function createClaudeServer({ version, call, canWrite, canAsk = () => fal
           if (bad) throw new Error(bad);
           if (tool === ASK && !canAsk()) throw new Error('El usuario no ha permitido usar su asistente. Puede activarlo en los ajustes del asistente.');
           if (tool.write && !canWrite()) throw new Error('El usuario no ha permitido editar. Puede activarlo en el botón Claude de la aplicación.');
-          const r = await call(tool.name, args);
+          const wait = busy();
+          if (wait) throw new Error(wait);
+          running++;
+          let r; try { r = await call(tool.name, args); } finally { running--; }
           onEvent({ type: 'call', label, ok: true });
           return ok({ content: [{ type: 'text', text: r.text }, ...r.images.map((x) => ({ type: 'image', data: Buffer.from(x).toString('base64'), mimeType: 'image/png' }))] });
         } catch (e) {
@@ -73,6 +87,8 @@ export function createClaudeServer({ version, call, canWrite, canAsk = () => fal
     if (!auth.startsWith('Bearer ') || !same(auth.slice(7), token)) return end(401, { error: 'Clave no válida' });
     if (req.url !== '/mcp') return end(404);
     if (req.method !== 'POST') return end(405);
+    const v = req.headers['mcp-protocol-version'];
+    if (v !== undefined && !VERSIONS.includes(v)) return end(400, { jsonrpc: '2.0', id: null, error: { code: -32600, message: `Versión de MCP no admitida. Admitidas: ${VERSIONS.join(', ')}` } });
     if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) return end(415);
     const chunks = [];
     let n = 0, dead = false;

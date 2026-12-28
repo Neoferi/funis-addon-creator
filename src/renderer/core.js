@@ -68,7 +68,16 @@ export function toast(message, kind = 'info', ms = 4200) {
   $('#toasts').append(t);
   setTimeout(() => t.remove(), kind === 'error' ? ms * 2 : ms);
 }
-export const fail = (e) => toast(e?.message ?? String(e), 'error');
+/** Anota un fallo del programa en el registro local. Los avisos normales no se anotan. */
+let noted = 0;
+export function note(where, e) {
+  if (noted > 200 || !e || /^(Canceled|AbortError)$/.test(e.name ?? '') || /ResizeObserver loop/.test(e.message ?? '')) return;
+  noted++;
+  window.funis.call('errorAdd', where, { name: String(e.name ?? 'Error'), message: String(e.message ?? e).slice(0, 4000), stack: String(e.stack ?? '').slice(0, 20000), code: typeof e.code === 'string' ? e.code : '' }).catch(() => {});
+}
+addEventListener('error', (e) => note('error', e.error ?? { message: e.message }));
+addEventListener('unhandledrejection', (e) => note('promesa', e.reason));
+export const fail = (e) => { if (['TypeError', 'RangeError', 'ReferenceError'].includes(e?.name)) note('aviso', e); toast(e?.message ?? String(e), 'error'); };
 
 /** Diálogo modal. render recibe close(valor) y devuelve el contenido. */
 export function dialog(title, render, { wide = false } = {}) {

@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 
-const SKIP = new Set(['lib', 'lib-servidor', 'capturas', 'rendimiento', 'primera-vez']), ARGS = { general: [['a'], ['b']] };
+const SKIP = new Set(['lib', 'lib-servidor', 'capturas', 'rendimiento', 'primera-vez', 'sesion']), ARGS = { general: [['a'], ['b']] };
 const names = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync('test/ui').map((f) => f.replace(/\.mjs$/, '')).filter((n) => !SKIP.has(n));
 const todo = names.flatMap((n) => (ARGS[n] ?? [[]]).map((a) => [n, ...a])), bad = [];
 

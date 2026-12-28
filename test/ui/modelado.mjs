@@ -32,5 +32,12 @@ await w.click('.uvcol + .modelmid canvas.view3d', { position: { x: 5, y: 5 } });
 await mode('Modelar'); await w.click('.faces button:has-text("Arriba")'); ok(await w.locator('.faces [aria-pressed=true]').innerText() === 'Arriba', 'se elige una cara por su pestaña');
 await mode('Animar'); ok(await w.locator('.uvcol').isHidden(), 'al animar se deja sitio a la vista'); await mode('Modelar');
 await w.click('[aria-label="Panel de textura"]'); ok(await w.locator('.uvcol').isHidden(), 'la columna se puede ocultar'); await w.click('[aria-label="Panel de textura"]'); await wait(200);
+{ // Exportar a Blockbench avisa de lo que ese formato no guarda
+  const g = JSON.parse(fs.readFileSync(box.rp + 'models/entity/robot.geo.json', 'utf8')); g['minecraft:geometry'][0].bones.push({ name: 'dibujo', pivot: [0, 0, 0], texture_meshes: [{ texture: 'default', position: [0, 0, 0] }] }); put(box.rp + 'models/entity/raro.geo.json', JSON.stringify(g)); await wait(900);
+  await w.keyboard.press('Control+p'); await wait(300); await w.keyboard.type('raro.geo'); await wait(500); await w.keyboard.press('Enter'); await wait(1500);
+  await w.evaluate(() => { window.__down = []; const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__down.push(this.download); else c.call(this); }; });
+  await w.locator('button:visible', { hasText: /^Más$/ }).first().click(); await w.locator('text=Exportar .bbmodel').first().click(); const box2 = w.locator('dialog', { hasText: 'no se puede guardar en un .bbmodel' }); await box2.waitFor(); const say = await box2.innerText(); await t.shot('bbmodel');
+  ok(/texture_meshes\): dibujo/.test(say) && /animaciones/.test(say), 'exportar a .bbmodel dice lo que se pierde'); await box2.locator('button', { hasText: 'Exportar' }).click(); await wait(400); ok((await w.evaluate(() => window.__down)).join() === 'raro.bbmodel' || /bbmodel/.test((await w.evaluate(() => window.__down)).join()), 'y al aceptar lo exporta');
+}
 ok(!t.errors.length, 'sin errores internos ' + t.errors.slice(0, 3).join(' | ')); const e = await t.toasts(); ok(!e.length, 'sin avisos de error ' + e.join(' | '));
 console.log(bad ? bad + ' fallos' : 'Todo bien'); await app.evaluate(({ app: x }) => x.exit(0)).catch(() => {}); fs.rmSync(box.users, { recursive: true, force: true, maxRetries: 5 }); process.exit(bad ? 1 : 0);

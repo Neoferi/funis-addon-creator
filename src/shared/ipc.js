@@ -5,6 +5,10 @@
  */
 export const IPC = {
   scan: '',
+  errorAdd: 'so',
+  errorList: '',
+  errorCopy: '',
+  errorClear: '',
   claudeAllow: 'sb',
   claudeRefDir: 'b',
   claudeServerDir: 'b',

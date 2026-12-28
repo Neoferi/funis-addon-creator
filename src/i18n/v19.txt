@@ -263,3 +263,31 @@ Questo modello ha {0} cubi e il laboratorio 3D ne apre fino a {1}. Puoi modifica
 此模型有 {0} 个方块，3D 工坊最多可打开 {1} 个。你可以以代码形式编辑它。
 このモデルには {0} 個のキューブがあります。3D 工房で開けるのは {1} 個までです。コードとして編集できます。
 Este modelo tem {0} cubos e a oficina 3D abre até {1}. Você pode editá-lo como código.
+
+Registro de errores ({0})
+Error log ({0})
+Registro degli errori ({0})
+错误日志 ({0})
+エラーの記録 ({0})
+Registro de erros ({0})
+
+Fallos del propio programa. Se quedan en este equipo y no se envían: si quieres avisar de uno, cópialo tú. No incluye tus rutas, nombres ni claves.
+Failures of the program itself. They stay on this computer and are not sent: to report one, copy it yourself. It does not include your paths, names or keys.
+Errori del programma stesso. Restano su questo computer e non vengono inviati: per segnalarne uno, copialo tu. Non include i tuoi percorsi, nomi o chiavi.
+程序自身的故障。它们只保留在此电脑上，不会发送：如需报告，请自行复制。不包含你的路径、名称或密钥。
+プログラム自体の不具合です。このパソコンに残り、送信されません。報告する場合はご自身でコピーしてください。パス、名前、キーは含まれません。
+Falhas do próprio programa. Ficam neste computador e não são enviadas: se quiser avisar de uma, copie você mesmo. Não inclui seus caminhos, nomes nem chaves.
+
+Registro copiado
+Log copied
+Registro copiato
+日志已复制
+記録をコピーしました
+Registro copiado
+
+Vaciar
+Clear
+Svuota
+清空
+消去
+Esvaziar
