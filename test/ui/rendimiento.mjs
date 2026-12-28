@@ -15,6 +15,8 @@ for (let i = 0; i < N; i++) {
   put(`${box.rp}models/entity/${n}.geo.json`, js({ format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: `geometry.${n}`, texture_width: 64, texture_height: 64 }, bones: Array.from({ length: 6 }, (_, b) => ({ name: 'hueso' + b, pivot: [0, b, 0], cubes: Array.from({ length: 4 }, (_, c) => ({ origin: [c, b, 0], size: [1, 1, 1], uv: [0, 0] })) })) }] }));
   put(`${box.rp}textures/entity/${n}.png`, i < 50 ? png : png.subarray(0, 64));
 }
+// Modelos grandes: huesos de 25 cubos, repartidos sin pisarse
+for (const n of [300, 1000]) put(`${box.rp}models/entity/grande_${n}.geo.json`, js({ format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: 'geometry.grande_' + n, texture_width: 256, texture_height: 256 }, bones: Array.from({ length: n / 25 }, (_, b) => ({ name: 'pieza' + b, pivot: [0, b, 0], cubes: Array.from({ length: 25 }, (_, c) => ({ origin: [(c % 5) * 3, b * 3, Math.floor(c / 5) * 3], size: [2, 2, 2], uv: [(c * 8) % 240, (b * 4) % 240] })) })) }] }));
 const t0 = performance.now(), t = await start(id, { users: box.users }), { app, w } = t, since = (x) => Math.round(performance.now() - x);
 out['arranque ms'] = since(t0);
 if (SLOW > 1) await (await w.context().newCDPSession(w)).send('Emulation.setCPUThrottlingRate', { rate: SLOW });
@@ -31,6 +33,11 @@ await file('entities criatura_3.json'); await w.waitForTimeout(1200); await stal
 await w.locator('.monaco-editor').first().click(); await w.keyboard.press('Control+End'); await w.keyboard.type(' '); await w.waitForTimeout(500); await w.evaluate(() => { window.__long = 0; });
 a = performance.now(); await w.keyboard.press('Control+s'); await w.waitForFunction(() => !document.querySelector('.tab .mod')); out['guardar ms'] = since(a); await w.waitForTimeout(1500); await stall('guardar');
 a = performance.now(); await w.click('.rail [data-p=problems]'); await w.waitForSelector('.panel:not([hidden]) .sum', { timeout: 70000 }).then(() => { out['revisar todo ms'] = since(a); }, () => { out['revisar todo ms'] = 'más de 70 s'; });
-await stall('revisar'); await ram('final');
+await stall('revisar');
+for (const n of [300, 1000]) {
+  await w.evaluate(() => { window.__long = 0; }); a = performance.now(); await file(`grande_${n}.geo`); await w.waitForFunction((x) => [...document.querySelectorAll('.outliner .obj')].some((e) => e.offsetParent && e.textContent.includes('pieza' + x)), n / 25 - 1, { timeout: 40000 }); out[`abrir modelo de ${n} cubos ms`] = since(a); await w.waitForTimeout(1200); await stall('modelo ' + n);
+  await w.locator('.outliner:visible .obj', { hasText: 'pieza3' }).first().click(); await w.waitForTimeout(400); await w.evaluate(() => { window.__long = 0; });
+  a = performance.now(); for (let i = 0; i < 5; i++) await w.keyboard.press('Control+d'); out[`duplicar 5 huesos, ${n} cubos ms`] = since(a); await w.waitForTimeout(500); await stall('editar ' + n);
+} await ram('final');
 console.log(js({ equipo: `${os.cpus()[0].model.trim()} · ${os.cpus().length} hilos · ${Math.round(os.totalmem() / 2 ** 30)} GB`, archivos: N * 5, freno: SLOW, ligero: process.argv[4] === 'ligero', ...out, errores: t.errors.slice(0, 5) }));
 await app.evaluate(({ app: x }) => x.exit(0)).catch(() => {}); fs.rmSync(box.users, { recursive: true, force: true });
