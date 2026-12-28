@@ -20,6 +20,7 @@ import { targets, checkProject } from '../shared/project.js';
 import { IPC } from '../shared/ipc.js';
 import { createGit } from './git.js';
 import { createExporter } from './export.js';
+import { writeZip, readZipDirectory } from './archive.js';
 import { createDrafts, readSafe, writeSafe } from './drafts.js';
 import { createLayers } from './layers.js';
 import { createAppUpdate } from './appupdate.js';
@@ -52,7 +53,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // ---------- Ajustes ----------
 const settingsFile = path.join(dataDir, 'settings.json');
-const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {}, ignored: {} };
+const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {}, ignored: {}, allow: {} };
 let settings = { ...DEFAULTS };
 try {
   const s = readSafe(settingsFile) ?? {};
@@ -209,6 +210,7 @@ function watch(id, tries = 0) {
       const removed = [...new Set(before.filter((x) => !set.has(x)).concat(rels.filter((r) => !set.has(r) && !dirs.has(r))))];
       const index = await work('change', { id, rels: list, files: l.files }).catch(() => null);
       if (n === visit) send('changed', { id, rels: list.concat(removed), files: l, index, removed });
+      for (const r of list.concat(removed)) fresh.delete(id + '/' + r);
     } catch { if (n === visit && !fs.existsSync(root)) send('gone', { id }); }
   };
   const later = () => {
@@ -276,9 +278,20 @@ const askUi = (type, args, ms = 20000) => new Promise((resolve, reject) => {
   asks.set(n, { resolve: (v) => { clearTimeout(t); resolve(v); }, reject: (e) => { clearTimeout(t); reject(e); } });
   send('ask', { n, type, args });
 });
+/** Lo que acaban de guardar las herramientas y el índice todavía no conoce. */
+const fresh = new Map();
+async function settle() { for (let i = 0; i < 60 && fresh.size; i++) { for (const [k, t] of fresh) if (Date.now() - t > 2500) fresh.delete(k); if (fresh.size) await new Promise((r) => setTimeout(r, 50)); } }
 const tools = createTools({
-  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi,
-  search: (q, ids) => work('search', searchArgs(q, ids)),
+  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi: async (type, ...a) => { if (['names', 'entityshot', 'itemshot', 'particleshot', 'validateMany'].includes(type)) await settle(); return askUi(type, ...a); },
+  search: (o, ids) => work('find', { ...o, packs: searchArgs('', ids).packs }),
+  allowed: (k) => settings.allow?.[k] === true,
+  host: {
+    projects: async () => (await P.scanPacks()).projects, trash: (id, rel) => trashIn(id, rel), git: { available: () => git.available(), status: (id) => git.status(id), log: (id) => git.log(id), changes: (id, h) => git.changes(id, h), file: (...a) => git.file(...a), commit: (...a) => git.commit(...a), restore: (id, h) => git.restore(id, h) },
+    touch: (id, rel) => fresh.set(id + '/' + rel, Date.now()), log: () => gamelog.recent(), refDir: () => settings.refDir || null, addRef: (png, label) => assistant.addRef(png, label),
+    ignored: () => (current && Array.isArray(settings.ignored[current.ids[0]]) ? settings.ignored[current.ids[0]] : []),
+    defs: async (id, rels) => { await settle(); return work('defs', { id, rels }); }, whereDefined: async (name) => { await settle(); return work('defined', { name }); }, usages: (names, own, max) => work('usages', { names, own, max, packs: searchArgs('', current?.ids ?? []).packs }),
+    find: async (o, ids) => (await work('find', { ...o, packs: searchArgs('', ids).packs })).list, replace: (text, list) => work('replace', { text, list }), backup: () => backupProject(), lastBackup: async () => { const l = await backupList(); return l.length ? new Date(l[0].time).toLocaleString('es') : null; },
+  },
   libs: async () => ({ dir: libsDir, versions: (await libs.activeDir()).meta?.versions }),
   ignored: {
     get: () => { const l = current && Object.hasOwn(settings.ignored, current.ids[0]) ? settings.ignored[current.ids[0]] : []; return Array.isArray(l) ? l.filter((r) => typeof r?.message === 'string' && r.message) : []; },
@@ -286,9 +299,33 @@ const tools = createTools({
   },
 });
 
+// ---------- Copia completa del proyecto, fuera de la carpeta de Minecraft ----------
+const BACKUPS = path.join(dataDir, 'copias'), KEEP_BACKUPS = 10;
+const backupTag = () => { const id = current?.ids[0]; return id ? `${path.basename(P.packById(id).path).replace(/[^\p{L}\p{N} _-]+/gu, '_').slice(0, 60)}~${id.slice(0, 6)}~` : null; };
+async function backupList() {
+  const tag = backupTag(), out = [];
+  if (tag) for (const n of await fsp.readdir(BACKUPS).catch(() => [])) if (n.startsWith(tag) && n.endsWith('.zip')) { const st = await fsp.stat(path.join(BACKUPS, n)).catch(() => null); if (st?.isFile()) out.push({ file: path.join(BACKUPS, n), time: st.mtimeMs, size: st.size }); }
+  return out.sort((a, b) => b.time - a.time);
+}
+async function backupProject() {
+  if (!current) throw new Error('No hay ningún proyecto abierto');
+  const tag = backupTag(), entries = [], file = path.join(BACKUPS, tag + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.zip'), tmp = file + '.tmp';
+  for (const id of current.ids) { const p = P.packById(id); for (const rel of (await P.listFiles(id)).files) entries.push({ name: `${path.basename(p.path)}/${rel}`, data: async () => (await P.readFile(id, rel)).data }); }
+  await fsp.mkdir(BACKUPS, { recursive: true });
+  try {
+    await writeZip(tmp, entries);
+    // Se vuelve a abrir antes de darla por buena
+    const fd = await fsp.open(tmp, 'r');
+    try { const size = (await fd.stat()).size, dir = await readZipDirectory({ size, read: async (o, l) => { const b = Buffer.alloc(l), r = await fd.read(b, 0, l, o); return b.subarray(0, r.bytesRead); } }); if (dir.entries.length !== entries.length) throw new Error('La copia no salió completa'); } finally { await fd.close(); }
+    await fsp.rename(tmp, file);
+  } catch (e) { await fsp.rm(tmp, { force: true }).catch(() => {}); throw e; }
+  for (const old of (await backupList()).slice(KEEP_BACKUPS)) await fsp.rm(old.file, { force: true }).catch(() => {});
+  return { file, files: entries.length, size: (await fsp.stat(file)).size, keep: KEEP_BACKUPS };
+}
+
 const claude = createClaudeServer({
   version: app.getVersion(),
-  canWrite: () => settings.claudeWrite,
+  canWrite: () => settings.claudeWrite, allowed: (k) => settings.allow?.[k] === true,
   onEvent: (e) => send('claude', { ...e, time: Date.now() }),
   canAsk: () => !!settings.ai.fromClaude && assistant.ready(),
   call: async (tool, a) => (tool === 'ask_assistant' ? { text: await assistant.run(a.task, { auto: true, from: 'claude' }), images: [] } : tools.call(tool, a, { vision: true, refs: assistant.refs })),
@@ -416,13 +453,18 @@ const debug = createDebugger({ emit: (e) => send('debug', e) });
 const gamelog = createGameLog({ emit: (e) => send('gamelog', e), dirs: () => [...new Set([P.getUsersDir(), ...(dev && process.env.FAC_USERS_DIR ? [] : [defaultUsers])].map((d) => path.join(path.dirname(d), 'logs')))] });
 
 const claudeState = () => ({
-  on: claude.running, write: settings.claudeWrite, port: claude.port || settings.claudePort,
+  on: claude.running, write: settings.claudeWrite, allow: { trash: settings.allow?.trash === true, server: settings.allow?.server === true }, refDir: settings.refDir || null, port: claude.port || settings.claudePort,
   command: claude.running ? `claude mcp add --transport http --scope user funis-addon-creator http://127.0.0.1:${claude.port}/mcp --header "Authorization: Bearer ${secrets.token}"` : '',
 });
 
 // ---------- IPC: cada mensaje comprueba quién lo envía y el tipo de sus argumentos ----------
 /** A la papelera. Si otra limpieza se adelantó y el archivo ya no está, no es un fallo. */
 async function toTrash(p) { try { await shell.trashItem(p); } catch (e) { if (fs.existsSync(p)) throw e; } }
+async function trashIn(id, rel) {
+  const p = await P.resolveIn(id, rel);
+  if (!fs.existsSync(p)) throw new Error('«' + rel + '» ya no está en el disco');
+  await toTrash(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
+}
 const T = {
   t: (v) => typeof v === 'string' && v.length < 200000,
   s: (v) => typeof v === 'string' && v.length < 4096, S: (v) => v === null || v === undefined || (typeof v === 'string' && v.length < 4096),
@@ -458,11 +500,7 @@ function registerIpc() {
   handle('mkdir', (id, rel) => P.makeDir(id, rel));
   handle('rename', (id, a, b, toId) => P.renamePath(id, a, b, toId ?? id));
   handle('copy', (id, a, toId, b) => P.copyPath(id, a, toId, b));
-  handle('trash', async (id, rel) => {
-    const p = await P.resolveIn(id, rel);
-    if (!fs.existsSync(p)) throw new Error('«' + rel + '» ya no está en el disco');
-    await toTrash(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
-  });
+  handle('trash', trashIn);
   handle('reveal', async (id, rel) => shell.showItemInFolder(await P.resolveIn(id, rel, { allowEmpty: true })));
   handle('createProject', async (o) => {
     const bad = checkProject(o);
@@ -544,6 +582,11 @@ function registerIpc() {
     return claudeState();
   });
   handle('claudeWrite', (v) => { settings.claudeWrite = v; saveSettings(); return claudeState(); });
+  handle('claudeAllow', (k, v) => { if (!['trash', 'server'].includes(k)) throw new Error('Argumentos no válidos'); settings.allow = { ...settings.allow, [k]: v }; saveSettings(); return claudeState(); });
+  handle('claudeRefDir', async (on) => { if (!on) delete settings.refDir; else { const r = await dialog.showOpenDialog(win, { title: 'Carpeta de imágenes de referencia', properties: ['openDirectory'] }); if (r.canceled) return claudeState(); settings.refDir = r.filePaths[0]; } saveSettings(); return claudeState(); });
+  handle('backupNow', () => backupProject());
+  handle('backupList', async () => (await backupList()).map(({ time, size }) => ({ time, size })));
+  handle('backupReveal', async () => { const l = await backupList(); if (!l.length) throw new Error('Todavía no hay ninguna copia'); shell.showItemInFolder(l[0].file); });
   handle('claudeResetKey', async () => {
     const was = claude.running;
     await claude.stop();

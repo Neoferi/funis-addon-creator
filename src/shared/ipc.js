@@ -5,6 +5,11 @@
  */
 export const IPC = {
   scan: '',
+  claudeAllow: 'sb',
+  claudeRefDir: 'b',
+  backupNow: '',
+  backupList: '',
+  backupReveal: '',
   openProject: 'SSSS',
   closeProject: '',
   list: 's',

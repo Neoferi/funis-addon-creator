@@ -51,6 +51,13 @@ export function createGameLog({ dirs, emit }) {
       const loop = async () => { await tick(mine).catch(() => {}); if (mine === turn) timer = setTimeout(loop, EVERY); };
       loop();
     },
+    /** Final del último registro, para las herramientas. */
+    async recent(max = 4 * 1024 * 1024) {
+      const f = await newest();
+      if (!f) return null;
+      const h = await fsp.open(f.path, 'r');
+      try { const from = Math.max(0, f.size - max), b = Buffer.alloc(f.size - from), r = await h.read(b, 0, b.length, from), t = b.subarray(0, r.bytesRead).toString('utf8'); return { name: path.basename(f.path), time: f.mtime, cut: from > 0, text: from ? t.slice(t.indexOf('\n') + 1) : t }; } finally { await h.close(); }
+    },
     folder: async () => { const f = await newest(); return f?.path ?? null; },
   };
 }

@@ -1,0 +1,154 @@
+/** Herramientas para ver y revisar: fotos como en el juego, criatura completa, scripts, mundo, botín, registro y referencias. */
+import path from 'node:path';
+import fsp from 'node:fs/promises';
+import * as P from './packs.js';
+import { parseJsonc, tryJsonc } from '../shared/jsonc.js';
+import { Structure, readNbt } from '../shared/nbt.js';
+import { get } from '../shared/structblock.js';
+import { dataBlocks } from '../shared/structview.js';
+import { decodeImage } from '../shared/image.js';
+import { simulateLoot, lootItems } from '../shared/loot.js';
+import { checkWorld, WORLDGEN, pieceKey } from '../shared/worldcheck.js';
+import { checkEntity, printEntity } from '../shared/entitycheck.js';
+import { PARTICLE_OPS, editParticle, newParticle } from '../shared/particleops.js';
+import { groupProblems, printGroups } from '../shared/report.js';
+import { parseLog, refIndex, refsIn } from '../shared/gamelog.js';
+import { COMMON } from '../shared/materials.js';
+import { diffText } from '../shared/bulk.js';
+import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PATH, OPSLIST } from './toolkit.js';
+
+const VIEWS = ['front', 'back', 'left', 'right', 'top', 'bottom', 'three_quarter', 'three_quarter_back'], SIZE = n('Lado de cada foto, de 128 a 768'), MAP = (d) => ({ type: 'object', description: d, additionalProperties: true }), ENV = s('Ambiente', { enum: ['day', 'sunset', 'night', 'cave', 'studio'] }), TIMES = arr(n('Segundo'), 'Momentos, hasta 12');
+const LEVEL = s('Hasta qué gravedad detallar; por defecto warning', { enum: ['error', 'warning', 'info'] });
+const POSES = ['idle', 'use', 'bow', 'block', 'attack', 'sneak', 'walk'];
+export const LOOK_TOOLS = [
+  { name: 'render_item', description: 'Fotografía un objeto como en el juego: primera y tercera persona con el attachable y las posturas del jugador de Minecraft, en el suelo e icono.', input: obj({ id: s('Identificador del objeto'), views: arr(s('Vista', { enum: ['first', 'third', 'ground', 'icon'] }), 'Por defecto las cuatro'), hand: s('Mano', { enum: ['main_hand', 'off_hand'] }), pose: s('Postura: use mientras se usa, bow tensando un arco, block cubriéndose con el escudo', { enum: POSES }), charge: n('Con bow, tensión de 0 a 1'), angles: arr(s('Ángulo', { enum: VIEWS }), 'Desde dónde ver la tercera persona, hasta 4'), time: n('Segundo de la animación'), queries: MAP('Consultas Molang a la fuerza. Ejemplo: {"is_sneaking": 1}'), env: ENV, size: SIZE }, ['id']) },
+  { name: 'render_entity', description: 'Fotografía una criatura como la dibuja el juego: controlador de renderizado, capas, materiales, texturas y animaciones activas según su estado, variante y propiedades. Dice qué capas y animaciones están activas.', input: obj({ id: s('Identificador de la criatura'), views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8'), times: TIMES, moving: b('Caminando'), groups: arr(s('Grupo'), 'Grupos de componentes activos (variante, cría, escala)'), properties: MAP('Propiedades de la entidad. Ejemplo: {"miaddon:enfadado": true}'), queries: MAP('Consultas Molang a la fuerza. Ejemplo: {"is_angry": 1, "variant": 2}'), animations: arr(s('Nombre corto o identificador'), 'Solo estas animaciones, en vez de scripts.animate'), hurt: b('Recibiendo daño'), on_fire: b('En llamas'), env: ENV, size: SIZE }, ['id']) },
+  { name: 'render_particle', description: 'Fotografía una partícula en varios momentos y dice cuántas hay y cuánto ocupan. Con ops enseña cómo quedaría un cambio sin guardarlo.', input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('O su identificador, también de Minecraft'), times: TIMES, ops: OPSLIST('Cambios de prueba, como en edit_particle'), variables: MAP('Variables que da un script. Ejemplo: {"color_r": 1}'), queries: MAP('Consultas Molang'), moving: b('El emisor se mueve'), ground: b('Con suelo; por defecto sí'), background: s('Fondo', { enum: ['dark', 'sky', 'light'] }), size: SIZE }) },
+  { name: 'edit_particle', write: true, description: `Crea o cambia una partícula con operaciones en orden; si una falla no se guarda nada. Operaciones: ${Object.keys(PARTICLE_OPS).join(', ')}. Lee get_guide particulas para los parámetros. Revísala con render_particle.`, input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('Identificador, al crearla'), ops: OPSLIST('Operaciones {op, …}'), dry_run: b('Solo decir qué cambiaría') }, ['path', 'ops']) },
+  { name: 'check_entity', description: 'Revisa una criatura de punta a punta: BP, RP, modelo, texturas, materiales, animaciones, sonidos, botín, aparición, huevo y nombres en cada idioma.', input: obj({ id: s('Identificador de la criatura') }, ['id']) },
+  { name: 'check_scripts', description: 'Revisa los scripts: sintaxis, tipos según la versión del manifest, importaciones, API beta y trabajo pesado en cada tick.', input: obj({ path: s('Solo este script'), severity: LEVEL }) },
+  { name: 'check_worldgen', description: 'Revisa la generación de mundo: features, reglas, jigsaw, pools, conjuntos, biomas y dimensiones. Encuentra referencias rotas, círculos, etiquetas de bioma que no existen y piezas de más de 64 bloques por lado.', input: obj({ filter: s('Solo archivos cuya ruta contenga este texto'), severity: LEVEL }) },
+  { name: 'simulate_loot', description: 'Tira muchas veces una tabla de botín y da la probabilidad y la cantidad media de cada objeto.', input: obj({ path: s('Ruta en el BP. Ejemplo: loot_tables/entities/trol.json'), entity: s('O una criatura: usa su minecraft:loot'), rolls: n('Tiradas; por defecto 10000, hasta 200000'), looting: n('Nivel de Botín, de 0 a 3'), player: b('La mató un jugador; por defecto sí'), difficulty: s('Dificultad', { enum: ['easy', 'normal', 'hard'] }), luck: n('Suerte') }) },
+  { name: 'read_game_log', description: 'Lee los errores del último registro de contenido de Minecraft, agrupados por archivo del addon. Hace falta tener el registro activado en Minecraft.', input: obj({ severity: s('Hasta qué gravedad; por defecto warning', { enum: ['error', 'warning', 'info'] }), filter: s('Solo mensajes con este texto'), limit: n('Cuántos mensajes distintos; por defecto 40') }) },
+  { name: 'add_reference', description: 'Carga una imagen de referencia de la carpeta que el usuario haya permitido. Sin file, lista las que hay. Después se usa con analyze_reference y compare_reference.', input: obj({ file: s('Nombre de la imagen dentro de esa carpeta'), label: s('Qué enseña. Ejemplo: Frente') }) },
+];
+
+export function lookRun(kit, host) {
+  const { need, idOf, real, load, ext, save, absent, askUi, files, libs, text8, problems } = kit;
+  const shot = async (type, args, ctx) => { const r = await askUi(type, args, 90000); return { text: r.text, images: ctx.vision ? [Buffer.from(r.image)] : [] }; };
+  const names = async (lists) => { const l = await askUi('names', { lists }, 30000); return Object.fromEntries(lists.map((k) => [k, new Map(l[k].map(([id, ...f]) => [id, f]))])); };
+  const libFile = async (rel) => fsp.readFile(path.join((await libs()).dir, rel));
+  const fileOf = ([pack, rel]) => (pack.startsWith('vanilla') ? libFile(`vanilla/${pack === 'vanilla-BP' ? 'behavior' : 'resource'}_pack/${rel}`) : load(pack, rel).then((d) => d.data));
+  const jsonOf = async (f) => tryJsonc(Buffer.from(await fileOf(f).catch(() => '')).toString('utf8').replace(/^\uFEFF/, ''));
+  const pool = async (l, k, f) => { const todo = [...l.entries()], out = []; await Promise.all(Array.from({ length: k }, async () => { for (let x; (x = todo.shift());) out[x[0]] = await f(x[1]); })); return out; };
+  const print = (l, severity) => printGroups(groupProblems(l, { ignore: host.ignored?.() ?? [], level: severity ?? 'warning' }), { level: severity ?? 'warning' });
+  let bio = null, mat = null;
+  /** Materiales que usan las criaturas y los objetos de Minecraft: los suyos no vienen en las librerías. */
+  async function vanillaMaterials() {
+    const { dir } = await libs();
+    if (mat?.dir === dir) return mat.set;
+    const set = new Set();
+    for (const sub of ['entity', 'attachables']) { const base = path.join(dir, 'vanilla/resource_pack', sub); await pool(await fsp.readdir(base).catch(() => []), 12, async (f) => { const j = tryJsonc(await fsp.readFile(path.join(base, f), 'utf8').catch(() => '')), d = (j?.['minecraft:client_entity'] ?? j?.['minecraft:attachable'])?.description; for (const m of Object.values(d?.materials ?? {})) set.add(String(m).toLowerCase()); }); }
+    return (mat = { dir, set }).set;
+  }
+  /** Etiquetas y biomas de Minecraft. */
+  async function vanillaBiomes() {
+    const { dir } = await libs();
+    if (bio?.dir === dir) return bio;
+    const tags = new Set(), base = path.join(dir, 'vanilla/behavior_pack/biomes'), ids = new Set(((tryJsonc(await fsp.readFile(path.join(dir, 'vanilla/metadata/vanilladata_modules/mojang-biomes.json'), 'utf8').catch(() => '')))?.data_items ?? []).map((x) => x.name));
+    await pool(await fsp.readdir(base).catch(() => []), 12, async (f) => { const j = tryJsonc(await fsp.readFile(path.join(base, f), 'utf8').catch(() => ''))?.['minecraft:biome']; if (j?.description?.identifier) ids.add(j.description.identifier); for (const t of j?.components?.['minecraft:tags']?.tags ?? []) tags.add(t); });
+    const feats = new Set(((tryJsonc(await fsp.readFile(path.join(dir, 'vanilla/metadata/vanilladata_modules/mojang-features.json'), 'utf8').catch(() => '')))?.data_items ?? []).map((x) => x.name)), blocks = new Set(((tryJsonc(await fsp.readFile(path.join(dir, 'vanilla/metadata/vanilladata_modules/mojang-blocks.json'), 'utf8').catch(() => '')))?.data_items ?? []).map((x) => x.name));
+    return (bio = { dir, tags, ids, feats, blocks });
+  }
+  const tablesOf = async () => { const id = idOf('BP'), l = files(id).filter((f) => /^loot_tables\/.+\.json$/i.test(f)), m = new Map(); await pool(l, 24, async (rel) => { const j = tryJsonc(text8(await load(id, rel).catch(() => ({ data: [] })))); if (j) m.set(rel.toLowerCase(), j); }); return m; };
+
+  return {
+    render_item: (a, ctx) => shot('itemshot', a, ctx),
+    render_entity: (a, ctx) => shot('entityshot', a, ctx),
+    async render_particle(a, ctx) {
+      if (!a.path === !a.id) throw new Error('Indica path o id');
+      let json = null;
+      if (a.path || a.ops) { let text; if (a.path) text = text8(await load(idOf('RP'), ext(a.path, /\.json$/i, '.json'))); else { const f = (await names(['particle'])).particle.get(a.id); if (!f) throw new Error(`No existe la partícula «${a.id}»`); text = Buffer.from(await fileOf(f)).toString('utf8'); } json = parseJsonc(a.ops ? editParticle(text, a.ops).text : text); }
+      return shot('particleshot', { ...a, ops: undefined, json }, ctx);
+    },
+    async edit_particle(a, ctx) {
+      const id = idOf('RP'), rel = ext(a.path, /\.json$/i, '.json');
+      if (!/^particles\//i.test(rel)) throw new Error('Las partículas van en particles/');
+      const old = await load(id, rel).catch(absent);
+      if (!old && !/^[\w.-]+:[\w./-]+$/.test(a.id ?? '')) throw new Error('Esa partícula no existe. Para crearla indica id, por ejemplo miaddon:chispa');
+      const before = old ? text8(old) : newParticle(a.id), r = editParticle(before, a.ops), d = diffText(old ? before : '', r.text, { max: 60 });
+      if (a.dry_run) return `Prueba: no se ha guardado nada. ${r.log.join('; ')}\n${d.text}`;
+      const done = await save(ctx, id, rel, r.text, old), l = (await problems(id, done, r.text)) ?? [];
+      return `${old ? 'Guardado' : 'Creada'}: ${done}. ${r.log.join('; ')} (+${d.added} −${d.removed} líneas)\n${l.length ? `Problemas encontrados:\n${l.slice(0, 12).map((x) => `- línea ${x.line}: ${x.message}`).join('\n')}` : 'Sin problemas de validación. Míralo con render_particle.'}`;
+    },
+    async check_entity(a) {
+      const c = need(), L = await names(['entity', 'clientEntity', 'geometry', 'texture', 'material', 'animation', 'animationController', 'renderController', 'particle', 'sound', 'lootTable', 'tradeTable', 'itemTexture']), sv = L.entity.get(a.id), cl = L.clientEntity.get(a.id);
+      if (!sv && !cl) throw new Error(`No existe «${a.id}». Hay: ${[...L.entity].filter(([, f]) => f[0] === c.bp).map(([k]) => k).slice(0, 40).join(', ') || 'ninguna criatura en el addon'}`);
+      const mats = await vanillaMaterials(), low = new Map(Object.entries(L).map(([k, m]) => [k, new Set([...m.keys()].map((x) => x.toLowerCase()))])), has = (list, x) => low.get(list).has(String(x).toLowerCase()) || (list === 'material' && (!mats.size || COMMON.test(String(x).toLowerCase()) || mats.has(String(x).toLowerCase()))) || (list === 'lootTable' && low.get(list).has(String(x).toLowerCase() + '.json'));
+      const rules = c.bp ? files(c.bp).filter((f) => /^spawn_rules\/.+\.json$/i.test(f)) : [], langs = c.rp ? files(c.rp).filter((f) => /^texts\/[a-z]{2}_[A-Z]{2}\.lang$/i.test(f)) : [];
+      const spawn = (await pool(rules, 24, (r) => jsonOf([c.bp, r]))).filter((j) => j?.['minecraft:spawn_rules']?.description?.identifier === a.id);
+      const l = await checkEntity(a.id, {
+        server: sv && await jsonOf(sv), client: cl && await jsonOf(cl), has, spawn, sounds: c.rp && files(c.rp).includes('sounds.json') ? await jsonOf([c.rp, 'sounds.json']) : null,
+        json: async (list, x) => { const f = L[list].get(x), j = f && await jsonOf(f); if (!j) return null; if (list === 'geometry') { const g = j['minecraft:geometry']?.find((q) => q?.description?.identifier === x); return g ? { bones: g.bones, tw: +g.description.texture_width, th: +g.description.texture_height } : { bones: Object.entries(j).filter(([k]) => k.startsWith('geometry.')).flatMap(([, v]) => v?.bones ?? []) }; } return j.animations?.[x] ?? null; },
+        image: async (t) => { const f = L.texture.get(t.replace(/\.(png|tga)$/i, '')); return f ? fileOf(f).then((d) => decodeImage(d, f[1])).catch(() => null) : null; },
+        langs: await pool(langs, 8, async (rel) => ({ rel, keys: new Set(text8(await load(c.rp, rel)).split(/\r?\n/).filter((x) => x.includes('=') && x[0] !== '#').map((x) => x.slice(0, x.indexOf('=')))) })),
+      });
+      return `${[sv, cl].filter(Boolean).map((f) => f[1]).join(' y ')}\n${printEntity(a.id, l)}`;
+    },
+    async check_scripts(a) {
+      const id = idOf('BP'), rel = a.path && real(id, P.checkRel(a.path)); if (rel && !files(id).includes(rel)) throw new Error(`No existe «${a.path}»`);
+      const r = await askUi('scripts', { rel }, 120000);
+      if (!r.scripts) return 'Este addon no tiene scripts.';
+      return `${r.scripts} scripts. ${r.modules.length ? `Módulos del manifest: ${r.modules.map(([m, v]) => `${m} ${v}${/beta/.test(v) ? ' (beta: hace falta activar «API beta» en el mundo y puede romperse con cada versión)' : ''}`).join(', ')}` : 'El manifest no pide ningún módulo de scripts.'}\n${r.list.length ? print(r.list.map((x) => ({ ...x, file: x.rel })), a.severity) : 'Sin problemas.'}`;
+    },
+    async check_worldgen(a) {
+      const id = idOf('BP'), all = files(id), rels = all.filter((f) => WORLDGEN.test(f)), bad = [];
+      if (!rels.length) return 'Este addon no cambia la generación del mundo.';
+      const docs = (await pool(rels, 24, async (rel) => { const text = text8(await load(id, rel).catch(() => ({ data: [] }))), json = tryJsonc(text); if (!json || typeof json !== 'object') { bad.push({ rel, line: 1, severity: 'error', message: 'El JSON tiene errores: el juego no lo cargará.' }); return null; } return { rel, text, json }; })).filter(Boolean);
+      const pieces = new Map(all.filter((f) => /^structures\/.+\.mcstructure$/i.test(f)).map((rel) => [pieceKey(rel), { rel, size: [0, 0, 0], jigsaws: [] }])), want = new Set();
+      (function go(o) { if (Array.isArray(o)) o.forEach(go); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if ((k === 'location' || k === 'structure_name') && typeof v === 'string') want.add(pieceKey(v)); else go(v); })(docs.map((d) => d.json));
+      await pool([...want].map((k) => pieces.get(k)).filter(Boolean), 8, async (p) => { try { const st = new Structure(readNbt((await load(id, p.rel, 64 * 1024 * 1024)).data)); p.size = [...st.size]; for (const d of dataBlocks(st)) if (get(d.be, 'id') === 'JigsawBlock') p.jigsaws.push({ at: d.at, name: get(d.be, 'name'), target: get(d.be, 'target'), pool: get(d.be, 'target_pool'), final: get(d.be, 'final_state') }); } catch (e) { bad.push({ rel: p.rel, line: 1, severity: 'error', message: 'No se puede leer como estructura: ' + e.message }); } });
+      const v = await vanillaBiomes(), own = await names(['block']), q = a.filter?.toLowerCase(), l = [...bad, ...checkWorld(docs, { pieces, tags: v.tags, biomes: v.ids, features: v.feats, blocks: v.blocks.size ? new Set([...v.blocks, ...own.block.keys()]) : new Set() })].filter((x) => !q || x.rel.toLowerCase().includes(q)).map((x) => ({ ...x, file: x.rel }));
+      const n0 = Map.groupBy(docs, (d) => d.rel.split('/').slice(0, d.rel.startsWith('worldgen/') ? 2 : 1).join('/'));
+      return `Revisado: ${[...n0].map(([k, x]) => `${x.length} de ${k}`).join(', ')} y ${want.size} piezas.\n${l.length ? print(l, a.severity) : 'Sin problemas.'}`;
+    },
+    async simulate_loot(a) {
+      if (!a.path === !a.entity) throw new Error('Indica path o entity');
+      const T = await tablesOf(); let list = [a.path];
+      if (a.entity) { const f = (await names(['entity'])).entity.get(a.entity), e = f && (await jsonOf(f))?.['minecraft:entity']; if (!e) throw new Error(`No existe la criatura «${a.entity}»`); list = [...new Set([e.components, ...Object.values(e.component_groups ?? {})].flatMap((c) => [].concat(c?.['minecraft:loot'] ?? []).map((x) => x.table)).filter((x) => typeof x === 'string'))]; if (!list.length) return `«${a.entity}» no tiene «minecraft:loot»: no suelta nada.`; }
+      const key = (p) => p.toLowerCase().replace(/(\.json)?$/, '.json');
+      // Las tablas de Minecraft que se nombren se leen también
+      const pull = async (k, d = 0) => { k = key(k); if (!T.has(k) && d < 8) { const j = tryJsonc(await libFile('vanilla/behavior_pack/' + P.checkRel(k)).then(String).catch(() => '')); if (j) T.set(k, j); } if (d < 8) for (const m of JSON.stringify(T.get(k) ?? '').matchAll(/"(loot_tables\/[^"]+)"/g)) if (!T.has(key(m[1]))) await pull(m[1], d + 1); };
+      const out = [], rolls = Math.max(1, Math.min(200000, Math.round(a.rolls ?? 10000)));
+      for (const p of list) {
+        await pull(p); if (!T.has(key(p))) throw new Error(`No existe la tabla «${p}»`);
+        const r = simulateLoot(p, T, { rolls, looting: a.looting, player: a.player, difficulty: a.difficulty, luck: a.luck }), pc = (x) => (x * 100).toFixed(x < 0.01 ? 2 : 1) + ' %', miss = lootItems(T.get(key(p))).filter((x) => !r.items.some((i) => i.name === x || i.name.startsWith(x + ':')));
+        out.push(`${p}, ${rolls} tiradas${a.looting ? `, Botín ${a.looting}` : ''}${a.player === false ? ', sin jugador' : ''}. Vacía el ${pc(r.empty)}.\n${r.items.slice(0, 60).map((i) => `- ${i.name}: ${pc(i.chance)}, media ${i.average.toFixed(2)}, cuando sale ${i.min === i.max ? i.min : `${i.min}–${i.max}`}`).join('\n') || 'No sale nada nunca.'}${r.items.length > 60 ? `\n… y ${r.items.length - 60} más` : ''}${miss.length ? `\nNo han salido: ${miss.slice(0, 20).join(', ')}` : ''}${r.notes.length ? '\n' + r.notes.join('\n') : ''}`);
+      }
+      return out.join('\n\n');
+    },
+    async read_game_log(a) {
+      const f = await host.log();
+      if (!f) return 'Minecraft no ha escrito ningún registro. El usuario debe activar «Registro de contenido» en Ajustes, Creador, y entrar en un mundo.';
+      const order = ['error', 'warning', 'info'], max = order.indexOf(a.severity ?? 'warning'), q = a.filter?.toLowerCase(), c = need(), index = refIndex([c.bp, c.rp].filter(Boolean).map((id) => ({ id, kind: id === c.bp ? 'BP' : 'RP', folder: path.basename(P.packById(id).path), files: files(id) }))), G = new Map(), all = parseLog(f.text.split(/\r?\n/)).filter((e) => order.indexOf(e.level) >= 0 && order.indexOf(e.level) <= max && (!q || e.text.toLowerCase().includes(q)));
+      let foreign = 0;
+      for (const e of all) { const refs = refsIn(e.text, index), k = refs[0] ? `${refs[0].id === c.bp ? 'BP' : 'RP'}/${refs[0].rel}` : ''; if (!k) foreign++; const g = G.get(k) ?? G.set(k, new Map()).get(k), t = e.text.replace(/\s+/g, ' ').slice(0, 260), x = g.get(t); if (x) x.n++; else g.set(t, { n: 1, level: e.level, area: e.area, line: refs[0]?.line }); }
+      let room = Math.max(1, Math.min(200, Math.round(a.limit ?? 40))); const out = [];
+      for (const [k, g] of [...G].sort((x, y) => !x[0] - !y[0] || y[1].size - x[1].size)) { if (room <= 0) break; out.push(k || 'Sin archivo reconocido de este addon'); for (const [t, x] of [...g].slice(0, room)) { out.push(`  [${{ error: 'Error', warning: 'Advertencia', info: 'Aviso' }[x.level]}] ${x.n > 1 ? `×${x.n} ` : ''}${x.line ? `línea ${x.line}: ` : ''}${t}`); room--; } }
+      const total = [...G.values()].reduce((x, y) => x + y.size, 0);
+      return `${f.name}, última escritura ${new Date(f.time).toLocaleString('es')}${f.cut ? '. Es muy grande: solo se ha leído el final' : ''}. ${all.length} mensajes, ${total} distintos${foreign ? `; ${foreign} no son de archivos de este addon o no lo dicen` : ''}.\n${out.join('\n') || 'Sin errores.'}`;
+    },
+    async add_reference(a, ctx) {
+      const dir = host.refDir();
+      if (!dir) throw new Error('El usuario no ha elegido una carpeta de referencias. Puede hacerlo en el botón Claude de la aplicación.');
+      const IMG = /\.(png|jpe?g|webp|bmp|gif|tga)$/i;
+      if (!a.file) { const l = (await fsp.readdir(dir, { withFileTypes: true }).catch(() => { throw new Error('La carpeta de referencias ya no está'); })).filter((x) => x.isFile() && IMG.test(x.name)).map((x) => x.name); return l.length ? `${l.length} imágenes:\n${l.slice(0, 100).join('\n')}` : 'La carpeta de referencias no tiene imágenes.'; }
+      if (/[\\/:]/.test(a.file) || a.file.startsWith('.') || !IMG.test(a.file)) throw new Error('Indica solo el nombre de una imagen de esa carpeta');
+      const [root, p] = await Promise.all([fsp.realpath(dir), fsp.realpath(path.join(dir, a.file)).catch(() => { throw new Error(`No existe «${a.file}» en la carpeta de referencias`); })]);
+      if (path.dirname(p) !== root) throw new Error('Esa imagen está fuera de la carpeta permitida');
+      if ((await fsp.stat(p)).size > 40 * 1024 * 1024) throw new Error('La imagen pesa más de 40 MB');
+      const png = Buffer.from(await askUi('refimage', { data: await fsp.readFile(p), name: a.file }, 30000)), i = host.addRef(png, String(a.label ?? a.file).slice(0, 80));
+      return { text: `Referencia ${i}: ${a.file}. Mídela con analyze_reference (index: ${i}).`, images: ctx.vision ? [png] : [] };
+    },
+  };
+}

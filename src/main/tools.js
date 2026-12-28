@@ -16,6 +16,8 @@ import * as U from '../shared/ui.js';
 import { groupProblems, printGroups, LEVELS } from '../shared/report.js';
 import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, OPSLIST } from './toolkit.js';
 import { STRUCT_TOOLS, structRun } from './toolstruct.js';
+import { FILE_TOOLS, fileRun } from './toolfiles.js';
+import { LOOK_TOOLS, lookRun } from './toollook.js';
 import { FORM_TEMPLATES, FORM_KINDS, isOfficial } from '../shared/uiforms.js';
 
 const TEXT = /\.(json|js|ts|mcfunction|lang|material|txt|md|properties|mcmeta)$/i;
@@ -28,7 +30,7 @@ export const TOOLS = [
   { name: 'project_info', description: 'Proyecto abierto: packs, manifests, archivo activo, prefijo que usa y versión de las librerías. Llámala primero.', input: obj({}) },
   { name: 'list_files', description: 'Lista los archivos de un pack, con filtro opcional.', input: obj({ pack: PACK, filter: s('Texto que debe contener la ruta') }, ['pack']) },
   { name: 'read_file', description: 'Lee un archivo de texto del proyecto. Para modelos usa model_info, que resume.', input: obj({ pack: PACK, path: PATH, from_line: n('Primera línea, si es largo'), lines: n('Cuántas líneas') }, ['pack', 'path']) },
-  { name: 'search', description: 'Busca un texto literal en los archivos del proyecto.', input: obj({ query: s('Texto que se busca'), pack: PACK }, ['query']) },
+  { name: 'search', description: 'Busca texto o una expresión regular en los archivos del proyecto.', input: obj({ query: s('Texto que se busca'), pack: PACK, regex: b('query es una expresión regular'), exact: b('Distinguir mayúsculas'), folder: s('Solo en esta carpeta. Ejemplo: scripts/'), context: n('Líneas de alrededor, hasta 10'), limit: n('Máximo de resultados; por defecto 100, hasta 500') }, ['query']) },
   { name: 'validate_file', description: 'Valida un JSON con los esquemas de Bedrock, sus referencias y su Molang. Con content valida ese texto sin guardarlo.', input: obj({ pack: PACK, path: PATH, content: s('Contenido opcional') }, ['pack', 'path']) },
   { name: 'check_project', description: 'Valida todos los JSON del proyecto (o los que contengan filter). Agrupa los avisos iguales con su número y los separa por gravedad. Si el addon es muy grande responde por partes y dice cómo seguir.', input: obj({ filter: s('Texto que debe contener la ruta'), severity: s('Hasta qué gravedad se detalla: error, warning (por defecto) o info', { enum: LEVELS }), ignore: arr(s('Texto del aviso'), 'Avisos que no quieres ver esta vez'), from: n('Archivo por el que seguir, si la respuesta anterior quedó a medias') }) },
   { name: 'ignore_problem', write: true, description: 'Deja de mostrar un aviso concreto en check_project para este proyecto, o vuelve a mostrarlo con remove. Úsala solo si el usuario confirma que el aviso no aplica. Sin message dice cuáles están ignorados.', input: obj({ message: s('Texto del aviso, o una parte'), file: s('Solo en las rutas que contengan este texto'), remove: b('Volver a mostrarlo') }) },
@@ -52,8 +54,10 @@ export const TOOLS = [
   { name: 'ui_info', description: 'Interfaces diseñadas en el proyecto (menús, tiendas, formularios, HUD). Con id devuelve su diseño completo.', input: obj({ id: s('Identificador de la interfaz') }) },
   { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template. Con los formularios oficiales de Minecraft, lo recomendado para menús, tiendas y formularios: ${Object.entries(FORM_TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. De diseño libre, con JSON UI, para HUD o un aspecto propio: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: [...Object.keys(FORM_TEMPLATES), ...Object.keys(U.TEMPLATES)] }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
   { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1') }, ['id']) },
-  ...STRUCT_TOOLS,
+  ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS,
 ];
+/** Permisos aparte: apagados hasta que el usuario los enciende. */
+export const DENIED = { trash: 'El usuario no ha permitido enviar archivos a la papelera. Puede activarlo en el botón Claude de la aplicación.', server: 'El usuario no ha permitido usar el servidor de pruebas. Puede activarlo en el botón Claude de la aplicación.' };
 const BY = new Map(TOOLS.map((t) => [t.name, t]));
 
 /** Comprueba los datos contra el esquema. Devuelve el problema o null. */
@@ -79,7 +83,7 @@ export const labelOf = (name, a) => `${name} ${[a?.path, a?.model, a?.query, a?.
  * @param {object} d
  *  project() → { bp, rp, ids } abierto o null; files(id) → rutas; search(texto, ids); askUi(tipo, datos, ms); libs() → { dir, versions }
  */
-export function createTools({ project, files, search, askUi, libs, ignored = { get: () => [], set() {} }, budget = 40000 }) {
+export function createTools({ project, files, search, askUi, libs, ignored = { get: () => [], set() {} }, budget = 40000, host = {}, allowed = () => true }) {
   const need = () => project() ?? (() => { throw new Error('No hay ningún proyecto abierto en Funis Addon Creator'); })();
   const idOf = (pack) => need()[pack.toLowerCase()] ?? (() => { throw new Error(`El proyecto abierto no tiene ${pack}`); })();
   const real = (id, rel) => files(id).find((f) => f.toLowerCase() === rel.toLowerCase()) ?? rel;
@@ -88,10 +92,11 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   const ext = (rel, re, what) => { if (!re.test(rel)) throw new Error(`La ruta debe terminar en ${what}`); return rel; };
 
   /** Único punto por el que se escribe: respeta lo que el usuario tiene sin guardar y permite deshacer. */
-  async function save(ctx, id, rel, data, old) {
+  async function save(ctx, id, rel, data, old, clean = false) {
     rel = real(id, P.checkRel(rel));
-    if (await askUi('isDirty', { id, rel })) throw new Error(`El usuario tiene cambios sin guardar en «${rel}». Pídele que lo guarde o lo cierre.`);
+    if (!clean && await askUi('isDirty', { id, rel })) throw new Error(`El usuario tiene cambios sin guardar en «${rel}». Pídele que lo guarde o lo cierre.`);
     const bytes = typeof data === 'string' ? Buffer.from(data, 'utf8') : data, r = await P.writeFile(id, rel, bytes, old ? old.mtime : null);
+    if (r.mtime) host.touch?.(id, rel);
     if (r.conflict || r.exists) throw new Error(`«${rel}» cambió mientras se guardaba; vuelve a leerlo`);
     // La lista de archivos se renueva sola, pero tarda un poco: la siguiente herramienta ya debe ver este
     const known = files(id);
@@ -156,7 +161,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     async project_info() {
       const c = need(), info = async (x) => x && { folder: path.basename(P.packById(x).path), files: files(x).length, manifest: tryJsonc(Buffer.from((await P.readFile(x, 'manifest.json').catch(() => ({ data: [] }))).data).toString('utf8')) };
       const ui = await askUi('active', {});
-      return { bp: await info(c.bp), rp: await info(c.rp), active: ui?.file ?? null, namespace: ui?.namespace, libraries: (await libs()).versions };
+      return { bp: await info(c.bp), rp: await info(c.rp), active: ui?.file ?? null, namespace: ui?.namespace, full_backup: (await host.lastBackup?.()) ?? 'ninguna: antes de cambios grandes usa backup_project', libraries: (await libs()).versions };
     },
     list_files(a) { const all = files(idOf(a.pack)).filter((f) => !a.filter || f.toLowerCase().includes(a.filter.toLowerCase())); return all.slice(0, 1500).join('\n') + (all.length > 1500 ? `\n… ${all.length - 1500} más; usa filter` : '') || 'Ninguno'; },
     async read_file(a) {
@@ -165,7 +170,11 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       const from = Math.max(1, Math.round(a.from_line ?? 1)), out = a.from_line || a.lines ? l.slice(from - 1, from - 1 + Math.max(1, Math.round(a.lines ?? 400))).join('\n') : t;
       return out.length > 60000 ? out.slice(0, 60000) + `\n… cortado: el archivo tiene ${l.length} líneas; pide el resto con from_line` : out;
     },
-    async search(a) { const c = need(), r = await search(a.query, a.pack ? [idOf(a.pack)] : [c.bp, c.rp].filter(Boolean)); return r.slice(0, 200).map((x) => `${x.id === c.bp ? 'BP' : 'RP'}/${x.rel}:${x.line}: ${x.text}`).join('\n') || 'Sin resultados'; },
+    async search(a) {
+      const c = need(), r = await search({ query: a.query, regex: a.regex === true, exact: a.exact === true, folder: a.folder, context: a.context, limit: Math.max(1, Math.min(500, Math.round(a.limit ?? 100))) }, a.pack ? [idOf(a.pack)] : [c.bp, c.rp].filter(Boolean)), at = (x) => `${x.id === c.bp ? 'BP' : 'RP'}/${x.rel}`;
+      if (!r.list.length) return 'Sin resultados';
+      return r.list.map((x) => (x.around ? `${at(x)}\n${x.around.map(([i, l]) => `${i === x.line ? '>' : ' '} ${i}: ${l}`).join('\n')}` : `${at(x)}:${x.line}: ${x.text}`)).join('\n') + (r.total > r.list.length ? `\n… ${r.total - r.list.length} resultados más; usa folder, pack o limit` : '');
+    },
     async validate_file(a) { const id = idOf(a.pack); return askUi('validate', { id, rel: P.checkRel(a.path), text: a.content ?? Buffer.from((await load(id, a.path)).data).toString('utf8') }); },
     async check_project(a) {
       const c = need(), found = [], q = a.filter?.toLowerCase(), level = a.severity ?? 'warning', end = Date.now() + budget, all = [c.bp, c.rp].filter(Boolean).flatMap((id) => files(id).filter((f) => /\.json$/i.test(f) && (!q || f.toLowerCase().includes(q))).map((rel) => ({ id, rel })));
@@ -286,7 +295,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   };
 
   const kit = { need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
-  Object.assign(RUN, structRun(kit));
+  Object.assign(RUN, structRun(kit), fileRun(kit, host), lookRun(kit, host));
 
   return {
     /** @returns {Promise<{text:string, images:Uint8Array[]}>} */
@@ -295,6 +304,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       if (!t) throw new Error('Herramienta desconocida: ' + name);
       const bad = checkInput(t.input, args ?? {});
       if (bad) throw new Error(bad);
+      if (t.allow && !allowed(t.allow)) throw new Error(DENIED[t.allow]);
       try {
         const r = await RUN[name](args ?? {}, ctx);
         if (r && typeof r === 'object' && Array.isArray(r.images)) return { text: r.text, images: r.images.map((x) => new Uint8Array(x)) };

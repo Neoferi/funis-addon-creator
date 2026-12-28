@@ -1,13 +1,12 @@
 /** Panel «Problemas»: revisa todos los archivos del addon, no solo los abiertos. */
 import { h, api, emit, listen, button, state, packs, packOf, fail, toast, fillWith, indexReady, strictText, debounce, lib, lite } from './core.js';
 import { validateText, projectModules, scriptText } from './lang.js';
-import { diagnose, compile, prefs, setPref, emitAll } from './code.js';
-import { toTs } from '../shared/scripts.js';
+import { perfOf } from './scriptcheck.js';
+import { diagnose, prefs, setPref, emitAll } from './code.js';
 import { legacyNotice } from '../shared/uiforms.js';
 import { tryJsonc } from '../shared/jsonc.js';
-import { perfCheck } from '../shared/perf.js';
 import { checkVersions, compare, tooNew } from '../shared/apiversion.js';
-import { checkAll, isGenerated, isSource, SCRIPT } from '../shared/scripts.js';
+import { checkAll, isGenerated, SCRIPT } from '../shared/scripts.js';
 
 const JSONS = /\.(json|material)$/i, BIG = 2e6, SHOW = 800, RANK = { error: 0, warning: 1, info: 2 };
 const key = (id, rel) => id + '/' + rel, PATHS = new Set(['texture', 'soundFile', 'lootTable', 'tradeTable']); // su nombre es la ruta del archivo
@@ -27,11 +26,6 @@ export function problemsPanel(host, { textOf, onCount }) {
     return [...problems, ...(old ? [old] : []), ...fresh];
   }
   /** Rendimiento: en un .ts se mira su JavaScript y se traduce la línea. */
-  async function perf(id, rel, text) {
-    if (!isSource(rel)) return perfCheck(text);
-    const r = await compile(id, rel).catch(() => ({}));
-    return r.js ? perfCheck(r.js).map((p) => ({ ...p, line: toTs(r.map, p.line) })) : [];
-  }
   let known = null, engine = '';
   /** Componentes que existían en la versión mínima del addon. Solo se descargan si el usuario lo pide. */
   async function target(download = false) {
@@ -53,7 +47,7 @@ export function problemsPanel(host, { textOf, onCount }) {
     found.set(bp.id + '/:manifest', { id: bp.id, rel: 'manifest.json', items: [...(own.get('manifest.json') ?? []), ...vers] });
     for (const r of src.keys()) {
       if (/\.d\.ts$/i.test(r) || isGenerated(src.get(r))) continue;
-      const l = [...await diagnose(bp.id, r).catch(() => []), ...await perf(bp.id, r, src.get(r))];
+      const l = [...await diagnose(bp.id, r).catch(() => []), ...await perfOf(bp.id, r, src.get(r))];
       if (!live()) return;
       put(bp.id, r, [...(own.get(r) ?? []), ...l]);
     }

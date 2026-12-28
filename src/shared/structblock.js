@@ -84,7 +84,7 @@ export function makeTurn(degrees = 0, mirror = null) {
   if (mirror && mirror !== 'x' && mirror !== 'z') throw new Error('mirror debe ser "x" (cambia este por oeste) o "z" (cambia norte por sur)');
   const dir = (d) => { if (mirror === 'x' && (d === 'east' || d === 'west')) d = d === 'east' ? 'west' : 'east'; if (mirror === 'z' && (d === 'north' || d === 'south')) d = d === 'north' ? 'south' : 'north'; for (let i = 0; i < q && NEXT[d]; i++) d = NEXT[d]; return d; };
   /** Ángulo donde 0 es sur y 90 oeste, como el del juego. */
-  const yaw = (a) => { let y = mirror === 'x' ? -a : mirror === 'z' ? 180 - a : a; y = (y + q * 90) % 360; return y >= 180 ? y - 360 : y < -180 ? y + 360 : y; };
+  const yaw = (a) => { let y = mirror === 'x' ? -a : mirror === 'z' ? 180 - a : a; y = (y + q * 90) % 360; return y > 180 ? y - 360 : y <= -180 ? y + 360 : y; };
   /** Posición dentro de una caja; cell: casilla (true) o punto. Devuelve la posición en la caja girada. */
   const pos = ([x, y, z], [sx, , sz], cell = true) => {
     const e = cell ? 1 : 0;
@@ -116,7 +116,7 @@ export function turnStates(name, states, t) {
       case 'pillar_axis': case 'portal_axis': if (odd) v = { x: 'z', z: 'x' }[v] ?? v; break;
       case 'lever_direction': v = /_/.test(v) ? (odd ? v.replace(/north_south|east_west/, (m) => (m === 'north_south' ? 'east_west' : 'north_south')) : v) : t.dir(v); break;
       case 'orientation': v = String(v).split('_').map(t.dir).join('_'); break;
-      case 'rotation': if (n === 'jigsaw') v = (v + t.q) & 3; break;
+      case 'rotation': if (n === 'jigsaw' && states.facing_direction < 2) v = code(SIDES, v, t); break;
       case 'ground_sign_direction': v = Math.round(((t.yaw(v * 22.5) + 360) % 360) / 22.5) % 16; break;
       case 'vine_direction_bits': v = bits(['south', 'west', 'north', 'east'], v, t); break;
       case 'multi_face_direction_bits': v = bits(['down', 'up', 'south', 'west', 'north', 'east'], v, t); break;

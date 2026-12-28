@@ -7,6 +7,8 @@ const GLOW = /^(spider|enderman|phantom|magma_cube|warden|warden_bioluminescent_
 const BLEND = /blend|transl|ghost|slime_outer|sulfur_cube_outer|breeze_wind|_beam|^villager_v2_masked$|^zombie_villager_v2_masked$/;
 const SOLID = /^(entity|entity_static|entity_nocull|entity_emissive|entity_emissive_nocull|entity_change_color|entity_multitexture|entity_nocull_emissive)$/;
 
+/** Materiales de Minecraft muy usados en addons que ninguna criatura suya nombra directamente. */
+export const COMMON = /^(entity|entity_static|entity_nocull|entity_alphatest(_one_sided|_change_color(_glint)?|_glint(_item)?)?|entity_alphablend(_nocull)?|entity_emissive(_alpha(_one_sided)?|_nocull)?|entity_change_color(_glint)?|entity_glint|entity_lead_base|entity_loyalty_rope|entity_multitexture(_\w+)?|entity_dissolve_layer\d|item_in_hand\w*|armor\w*)$/;
 export function classify(name) {
   const n = String(name ?? '').toLowerCase().replace(/\.skinning$/, '');
   const m = { mode: 'cut', emissive: '', add: false, one: false, tint: false };

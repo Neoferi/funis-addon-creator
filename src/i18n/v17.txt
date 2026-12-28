@@ -425,13 +425,6 @@ Molang: o jogo não fornece “{0}” às features. Você quis dizer “{1}”?
  必要に応じて「ボックス UV」のパーツは「面ごとの UV」に変わります。
  As peças com “UV de caixa” que precisarem passam para “UV por face”.
 
-Este modelo usa «texture_meshes», un dibujo con grosor que la vista previa no enseña. En el juego sí se ve.
-This model uses “texture_meshes”, a drawing with thickness that the preview does not show. It does show in the game.
-Questo modello usa «texture_meshes», un disegno con spessore che l'anteprima non mostra. Nel gioco si vede.
-此模型使用“texture_meshes”（带厚度的图案），预览无法显示。在游戏中可以看到。
-このモデルは厚みのある絵「texture_meshes」を使っています。プレビューには表示されませんが、ゲームでは表示されます。
-Este modelo usa “texture_meshes”, um desenho com espessura que a prévia não mostra. No jogo ele aparece.
-
 El juego no une este modelo a la mano: su «format_version» debe ser 1.16.0 o superior.
 The game does not attach this model to the hand: its “format_version” must be 1.16.0 or higher.
 Il gioco non unisce questo modello alla mano: il suo «format_version» deve essere 1.16.0 o superiore.

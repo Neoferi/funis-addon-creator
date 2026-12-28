@@ -20,8 +20,8 @@ const same = (a, b) => {
 };
 
 /** @param {{version:string, call:(tool:string,args:object)=>Promise<any>, canWrite:()=>boolean, canAsk:()=>boolean, onEvent:(e:object)=>void}} opts */
-export function createClaudeServer({ version, call, canWrite, canAsk = () => false, onEvent }) {
-  const list = () => [...TOOLS, ...(canAsk() ? [ASK] : [])].filter((t) => !t.write || canWrite());
+export function createClaudeServer({ version, call, canWrite, canAsk = () => false, allowed = () => false, onEvent }) {
+  const list = () => [...TOOLS, ...(canAsk() ? [ASK] : [])].filter((t) => (!t.write || canWrite()) && (!t.allow || allowed(t.allow)));
   let server = null, token = '', port = 0;
 
   async function handle(msg) {
