@@ -15,6 +15,8 @@ const bad = (m) => { throw new Error(m); };
 export function newGeo(id = 'geometry.modelo', tw = 64, th = 64) {
   return { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: id, texture_width: tw, texture_height: th, visible_bounds_width: 3, visible_bounds_height: 3, visible_bounds_offset: [0, 1, 0] }, bones: [] }] };
 }
+/** Cubos de un archivo entero, en cualquiera de los dos formatos. */
+export const countCubes = (j) => (Array.isArray(j?.['minecraft:geometry']) ? j['minecraft:geometry'] : Object.values(j ?? {})).reduce((a, g) => a + (Array.isArray(g?.bones) ? g.bones.reduce((s, b) => s + (Array.isArray(b?.cubes) ? b.cubes.length : 0), 0) : 0), 0);
 /** Pasa los modelos 1.8 al formato 1.12, que admite rotar cubos y UV por cara. */
 export function upgrade(json) {
   if (Array.isArray(json?.['minecraft:geometry'])) return json;

@@ -17,6 +17,7 @@ import { particleList } from './newparticle.js';
 import { uiList, askUi } from './newui.js';
 import { gitPanel } from './git.js';
 import { exportDialog, versionDialog } from './exporter.js';
+import { recentDialog } from './recent.js';
 import { updateDialog, updateBoot } from './appupdate.js';
 
 const settings = await api('getSettings');
@@ -30,6 +31,7 @@ const title = h('span.title', {}, 'Funis Addon Creator');
 const exportBtn = button('Exportar', () => exportDialog(async () => { const l = ws.dirtyTabs; return !l.length || ((await confirmBox('Cambios sin guardar', `Hay ${l.length} archivos abiertos sin guardar. Guárdalos para que entren en el addon exportado.`, 'Guardar')) && ws.saveAll()); }).catch(fail), { ic: 'cube', cls: 'ghost', hidden: true });
 let newApp = null;
 const appBtn = h('button.link.appversion', { type: 'button', title: 'Versión del programa', onclick: () => updateDialog({ settings, isDirty: () => ws.dirtyTabs.length > 0, found: newApp }).catch(fail) }, `v${settings.version}`);
+const recentBtn = button('', () => recentDialog(), { ic: 'undo', cls: 'ghost', title: 'Cambios recientes', hidden: true });
 const libBtn = button('Librerías', () => libsDialog(), { ic: 'book', cls: 'ghost' });
 const claudeBtn = button('Claude', () => claudeDialog(), { ic: 'power', cls: 'ghost' });
 /** Nombres guardados con las librerías -> nombre que se muestra. */
@@ -42,7 +44,7 @@ const langSel = h('select.lang', { 'aria-label': 'Idioma', title: 'Idioma', onch
   await api('setLang', l);
 } }, LANGS.map(([v, t]) => h('option', { value: v, selected: v === window.funis.lang, lang: v }, t)));
 const home = h('main.home'), work = h('main.work', { hidden: true });
-$('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), appBtn, langSel, exportBtn, libBtn, claudeBtn), home, work);
+$('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), appBtn, langSel, recentBtn, exportBtn, libBtn, claudeBtn), home, work);
 
 const side = h('aside.sidebar'), area = h('section.area');
 const panels = { files: h('div.panel'), search: h('div.panel', { hidden: true }), problems: h('div.panel', { hidden: true }), git: h('div.panel', { hidden: true }), game: h('div.panel', { hidden: true }), ai: h('div.panel.ai', { hidden: true }), models: h('div.panel', { hidden: true }), particles: h('div.panel', { hidden: true }), ui: h('div.panel', { hidden: true }), docs: h('div.panel', { hidden: true }), plugins: h('div.panel', { hidden: true }) };
@@ -132,7 +134,7 @@ async function openProject(p) {
     state.files = new Map(Object.entries(files));
     setIndex('index', {});
     indexing(true);
-    home.hidden = true; work.hidden = false; homeBtn.hidden = exportBtn.hidden = false;
+    home.hidden = true; work.hidden = false; homeBtn.hidden = exportBtn.hidden = recentBtn.hidden = false;
     explorer.reset(); search.clear();
     showPanel('files');
     ws.render();
@@ -151,7 +153,7 @@ async function goHome() {
   projectModules.manifest = null;
   emit('projectClosed'); game.hide();
   loadScripts().catch(() => {}); // sin proyecto solo retira los scripts anteriores
-  work.hidden = true; home.hidden = false; homeBtn.hidden = exportBtn.hidden = true;
+  work.hidden = true; home.hidden = false; homeBtn.hidden = exportBtn.hidden = recentBtn.hidden = true;
   title.textContent = 'Funis Addon Creator';
   apiStatus.textContent = '';
   await api('closeProject');

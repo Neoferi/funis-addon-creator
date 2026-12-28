@@ -63,6 +63,9 @@ export async function usersOf({ geo, anims }) {
   return out;
 }
 
+/** Con más cubos la ventana se para al abrirlo, y el juego tampoco lo movería con soltura. */
+const MAX_CUBES = 10000;
+
 export class Modeler {
   constructor(host, { type, getText, onNote, file, tab, docs, apply }) {
     Object.assign(this, { type, getText, onNote, file, tab, docs, readOnly: !apply });
@@ -157,6 +160,8 @@ export class Modeler {
     const j = tryJsonc(text);
     if (!j) { this.note('El JSON tiene errores; se muestra la última versión válida.'); return; }
     this.old = !Array.isArray(j['minecraft:geometry']);
+    const n = G.countCubes(j);
+    if (n > MAX_CUBES) { this.note(`Este modelo tiene ${n} cubos y el taller 3D abre hasta ${MAX_CUBES}. Puedes editarlo como código.`); return; }
     this.json = G.upgrade(j);
     this.g = G.pickGeo(this.json, this.json['minecraft:geometry'].some((x) => x?.description?.identifier === this.geoId) ? this.geoId : undefined);
     this.geoId = this.g.description.identifier;

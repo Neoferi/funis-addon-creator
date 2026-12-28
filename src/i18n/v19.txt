@@ -1,0 +1,265 @@
+Cambios recientes
+Recent changes
+Modifiche recenti
+最近的更改
+最近の変更
+Alterações recentes
+
+Deshacer desde aquí
+Undo from here
+Annulla da qui
+从这里开始撤销
+ここから元に戻す
+Desfazer a partir daqui
+
+Se deshacen este cambio y los {0} que vinieron después. Los archivos que hayas editado luego no se tocan.
+This change and the {0} that came after it are undone. Files you edited later are left alone.
+Vengono annullate questa modifica e le {0} successive. I file che hai modificato dopo non vengono toccati.
+将撤销此更改及其后的 {0} 个更改。之后编辑过的文件不会被改动。
+この変更と、その後の {0} 件の変更を元に戻します。後から編集したファイルには触れません。
+Esta alteração e as {0} seguintes são desfeitas. Os arquivos que você editou depois não são alterados.
+
+Todavía no hay cambios de varios archivos ni de Claude en este proyecto.
+There are no multi-file changes or changes by Claude in this project yet.
+In questo progetto non ci sono ancora modifiche a più file né di Claude.
+此项目中还没有多文件更改或 Claude 所做的更改。
+このプロジェクトには、複数ファイルの変更も Claude による変更もまだありません。
+Ainda não há alterações de vários arquivos nem do Claude neste projeto.
+
+Deshecho
+Undone
+Annullata
+已撤销
+元に戻しました
+Desfeito
+
+… y {0} más
+… and {0} more
+… e altri {0}
+… 还有 {0} 个
+… 他 {0} 件
+… e mais {0}
+
+Cada línea es una acción que cambió uno o más archivos. Se guardan 14 días.
+Each line is an action that changed one or more files. They are kept for 14 days.
+Ogni riga è un'azione che ha modificato uno o più file. Si conservano per 14 giorni.
+每一行是一次更改了一个或多个文件的操作。保留 14 天。
+各行は 1 つ以上のファイルを変更した操作です。14 日間保存されます。
+Cada linha é uma ação que alterou um ou mais arquivos. Ficam guardadas por 14 dias.
+
+{0} archivos como estaban
+{0} files back as they were
+{0} file com'erano prima
+{0} 个文件已恢复原状
+{0} 個のファイルを元の状態に戻しました
+{0} arquivos como estavam
+
+{0} archivos no se han tocado:
+{0} files were left alone:
+{0} file non sono stati toccati:
+{0} 个文件未改动：
+{0} 個のファイルには触れていません:
+{0} arquivos não foram alterados:
+
+Deshacer: {0}
+Undo: {0}
+Annulla: {0}
+撤销：{0}
+元に戻す: {0}
+Desfazer: {0}
+
+creado
+created
+creato
+已创建
+作成
+criado
+
+movido
+moved
+spostato
+已移动
+移動
+movido
+
+eliminado
+deleted
+eliminato
+已删除
+削除
+excluído
+
+Asistente: {0}
+Assistant: {0}
+Assistente: {0}
+助手：{0}
+アシスタント: {0}
+Assistente: {0}
+
+Complemento: {0}
+Plugin: {0}
+Componente aggiuntivo: {0}
+插件：{0}
+プラグイン: {0}
+Complemento: {0}
+
+Crear {0}
+Create {0}
+Crea {0}
+创建 {0}
+{0} を作成
+Criar {0}
+
+Reemplazar «{0}» por «{1}»
+Replace “{0}” with “{1}”
+Sostituisci «{0}» con «{1}»
+将“{0}”替换为“{1}”
+「{0}」を「{1}」に置換
+Substituir “{0}” por “{1}”
+
+Copiar en el explorador
+Copy in the explorer
+Copia nell'esploratore
+在资源管理器中复制
+エクスプローラーでコピー
+Copiar no explorador
+
+Mover en el explorador
+Move in the explorer
+Sposta nell'esploratore
+在资源管理器中移动
+エクスプローラーで移動
+Mover no explorador
+
+ya no está donde se movió
+it is no longer where it was moved
+non è più dove era stato spostato
+已不在移动后的位置
+移動した場所にもうありません
+não está mais onde foi movido
+
+hay otro archivo en su sitio
+another file is in its place
+c'è un altro file al suo posto
+它的位置上有另一个文件
+元の場所に別のファイルがあります
+há outro arquivo no lugar dele
+
+ya existe otro archivo ahí
+another file already exists there
+lì esiste già un altro file
+那里已有另一个文件
+そこには別のファイルがあります
+já existe outro arquivo ali
+
+ya no está en el addon
+it is no longer in the add-on
+non è più nell'addon
+已不在附加包中
+アドオンにもうありません
+não está mais no addon
+
+se cambió después
+it was changed later
+è stato modificato dopo
+之后被更改过
+後で変更されました
+foi alterado depois
+
+Espera a que termine el cambio en curso
+Wait for the current change to finish
+Aspetta che finisca la modifica in corso
+请等待当前更改完成
+進行中の変更が終わるまでお待ちください
+Espere a alteração em andamento terminar
+
+Ese cambio ya no se puede deshacer
+That change can no longer be undone
+Quella modifica non si può più annullare
+该更改已无法撤销
+その変更はもう元に戻せません
+Essa alteração não pode mais ser desfeita
+
+Las animaciones, que siguen en sus archivos
+Animations, which stay in their files
+Le animazioni, che restano nei loro file
+动画（仍保留在各自的文件中）
+アニメーション（元のファイルに残ります）
+As animações, que continuam em seus arquivos
+
+Esto no se puede guardar en un .bbmodel: {0}.
+This cannot be saved in a .bbmodel: {0}.
+Questo non si può salvare in un .bbmodel: {0}.
+以下内容无法保存到 .bbmodel：{0}。
+次のものは .bbmodel に保存できません: {0}。
+Isto não pode ser salvo em um .bbmodel: {0}.
+
+Dibujos con grosor (texture_meshes)
+Thick drawings (texture_meshes)
+Disegni con spessore (texture_meshes)
+有厚度的图案 (texture_meshes)
+厚みのある絵 (texture_meshes)
+Desenhos com espessura (texture_meshes)
+
+Mallas (poly_mesh)
+Meshes (poly_mesh)
+Mesh (poly_mesh)
+网格 (poly_mesh)
+メッシュ (poly_mesh)
+Malhas (poly_mesh)
+
+Huesos que no se dibujan (neverRender)
+Bones that are not drawn (neverRender)
+Ossa che non vengono disegnate (neverRender)
+不绘制的骨骼 (neverRender)
+描画されないボーン (neverRender)
+Ossos que não são desenhados (neverRender)
+
+Campos que Blockbench no conoce
+Fields Blockbench does not know
+Campi che Blockbench non conosce
+Blockbench 不认识的字段
+Blockbench が知らない項目
+Campos que o Blockbench não conhece
+
+El desplazamiento lateral de los límites visibles
+The sideways offset of the visible bounds
+Lo spostamento laterale dei limiti visibili
+可见范围的横向偏移
+表示範囲の横方向のずれ
+O deslocamento lateral dos limites visíveis
+
+1 archivo como estaba
+1 file back as it was
+1 file com'era prima
+1 个文件已恢复原状
+1 個のファイルを元の状態に戻しました
+1 arquivo como estava
+
+Rehacer: {0}
+Redo: {0}
+Ripeti: {0}
+重做：{0}
+やり直し: {0}
+Refazer: {0}
+
+El archivo ocupa {0} MB y aquí se admiten hasta {1} MB
+The file is {0} MB and up to {1} MB are accepted here
+Il file occupa {0} MB e qui si accettano fino a {1} MB
+文件大小为 {0} MB，此处最多支持 {1} MB
+ファイルは {0} MB です。ここで扱えるのは {1} MB までです
+O arquivo ocupa {0} MB e aqui são aceitos até {1} MB
+
+{0}. Ábrelo con otro programa o divídelo en varios.
+{0}. Open it with another program or split it into several files.
+{0}. Aprilo con un altro programma o dividilo in più file.
+{0}。请用其他程序打开，或将其拆分为多个文件。
+{0}。別のプログラムで開くか、複数のファイルに分けてください。
+{0}. Abra-o com outro programa ou divida-o em vários.
+
+Este modelo tiene {0} cubos y el taller 3D abre hasta {1}. Puedes editarlo como código.
+This model has {0} cubes and the 3D workshop opens up to {1}. You can edit it as code.
+Questo modello ha {0} cubi e il laboratorio 3D ne apre fino a {1}. Puoi modificarlo come codice.
+此模型有 {0} 个方块，3D 工坊最多可打开 {1} 个。你可以以代码形式编辑它。
+このモデルには {0} 個のキューブがあります。3D 工房で開けるのは {1} 個までです。コードとして編集できます。
+Este modelo tem {0} cubos e a oficina 3D abre até {1}. Você pode editá-lo como código.

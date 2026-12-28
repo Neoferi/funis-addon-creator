@@ -7,6 +7,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as P from './packs.js';
+import { createChanges } from './changes.js';
 import { createLibs, MODULES } from './libs.js';
 import { createClaudeServer } from './claude.js';
 import { createTools } from './tools.js';
@@ -283,7 +284,7 @@ const askUi = (type, args, ms = 20000) => new Promise((resolve, reject) => {
 const fresh = new Map();
 async function settle() { for (let i = 0; i < 60 && fresh.size; i++) { for (const [k, t] of fresh) if (Date.now() - t > 2500) fresh.delete(k); if (fresh.size) await new Promise((r) => setTimeout(r, 50)); } }
 const tools = createTools({
-  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi: async (type, ...a) => { if (['names', 'entityshot', 'itemshot', 'particleshot', 'validateMany'].includes(type)) await settle(); return askUi(type, ...a); },
+  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi: async (type, ...a) => { if (['names', 'entityshot', 'itemshot', 'particleshot', 'validateMany'].includes(type)) await settle(); return type === 'create' ? recent.lend(() => askUi(type, ...a)) : askUi(type, ...a); },
   search: (o, ids) => work('find', { ...o, packs: searchArgs('', ids).packs }),
   allowed: (k) => settings.allow?.[k] === true,
   host: {
@@ -330,7 +331,7 @@ const claude = createClaudeServer({
   canWrite: () => settings.claudeWrite, allowed: (k) => settings.allow?.[k] === true,
   onEvent: (e) => send('claude', { ...e, time: Date.now() }),
   canAsk: () => !!settings.ai.fromClaude && assistant.ready(),
-  call: async (tool, a) => (tool === 'ask_assistant' ? { text: await assistant.run(a.task, { auto: true, from: 'claude' }), images: [] } : tools.call(tool, a, { vision: true, refs: assistant.refs })),
+  call: async (tool, a) => (tool === 'ask_assistant' ? { text: await recent.run(`Asistente: ${a.task}`, () => assistant.run(a.task, { auto: true, from: 'claude' })), images: [] } : recent.run(`Claude: ${tool}`, () => tools.call(tool, a, { vision: true, refs: assistant.refs }))),
 });
 
 // ---------- Asistente ----------
@@ -392,14 +393,14 @@ async function setAiKey(provider, key) {
 function aiSend(text, list) {
   if (!text.trim()) throw new Error('Escribe qué quieres hacer');
   if (!Array.isArray(list) || list.length > 8) throw new Error('Como máximo 8 imágenes cada vez');
-  return assistant.run(text.trim(), { newRefs: list.map((r) => { if (!(r?.png instanceof Uint8Array) || r.png.length > 12 * 1024 * 1024 || !isPng(r.png)) throw new Error('Una de las imágenes no es válida'); return { label: String(r.label ?? '').slice(0, 60), png: r.png }; }) });
+  return recent.run(`Asistente: ${text.trim()}`, () => assistant.run(text.trim(), { newRefs: list.map((r) => { if (!(r?.png instanceof Uint8Array) || r.png.length > 12 * 1024 * 1024 || !isPng(r.png)) throw new Error('Una de las imágenes no es válida'); return { label: String(r.label ?? '').slice(0, 60), png: r.png }; }) }));
 }
 const plugins = createPlugins({
-  dir: path.join(dataDir, 'complementos'), tools, enabled: () => settings.plugins, setEnabled: (v) => { settings.plugins = v; saveSettings(); },
+  dir: path.join(dataDir, 'complementos'), tools: { ...tools, call: (name, ...a) => recent.run(`Complemento: ${name}`, () => tools.call(name, ...a)) }, enabled: () => settings.plugins, setEnabled: (v) => { settings.plugins = v; saveSettings(); },
   trash: toTrash, open: (p) => shell.openPath(p),
 });
 
-const git = createGit({ dir: path.join(dataDir, 'git'), root: (id) => P.packById(id).real, keep: P.keepCopy, unsaved: () => dirty });
+const git = createGit({ dir: path.join(dataDir, 'git'), root: (id) => P.packById(id).real, keep: P.keepCopy, note: P.noteAll, unsaved: () => dirty });
 
 // Dentro del paquete, los .exe quedan fuera del archivo .asar para que Windows pueda abrirlos
 const exporter = createExporter({ exe: path.join(DIST.replace(/app\.asar(?=[\\/]|$)/, 'app.asar.unpacked'), 'esbuild.exe'), sha: __ESBUILD_SHA__, temp: path.join(dataDir, 'temp'), copies: path.join(dataDir, 'mundos') });
@@ -468,8 +469,12 @@ async function toTrash(p) { try { await shell.trashItem(p); } catch (e) { if (fs
 async function trashIn(id, rel) {
   const p = await P.resolveIn(id, rel);
   if (!fs.existsSync(p)) throw new Error('«' + rel + '» ya no está en el disco');
+  const note = await P.keepAll(id, rel);
   await toTrash(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
+  note();
 }
+/** Todo lo que se escribe en una sola acción, para deshacerlo de una vez. */
+const recent = createChanges({ file: path.join(dataDir, 'cambios.json'), trash: trashIn, ids: () => current?.ids ?? [], dirty: () => askUi('dirtyList', {}) });
 const T = {
   t: (v) => typeof v === 'string' && v.length < 200000,
   s: (v) => typeof v === 'string' && v.length < 4096, S: (v) => v === null || v === undefined || (typeof v === 'string' && v.length < 4096),
@@ -492,7 +497,7 @@ function registerIpc() {
   handle('openProject', (bp, rp, sp, wt) => openProject({ bp, rp, sp, wt }));
   handle('closeProject', () => closeProject());
   handle('list', async (id) => { const l = await P.listFiles(id); fileCache.set(id, l.files); return l; });
-  handle('read', (id, rel) => P.readFile(id, rel));
+  handle('read', (id, rel, max) => P.readFile(id, rel, Number.isFinite(max) ? Math.min(max, P.MAX_READ) : P.MAX_READ));
   handle('write', (id, rel, data, expected, keep) => P.writeFile(id, rel, data, expected, keep === true));
   handle('draftSave', (id, rel, data, mtime) => { P.packById(id); P.checkRel(rel); return drafts.save(id, rel, data, mtime); });
   handle('draftDrop', (id, rel) => drafts.drop(id, rel));
@@ -506,6 +511,10 @@ function registerIpc() {
   handle('rename', (id, a, b, toId) => P.renamePath(id, a, b, toId ?? id));
   handle('copy', (id, a, toId, b) => P.copyPath(id, a, toId, b));
   handle('trash', trashIn);
+  handle('changeBegin', (label) => recent.begin(label));
+  handle('changeEnd', (n) => recent.end(n));
+  handle('changeList', () => recent.list());
+  handle('changeUndo', (n, later, label) => { if (assistant.busy) throw new Error('Detén antes al asistente'); return recent.undo(n, later, label); });
   handle('reveal', async (id, rel) => shell.showItemInFolder(await P.resolveIn(id, rel, { allowEmpty: true })));
   handle('createProject', async (o) => {
     const bad = checkProject(o);
@@ -548,8 +557,8 @@ function registerIpc() {
   handle('gitWho', (id, name, email) => git.setWho(id, name, email));
   handle('gitCommit', (id, rels, message) => git.commit(id, rels, message));
   handle('gitBranch', (id, op, name) => { const f = { create: git.createBranch, switch: git.switchBranch, merge: git.merge }; if (!Object.hasOwn(f, op)) throw new Error('Argumentos no válidos'); return f[op](id, name); });
-  handle('gitRestore', (id, hash) => git.restore(id, hash));
-  handle('gitDiscard', (id, rels) => git.discard(id, rels));
+  handle('gitRestore', (id, hash) => recent.run('Volver a una versión', () => git.restore(id, hash)));
+  handle('gitDiscard', (id, rels) => recent.run('Descartar cambios', () => git.discard(id, rels)));
   handle('debugStart', (mode, port) => debug.start(mode, port));
   handle('debugStop', () => debug.stop());
   handle('debugBegin', (uuid, pass) => debug.begin(uuid, pass));

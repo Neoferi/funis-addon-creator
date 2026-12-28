@@ -7,6 +7,7 @@ import { Structure } from '../shared/nbt.js';
 import { parseJsonc, tryJsonc } from '../shared/jsonc.js';
 import { linkAnimation } from '../shared/bases.js';
 import { isPng } from '../shared/image.js';
+import { grouped } from './recent.js';
 import { addScriptModule } from '../shared/ui.js';
 
 const EXTRA = [
@@ -71,12 +72,12 @@ export async function create(p) {
   }
   const ids = new Set(), written = [];
   try {
-    for (const j of jobs) {
+    await grouped(`Crear ${jobs.find((j) => j.mtime === null)?.rel ?? jobs[0]?.rel ?? ''}`, async () => { for (const j of jobs) {
       const r = await api('write', j.id, j.rel, j.data, j.mtime);
       if (r.exists) throw new Error(`Ya existe «${j.rel}»`);
       if (r.conflict) throw new Error(`«${j.rel}» cambió mientras se escribía. Vuelve a intentarlo.`);
       ids.add(j.id); written.push({ id: j.id, rel: j.rel, before: j.before ?? null, mtime: r.mtime });
-    }
+    } });
   } finally { for (const id of ids) await refresh(id).catch(fail); }
   if (linked) toast('Se añadió al manifest el módulo de scripts, para que el juego ejecute este archivo.');
   if (old8.length) toast(`No se añadió el nombre a ${old8.join(', ')} porque no está en UTF-8.`, 'error');

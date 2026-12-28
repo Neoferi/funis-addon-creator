@@ -173,4 +173,6 @@ export const clearLibs = () => libCache.clear();
 export const utf8 = new TextDecoder('utf-8');
 /** Texto exacto de un archivo, o null si no está en UTF-8 (reescribirlo lo dañaría). Conserva la marca BOM. */
 export const strictText = (data) => { try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data); } catch { return null; } };
-export const readText = async (id, rel) => utf8.decode((await api('read', id, rel)).data);
+/** Lo más grande que se abre como texto: por encima, la ventana se pararía al leerlo y al revisarlo. */
+export const MAX_TEXT = 10 * 1024 * 1024;
+export const readText = async (id, rel) => utf8.decode((await api('read', id, rel, MAX_TEXT)).data);

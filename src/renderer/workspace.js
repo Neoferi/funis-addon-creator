@@ -1,5 +1,5 @@
 /** Pestañas, editor de texto, visores y guardado. */
-import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce, lite, confirmBox } from './core.js';
+import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce, lite, confirmBox, MAX_TEXT } from './core.js';
 import { breakGutter } from './breaks.js';
 import { emitJs, renameSymbol } from './code.js';
 import { isSource } from '../shared/scripts.js';
@@ -146,18 +146,19 @@ export class Workspace {
     if (t.model) this.ed.focus();
   }
 
-  async read(id, rel) {
-    if (!id.startsWith('vanilla-')) return api('read', id, rel);
+  async read(id, rel, max) {
+    if (!id.startsWith('vanilla-')) return max ? api('read', id, rel, max) : api('read', id, rel);
     return { data: await lib(`vanilla/${id === 'vanilla-BP' ? 'behavior_pack' : 'resource_pack'}/${rel}`, 'bytes'), mtime: 0 };
   }
 
   async load(id, rel) {
     const kind = viewKind(rel), vanilla = id.startsWith('vanilla-');
     const t = { id, rel, kind, vanilla, dirty: false, readOnly: vanilla, name: rel.split('/').pop(), packKind: vanilla ? id.slice(8) : packOf(id)?.kind };
-    const { data, mtime } = await this.read(id, rel);
+    const { data, mtime, big } = await this.read(id, rel, kind === 'text' ? MAX_TEXT : undefined).catch((e) => { if (e.code !== 'TOOBIG') throw e; return { big: e.message, mtime: null }; });
     if (!vanilla && !packOf(id)) return null; // el proyecto se cerró mientras se leía
     t.mtime = mtime;
-    if (kind === 'text') {
+    if (big) { t.kind = 'binary'; t.big = big; t.readOnly = true; }
+    else if (kind === 'text') {
       const d = decode(data);
       t.bom = d.bom; t.readOnly ||= d.old;
       if (d.old) toast(`«${t.name}» no está en UTF-8: se abre solo para lectura para no dañarlo.`);
@@ -288,7 +289,7 @@ export class Workspace {
         t.obj = { dispose: () => URL.revokeObjectURL(url) };
         return;
       }
-      if (t.kind === 'binary') { t.host.append(h('p.empty', {}, 'Este tipo de archivo no se puede mostrar.'), !t.vanilla && button('Mostrar en el Explorador de Windows', () => api('reveal', t.id, t.rel).catch(fail))); return; }
+      if (t.kind === 'binary') { t.host.append(h('p.empty', {}, t.big ? `${t.big}. Ábrelo con otro programa o divídelo en varios.` : 'Este tipo de archivo no se puede mostrar.'), !t.vanilla && button('Mostrar en el Explorador de Windows', () => api('reveal', t.id, t.rel).catch(fail))); return; }
       const [{ data, mtime }, mod] = await Promise.all([this.read(t.id, t.rel), t.kind === 'image' ? import('./image.js') : import('./structure.js')]);
       if (gone()) return;
       t.mtime = mtime;
