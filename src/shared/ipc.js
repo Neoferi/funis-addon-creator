@@ -14,6 +14,8 @@ export const IPC = {
   draftDrop: 'ss',
   draftList: '',
   draftRead: 'ss',
+  layersSave: 'sd',
+  layersRead: 's',
   history: 'ss',
   historyRead: 'ssn',
   mkdir: 'ss',

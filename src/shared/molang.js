@@ -186,6 +186,40 @@ export function validate(src, known) {
   return out;
 }
 
+/** Variables que da el juego al evaluar features. */
+const FEATURE_VARS = new Set(['worldx', 'worldy', 'worldz', 'originx', 'originy', 'originz'].map((v) => 'variable.' + v));
+/** Letras que separan dos nombres, sin pasar de 2. */
+const near = (a, b) => {
+  if (Math.abs(a.length - b.length) > 2) return false;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))); row = next; }
+  return row[b.length] <= 2;
+};
+/**
+ * Variables de una feature que el juego no conoce. scatter: dentro de un reparto todavía no hay altura.
+ * Una variable propia puede venir de otra feature, así que solo se avisa si parece un nombre mal escrito.
+ */
+export function featureVars(src, { scatter = false } = {}) {
+  let ast;
+  try { ast = parse(src); } catch { return []; }
+  const out = [], set = new Set(), refs = [];
+  const walk = (n) => {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) { n.forEach(walk); return; }
+    if (n.t === 'ref' && n.name.startsWith('variable.')) refs.push(n);
+    if (n.t === 'set') set.add(n.name);
+    for (const k of ['a', 'b', 'i', 'n', 'cond', 'body', 'list', 'args']) if (n[k]) walk(n[k]);
+  };
+  walk(ast);
+  for (const n of refs) {
+    if (set.has(n.name)) continue;
+    const end = n.ne ?? n.e;
+    if (scatter && n.name === 'variable.worldy') out.push({ message: 'Molang: «variable.worldy» no existe al repartir una feature: la altura aún no está decidida. Usa query.heightmap(variable.worldx, variable.worldz).', start: n.s, end, severity: 'warning' });
+    else if (!FEATURE_VARS.has(n.name)) { const like = [...FEATURE_VARS].find((v) => near(n.name, v)); if (like) out.push({ message: `Molang: el juego no da «${n.name}» a las features. ¿Querías decir «${like}»?`, start: n.s, end, severity: 'warning' }); }
+  }
+  return out;
+}
+
 // ---------- Evaluación ----------
 const D = Math.PI / 180;
 const num = (v) => (typeof v === 'number' ? (Number.isFinite(v) ? v : 0) : v ? 1 : 0);

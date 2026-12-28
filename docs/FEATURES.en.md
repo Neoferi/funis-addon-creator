@@ -2,7 +2,7 @@
 
 [Español](FUNCIONES.md) · [Back to the front page](../README.en.md) · [Manual (Spanish)](MANUAL.md)
 
-**New** marks what arrived with version 1.6.0. The pictures show the program in Spanish.
+**New** marks what arrived with version 1.6.0. **Next version** marks what is finished but not in the download yet. The pictures show the program in Spanish.
 
 - [Projects](#projects)
 - [Create content](#create-content)
@@ -59,6 +59,10 @@ You see the list of files before anything is created. Your files are never overw
 - Paint only inside an area, copy it and use it as a stamp. **New**
 - Keep your own palette. **New**
 - Spread the texture over the pieces automatically.
+- Paint in layers with their own opacity, and hide or merge them whenever you like. **Next version**
+- Select several UV faces at once and move or resize them together. **Next version**
+- Change the UV size and choose whether the drawing stays in place, the pieces grow too, or nothing is adjusted. **Next version**
+- Animate a block's texture inside the game. **Next version**
 
 ## Animations
 
@@ -68,6 +72,7 @@ You see the list of files before anything is created. Your files are never overw
 - Add sounds and particles at a point of the animation.
 - Draw when one animation changes to another, and simulate it.
 - Save the result as a GIF.
+- See an item in the player's hand, or a creature on fire. **Next version**
 
 ## Particles
 
@@ -109,11 +114,13 @@ You see the list of files before anything is created. Your files are never overw
 - Convert TypeScript to JavaScript when you save.
 - Change the script API version without editing the manifest by hand. **New**
 - Read the documentation inside the program.
+- When you create your first script, the manifest is set up for you. **Next version**
 
 ## Check and test
 
 - The problems panel checks the whole add-on and takes you to each error.
 - Warnings about slow scripts, loot tables that call each other in a circle, and components newer than your version. **New**
+- Warnings about Molang variables the game does not provide while generating the world. **Next version**
 - The game panel shows Minecraft's errors while you play.
 - The debugger stops a script on the line you mark and shows its values.
 - Create a pack with automatic in-game tests. **New**

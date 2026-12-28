@@ -292,7 +292,7 @@ export class Workspace {
       const [{ data, mtime }, mod] = await Promise.all([this.read(t.id, t.rel), t.kind === 'image' ? import('./image.js') : import('./structure.js')]);
       if (gone()) return;
       t.mtime = mtime;
-      const opts = { rel: t.rel, bytes: data, readOnly: t.vanilla, onDirty: (d) => this.setDirty(t, d) };
+      const opts = { id: t.id, rel: t.rel, bytes: data, readOnly: t.vanilla, onDirty: (d) => this.setDirty(t, d) };
       t.obj = t.kind === 'image' ? new mod.ImageEditor(t.host, opts) : new mod.StructureEditor(t.host, data, opts);
       this.limitViews();
     } catch (e) { host.replaceChildren(h('p.empty', {}, 'No se pudo abrir: ' + e.message)); }

@@ -1,5 +1,26 @@
 # Cambios
 
+## Sin publicar
+
+**Texturas y UV**
+- Capas al pintar: añadir, ocultar, ordenar, duplicar, unir y cambiar la opacidad. El PNG se guarda mezclado y las capas quedan en `data/capas`.
+- Tamaño del UV con tres opciones: compensar, compensar con escala o mantener.
+- Varias caras del UV a la vez, con Mayús + clic o rodeándolas, para moverlas y cambiarles el tamaño juntas.
+- Texturas de bloque animadas: crea los fotogramas y las da de alta en `flipbook_textures.json`.
+
+**Vista previa**
+- Objetos en la mano principal o secundaria del jugador.
+- Llamas cuando la criatura arde.
+- Los controladores de animación respetan `blend_via_shortest_path`.
+
+**Código**
+- El primer script añade su módulo al manifest.
+- Aviso cuando una feature usa una variable Molang que el juego no da, como `variable.worldy`.
+- Los menús y mensajes habituales del editor de código salen en portugués. Los menos usados siguen en inglés.
+
+**Por dentro**
+- Las claves de la IA se cifran sin detener el programa. Las que ya tenías siguen sirviendo.
+
 ## 1.6.0 — 27/12/2026
 
 **Corregido**

@@ -282,6 +282,19 @@ function mergeManifest(text, uuid) {
   const u = ver('@minecraft/server-ui') ?? need.find((x) => x.module_name.endsWith('-ui')).version;
   return { text, entry: typeof script?.entry === 'string' ? script.entry : 'scripts/main.js', major: parseInt(u, 10) || 2, ui: u, server: s ?? need[0].version };
 }
+/**
+ * Añade a un manifest el módulo de scripts, y @minecraft/server si tampoco estaba. No toca nada más.
+ * @returns {string|null} el texto nuevo, o null si ya tenía el módulo
+ */
+export function addScriptModule(text, entry, uuid) {
+  const m = objectIn(text, 'manifest.json'), mods = Array.isArray(m.modules) ? m.modules : [], deps = Array.isArray(m.dependencies) ? m.dependencies : [];
+  if (mods.some((x) => x?.type === 'script')) return null;
+  if (!deps.some((d) => d?.module_name === '@minecraft/server')) {
+    const list = targets(), min = [].concat(m.header?.min_engine_version ?? list[0].v).join('.'), t = list.find((x) => x.v.localeCompare(min, 'en', { numeric: true }) <= 0) ?? list.at(-1);
+    text = put(text, ['dependencies'], [...deps, { module_name: '@minecraft/server', version: t.server }]);
+  }
+  return put(text, ['modules'], [...mods, { type: 'script', language: 'javascript', uuid, version: [1, 0, 0], entry: entry.replace(/\.ts$/i, '.js') }]);
+}
 function mergeEntry(text, entry) {
   const up = entry.split('/').slice(1, -1).map(() => '..').join('/'), path = up ? up + '/funis_ui.js' : './funis_ui.js';
   if (text !== null && text.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '').includes('funis_ui')) return text;

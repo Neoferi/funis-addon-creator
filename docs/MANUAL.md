@@ -126,6 +126,24 @@ El panel **Modelos 3D** crea entidades, bloques e ítems a partir de una base, c
 - **Animar:** línea de tiempo, claves, curvas de aceleración, Molang, movimientos listos (reposo, andar, volar, atacar…), sonidos y partículas. Arrastra la punta de una pata o un brazo y los demás huesos se doblan solos, usa papel cebolla, reproduce varias animaciones a la vez y guarda el resultado como GIF.
 - **Mostrar:** cómo se ve un bloque en la mano, el suelo, un marco y el inventario.
 
+### Colocar la textura (UV)
+
+- **Varias caras:** haz clic en una y Mayús + clic en las demás, o arrastra desde un hueco vacío para rodearlas. Se mueven y cambian de tamaño juntas. Para colocarlas por separado, la pieza tiene que usar **UV por cara**.
+- **Tamaño del UV:** cambia las medidas que usa el modelo. **Compensar UV** deja el dibujo en su sitio, **Compensar UV y escala** además agranda o encoge las piezas, y **Mantener UV** no toca los números.
+
+### Capas
+
+En **Capas**, pulsa **Añadir capa** para pintar encima sin tocar lo de abajo. Cada capa se puede ocultar, mover, duplicar, unir o hacer más transparente. El PNG se guarda ya mezclado, porque es lo que lee el juego.
+
+Las capas viven en `data/capas`, no en el addon. Si abres la textura en otro equipo o la cambias con otro programa, verás solo la imagen mezclada.
+
+### Bloques animados
+
+1. Abre una textura cuadrada de `textures/blocks`.
+2. En **Bloque animado**, elige cuántos fotogramas y pulsa **Crear fotogramas**.
+3. Cambia el dibujo de cada uno.
+4. Elige la duración y pulsa **Animar en el juego**. Si varios bloques usan la textura, elige también el bloque.
+
 Exporta a GLB, OBJ, `.bbmodel` y PNG. Solo trabaja con modelos de cubos, que son los que admite Bedrock; las mallas de Blockbench no se pueden importar.
 
 ## Interfaces

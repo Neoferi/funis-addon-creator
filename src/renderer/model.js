@@ -5,6 +5,7 @@
 import { THREE } from './scene.js';
 import { compileMolang, ease } from '../shared/molang.js';
 import { faceUv } from '../shared/geo.js';
+import { shortBlend } from '../shared/anim.js';
 
 const D = Math.PI / 180;
 const v3 = (a, d = 0) => (Array.isArray(a) ? [+a[0] || 0, +a[1] || 0, +a[2] || 0] : [d, d, d]);
@@ -191,7 +192,8 @@ export class Clip {
     if (this.loop === true && to < this.from && this.loopDelay) this.wait = Math.max(0, +this.loopDelay(ctx) || 0);
     this.from = to;
   }
-  apply(model, ctx, w = 1) {
+  /** turns: en vez de girar los huesos, suma aquí sus giros (Map de hueso a [x, y, z] en grados). */
+  apply(model, ctx, w = 1, turns = null) {
     if (this.over || this.wait > 0) return;
     ctx.queries.anim_time = this.time;
     if (this.weight) w *= +this.weight(ctx) || 0;
@@ -200,7 +202,7 @@ export class Clip {
       const b = model.bones.get(t.bone);
       if (!b) continue;
       if (this.override) resetBone(b);
-      if (t.rot) { const r = t.rot(ctx, this.time); b.node.rotation.x -= r[0] * D * w; b.node.rotation.y -= r[1] * D * w; b.node.rotation.z += r[2] * D * w; }
+      if (t.rot && turns) { const r = t.rot(ctx, this.time), o = turns.get(b) ?? turns.set(b, [0, 0, 0]).get(b); for (let i = 0; i < 3; i++) o[i] += r[i] * w; } else if (t.rot) { const r = t.rot(ctx, this.time); b.node.rotation.x -= r[0] * D * w; b.node.rotation.y -= r[1] * D * w; b.node.rotation.z += r[2] * D * w; }
       if (t.pos) { const p = t.pos(ctx, this.time); b.node.position.x -= p[0] * w; b.node.position.y += p[1] * w; b.node.position.z += p[2] * w; }
       if (t.scale) { const s = t.scale(ctx, this.time); b.node.scale.x *= 1 + (s[0] - 1) * w; b.node.scale.y *= 1 + (s[1] - 1) * w; b.node.scale.z *= 1 + (s[2] - 1) * w; }
     }
@@ -243,7 +245,7 @@ export class Controller {
       runLines(this.state.on_exit, ctx);
       for (const x of this.live) ctx.stop?.(x);
       const fade = fadeOf(this.state.blend_transition);
-      this.old = fade ? { items: this.items, t: 0, fade } : null;
+      this.old = fade ? { items: this.items, t: 0, fade, short: this.state.blend_via_shortest_path === true } : null;
       this.enter(go[0]); this.begin(ctx);
     }
     if (this.old && (this.old.t += dt) >= this.old.fade.at(-1)[0]) this.old = null;
@@ -257,9 +259,19 @@ export class Controller {
     list(s.sound_effects, 'sound');
     this.live = list(s.particle_effects, 'particle').filter(Boolean);
   }
-  apply(model, ctx, w = 1) {
+  apply(model, ctx, w = 1, turns = null) {
     const out = this.old ? level(this.old.fade, this.old.t) : 0;
-    const put = (items, f) => { if (f) for (const i of items) { const k = +i.weight(ctx) || 0; if (k) i.clip.apply(model, ctx, w * k * f); } };
+    const put = (items, f, to = turns) => { if (f) for (const i of items) { const k = +i.weight(ctx) || 0; if (k) i.clip.apply(model, ctx, w * k * f, to); } };
+    // Por el camino más corto: de 350° a 10° se avanza 20°, no se retroceden 340°
+    if (this.old?.short) {
+      const a = new Map(), b = new Map();
+      put(this.old.items, out, a); put(this.items, 1 - out, b);
+      for (const bone of new Set([...a.keys(), ...b.keys()])) {
+        const r = shortBlend(a.get(bone), b.get(bone), out);
+        if (turns) { const o = turns.get(bone) ?? turns.set(bone, [0, 0, 0]).get(bone); r.forEach((x, i) => { o[i] += x; }); } else { bone.node.rotation.x -= r[0] * D; bone.node.rotation.y -= r[1] * D; bone.node.rotation.z += r[2] * D; }
+      }
+      return;
+    }
     if (this.old) put(this.old.items, out);
     put(this.items, 1 - out);
   }

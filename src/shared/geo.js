@@ -464,6 +464,25 @@ export const OPS = {
   face_uv(g, o) { for (const b of names(g, o)) for (const c of cubesOf(b)) toFaceUv(c, b); },
   auto_uv(g, o) { const s = autoUv(g, o); return `textura de ${s.w} × ${s.h}`; },
   texture_size(g, o) { const w = Math.round(+o.width), h = Math.round(+o.height); if (!(w >= 1 && h >= 1 && w <= 8192 && h <= 8192)) bad('Tamaño de textura no válido'); g.description.texture_width = w; g.description.texture_height = h; },
+  /**
+   * Cambia el tamaño del UV del modelo. adjust: keep no toca las coordenadas; uv las ajusta para que cada cara
+   * siga viendo el mismo dibujo; scale agranda además las piezas en la misma proporción.
+   */
+  uv_resize(g, o) {
+    const d = g.description, w = Math.round(+o.width), h = Math.round(+o.height), k = [w / (+d.texture_width || 64), h / (+d.texture_height || 64)], how = o.adjust ?? 'uv';
+    if (!['keep', 'uv', 'scale'].includes(how)) bad('Usa adjust keep, uv o scale');
+    if (how === 'scale' && Math.abs(k[0] - k[1]) > 1e-9) bad('Para escalar también las piezas, el ancho y el alto tienen que cambiar en la misma proporción');
+    OPS.texture_size(g, { width: w, height: h });
+    if (how === 'keep' || (k[0] === 1 && k[1] === 1)) return;
+    const f = (v) => v.map((x, i) => round(x * k[i], 6));
+    for (const b of g.bones) for (const c of cubesOf(b)) {
+      // El UV de caja depende del tamaño del cubo: solo sirve si el cubo crece lo mismo y sigue midiendo enteros
+      if (isBox(c) && how === 'scale' && vec(c.size).every((x) => Number.isInteger(x) && Number.isInteger(round(x * k[0], 6)))) { c.uv = f(c.uv ?? [0, 0]); continue; }
+      toFaceUv(c, b);
+      for (const [n, q] of Object.entries(c.uv)) if (Array.isArray(q?.uv)) { q.uv_size = f(q.uv_size ?? faceDims(vec(c.size), n)); q.uv = f(q.uv); }
+    }
+    if (how === 'scale') OPS.scale(g, { factor: k[0], keep_uv: true });
+  },
   locator(g, o) { const b = needBone(g, o.bone); if (!o.name) bad('Falta el nombre del localizador'); if (o.offset === null) { delete b.locators?.[o.name]; if (b.locators && !Object.keys(b.locators).length) delete b.locators; } else (b.locators ??= {})[o.name] = isZero(o.rotation) ? rv(vec(o.offset ?? b.pivot)) : { offset: rv(vec(o.offset ?? b.pivot)), rotation: rv(vec(o.rotation)) }; },
   identifier(g, o) { if (!/^geometry\.[\w.-]+$/.test(o.id ?? '')) bad('El identificador debe empezar por «geometry.»'); g.description.identifier = o.id; },
   visible_bounds(g) { const b = bounds(g); if (!b) return; const w = Math.max(...[0, 2].flatMap((i) => [Math.abs(b.min[i]), Math.abs(b.max[i])])) / 8 + 1; Object.assign(g.description, { visible_bounds_width: Math.ceil(w), visible_bounds_height: Math.ceil(b.size[1] / 16 + 1), visible_bounds_offset: [0, round((b.min[1] + b.max[1]) / 32, 2), 0] }); },

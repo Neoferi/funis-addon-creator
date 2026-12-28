@@ -4,15 +4,18 @@ import { THREE } from './scene.js';
 import * as G from '../shared/geo.js';
 import * as Paint from '../shared/paint.js';
 import { MATERIAL, memory as shop } from './modeler.js';
+import { layersBox } from './layers.js';
 import { section, colorPlane, scrubbing, toHsv, fromHsv } from './studio.js';
 
 const FACE = { north: 'Frente', south: 'Atrás', east: 'Este', west: 'Oeste', up: 'Arriba', down: 'Abajo' };
 const COLOR = { north: '#ff8f8f', south: '#ffd27f', east: '#8fe3a0', west: '#c9a2ff', up: '#7fd1ff', down: '#5f93d6' };
 
+const keyOf = (s, f) => `${s.bone}|${s.index}|${f}`;
+
 // ---------- Vista UV ----------
 export class UvView {
   constructor(m) {
-    this.m = m; this.zoom = 4; this.off = [0, 0]; this.face = 'north';
+    this.m = m; this.zoom = 4; this.off = [0, 0]; this.face = 'north'; this.picked = new Set();
     this.canvas = h('canvas.uvview', { tabindex: 0, 'aria-label': 'Textura y UV. Rueda para acercar, botón derecho para mover.' });
     const c = this.canvas;
     this.top = h('div.uvtop'); this.status = h('div.uvstatus'); this.tools = h('div.uvtools');
@@ -78,17 +81,18 @@ export class UvView {
         }
       }
       g.lineWidth = 1; g.strokeStyle = '#5b6575'; g.strokeRect(ox - 0.5, oy - 0.5, w * z + 1, hh * z + 1);
-      const cur = m.main;
+      const cur = m.main, mine = new Set(this.chosen().map((s) => keyOf(s, s.face)));
       for (const { r, face, bone, index } of this.rects()) {
-        const x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]), W = Math.abs(r[2] - r[0]), H = Math.abs(r[3] - r[1]), on = m.mode === 'edit' && cur?.index === index && cur.bone === bone;
+        const x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]), W = Math.abs(r[2] - r[0]), H = Math.abs(r[3] - r[1]), on = m.mode === 'edit' && cur?.index === index && cur.bone === bone, me = mine.has(keyOf({ bone, index }, face)) || (on && face === this.face);
         g.globalAlpha = m.mode === 'paint' || !m.sel.length ? 0.5 : 0.9;
-        g.strokeStyle = COLOR[face]; g.lineWidth = on && face === this.face ? 2.5 : 1;
+        g.strokeStyle = COLOR[face]; g.lineWidth = me ? 2.5 : 1;
         g.strokeRect(ox + x * z, oy + y * z, W * z, H * z);
-        if (on && m.mode === 'edit') { g.globalAlpha = face === this.face ? 0.3 : 0.12; g.fillStyle = COLOR[face]; g.fillRect(ox + x * z, oy + y * z, W * z, H * z); }
+        if ((on || me) && m.mode === 'edit') { g.globalAlpha = me ? 0.3 : 0.12; g.fillStyle = COLOR[face]; g.fillRect(ox + x * z, oy + y * z, W * z, H * z); }
         g.globalAlpha = 1;
       }
-      const f = this.active();
-      if (f && !this.isBox()) { const [x, y] = this.corner(f.r); g.fillStyle = '#ffd400'; g.fillRect(ox + x * z - 4, oy + y * z - 4, 8, 8); }
+      const f = this.frame();
+      if (f) { g.fillStyle = '#ffd400'; g.fillRect(ox + f[2] * z - 4, oy + f[3] * z - 4, 8, 8); if (mine.size > 1) { g.strokeStyle = '#ffd400'; g.setLineDash([4, 3]); g.lineWidth = 1; g.strokeRect(ox + f[0] * z, oy + f[1] * z, (f[2] - f[0]) * z, (f[3] - f[1]) * z); g.setLineDash([]); } }
+      if (this.lasso) { const [a, b, c2, e] = this.lasso; g.strokeStyle = '#fff'; g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeRect(ox + Math.min(a, c2) * z, oy + Math.min(b, e) * z, Math.abs(c2 - a) * z, Math.abs(e - b) * z); g.setLineDash([]); }
       if (m.mode === 'paint' && m.img) {
         const kx = (w * z) / m.img.width, ky = (hh * z) / m.img.height, box = ([x0, y0, x1, y1]) => g.strokeRect(ox + x0 * kx, oy + y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky), a = m.painter.area;
         g.lineWidth = 1;
@@ -97,9 +101,37 @@ export class UvView {
       }
     });
   }
+  /** Caras elegidas, como { bone, index, face }. Sin una selección propia es la cara activa de cada pieza elegida. */
+  chosen() {
+    if (this.m.mode !== 'edit') return [];
+    const cubes = this.m.sel.filter((s) => s.index != null), has = (s, f) => { const c = G.cubesOf(G.boneOf(this.m.g, s.bone))[s.index]; return !!c?.uv && !Array.isArray(c.uv) && !!c.uv[f]; };
+    const l = cubes.flatMap((s) => G.FACES.filter((f) => this.picked.has(keyOf(s, f)) && has(s, f)).map((face) => ({ bone: s.bone, index: s.index, face })));
+    return l.length ? l : cubes.filter((s) => has(s, this.face)).map((s) => ({ bone: s.bone, index: s.index, face: this.face }));
+  }
+  /** Elige una cara. add la suma o la quita; sin index vale para todas las piezas elegidas. */
+  pick(face, { bone, index, add: more = false } = {}) {
+    const keys = this.m.sel.filter((s) => s.index != null && (index == null || (s.bone === bone && s.index === index))).map((s) => keyOf(s, face));
+    if (!more) this.picked = new Set(index == null ? [] : keys);
+    else {
+      const now = new Set(this.chosen().map((s) => keyOf(s, s.face))), on = keys.every((k) => now.has(k));
+      if (on && now.size <= keys.length) return; // siempre queda una
+      for (const k of keys) if (on) now.delete(k); else now.add(k);
+      this.picked = now;
+      if (on) { face = this.chosen()[0]?.face ?? face; }
+    }
+    this.face = face;
+  }
+  /** Cambia el UV de las caras elegidas: fn recibe el inicio, el tamaño y la cara, y devuelve lo que cambia. */
+  each(fn, g = this.m.g) {
+    return this.chosen().map((s) => { const c = G.cubesOf(G.boneOf(g, s.bone))[s.index], q = c.uv[s.face], o = fn([...q.uv], [...(q.uv_size ?? G.faceDims(G.vec(c.size), s.face))], q); return { op: 'set_uv', ...s, ...o }; });
+  }
+  /** Rectángulo que ocupan las caras elegidas. */
+  frame(g = this.m.g) {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const s of this.chosen()) { const c = G.cubesOf(G.boneOf(g, s.bone))[s.index], q = c.uv[s.face], z = q.uv_size ?? G.faceDims(G.vec(c.size), s.face); for (const i of [0, 1]) { b[i] = Math.min(b[i], q.uv[i], q.uv[i] + z[i]); b[i + 2] = Math.max(b[i + 2], q.uv[i], q.uv[i] + z[i]); } }
+    return b[0] === Infinity ? null : b;
+  }
   isBox() { const c = this.m.mainCube; return !c?.uv || Array.isArray(c.uv); }
-  active() { const m = this.m, c = m.mode === 'edit' && m.mainCube; if (!c) return null; const q = G.faceUv(c, G.vec(c.size), c.mirror ?? m.mainBone.mirror ?? false)[this.face]; return q && { r: q.r }; }
-  corner(r) { return [Math.max(r[0], r[2]), Math.max(r[1], r[3])]; }
   /** Punto del puntero en unidades UV. */
   at(e) { const r = this.canvas.getBoundingClientRect(); return [(e.clientX - r.left - this.off[0]) / this.zoom, (e.clientY - r.top - this.off[1]) / this.zoom]; }
   px(e) { const [u, v] = this.at(e), [w, hh] = this.size, i = this.m.img; return [Math.floor((u * i.width) / w), Math.floor((v * i.height) / hh)]; }
@@ -109,14 +141,18 @@ export class UvView {
     this.canvas.focus(); this.canvas.setPointerCapture(e.pointerId);
     if (e.button !== 0) { this.pan = [e.clientX - this.off[0], e.clientY - this.off[1]]; return; }
     if (m.mode === 'paint') { if (m.img) m.painter.down2d(this.px(e), e); return; }
-    const [u, v] = this.at(e), f = this.active();
-    if (f && !this.isBox() && !m.readOnly && !m.geoRead) { const [x, y] = this.corner(f.r); if (Math.hypot(x - u, y - v) * this.zoom < 9) { this.drag = { kind: 'size', from: [u, v] }; } }
+    const [u, v] = this.at(e), f = this.frame(), more = e.shiftKey || e.ctrlKey;
+    if (f && !more && !m.readOnly && !m.geoRead && Math.hypot(f[2] - u, f[3] - v) * this.zoom < 9) this.drag = { kind: 'size', from: [u, v], box: f };
     if (!this.drag) {
       const hit = this.rects().filter(({ r }) => u >= Math.min(r[0], r[2]) && u <= Math.max(r[0], r[2]) && v >= Math.min(r[1], r[3]) && v <= Math.max(r[1], r[3]));
-      const x = hit.find((q) => q.face === this.face && q.index === m.main?.index) ?? hit[0];
-      if (!x) return;
-      this.face = x.face;
-      if (m.main.index == null) { m.select({ bone: x.bone, index: x.index }); return; }
+      const own = new Set(this.chosen().map((s) => keyOf(s, s.face)));
+      // Donde hay varias caras juntas, manda la que ya estaba elegida
+      const x = (!more && hit.find((q) => own.has(keyOf(q, q.face)))) || hit.find((q) => q.face === this.face && q.index === m.main?.index) || hit[0];
+      if (!x) { if (m.main?.index != null && !this.isBox()) this.lasso = [u, v, u, v, more]; return; }
+      if (!m.main || m.main.index == null) { this.picked.clear(); this.face = x.face; m.select({ bone: x.bone, index: x.index }); return; }
+      if (more) { this.pick(x.face, { ...x, add: true }); m.panels(true); return; }
+      if (!own.has(keyOf(x, x.face))) this.pick(x.face, m.sel.length > 1 ? x : {});
+      else this.face = x.face;
       this.drag = { kind: 'move', from: [u, v] };
       m.panels(true);
     }
@@ -127,20 +163,31 @@ export class UvView {
     const m = this.m;
     if (this.pan) { this.off = [e.clientX - this.pan[0], e.clientY - this.pan[1]]; this.draw(); return; }
     if (m.mode === 'paint') { if (m.img) { this.over = this.px(e); m.painter.cursor(this.over); this.say(m.painter.describe(this.over)); m.painter.move2d(e.getCoalescedEvents?.().map((x) => this.px(x)) ?? [this.over]); this.draw(); } return; }
+    if (this.lasso) { const p = this.at(e); this.lasso[2] = p[0]; this.lasso[3] = p[1]; this.draw(); return; }
     if (!this.drag) return;
     const [u, v] = this.at(e), k = this.snap, d = [Math.round((u - this.drag.from[0]) / k) * k, Math.round((v - this.drag.from[1]) / k) * k], ops = [];
     for (const s of m.sel.filter((x) => x.index != null)) {
       const c = G.cubesOf(G.boneOf(m.base, s.bone))[s.index];
-      if (!c.uv || Array.isArray(c.uv)) { const q = c.uv ?? [0, 0]; if (this.drag.kind === 'move') ops.push({ op: 'set_uv', bone: s.bone, index: s.index, uv: [q[0] + d[0], q[1] + d[1]] }); continue; }
-      const q = c.uv[this.face];
-      if (!q) continue;
-      const size = q.uv_size ?? G.faceDims(G.vec(c.size), this.face);
-      if (this.drag.kind === 'move') ops.push({ op: 'set_uv', bone: s.bone, index: s.index, face: this.face, uv: [q.uv[0] + d[0], q.uv[1] + d[1]] });
-      else { const o = [...q.uv], z = [...size]; for (const i of [0, 1]) { const n = Math.max(k, Math.abs(size[i]) + d[i]); if (size[i] < 0) { o[i] = q.uv[i] + (n - Math.abs(size[i])); z[i] = -n; } else z[i] = n; } ops.push({ op: 'set_uv', bone: s.bone, index: s.index, face: this.face, uv: o, uv_size: z }); }
+      if (!c.uv || Array.isArray(c.uv)) { const q = c.uv ?? [0, 0]; if (this.drag.kind === 'move') ops.push({ op: 'set_uv', bone: s.bone, index: s.index, uv: [q[0] + d[0], q[1] + d[1]] }); }
+    }
+    if (this.drag.kind === 'move') ops.push(...this.each((o) => ({ uv: [o[0] + d[0], o[1] + d[1]] }), m.base));
+    else {
+      // El conjunto crece desde su esquina superior izquierda y cada cara guarda su proporción
+      const f = this.drag.box, r = (x) => Math.round(x / k) * k, one = this.chosen().length === 1, t = (x, i) => { const w = f[i + 2] - f[i] || k; const n = f[i] + ((x - f[i]) * Math.max(k, w + d[i])) / w; return one ? n : r(n); };
+      ops.push(...this.each((o, z) => { const a = [t(o[0], 0), t(o[1], 1)], b = [t(o[0] + z[0], 0), t(o[1] + z[1], 1)]; return { uv: a, uv_size: b.map((x, i) => (Math.abs(x - a[i]) < k ? Math.sign(z[i] || 1) * k : x - a[i])) }; }, m.base));
     }
     m.live(ops); this.draw();
   }
-  up() { this.pan = null; if (this.m.mode === 'paint') { this.m.painter.up(); return; } if (this.drag) { this.drag = null; this.m.dragEnd(); } }
+  up() {
+    if (this.lasso) {
+      const [a, b, c, d, more] = this.lasso, x0 = Math.min(a, c), x1 = Math.max(a, c), y0 = Math.min(b, d), y1 = Math.max(b, d);
+      this.lasso = null;
+      // Entran las caras que quedan enteras dentro
+      const l = this.rects().filter(({ r }) => Math.min(r[0], r[2]) >= x0 && Math.max(r[0], r[2]) <= x1 && Math.min(r[1], r[3]) >= y0 && Math.max(r[1], r[3]) <= y1);
+      if (l.length) { this.picked = new Set([...(more ? this.chosen().map((s) => keyOf(s, s.face)) : []), ...l.map((q) => keyOf(q, q.face))]); this.face = l[0].face; }
+      this.m.panels(true); this.draw(); return;
+    }
+    this.pan = null; if (this.m.mode === 'paint') { this.m.painter.up(); return; } if (this.drag) { this.drag = null; this.m.dragEnd(); } }
   /** Rellena la columna. El lienzo no se vuelve a crear, para no perder el encuadre. */
   fill() {
     const m = this.m, c = m.mainCube, off = m.readOnly || m.geoRead, kids = [];
@@ -148,17 +195,21 @@ export class UvView {
     if (this.el.hidden) return;
     this.top.replaceChildren(m.textureRow()); this.say();
     if (c && m.mode === 'edit') {
-      kids.push(h('div.faces', { role: 'group', 'aria-label': 'Cara' }, G.FACES.map((f) => h('button', { type: 'button', style: { '--c': COLOR[f] }, class: !this.isBox() && !c.uv[f] ? 'none' : '', 'aria-pressed': String(f === this.face), title: !this.isBox() && !c.uv[f] ? 'Esta cara no se dibuja' : null, onclick: () => { this.face = f; this.fill(); this.draw(); } }, FACE[f]))));
+      const on = new Set(this.chosen().filter((s) => s.bone === m.main.bone && s.index === m.main.index).map((s) => s.face));
+      kids.push(h('div.faces', { role: 'group', 'aria-label': 'Cara' }, G.FACES.map((f) => h('button', { type: 'button', style: { '--c': COLOR[f] }, class: !this.isBox() && !c.uv[f] ? 'none' : '', 'aria-pressed': String(f === this.face || on.has(f)), title: !this.isBox() && !c.uv[f] ? 'Esta cara no se dibuja' : this.isBox() ? null : 'Mayús + clic elige varias', onclick: (e) => { this.pick(f, { add: e.shiftKey || e.ctrlKey }); this.fill(); this.draw(); } }, FACE[f]))));
       const box = this.isBox(), one = (o) => m.edit(m.sel.filter((s) => s.index != null).map((s) => ({ op: 'set_uv', bone: s.bone, index: s.index, ...o })));
-      kids.push(h('div.row', {}, h('select', { disabled: off, 'aria-label': 'Tipo de UV', onchange: (e) => { if (e.target.value === 'face') m.edit([{ op: 'face_uv', bones: [m.main.bone] }]); else if (c.uv.north ?? Object.values(c.uv)[0]) { const q = Object.values(c.uv).map((x) => x.uv); one({ uv: [Math.floor(Math.min(...q.map((x) => x[0]))), Math.floor(Math.min(...q.map((x) => x[1])))] }); } } }, h('option', { value: 'box', selected: box }, 'UV de caja'), h('option', { value: 'face', selected: !box }, 'UV por cara')),
+      kids.push(h('div.row', {}, h('select', { disabled: off, 'aria-label': 'Tipo de UV', onchange: (e) => { if (e.target.value === 'face') m.edit([{ op: 'face_uv', bones: [...new Set(m.sel.map((s) => s.bone))] }]); else if (c.uv.north ?? Object.values(c.uv)[0]) { const q = Object.values(c.uv).map((x) => x.uv); one({ uv: [Math.floor(Math.min(...q.map((x) => x[0]))), Math.floor(Math.min(...q.map((x) => x[1])))] }); } } }, h('option', { value: 'box', selected: box }, 'UV de caja'), h('option', { value: 'face', selected: !box }, 'UV por cara')),
         box ? h('label.check', {}, h('input', { type: 'checkbox', disabled: off, checked: !!(c.mirror ?? m.mainBone.mirror), onchange: (e) => { const mirror = e.target.checked; m.edit([{ op: 'set_cube', bone: m.main.bone, index: m.main.index, mirror }]); } }), h('span', {}, 'Reflejado')) : null));
+      if (box) kids.push(h('p.hint', {}, 'Para colocar cada cara por separado, elige «UV por cara».'));
       if (!box) {
         const q = c.uv[this.face], size = q && (q.uv_size ?? G.faceDims(G.vec(c.size), this.face)), nums = (label, v, set) => { const l = [0, 1].map((i) => h('input', { type: 'number', step: this.snap, value: v[i], disabled: off, 'aria-label': `${label} ${'XY'[i]}`, onchange: () => set(l.map((x) => +x.value || 0)) })); return h('div.field.inline', {}, h('span', {}, label), h('div.vec', {}, l)); };
-        if (q) kids.push(nums('Posición', q.uv, (uv) => one({ face: this.face, uv })), nums('Tamaño', size, (uv_size) => one({ face: this.face, uv_size })), h('div.row', {}, button('', () => one({ face: this.face, uv: [q.uv[0] + size[0], q.uv[1]], uv_size: [-size[0], size[1]] }), { ic: 'mirror', cls: 'small', title: 'Reflejar en horizontal', disabled: off }), button('', () => one({ face: this.face, uv: [q.uv[0], q.uv[1] + size[1]], uv_size: [size[0], -size[1]] }), { ic: 'swap', cls: 'small', title: 'Reflejar en vertical', disabled: off }), button('90°', () => one({ face: this.face, rotation: ((q.uv_rotation ?? 0) + 90) % 360 }), { cls: 'small', title: 'Girar la textura de esta cara', disabled: off }), button('Quitar cara', () => one({ face: this.face, uv: null }), { cls: 'small', disabled: off })), h('label.field.inline', {}, h('span', { title: 'Nombre del material de esta cara en minecraft:material_instances' }, 'Material'), h('input', { value: q.material_instance ?? '', disabled: off, spellcheck: false, placeholder: '*', onchange: (e) => one({ face: this.face, material: e.target.value.trim() }) })));
+        const all = this.chosen(), put = (fn) => m.edit(this.each(fn));
+        if (all.length > 1) kids.push(h('p.hint', {}, `${all.length} caras elegidas. Se mueven y cambian de tamaño juntas.`));
+        if (q) kids.push(nums('Posición', q.uv, (uv) => { const d = uv.map((x, i) => x - q.uv[i]); put((o) => ({ uv: [o[0] + d[0], o[1] + d[1]] })); }), nums('Tamaño', size, (uv_size) => put(() => ({ uv_size }))), h('div.row', {}, button('', () => put((o, z) => ({ uv: [o[0] + z[0], o[1]], uv_size: [-z[0], z[1]] })), { ic: 'mirror', cls: 'small', title: 'Reflejar en horizontal', disabled: off }), button('', () => put((o, z) => ({ uv: [o[0], o[1] + z[1]], uv_size: [z[0], -z[1]] })), { ic: 'swap', cls: 'small', title: 'Reflejar en vertical', disabled: off }), button('90°', () => put((o, z, x) => ({ rotation: ((x.uv_rotation ?? 0) + 90) % 360 })), { cls: 'small', title: 'Girar la textura de esta cara', disabled: off }), button('Quitar cara', () => put(() => ({ uv: null })), { cls: 'small', disabled: off })), h('label.field.inline', {}, h('span', { title: 'Nombre del material de esta cara en minecraft:material_instances' }, 'Material'), h('input', { value: q.material_instance ?? '', disabled: off, spellcheck: false, placeholder: '*', onchange: (e) => one({ face: this.face, material: e.target.value.trim() }) })));
         else kids.push(button('Añadir cara', () => one({ face: this.face, uv: [0, 0] }), { cls: 'small', disabled: off }));
       }
     }
-    kids.push(h('div.row', {}, m.mode === 'edit' && !off && button('Repartir la textura', () => m.autoUv(), { cls: 'small' }), button('Encajar', () => { this.fit(); this.say(); }, { cls: 'small' }), h('span.grow'), h('button.tool', { type: 'button', title: 'Rejilla de píxeles', 'aria-label': 'Rejilla de píxeles', 'aria-pressed': String(shop.pixels), onclick: () => m.painter.toggle('pixels') }, icon('grid', 15))));
+    kids.push(h('div.row.wrap', {}, m.mode === 'edit' && !off && button('Repartir la textura', () => m.autoUv(), { cls: 'small' }), m.mode === 'edit' && !off && button('Tamaño del UV', () => m.uvSize(), { cls: 'small' }), button('Encajar', () => { this.fit(); this.say(); }, { cls: 'small' }), h('span.grow'), h('button.tool', { type: 'button', title: 'Rejilla de píxeles', 'aria-label': 'Rejilla de píxeles', 'aria-pressed': String(shop.pixels), onclick: () => m.painter.toggle('pixels') }, icon('grid', 15))));
     this.tools.replaceChildren(...kids);
     this.draw();
   }
@@ -257,6 +308,7 @@ export class Painter {
       h('div.swatches', {}, Paint.ramp(memory.color, 8).map((c) => h('button', { title: Paint.hexOf(c), 'aria-label': 'Usar ' + Paint.hexOf(c), style: { background: hex(c) }, onclick: () => setColor(c) })), this.palette().map((c) => h('button', { title: c, 'aria-label': 'Usar ' + c, style: { background: c }, onclick: () => setColor(Paint.parseColor(c)) }))),
       h('div.row', {}, h('small.dim.grow', {}, 'Mi paleta'), button('', () => { const c = Paint.hexOf(memory.color); if (!mine.includes(c)) keepColors([...mine, c].slice(-64)); m.panels(); }, { ic: 'plus', cls: 'ghost small', title: 'Guardar este color' })),
       mine.length > 0 && h('div.swatches', {}, mine.map((c) => h('button', { title: `${c} · clic derecho para quitarlo`, 'aria-label': 'Usar ' + c, style: { background: c }, onclick: () => setColor(Paint.parseColor(c)), oncontextmenu: (e) => { e.preventDefault(); keepColors(mine.filter((x) => x !== c)); m.panels(); } })))].filter(Boolean)),
+      !ed.readOnly && section('capas', 'Capas', [layersBox(ed, { done: () => { m.step([m.tex.tab]); m.panels(); }, redraw: () => m.panels() })]),
       h('details.fold', {}, h('summary', {}, 'Materiales y sombreado'), h('div.foldbody', {}, h('label.field', {}, 'Material', h('select', { onchange: (e) => { memory.material = e.target.value; } }, Object.keys(Paint.MATERIALS).map((k) => h('option', { value: k, selected: k === memory.material }, MATERIAL[k] ?? k)))), h('p.hint', {}, 'Se aplica a las piezas seleccionadas en la lista, o a todo el modelo si no hay ninguna.'), h('div.row.wrap', {}, button('Aplicar material', () => this.apply([{ op: 'fill', material: memory.material, color: Paint.hexOf(memory.color), edges: 0.7, seed: (Math.random() * 1e6) | 0 }]), { cls: 'small' }), button('Sombra de altura', () => this.apply([{ op: 'shade' }]), { cls: 'small' }), button('Marcar bordes', () => this.apply([{ op: 'edges' }]), { cls: 'small' }), button('Añadir ruido', () => this.apply([{ op: 'noise', seed: (Math.random() * 1e6) | 0 }]), { cls: 'small' })))),
       h('p.hint', {}, 'Shift + clic une con una línea. Alt + clic toma el color. Con el botón derecho se mueve la vista y arrastrando fuera del modelo se gira.'));
   }
@@ -266,7 +318,8 @@ export class Painter {
     const m = this.m;
     if (!(await this.ready())) return;
     const l = m.sel.length ? [...Map.groupBy(m.sel, (s) => s.bone)].map(([bone, x]) => (x.some((s) => s.index == null) ? { bones: [bone, ...G.descendants(m.g, bone).map((b) => b.name)] } : { bone, cubes: x.map((s) => s.index) })) : [{}];
-    const img = { width: m.img.width, height: m.img.height, data: m.img.data.slice() };
+    if (!m.tex.ed.canPaint()) return;
+    const img = { width: m.img.width, height: m.img.height, data: m.tex.ed.paper.slice() };
     try { Paint.paintOps(img, m.g, l.flatMap((z) => ops.map((o) => ({ ...o, ...z })))); } catch (e) { toast(e.message, 'error'); return; }
     m.tex.ed.replace(img); m.step([m.tex.tab]); m.panels();
   }
@@ -276,7 +329,7 @@ export class Painter {
     if (m.tex.ed.readOnly) { toast('Esta textura es de solo lectura. Crea una nueva o elige una de tu addon.', 'error'); return false; }
     return true;
   }
-  okNow() { const m = this.m, e = m.tex?.ed; if (!e || e.dead || e.readOnly || m.tex.tab.obj !== e) { this.ready(); return false; } return true; }
+  okNow() { const m = this.m, e = m.tex?.ed; if (!e || e.dead || e.readOnly || m.tex.tab.obj !== e) { this.ready(); return false; } return e.canPaint(); }
   /** Zona de la textura de una cara; se pinta sin salirse de ella. */
   zone(x) { return Paint.regions(this.m.g, this.m.img, { bone: x.bone, index: x.index, faces: x.face })[0] ?? null; }
   pixel(hit) { const i = this.m.img; return [Math.min(i.width - 1, Math.floor(hit.uv.x * i.width)), Math.min(i.height - 1, Math.floor(hit.uv.y * i.height))]; }
@@ -374,7 +427,7 @@ export class Painter {
     }
     if (t === 'rect' || t === 'gradient') {
       const a = info.first, x0 = Math.min(a[0], p[0]), x1 = Math.max(a[0], p[0]), y0 = Math.min(a[1], p[1]), y1 = Math.max(a[1], p[1]), old = ed.box;
-      if (this.job.last[1] === null || !memory.mirror) { ed.img.data.set(ed.before); this.job.mask.clear(); ed.box = [...old]; }
+      if (this.job.last[1] === null || !memory.mirror) { ed.paper.set(ed.before); this.job.mask.clear(); ed.box = [...old]; }
       if (t === 'rect') { for (const [x, y] of Paint.shapePixels(memory.shape, x0, y0, x1, y1, memory.hollow)) this.px(x, y, z, op, () => [...memory.color]); return; }
       const dx = p[0] - a[0], dy = p[1] - a[1], n = dx * dx + dy * dy || 1, W = this.turned(z) ? z.h : z.w, H = this.turned(z) ? z.w : z.h;
       for (let y = z.Y; y < z.Y + H; y++) for (let x = z.X; x < z.X + W; x++) { const k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / n)); this.px(x, y, z, op, () => memory.color.map((v, i) => Math.round(v + (memory.second[i] - v) * k))); }
@@ -397,7 +450,7 @@ export class Painter {
     if (memory.fill === 'face' && z.at) return all([z]);
     if (memory.fill === 'cube' && bone) return all(Paint.regions(m.g, img, { bone, index }));
     if (memory.fill === 'bone' && bone) return all(Paint.regions(m.g, img, { bone }));
-    const from = Paint.getPx(img, ...p)?.join(), same = (x, y) => Paint.getPx({ ...img, data: this.job.ed.before }, x, y)?.join() === from;
+    const from = Paint.getPx({ ...img, data: this.job.ed.before }, ...p)?.join(), same = (x, y) => Paint.getPx({ ...img, data: this.job.ed.before }, x, y)?.join() === from;
     if (memory.fill === 'color') { const full = { X: 0, Y: 0, w: img.width, h: img.height }; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (same(x, y)) this.px(x, y, full, k, c); return undefined; }
     const W = this.turned(z) ? z.h : z.w, H = this.turned(z) ? z.w : z.h, st = [p], seen = new Set();
     while (st.length) { const [x, y] = st.pop(), id = y * img.width + x; if (seen.has(id) || x < z.X || y < z.Y || x >= z.X + W || y >= z.Y + H || !same(x, y)) continue; seen.add(id); this.px(x, y, z, k, c); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
