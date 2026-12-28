@@ -218,7 +218,16 @@ OPERACIONES. Todas admiten bones:[…] o bone, index o cubes:[…], y faces: nor
 - rect {x, y, w, h, color, outline, opacity}; line {from:[x,y], to:[x,y], color}; gradient {from, to, axis, dither}
 - edges {strength}; shade {strength}; noise {strength}; spots {color, density, size}; clear; replace {from, to, tolerance}
 - image {…} pinta sobre la imagen sin modelo: {rows, palette, scale, x, y}, {material, color} o {color, x, y, w, h}. Para iconos de 16 × 16 y texturas de bloque.
+- adjust {hue:-180…180, saturation, brightness, contrast: -100…100, curve:[[0,0],[128,90],[255,255]], channel:'rgb|r|g|b', invert, palette:['#…'], dither:0…1}: cambia lo que ya hay. Sin huesos ni zona, en toda la textura.
+- recolor {from:['#…'], to:['#…'], exact} o {pairs:[['#antes','#después']]}: cambia una paleta por otra y arrastra los tonos cercanos. Para variantes de una criatura.
+- clean: borra lo pintado que este modelo no usa. No la uses si otro modelo comparte la textura.
 Las coordenadas x, y se cuentan desde la esquina superior izquierda de cada cara, vista de frente.
+
+VARIANTES: add_variant {entity, name, spawn} copia la textura y la da de alta; después recolor o adjust sobre la copia.
+Ejemplo: add_variant {"entity":"entity/ogro.entity.json","name":"hielo","spawn":"entities/ogro.json"} y edit_texture {"path":"textures/entity/ogro_hielo.png","ops":[{"op":"adjust","hue":140}]}
+
+BRILLO Y RELIEVE (Vibrant Visuals): make_pbr {texture, surface, relief, model, parts}. El metal solo en lo que es metal; la piel y la tela, rugosas. glow para ojos, gemas y lava.
+Ejemplo: make_pbr {"texture":"textures/entity/ogro.png","model":"models/entity/ogro.geo.json","surface":"skin","relief":"normal","parts":[{"bones":["armadura"],"surface":"iron"}]}
 
 ICONOS 16 × 16: silueta en diagonal que llene la imagen, contorno oscuro del mismo tono, 3 o 4 tonos por material, luz arriba a la izquierda y fondo transparente.` },
 

@@ -25,7 +25,7 @@ export class Work {
     if (this.id !== id || this.m.dead) return;
     this.data = w;
     await Promise.all(w.refs.map(async (r) => { const f = await api('read', rp.id, r.file).catch(() => null); if (f) this.pics.set(r.file, await this.canvas(await decodePng(f.data).catch(() => null))); }));
-    if (this.id === id && !this.m.dead) { this.show(); this.m.build(); this.m.panels(true); }
+    if (this.id === id && !this.m.dead) { this.show(); await this.m.skins.load(); if (this.id !== id || this.m.dead) return; this.m.build(); this.m.panels(true); }
   }
   canvas(img) { if (!img) return null; const c = h('canvas', { width: img.width, height: img.height }); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0); return c; }
   /** Se guarda solo, un momento después del último cambio. */

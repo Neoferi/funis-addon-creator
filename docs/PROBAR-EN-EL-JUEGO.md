@@ -26,6 +26,9 @@ Las pruebas automáticas comprueban los archivos. Lo que ocurre dentro del juego
 | Curva Bézier y pies clavados | Mira la animación de cerca y despacio | Se mueve como en el editor y el pie no patina | Sin `animation` |
 | Sonido y partículas de la animación | Míralos con la animación en marcha | Llegan en su momento y salen del localizador | Sin `sound` ni `particle` |
 | Postura guardada en «Mostrar» | Coge el objeto en cada mano y cambia de vista con F5 | Igual que en el editor, en las dos manos y vistas | Sin `animation` |
+| Variantes | Invoca diez veces la criatura | Salen todas las texturas, sin rosa y negro | Sin `render controller` ni `texture` |
+| Textura que brilla o transparente | Mírala de noche y a través | Brilla o se ve a través como en «Como en el juego» | Sin `material` |
+| Mapas PBR | Con Vibrant Visuals, gira alrededor con el sol de lado | El metal refleja y el relieve sobresale hacia fuera. Si parece hundido, marca «El verde de las normales apunta hacia abajo» y vuelve a crear el mapa | Sin `texture_set` |
 | Dibujo con grosor | Un modelo con `texture_meshes` en un hueso con pivote | En el mismo sitio que en el editor | Sin `geometry` |
 | Botín | `/loot spawn ~ ~ ~ loot "tabla"` varias veces | Sale lo esperado, también lo de las tablas encadenadas | Sin `loot table` |
 | Generación | Mundo nuevo y zonas sin explorar | Aparecen las vetas o estructuras | Sin `feature` |

@@ -4036,3 +4036,1284 @@ Chiavi messe: {0}
 已添加关键帧：{0}
 追加したキー：{0}
 Chaves colocadas: {0}
+
+Sumar
+Add
+Aggiungi
+添加
+追加
+Somar
+
+Restar
+Subtract
+Sottrai
+减去
+減算
+Subtrair
+
+Cruzar
+Intersect
+Interseca
+相交
+交差
+Cruzar
+
+Cómo se combina la selección
+How the selection combines
+Come si combina la selezione
+选区的组合方式
+選択の組み合わせ方
+Como a seleção é combinada
+
+Cuánto puede cambiar el color
+How much the colour may vary
+Quanto può variare il colore
+颜色可以相差多少
+色の許容差
+Quanto a cor pode variar
+
+Tolerancia
+Tolerance
+Tolleranza
+容差
+許容値
+Tolerância
+
+Alcance de la varita
+Wand reach
+Portata della bacchetta
+魔棒范围
+自動選択の範囲
+Alcance da varinha
+
+Lo que se toca
+Connected
+Contiguo
+相连部分
+つながった部分
+O que se toca
+
+Toda la imagen
+Whole image
+Tutta l'immagine
+整张图片
+画像全体
+Toda a imagem
+
+Mayús suma y Alt resta.
+Shift adds and Alt subtracts.
+Maiusc aggiunge e Alt sottrae.
+Shift 添加，Alt 减去。
+Shift で追加、Alt で減算。
+Shift soma e Alt subtrai.
+
+Invertir
+Invert
+Inverti
+反选
+反転
+Inverter
+
+Ampliar un píxel
+Grow by one pixel
+Allarga di un pixel
+扩大一个像素
+1ピクセル拡大
+Ampliar um pixel
+
+Reducir un píxel
+Shrink by one pixel
+Riduci di un pixel
+缩小一个像素
+1ピクセル縮小
+Reduzir um pixel
+
+La zona elegida
+The selected area
+La zona scelta
+所选区域
+選択した範囲
+A zona escolhida
+
+La capa elegida
+The selected layer
+Il livello scelto
+所选图层
+選択したレイヤー
+A camada escolhida
+
+Todas las capas
+All layers
+Tutti i livelli
+所有图层
+すべてのレイヤー
+Todas as camadas
+
+Toda la textura
+The whole texture
+Tutta la texture
+整个纹理
+テクスチャ全体
+Toda a textura
+
+Las piezas elegidas
+The selected pieces
+I pezzi scelti
+所选部件
+選択したパーツ
+As peças escolhidas
+
+Mantén pulsado para ver el original
+Hold to see the original
+Tieni premuto per vedere l'originale
+按住查看原图
+押している間は元の画像を表示
+Mantenha pressionado para ver o original
+
+Curva: clic para añadir un punto, arrastra para moverlo y sácalo para quitarlo
+Curve: click to add a point, drag to move it and drag it out to remove it
+Curva: clic per aggiungere un punto, trascina per spostarlo e portalo fuori per toglierlo
+曲线：单击添加点，拖动移动，拖出删除
+カーブ：クリックで点を追加、ドラッグで移動、外へ出すと削除
+Curva: clique para adicionar um ponto, arraste para movê-lo e tire-o para removê-lo
+
+Ajustar color
+Adjust colour
+Regola colore
+调整颜色
+色を調整
+Ajustar cor
+
+Ajustar color…
+Adjust colour…
+Regola colore…
+调整颜色…
+色を調整…
+Ajustar cor…
+
+Aplicar en
+Apply to
+Applica a
+应用到
+適用先
+Aplicar em
+
+Contraste
+Contrast
+Contrasto
+对比度
+コントラスト
+Contraste
+
+Curva
+Curve
+Curva
+曲线
+カーブ
+Curva
+
+Canal de la curva
+Curve channel
+Canale della curva
+曲线通道
+カーブのチャンネル
+Canal da curva
+
+Rojo
+Red
+Rosso
+红
+赤
+Vermelho
+
+Verde
+Green
+Verde
+绿
+緑
+Verde
+
+Azul
+Blue
+Blu
+蓝
+青
+Azul
+
+Invertir los colores
+Invert the colours
+Inverti i colori
+反转颜色
+色を反転
+Inverter as cores
+
+Usar solo los {0} colores de «Mi paleta»
+Use only the {0} colours in “My palette”
+Usa solo i {0} colori di «La mia tavolozza»
+仅使用“我的调色板”中的 {0} 种颜色
+「マイパレット」の {0} 色だけを使う
+Usar só as {0} cores de «Minha paleta»
+
+Usar solo los colores de «Mi paleta» (está vacía)
+Use only the colours in “My palette” (it is empty)
+Usa solo i colori di «La mia tavolozza» (è vuota)
+仅使用“我的调色板”的颜色（为空）
+「マイパレット」の色だけを使う（空です）
+Usar só as cores de «Minha paleta» (está vazia)
+
+Tramar para suavizar los saltos
+Dither to soften the steps
+Retinatura per ammorbidire i salti
+抖动以柔化过渡
+ディザで段差をなめらかに
+Pontilhar para suavizar os saltos
+
+La textura todavía no tiene colores
+The texture has no colours yet
+La texture non ha ancora colori
+纹理还没有颜色
+テクスチャにまだ色がありません
+A textura ainda não tem cores
+
+Cambiar la paleta
+Swap the palette
+Cambia la tavolozza
+更换调色板
+パレットを入れ替え
+Trocar a paleta
+
+Cambiar la paleta…
+Swap the palette…
+Cambia la tavolozza…
+更换调色板…
+パレットを入れ替え…
+Trocar a paleta…
+
+Nuevo color para {0}
+New colour for {0}
+Nuovo colore per {0}
+{0} 的新颜色
+{0} の新しい色
+Nova cor para {0}
+
+Usar «Mi paleta»
+Use “My palette”
+Usa «La mia tavolozza»
+使用“我的调色板”
+「マイパレット」を使う
+Usar «Minha paleta»
+
+Desde un archivo…
+From a file…
+Da un file…
+从文件…
+ファイルから…
+De um arquivo…
+
+Solo los colores exactos (sin sus tonos cercanos)
+Exact colours only (not nearby shades)
+Solo i colori esatti (senza le tonalità vicine)
+仅精确颜色（不含相近色调）
+完全一致の色だけ（近い色は除く）
+Só as cores exatas (sem os tons próximos)
+
+También en las otras texturas de este modelo ({0})
+Also in this model's other textures ({0})
+Anche nelle altre texture di questo modello ({0})
+同时应用到此模型的其他纹理（{0}）
+このモデルの他のテクスチャにも（{0}）
+Também nas outras texturas deste modelo ({0})
+
+Escala de tonos
+Shade ramp
+Scala di toni
+色阶
+明暗の段階
+Escala de tons
+
+Colores vecinos
+Neighbouring colours
+Colori vicini
+邻近色
+隣り合う色
+Cores vizinhas
+
+Colores opuestos
+Opposite colours
+Colori opposti
+互补色
+反対色
+Cores opostas
+
+Tres colores
+Three colours
+Tre colori
+三色
+3色
+Três cores
+
+Cuatro colores
+Four colours
+Quattro colori
+四色
+4色
+Quatro cores
+
+Crear: 
+Create: 
+Crea: 
+创建：
+作成: 
+Criar: 
+
+Ordenar: 
+Sort: 
+Ordina: 
+排序：
+並べ替え: 
+Ordenar: 
+
+Por claridad
+By lightness
+Per luminosità
+按亮度
+明るさ順
+Por claridade
+
+Por tono
+By hue
+Per tonalità
+按色相
+色相順
+Por matiz
+
+Por saturación
+By saturation
+Per saturazione
+按饱和度
+彩度順
+Por saturação
+
+El archivo es demasiado grande para ser una paleta
+The file is too large to be a palette
+Il file è troppo grande per essere una tavolozza
+文件太大，不像是调色板
+ファイルが大きすぎてパレットではありません
+O arquivo é grande demais para ser uma paleta
+
+Importar…
+Import…
+Importa…
+导入…
+読み込む…
+Importar…
+
+Paleta de {0} colores
+Palette with {0} colours
+Tavolozza di {0} colori
+{0} 色调色板
+{0} 色のパレット
+Paleta de {0} cores
+
+Exportar para GIMP (.gpl)
+Export for GIMP (.gpl)
+Esporta per GIMP (.gpl)
+导出为 GIMP（.gpl）
+GIMP 用に書き出す (.gpl)
+Exportar para GIMP (.gpl)
+
+Exportar como lista (.hex)
+Export as a list (.hex)
+Esporta come elenco (.hex)
+导出为列表（.hex）
+一覧として書き出す (.hex)
+Exportar como lista (.hex)
+
+Exportar como .pal
+Export as .pal
+Esporta come .pal
+导出为 .pal
+.pal で書き出す
+Exportar como .pal
+
+Crear con los colores de la textura
+Create from the texture's colours
+Crea con i colori della texture
+用纹理的颜色创建
+テクスチャの色から作成
+Criar com as cores da textura
+
+Colores de la textura
+Texture colours
+Colori della texture
+纹理颜色
+テクスチャの色
+Cores da textura
+
+Cuántos colores
+How many colours
+Quanti colori
+多少种颜色
+色の数
+Quantas cores
+
+Escribe un número entre 2 y {0}
+Type a number between 2 and {0}
+Scrivi un numero tra 2 e {0}
+输入 2 到 {0} 之间的数字
+2 から {0} までの数を入力
+Digite um número entre 2 e {0}
+
+Mi paleta ({0})
+My palette ({0})
+La mia tavolozza ({0})
+我的调色板（{0}）
+マイパレット（{0}）
+Minha paleta ({0})
+
+Importar, exportar, crear y ordenar
+Import, export, create and sort
+Importa, esporta, crea e ordina
+导入、导出、创建和排序
+読み込み・書き出し・作成・並べ替え
+Importar, exportar, criar e ordenar
+
+Recortada
+Cutout
+Ritagliata
+镂空
+切り抜き
+Recortada
+
+Brilla en la oscuridad
+Glows in the dark
+Brilla al buio
+黑暗中发光
+暗闇で光る
+Brilha no escuro
+
+Suma luz
+Adds light
+Aggiunge luce
+叠加光
+光を加える
+Soma luz
+
+Mate
+Matte
+Opaco
+哑光
+マット
+Fosco
+
+Plástico
+Plastic
+Plastica
+塑料
+プラスチック
+Plástico
+
+Mojado
+Wet
+Bagnato
+湿润
+ぬれた面
+Molhado
+
+Espejo
+Mirror
+Specchio
+镜面
+鏡
+Espelho
+
+Con luz propia
+Self-lit
+Con luce propria
+自发光
+自ら光る
+Com luz própria
+
+Dejar de verla encima
+Stop showing it on top
+Non mostrarla sopra
+不再叠加显示
+重ねて表示しない
+Parar de vê-la por cima
+
+Verla encima de la que pintas
+Show it on top of the one you paint
+Mostrala sopra quella che dipingi
+叠加显示在正在绘制的纹理上
+塗っているものに重ねて表示
+Vê-la por cima da que você pinta
+
+Pintar {0}
+Paint {0}
+Dipingi {0}
+绘制 {0}
+{0} を塗る
+Pintar {0}
+
+Cómo se ve encima
+How it looks on top
+Come si vede sopra
+叠加显示方式
+重ね方
+Como aparece por cima
+
+Nueva variante…
+New variant…
+Nuova variante…
+新变体…
+新しいバリエーション…
+Nova variante…
+
+Otra textura para el mismo modelo, que el juego elige para cada criatura
+Another texture for the same model, which the game picks for each creature
+Un'altra texture per lo stesso modello, scelta dal gioco per ogni creatura
+同一模型的另一纹理，由游戏为每个生物选择
+同じモデル用の別テクスチャ。ゲームが生き物ごとに選びます
+Outra textura para o mesmo modelo, que o jogo escolhe para cada criatura
+
+La entidad que usa este modelo no es de tu addon
+The entity using this model is not from your addon
+L'entità che usa questo modello non è del tuo addon
+使用此模型的实体不属于你的附加包
+このモデルを使うエンティティはあなたのアドオンのものではありません
+A entidade que usa este modelo não é do seu addon
+
+Nueva variante
+New variant
+Nuova variante
+新变体
+新しいバリエーション
+Nova variante
+
+Usa letras sin acentos, números y _
+Use letters without accents, numbers and _
+Usa lettere senza accenti, numeri e _
+请使用无重音字母、数字和 _
+アクセントなしの英字、数字、_ を使ってください
+Use letras sem acentos, números e _
+
+Al aparecer, cada criatura elige una al azar
+Each creature picks one at random when it spawns
+Ogni creatura ne sceglie una a caso quando appare
+每个生物生成时随机选择一种
+出現時に生き物ごとにランダムで選ぶ
+Ao aparecer, cada criatura escolhe uma ao acaso
+
+Copia la textura de ahora con otro nombre y la añade a la entidad y a su controlador de renderizado. Se pinta aparte.
+Copies the current texture under another name and adds it to the entity and its render controller. You paint it separately.
+Copia la texture attuale con un altro nome e la aggiunge all'entità e al suo render controller. Si dipinge a parte.
+以另一名称复制当前纹理，并添加到实体及其渲染控制器。单独绘制。
+今のテクスチャを別名でコピーし、エンティティとレンダーコントローラーに追加します。別々に塗れます。
+Copia a textura atual com outro nome e a adiciona à entidade e ao seu render controller. É pintada à parte.
+
+Guarda antes los cambios de la entidad
+Save the entity's changes first
+Salva prima le modifiche dell'entità
+请先保存实体的更改
+先にエンティティの変更を保存してください
+Salve antes as alterações da entidade
+
+«{0}» cambió mientras se guardaba
+“{0}” changed while saving
+«{0}» è cambiato durante il salvataggio
+“{0}”在保存时发生了变化
+「{0}」が保存中に変更されました
+«{0}» mudou enquanto era salvo
+
+Variante «{0}»
+Variant “{0}”
+Variante «{0}»
+变体“{0}”
+バリエーション「{0}」
+Variante «{0}»
+
+Variante creada. No se encontró la entidad del behavior pack: ponle minecraft:variant para elegirla.
+Variant created. The behavior pack entity was not found: give it minecraft:variant to pick it.
+Variante creata. Entità del behavior pack non trovata: aggiungi minecraft:variant per sceglierla.
+变体已创建。未找到行为包实体：请添加 minecraft:variant 来选择。
+バリエーションを作成しました。ビヘイビアーパックのエンティティが見つかりません。minecraft:variant を付けて選んでください。
+Variante criada. A entidade do behavior pack não foi encontrada: coloque minecraft:variant para escolhê-la.
+
+Variante creada. Se elige con {0}.
+Variant created. It is picked with {0}.
+Variante creata. Si sceglie con {0}.
+变体已创建。通过 {0} 选择。
+バリエーションを作成しました。{0} で選ばれます。
+Variante criada. É escolhida com {0}.
+
+Todas las piezas tienen ya su sitio en la textura
+Every piece already has its place in the texture
+Tutti i pezzi hanno già il loro posto nella texture
+所有部件在纹理中都已有位置
+すべてのパーツにはすでに場所があります
+Todas as peças já têm seu lugar na textura
+
+Se salen de la textura: {0}
+Outside the texture: {0}
+Fuori dalla texture: {0}
+超出纹理：{0}
+テクスチャの外：{0}
+Saem da textura: {0}
+
+Comparten dibujo con otra: {0}
+Share their drawing with another: {0}
+Condividono il disegno con un altro: {0}
+与其他部件共用图案：{0}
+他と絵を共有：{0}
+Compartilham desenho com outra: {0}
+
+Sin pintar: {0}
+Unpainted: {0}
+Non dipinti: {0}
+未绘制：{0}
+未着色：{0}
+Sem pintar: {0}
+
+Ya pintadas: {0}. Su dibujo de ahora se queda donde estaba
+Already painted: {0}. Their current drawing stays where it was
+Già dipinti: {0}. Il disegno attuale resta dov'era
+已绘制：{0}。当前图案保留在原处
+着色済み：{0}。今の絵は元の場所に残ります
+Já pintadas: {0}. O desenho atual fica onde estava
+
+Piezas: {0}
+Pieces: {0}
+Pezzi: {0}
+部件：{0}
+パーツ：{0}
+Peças: {0}
+
+Buscar sitio en la textura
+Find room in the texture
+Trova posto nella texture
+在纹理中寻找位置
+テクスチャの空きを探す
+Procurar lugar na textura
+
+Buscar sitio en la textura…
+Find room in the texture…
+Trova posto nella texture…
+在纹理中寻找位置…
+テクスチャの空きを探す…
+Procurar lugar na textura…
+
+Cada una recibe un hueco libre con una plantilla de colores. Lo que ya está pintado no cambia. Si no caben, la textura crece hacia abajo.
+Each one gets a free spot with a colour template. What is already painted does not change. If they do not fit, the texture grows downwards.
+Ognuno riceve uno spazio libero con un modello di colori. Ciò che è già dipinto non cambia. Se non ci stanno, la texture cresce verso il basso.
+每个部件获得一处空位和彩色模板。已绘制内容不变。放不下时纹理向下扩展。
+それぞれに空き場所と色のテンプレートを割り当てます。塗った部分は変わりません。入らなければ下に広がります。
+Cada uma recebe um espaço livre com um modelo de cores. O que já está pintado não muda. Se não couberem, a textura cresce para baixo.
+
+Las texturas de bloque pueden usarse en otros sitios. Límpialas a mano con la selección.
+Block textures may be used elsewhere. Clean them by hand with the selection.
+Le texture dei blocchi possono essere usate altrove. Puliscile a mano con la selezione.
+方块纹理可能在别处使用。请用选区手动清理。
+ブロックのテクスチャは他でも使われることがあります。選択を使って手で消してください。
+As texturas de bloco podem ser usadas em outros lugares. Limpe-as à mão com a seleção.
+
+No se pudo leer «{0}», que usa esta textura. No se limpia nada.
+Could not read “{0}”, which uses this texture. Nothing is cleaned.
+Impossibile leggere «{0}», che usa questa texture. Non si pulisce nulla.
+无法读取使用此纹理的“{0}”。不做清理。
+このテクスチャを使う「{0}」を読めませんでした。何も消しません。
+Não foi possível ler «{0}», que usa esta textura. Nada é limpo.
+
+No hay nada pintado fuera de las piezas
+Nothing is painted outside the pieces
+Non c'è nulla di dipinto fuori dai pezzi
+部件之外没有绘制内容
+パーツの外には何も塗られていません
+Não há nada pintado fora das peças
+
+Limpiar lo que no se usa
+Clean what is not used
+Pulisci ciò che non si usa
+清理未使用部分
+使われていない部分を消す
+Limpar o que não é usado
+
+Limpiar lo que no se usa…
+Clean what is not used…
+Pulisci ciò che non si usa…
+清理未使用部分…
+使われていない部分を消す…
+Limpar o que não é usado…
+
+Se borrarán {0} píxeles que ninguna pieza usa. Se han mirado {1} modelos. Si otra parte del addon usa esa zona, cancela.
+{0} pixels that no piece uses will be erased. Models checked: {1}. If another part of the addon uses that area, cancel.
+Verranno cancellati {0} pixel che nessun pezzo usa. Modelli controllati: {1}. Se un'altra parte dell'addon usa quella zona, annulla.
+将删除 {0} 个没有部件使用的像素。已检查 {1} 个模型。如果附加包其他部分使用该区域，请取消。
+どのパーツも使わない {0} ピクセルを消します。確認したモデル：{1}。アドオンの他の部分がその範囲を使うなら、キャンセルしてください。
+Serão apagados {0} pixels que nenhuma peça usa. Modelos verificados: {1}. Se outra parte do addon usa essa zona, cancele.
+
+Limpiar
+Clean
+Pulisci
+清理
+消す
+Limpar
+
+Limpiar…
+Clean…
+Pulisci…
+清理…
+消す…
+Limpar…
+
+Buscar sitio…
+Find room…
+Trova posto…
+寻找位置…
+空きを探す…
+Procurar lugar…
+
+Guarda antes los cambios del manifest
+Save the manifest's changes first
+Salva prima le modifiche del manifest
+请先保存清单的更改
+先にマニフェストの変更を保存してください
+Salve antes as alterações do manifest
+
+Crear mapas de brillo y relieve
+Create shine and relief maps
+Crea mappe di lucentezza e rilievo
+创建光泽和凹凸贴图
+つやと凹凸のマップを作成
+Criar mapas de brilho e relevo
+
+Normales
+Normals
+Normali
+法线
+法線
+Normais
+
+Alturas (solo bloques)
+Heights (blocks only)
+Altezze (solo blocchi)
+高度（仅方块）
+高さ（ブロックのみ）
+Alturas (só blocos)
+
+Sin relieve
+No relief
+Senza rilievo
+无凹凸
+凹凸なし
+Sem relevo
+
+Fuerza del relieve
+Relief strength
+Intensità del rilievo
+凹凸强度
+凹凸の強さ
+Força do relevo
+
+Superficie de partida
+Starting surface
+Superficie iniziale
+初始表面
+最初の表面
+Superfície inicial
+
+Relieve
+Relief
+Rilievo
+凹凸
+凹凸
+Relevo
+
+Lo oscuro sobresale
+Dark parts stick out
+Le parti scure sporgono
+暗部凸起
+暗い部分が出っ張る
+O escuro sobressai
+
+Activar «pbr» en el manifest (sin eso el juego no usa los mapas)
+Turn on “pbr” in the manifest (without it the game ignores the maps)
+Attiva «pbr» nel manifest (senza, il gioco non usa le mappe)
+在清单中启用“pbr”（否则游戏不使用这些贴图）
+マニフェストで「pbr」を有効にする（ないとゲームはマップを使いません）
+Ativar «pbr» no manifest (sem isso o jogo não usa os mapas)
+
+Pedir Minecraft 1.21.120 o superior (ahora {0})
+Require Minecraft 1.21.120 or later (now {0})
+Richiedi Minecraft 1.21.120 o superiore (ora {0})
+要求 Minecraft 1.21.120 或更高（现为 {0}）
+Minecraft 1.21.120 以上を必須にする（今は {0}）
+Exigir Minecraft 1.21.120 ou superior (agora {0})
+
+Microsoft pide esa versión en el manifest para Vibrant Visuals. Si la subes, el pack no se cargará en versiones anteriores.
+Microsoft asks for that version in the manifest for Vibrant Visuals. If you raise it, the pack will not load in earlier versions.
+Microsoft richiede quella versione nel manifest per Vibrant Visuals. Se la alzi, il pacchetto non si caricherà nelle versioni precedenti.
+微软要求清单使用该版本以支持 Vibrant Visuals。提高后，旧版本将无法加载此包。
+Vibrant Visuals にはマニフェストにこのバージョンが必要です。上げると、以前のバージョンでは読み込めません。
+A Microsoft pede essa versão no manifest para o Vibrant Visuals. Se aumentar, o pack não carregará em versões anteriores.
+
+Son archivos aparte: la textura de siempre no cambia, y sin Vibrant Visuals el juego los ignora.
+They are separate files: your texture does not change, and without Vibrant Visuals the game ignores them.
+Sono file separati: la texture di sempre non cambia e senza Vibrant Visuals il gioco li ignora.
+它们是单独的文件：原纹理不变，没有 Vibrant Visuals 时游戏会忽略它们。
+別ファイルです。元のテクスチャは変わらず、Vibrant Visuals がなければゲームは無視します。
+São arquivos à parte: a textura de sempre não muda e, sem Vibrant Visuals, o jogo os ignora.
+
+Ya existe «{0}». Cámbiale el nombre antes.
+“{0}” already exists. Rename it first.
+«{0}» esiste già. Rinominalo prima.
+“{0}”已存在。请先重命名。
+「{0}」はすでにあります。先に名前を変えてください。
+«{0}» já existe. Renomeie antes.
+
+Mapas PBR
+PBR maps
+Mappe PBR
+PBR 贴图
+PBR マップ
+Mapas PBR
+
+El mapa de brillo de este texture_set no es una imagen
+This texture_set's shine map is not an image
+La mappa di lucentezza di questo texture_set non è un'immagine
+此 texture_set 的光泽贴图不是图片
+この texture_set のつやマップは画像ではありません
+O mapa de brilho deste texture_set não é uma imagem
+
+El mapa de brillo no se pudo abrir
+The shine map could not be opened
+Impossibile aprire la mappa di lucentezza
+无法打开光泽贴图
+つやマップを開けませんでした
+O mapa de brilho não pôde ser aberto
+
+El mapa de brillo tiene otro tamaño: usa toda la textura o iguala los tamaños
+The shine map has another size: use the whole texture or match the sizes
+La mappa di lucentezza ha un'altra dimensione: usa tutta la texture o uguaglia le dimensioni
+光泽贴图尺寸不同：请使用整个纹理或统一尺寸
+つやマップのサイズが違います。テクスチャ全体に使うか、サイズをそろえてください
+O mapa de brilho tem outro tamanho: use toda a textura ou iguale os tamanhos
+
+Pintar «{0}»
+Paint “{0}”
+Dipingi «{0}»
+绘制“{0}”
+「{0}」を塗る
+Pintar «{0}»
+
+Brillo y relieve (PBR)
+Shine and relief (PBR)
+Lucentezza e rilievo (PBR)
+光泽与凹凸（PBR）
+つやと凹凸 (PBR)
+Brilho e relevo (PBR)
+
+Pone la superficie en la zona elegida, en las piezas elegidas o en toda la textura.
+Puts the surface on the selected area, the selected pieces or the whole texture.
+Mette la superficie nella zona scelta, nei pezzi scelti o in tutta la texture.
+将表面应用到所选区域、所选部件或整个纹理。
+選択した範囲、選択したパーツ、または全体に表面を付けます。
+Coloca a superfície na zona escolhida, nas peças escolhidas ou em toda a textura.
+
+Metal, brillo propio, rugosidad y relieve para Vibrant Visuals.
+Metal, glow, roughness and relief for Vibrant Visuals.
+Metallo, luce propria, ruvidità e rilievo per Vibrant Visuals.
+用于 Vibrant Visuals 的金属、自发光、粗糙度和凹凸。
+Vibrant Visuals 用の金属・発光・粗さ・凹凸。
+Metal, brilho próprio, rugosidade e relevo para o Vibrant Visuals.
+
+Ver con brillo y relieve
+View with shine and relief
+Vedi con lucentezza e rilievo
+查看光泽与凹凸
+つやと凹凸で見る
+Ver com brilho e relevo
+
+La documentación oficial no dice hacia dónde apunta el verde. Compruébalo en el juego
+The official documentation does not say which way green points. Check it in the game
+La documentazione ufficiale non dice dove punta il verde. Verificalo nel gioco
+官方文档未说明绿色朝向。请在游戏中确认
+公式ドキュメントには緑の向きの説明がありません。ゲームで確認してください
+A documentação oficial não diz para onde o verde aponta. Verifique no jogo
+
+El verde de las normales apunta hacia abajo
+Green in the normals points down
+Il verde delle normali punta in basso
+法线的绿色朝下
+法線の緑は下向き
+O verde das normais aponta para baixo
+
+La vista es aproximada: la definitiva es Vibrant Visuals en el juego.
+This view is approximate: Vibrant Visuals in the game has the last word.
+La vista è approssimativa: quella definitiva è Vibrant Visuals nel gioco.
+此视图为近似效果：以游戏中的 Vibrant Visuals 为准。
+この表示はおおよそです。最終的な見た目はゲームの Vibrant Visuals で確認してください。
+A vista é aproximada: a definitiva é o Vibrant Visuals no jogo.
+
+Crear mapas…
+Create maps…
+Crea mappe…
+创建贴图…
+マップを作成…
+Criar mapas…
+
+Multiplicar
+Multiply
+Moltiplica
+正片叠底
+乗算
+Multiplicar
+
+Trama
+Screen
+Scolora
+滤色
+スクリーン
+Tela
+
+Superponer
+Overlay
+Sovrapponi
+叠加
+オーバーレイ
+Sobrepor
+
+Luz suave
+Soft light
+Luce soffusa
+柔光
+ソフトライト
+Luz suave
+
+Oscurecer
+Darken
+Scurisci
+变暗
+比較(暗)
+Escurecer
+
+Sumar luz
+Add light
+Somma luce
+线性减淡
+加算
+Somar luz
+
+Restar luz
+Subtract light
+Sottrai luce
+减去光
+減算(光)
+Subtrair luz
+
+Diferencia
+Difference
+Differenza
+差值
+差の絶対値
+Diferença
+
+Modo de mezcla
+Blend mode
+Metodo di fusione
+混合模式
+合成モード
+Modo de mesclagem
+
+Modo del pincel
+Brush mode
+Modalità pennello
+画笔模式
+ブラシのモード
+Modo do pincel
+
+Recuperar las capas de antes
+Recover the earlier layers
+Recupera i livelli di prima
+恢复之前的图层
+以前のレイヤーを復元
+Recuperar as camadas de antes
+
+La imagen cambió con otro programa. Recupera las capas guardadas en el proyecto; la imagen de ahora se puede deshacer
+The image was changed by another program. Recovers the layers saved in the project; you can undo back to the current image
+L'immagine è stata cambiata da un altro programma. Recupera i livelli salvati nel progetto; puoi annullare e tornare all'immagine attuale
+图片被其他程序更改。恢复项目中保存的图层；可撤销回到当前图片
+画像が他のプログラムで変更されました。プロジェクトに保存したレイヤーを復元します。元に戻すで今の画像に戻れます
+A imagem foi alterada por outro programa. Recupera as camadas salvas no projeto; dá para desfazer e voltar à imagem atual
+
+Nombre del grupo
+Group name
+Nome del gruppo
+组名称
+グループ名
+Nome do grupo
+
+Grupo nuevo con esta capa
+New group with this layer
+Nuovo gruppo con questo livello
+用此图层新建组
+このレイヤーで新しいグループ
+Novo grupo com esta camada
+
+Mover a «{0}»
+Move to “{0}”
+Sposta in «{0}»
+移到“{0}”
+「{0}」へ移動
+Mover para «{0}»
+
+Sacar del grupo
+Take out of the group
+Togli dal gruppo
+移出组
+グループから出す
+Tirar do grupo
+
+Deshacer el grupo
+Ungroup
+Separa il gruppo
+取消编组
+グループを解除
+Desfazer o grupo
+
+Ocultar grupo
+Hide group
+Nascondi gruppo
+隐藏组
+グループを隠す
+Ocultar grupo
+
+Mostrar grupo
+Show group
+Mostra gruppo
+显示组
+グループを表示
+Mostrar grupo
+
+Opacidad del grupo
+Group opacity
+Opacità del gruppo
+组不透明度
+グループの不透明度
+Opacidade do grupo
+
+No pintar en lo transparente de esta capa
+Do not paint on this layer's transparent parts
+Non dipingere sulle parti trasparenti di questo livello
+不在此图层透明处绘制
+このレイヤーの透明部分には塗らない
+Não pintar no transparente desta camada
+
+Bloquear la transparencia de la capa
+Lock the layer's transparency
+Blocca la trasparenza del livello
+锁定图层透明度
+レイヤーの透明部分をロック
+Bloquear a transparência da camada
+
+Grupos de capas
+Layer groups
+Gruppi di livelli
+图层组
+レイヤーグループ
+Grupos de camadas
+
+Las capas se guardan en funis_work, dentro del proyecto. Van contigo a otro equipo y no se exportan con el addon.
+Layers are saved in funis_work, inside the project. They travel with you to another computer and are not exported with the addon.
+I livelli si salvano in funis_work, dentro il progetto. Ti seguono su un altro computer e non si esportano con l'addon.
+图层保存在项目内的 funis_work 中。可随项目带到其他电脑，且不会随附加包导出。
+レイヤーはプロジェクト内の funis_work に保存されます。別の PC にも持っていけて、アドオンには書き出されません。
+As camadas são salvas em funis_work, dentro do projeto. Vão com você para outro computador e não são exportadas com o addon.
+
+Las capas se guardan en la carpeta de datos del programa. En otro equipo solo verás la imagen mezclada.
+Layers are saved in the program's data folder. On another computer you will only see the merged image.
+I livelli si salvano nella cartella dati del programma. Su un altro computer vedrai solo l'immagine unita.
+图层保存在程序数据文件夹中。在其他电脑上只能看到合并后的图片。
+レイヤーはプログラムのデータフォルダーに保存されます。別の PC では統合した画像だけが見えます。
+As camadas são salvas na pasta de dados do programa. Em outro computador você só verá a imagem mesclada.
+
+Las capas no se guardaron en el proyecto: 
+The layers were not saved in the project: 
+I livelli non sono stati salvati nel progetto: 
+图层未保存到项目：
+レイヤーをプロジェクトに保存できませんでした: 
+As camadas não foram salvas no projeto: 
+
+Elegir una zona (M). Mayús suma y Alt resta
+Select an area (M). Shift adds and Alt subtracts
+Scegli una zona (M). Maiusc aggiunge e Alt sottrae
+选择区域（M）。Shift 添加，Alt 减去
+範囲を選択 (M)。Shift で追加、Alt で減算
+Escolher uma zona (M). Shift soma e Alt subtrai
+
+Lazo
+Lasso
+Lazo
+套索
+投げ縄
+Laço
+
+Elegir a mano alzada (O)
+Freehand selection (O)
+Selezione a mano libera (O)
+自由选择（O）
+フリーハンドで選択 (O)
+Escolher à mão livre (O)
+
+Varita
+Wand
+Bacchetta
+魔棒
+自動選択
+Varinha
+
+Elegir por color (W)
+Select by colour (W)
+Seleziona per colore (W)
+按颜色选择（W）
+色で選択 (W)
+Escolher por cor (W)
+
+el archivo cambió fuera del programa
+the file changed outside the program
+il file è cambiato fuori dal programma
+文件在程序外被更改
+ファイルがプログラムの外で変更されました
+o arquivo mudou fora do programa
+
+Zona elegida
+Selected area
+Zona scelta
+所选区域
+選択範囲
+Zona escolhida
+
+Al mover o cambiar una cara en la textura, sus píxeles van con ella
+When you move or change a face on the texture, its pixels go with it
+Quando sposti o cambi una faccia nella texture, i suoi pixel la seguono
+在纹理上移动或更改面时，像素随之移动
+テクスチャ上で面を動かすと、ピクセルも一緒に動きます
+Ao mover ou mudar uma face na textura, seus pixels vão junto
+
+Mover el dibujo con la pieza
+Move the drawing with the piece
+Sposta il disegno con il pezzo
+图案随部件移动
+絵をパーツと一緒に動かす
+Mover o desenho com a peça
+
+Sitio libre y plantilla para piezas nuevas, sin tocar lo pintado
+Free room and a template for new pieces, without touching what is painted
+Spazio libero e modello per i pezzi nuovi, senza toccare ciò che è dipinto
+为新部件提供空位和模板，不动已绘内容
+新しいパーツ用の空きとテンプレート。塗った部分はそのまま
+Lugar livre e modelo para peças novas, sem tocar no que está pintado
+
+Borra lo pintado que ninguna pieza usa
+Erases paint that no piece uses
+Cancella ciò che è dipinto e nessun pezzo usa
+清除没有部件使用的绘制内容
+どのパーツも使わない部分を消します
+Apaga o pintado que nenhuma peça usa
+
+Elegir una zona (M). Mayús suma y Alt resta. Ctrl+C la copia y Supr la borra
+Select an area (M). Shift adds and Alt subtracts. Ctrl+C copies it and Del erases it
+Scegli una zona (M). Maiusc aggiunge e Alt sottrae. Ctrl+C la copia e Canc la cancella
+选择区域（M）。Shift 添加，Alt 减去。Ctrl+C 复制，Del 删除
+範囲を選択 (M)。Shift で追加、Alt で減算。Ctrl+C でコピー、Del で消去
+Escolher uma zona (M). Shift soma e Alt subtrai. Ctrl+C copia e Del apaga
+
+Como en el juego
+As in the game
+Come nel gioco
+与游戏相同
+ゲームと同じ
+Como no jogo
+
+Brillo y relieve (aproximado)
+Shine and relief (approximate)
+Lucentezza e rilievo (approssimativo)
+光泽与凹凸（近似）
+つやと凹凸（おおよそ）
+Brilho e relevo (aproximado)
+
+Ese archivo no es una entidad de cliente
+That file is not a client entity
+Quel file non è un'entità client
+该文件不是客户端实体
+そのファイルはクライアントエンティティではありません
+Esse arquivo não é uma entidade de cliente
+
+El nombre de la variante solo admite letras sin acentos, números y _
+The variant name only allows letters without accents, numbers and _
+Il nome della variante ammette solo lettere senza accenti, numeri e _
+变体名称只允许无重音字母、数字和 _
+バリエーション名はアクセントなしの英字、数字、_ だけです
+O nome da variante só aceita letras sem acentos, números e _
+
+La entidad ya tiene una textura llamada «{0}»
+The entity already has a texture called “{0}”
+L'entità ha già una texture chiamata «{0}»
+实体已有名为“{0}”的纹理
+エンティティにはすでに「{0}」というテクスチャがあります
+A entidade já tem uma textura chamada «{0}»
+
+La entidad todavía no tiene ninguna textura
+The entity has no texture yet
+L'entità non ha ancora texture
+实体还没有纹理
+エンティティにまだテクスチャがありません
+A entidade ainda não tem nenhuma textura
+
+La entidad no tiene controlador de renderizado
+The entity has no render controller
+L'entità non ha un render controller
+实体没有渲染控制器
+エンティティにレンダーコントローラーがありません
+A entidade não tem render controller
+
+Ese controlador ya elige la textura de otra forma. Añádela a mano.
+That controller already picks the texture in another way. Add it by hand.
+Quel controller sceglie già la texture in un altro modo. Aggiungila a mano.
+该控制器已用其他方式选择纹理。请手动添加。
+そのコントローラーは別の方法でテクスチャを選んでいます。手で追加してください。
+Esse controller já escolhe a textura de outra forma. Adicione à mão.
+
+Ese archivo no es una entidad
+That file is not an entity
+Quel file non è un'entità
+该文件不是实体
+そのファイルはエンティティではありません
+Esse arquivo não é uma entidade
+
+Ese archivo no tiene colores que se entiendan. Valen .gpl, .pal, .hex, .txt y .json
+That file has no readable colours. Use .gpl, .pal, .hex, .txt or .json
+Quel file non ha colori leggibili. Usa .gpl, .pal, .hex, .txt o .json
+该文件没有可识别的颜色。支持 .gpl、.pal、.hex、.txt 和 .json
+そのファイルに読み取れる色がありません。.gpl .pal .hex .txt .json が使えます
+Esse arquivo não tem cores reconhecíveis. Valem .gpl, .pal, .hex, .txt e .json
+
+«{0}» necesita {1} de ancho y la textura tiene {2}
+“{0}” needs a width of {1} and the texture has {2}
+«{0}» richiede una larghezza di {1} e la texture ne ha {2}
+“{0}”需要宽度 {1}，而纹理宽度为 {2}
+「{0}」には幅 {1} が必要ですが、テクスチャは {2} です
+«{0}» precisa de {1} de largura e a textura tem {2}
+
+No queda sitio en la textura para esas piezas
+There is no room left in the texture for those pieces
+Non c'è più posto nella texture per quei pezzi
+纹理中没有空间放这些部件
+テクスチャにそのパーツの空きがありません
+Não há mais lugar na textura para essas peças
+
+Usa normales o alturas, no las dos a la vez
+Use normals or heights, not both
+Usa normali o altezze, non entrambe
+使用法线或高度，不能同时使用
+法線か高さのどちらか一方を使ってください
+Use normais ou alturas, não as duas ao mesmo tempo

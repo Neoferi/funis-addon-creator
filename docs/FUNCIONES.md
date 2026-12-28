@@ -62,9 +62,14 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Pintar sobre el modelo o sobre la imagen, con simetría, degradados y materiales.
 - Ver la rejilla de cada píxel en la textura y en el modelo.
 - Pintar solo dentro de una zona, copiarla y usarla como sello.
-- Guardar una paleta propia.
+- Elegir a mano alzada o por color, y sumar o restar zonas. **Nuevo**
+- Ajustar tono, brillo, contraste y curvas de una zona, una capa o toda la textura. **Nuevo**
+- Guardar una paleta propia, importarla, exportarla, crearla y cambiar una por otra en todo el modelo. **Nuevo**
+- Ver varias texturas a la vez, con brillo y transparencia, y crear variantes de una criatura. **Nuevo**
+- Crear mapas de metal, brillo y relieve para Vibrant Visuals. **Nuevo**
+- Mover el dibujo junto con la pieza y buscar sitio para piezas nuevas. **Nuevo**
 - Repartir la textura entre las piezas automáticamente.
-- Pintar por capas, con su opacidad, y ocultarlas o unirlas cuando quieras. **Nuevo**
+- Pintar por capas, con su opacidad, modos de mezcla y grupos, y ocultarlas o unirlas cuando quieras. **Nuevo**
 - Elegir varias caras a la vez en el UV y moverlas o cambiarles el tamaño juntas. **Nuevo**
 - Cambiar el tamaño del UV y decidir si el dibujo se queda en su sitio, si también crecen las piezas o si no se ajusta nada. **Nuevo**
 - Animar la textura de un bloque dentro del juego. **Nuevo**

@@ -132,6 +132,13 @@ El panel **Modelos 3D** crea entidades, bloques e ítems a partir de una base, c
 
 - **Modelar:** cubos y huesos, mover, tamaño, girar, pivote, simetría, formas complejas (cilindros, esferas, conos, pirámides…), UV por caja o por cara e imágenes de referencia. Elige varias piezas para alinearlas o repartirlas y une vértices con X.
 - **Pintar:** directamente sobre el modelo o sobre la textura, con simetría, degradados y materiales. La rejilla enseña cada píxel, también sobre las piezas, y lo que ningún cubo usa sale oscurecido. Con **Zona** (M) solo se pinta dentro; Ctrl+C la copia y el **Sello** (T) la pega. `[` y `]` cambian el tamaño del pincel.
+  - **Lazo** (O) y **Varita** (W) eligen a mano alzada y por color. Mayús suma, Alt resta, y +1 / −1 amplían o reducen.
+  - **Ajustar color** y **Cambiar la paleta** enseñan el resultado antes de aplicarlo. Elige si cambian la zona, las piezas, la capa o toda la textura.
+  - **Capas:** modo de mezcla, candado para no pintar en lo transparente y grupos (botón de la carpeta).
+  - **Varias texturas:** pulsa el círculo junto a cada una para verla encima. En **Vista → Como en el juego** se ven con sus materiales; también de noche.
+  - **Nueva variante** copia la textura y la da de alta en la entidad.
+  - **Brillo y relieve (PBR)** crea los mapas para Vibrant Visuals. La vista del editor es aproximada.
+  - En **Modelar**, bajo la textura: **Mover el dibujo con la pieza**, **Buscar sitio** y **Limpiar**.
 - **Animar:** línea de tiempo, claves, curvas de aceleración, Molang, movimientos listos (reposo, andar, volar, atacar…), sonidos y partículas. Arrastra la punta de una pata o un brazo y los demás huesos se doblan solos, usa papel cebolla, reproduce varias animaciones a la vez y guarda el resultado como GIF.
   - **Curvas:** arrastra los puntos en tiempo y valor. Con la transición **Bézier** aparecen tiradores; al lado se ve cuánto se separa el resultado de la curva.
   - **Elegir claves:** arrastra un recuadro. El asa de la regla las estira o encoge; con clic derecho se invierten o se ajustan a fotogramas.

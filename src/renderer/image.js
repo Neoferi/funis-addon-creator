@@ -1,13 +1,18 @@
 /** Visor y editor de texturas PNG/TGA. Trabaja sobre los bytes RGBA, sin pasar por el lienzo, para no perder color. */
-import { h, api, button, icon, toast, dialog, fail } from './core.js';
+import { h, api, button, icon, toast, dialog, fail, state } from './core.js';
 import { decodeImage, encodePng, encodeTga, isPng } from '../shared/image.js';
-import { compose, packLayers, unpackLayers, MAX_LAYERS } from '../shared/layers.js';
+import { compose, effective, packLayers, unpackLayers, MAX_LAYERS } from '../shared/layers.js';
+import { WORK } from '../shared/workfile.js';
+import { refresh } from './explorer.js';
+import { PixSel, SEL_TOOLS } from './pixsel.js';
+import { colorTools } from './texadjust.js';
 import { layersBox } from './layers.js';
 import { flipbookBox } from './flipbook.js';
 
 const TOOLS = [
   ['pan', 'select', 'Mover', 'Mover la imagen (H)', 'h'], ['pencil', 'pencil', 'Lápiz', 'Lápiz (B)', 'b'], ['eraser', 'eraser', 'Borrador', 'Borrador (E)', 'e'], ['bucket', 'bucket', 'Relleno', 'Rellenar zona del mismo color (G)', 'g'],
   ['pick', 'pick', 'Cuentagotas', 'Tomar color (I)', 'i'], ['line', 'line', 'Línea', 'Línea (L)', 'l'], ['rect', 'rect', 'Rectángulo', 'Rectángulo (R)', 'r'],
+  ['area', 'marquee', 'Zona', 'Elegir una zona (M). Mayús suma y Alt resta', 'm'], ['lasso', 'lasso', 'Lazo', 'Elegir a mano alzada (O)', 'o'], ['wand', 'wand', 'Varita', 'Elegir por color (W)', 'w'],
 ];
 /** Huella de una imagen: con ella se encuentran sus capas. */
 async function printOf({ width, height, data }) {
@@ -16,13 +21,16 @@ async function printOf({ width, height, data }) {
   return [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(hex).join('');
 }
 const hex = (n) => n.toString(16).padStart(2, '0');
+/** Archivo de trabajo con las capas de una textura. Va en funis_work/, viaja con el proyecto y nunca se exporta. */
+export const layerPath = (rel) => WORK + 'texturas/' + rel.replace(/^textures\//i, '').replace(/\.(png|tga)$/i, '').toLowerCase() + '.capas';
+const zip = async (b, S) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('deflate'))).arrayBuffer());
 /** Marca de «esta textura se dejó en una sola capa». El dibujo es el mismo, así que sin ella volverían las capas viejas. */
 const flatMark = async (rel, print) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(print + rel.toLowerCase())))].map(hex).join('');
 
 export class ImageEditor {
   constructor(host, { id = null, rel, bytes, onDirty, readOnly = false }) {
     this.host = host; this.id = id; this.rel = rel; this.onDirty = onDirty;
-    this.layers = null; this.active = 0; // sin capas la imagen es lo único que hay
+    this.layers = null; this.groups = []; this.active = 0; this.sel = new PixSel(() => [this.img?.width ?? 0, this.img?.height ?? 0], () => { this.draw(); this.onSel?.(); }); // sin capas la imagen es lo único que hay
     this.tga = /\.tga$/i.test(rel);
     this.readOnly = readOnly || (!this.tga && !isPng(bytes));
     this.why = readOnly ? '' : this.readOnly ? 'Este archivo es un JPG: se puede ver, pero no editar.' : '';
@@ -41,23 +49,31 @@ export class ImageEditor {
   /** Capas que se guardaron con esta misma imagen. */
   async findLayers(img) {
     try {
-      const print = await printOf(img), b = await api('layersRead', print), s = b && unpackLayers(b);
+      const print = await printOf(img), fits = (s) => s && s.width === img.width && s.height === img.height, own = this.ownWork && state.files.get(this.id)?.files.includes(layerPath(this.rel)) ? await api('read', this.id, layerPath(this.rel)).then((f) => zip(f.data, DecompressionStream)).then(unpackLayers).catch(() => null) : null;
+      const use = (s) => { this.layers = s.layers; this.groups = s.groups; this.active = s.active; this.nextId = s.layers.length + 1 + Math.max(0, ...s.groups.map((g) => g.id)); this.layered = true; };
+      if (fits(own) && own.print === print) { use(own); return; }
+      const b = await api('layersRead', print), s = b && unpackLayers(b);
+      if (own && !b) this.stale = own; // el PNG cambió con otro programa: sus capas se pueden recuperar a mano
       if (!s || await api('layersRead', await flatMark(this.rel, print)) || s.width !== img.width || s.height !== img.height) return;
-      this.layers = s.layers; this.active = s.active; this.nextId = s.layers.length + 1; this.layered = true;
+      use(s);
     } catch { /* se abre como imagen normal */ }
   }
+  /** ¿Es una textura del resource pack del proyecto abierto? */
+  get ownWork() { return !!this.id && this.id === state.project?.rp?.id && /^textures\//i.test(this.rel); }
+  /** Vuelve a poner las capas de antes de que el PNG cambiara fuera. */
+  recover() { const s = this.stale; if (!s) return false; return this.change((x) => { Object.assign(x, { width: s.width, height: s.height, data: null, layers: s.layers, groups: s.groups, active: s.active }); this.stale = null; this.nextId = s.layers.length + 1 + Math.max(0, ...s.groups.map((g) => g.id)); }); }
   get layer() { return this.layers?.[this.active] ?? null; }
   /** Píxeles sobre los que se pinta: los de la capa elegida o los de la imagen. */
   get paper() { return this.layer?.data ?? this.img.data; }
   /** ¿Se verá lo que se pinte? */
   canPaint() { if (!this.layer || this.layer.visible) return true; toast('La capa elegida está oculta. Muéstrala o elige otra para pintar.', 'error'); return false; }
   /** Vuelve a mezclar una zona de la imagen. */
-  mix(box) { if (this.layers) compose(this.layers, this.img.width, this.img.height, this.img.data, box); }
-  shot() { return { width: this.img.width, height: this.img.height, data: this.layers ? null : this.img.data, layers: this.layers?.map((l) => ({ ...l })) ?? null, active: this.active }; }
+  mix(box) { if (this.layers) compose(effective(this.layers, this.groups), this.img.width, this.img.height, this.img.data, box); }
+  shot() { return { width: this.img.width, height: this.img.height, data: this.layers ? null : this.img.data, layers: this.layers?.map((l) => ({ ...l })) ?? null, groups: this.groups.map((g) => ({ ...g })), active: this.active }; }
   restore(s) {
     if (s.layers) this.layered = true;
     const same = this.img.width === s.width && this.img.height === s.height, own = !!this.layers && same;
-    this.layers = s.layers?.map((l) => ({ ...l })) ?? null; this.active = s.active;
+    this.layers = s.layers?.map((l) => ({ ...l })) ?? null; this.groups = (s.layers ? s.groups ?? [] : []).map((g) => ({ ...g })); this.active = s.active;
     if (!s.layers) this.img = { width: s.width, height: s.height, data: s.data };
     else { if (!own) this.img = { width: s.width, height: s.height, data: new Uint8ClampedArray(s.width * s.height * 4) }; this.mix(); }
     this.syncBuffer(); if (!same) this.fit(); this.panel();
@@ -65,8 +81,9 @@ export class ImageEditor {
   /** Cambia la lista de capas, la opacidad o la imagen entera como un paso que se puede deshacer. fn cambia una copia del estado. */
   change(fn, from = this.shot()) {
     if (this.before || this.readOnly) return false;
-    const to = { ...from, layers: from.layers?.map((l) => ({ ...l })) ?? null };
+    const to = { ...from, layers: from.layers?.map((l) => ({ ...l })) ?? null, groups: (from.groups ?? []).map((g) => ({ ...g })) };
     if (fn(to) === false) return false;
+    to.groups = to.layers ? to.groups.filter((g) => to.layers.some((l) => l.group === g.id)) : []; // un grupo vacío no se guarda
     const old = new Set([from.data, ...(from.layers ?? []).map((l) => l.data)]), fresh = [to.data, ...(to.layers ?? []).map((l) => l.data)].filter((d) => d && !old.has(d));
     const op = { whole: true, a: from, b: to, n: 1024 + fresh.reduce((n, d) => n + d.length * 2, 0) };
     this.push(op); this.apply(op, op.b);
@@ -77,7 +94,7 @@ export class ImageEditor {
     return this.change((s) => {
       s.layers ??= [{ id: this.newId(), name: 'Capa base', visible: true, opacity: 1, data: s.data }]; s.data = null;
       if (s.layers.length >= MAX_LAYERS) { toast(`Una textura admite hasta ${MAX_LAYERS} capas`, 'error'); return false; }
-      s.layers.splice(s.active + 1, 0, { id: this.newId(), name: name ?? `Capa ${s.layers.length + 1}`, visible: true, opacity: 1, data: data ?? new Uint8ClampedArray(s.width * s.height * 4) });
+      s.layers.splice(s.active + 1, 0, { id: this.newId(), name: name ?? `Capa ${s.layers.length + 1}`, visible: true, opacity: 1, mode: 'normal', lock: false, group: s.layers[s.active]?.group ?? null, data: data ?? new Uint8ClampedArray(s.width * s.height * 4) });
       s.active = Math.min(s.layers.length - 1, s.active + 1);
       return true;
     });
@@ -116,6 +133,7 @@ export class ImageEditor {
       if (!this.host.offsetParent || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || document.querySelector('dialog[open]')) return;
       const k = e.key.toLowerCase();
       if (e.ctrlKey || e.metaKey) { if (k === 'z') { e.preventDefault(); if (e.shiftKey) this.redo(); else this.undo(); } else if (k === 'y') { e.preventDefault(); this.redo(); } return; }
+      if (k === 'escape' && this.sel.mask) { this.sel.set(null); this.panel(); return; } if (k === 'delete') { this.wipe(); return; }
       const t = list.find((x) => x[4] === k);
       if (t) this.setTool(t[0]); else if (k === '0') this.fit();
     };
@@ -124,7 +142,7 @@ export class ImageEditor {
     this.ro.observe(this.stage);
   }
 
-  setTool(id) { this.tool = id; for (const b of this.toolbar.querySelectorAll('.tool')) b.setAttribute('aria-pressed', String(b.dataset.tool === id)); this.canvas.style.cursor = id === 'pan' ? 'grab' : 'crosshair'; }
+  setTool(id) { const pick = SEL_TOOLS.includes(id) || SEL_TOOLS.includes(this.tool); this.tool = id; if (pick) this.panel(); for (const b of this.toolbar.querySelectorAll('.tool')) b.setAttribute('aria-pressed', String(b.dataset.tool === id)); this.canvas.style.cursor = id === 'pan' ? 'grab' : 'crosshair'; }
 
   // ---------- Vista ----------
   syncBuffer(x0 = 0, y0 = 0, x1 = this.img.width, y1 = this.img.height) {
@@ -169,6 +187,7 @@ export class ImageEditor {
         for (let y = Math.max(0, Math.floor(-oy / z)); y <= hh && oy + y * z <= H; y++) { g.moveTo(Math.max(0, ox), oy + y * z + 0.5); g.lineTo(Math.min(W, ox + w * z), oy + y * z + 0.5); }
         g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = 1; g.stroke();
       }
+      this.sel.draw(g, ox, oy, z, z);
       g.strokeStyle = '#5b6575'; g.strokeRect(ox - 0.5, oy - 0.5, w * z + 1, hh * z + 1);
       if (this.over && this.tool !== 'pan') { const s = ['pencil', 'eraser', 'line', 'rect'].includes(this.tool) ? this.size : 1, k = Math.floor((s - 1) / 2); g.strokeStyle = '#ffd400'; g.strokeRect(ox + (this.over[0] - k) * z, oy + (this.over[1] - k) * z, s * z, s * z); }
       const p = this.over && this.get(...this.over);
@@ -185,7 +204,7 @@ export class ImageEditor {
   at(e) { const r = this.canvas.getBoundingClientRect(); return [Math.floor((e.clientX - r.left - this.off[0]) / this.zoom), Math.floor((e.clientY - r.top - this.off[1]) / this.zoom)]; }
   get(x, y) { const { width: w, height: hh, data } = this.img; if (x < 0 || y < 0 || x >= w || y >= hh) return null; const i = (y * w + x) * 4; return [...data.subarray(i, i + 4)]; }
   touch(x, y) { const b = this.box; if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x + 1 > b[2]) b[2] = x + 1; if (y + 1 > b[3]) b[3] = y + 1; }
-  put(x, y, c) { const { width: w, height: hh } = this.img, data = this.paper; if (x < 0 || y < 0 || x >= w || y >= hh) return; const i = (y * w + x) * 4; data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = c[3]; this.touch(x, y); }
+  put(x, y, c) { const { width: w, height: hh } = this.img, data = this.paper; if (x < 0 || y < 0 || x >= w || y >= hh) return; const k = y * w + x, i = k * 4; if ((this.sel.mask && !this.sel.has(k)) || (this.layer?.lock && (!data[i + 3] || !c[3]))) return; if (this.layer?.lock) c = [c[0], c[1], c[2], data[i + 3]]; data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = c[3]; this.touch(x, y); }
   dab(x, y, c) { const k = Math.floor((this.size - 1) / 2); for (let a = 0; a < this.size; a++) for (let b = 0; b < this.size; b++) this.put(x - k + a, y - k + b, c); }
   stroke([x0, y0], [x1, y1], c) {
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
@@ -197,6 +216,7 @@ export class ImageEditor {
     const from = px[y * w + x];
     const to = new Uint32Array(new Uint8Array(c).buffer)[0];
     if (from === to) return;
+    this.sel.check(); if (this.sel.mask || this.layer?.lock) { const all = data.slice(), near = new Uint32Array(all.buffer), seen = new Uint8Array(w * hh), q = [y * w + x]; while (q.length) { const i = q.pop(), X = i % w; if (seen[i] || near[i] !== from || !this.sel.has(i)) continue; seen[i] = 1; this.put(X, (i - X) / w, c); if (X) q.push(i - 1); if (X < w - 1) q.push(i + 1); if (i >= w) q.push(i - w); if (i + w < near.length) q.push(i + w); } return; }
     const st = [y * w + x];
     while (st.length) {
       const i = st.pop();
@@ -256,14 +276,23 @@ export class ImageEditor {
   markSaved() { this.saved = this.undoStack.length; this.changed(); }
   /** Después de guardar: recuerda si la textura se quedó con capas o sin ellas. */
   async onSaved() {
+    await this.keepWork();
     if (!this.layered) return;
     const flat = !this.layers, print = await printOf({ ...this.img, data: this.img.data.slice() });
     await api('layersSave', await flatMark(this.rel, print), new Uint8Array(flat ? 1 : 0));
   }
+  /** Guarda las capas dentro del proyecto, con la huella de la imagen a la que pertenecen. */
+  async keepWork() {
+    if (!this.ownWork || this.readOnly || this.dirty) return;
+    const rel = layerPath(this.rel), old = state.files.get(this.id)?.files.includes(rel);
+    if (!this.layers) { if (old && !this.stale) { await api('trash', this.id, rel).catch(() => {}); await refresh(this.id); } return; }
+    const img = { width: this.img.width, height: this.img.height, data: this.img.data.slice() }, all = packLayers({ ...img, layers: this.layers, groups: this.groups, active: this.active, print: await printOf(img) });
+    try { const m = old ? (await api('read', this.id, rel).catch(() => null))?.mtime ?? null : null; const r = await api('write', this.id, rel, await zip(all, CompressionStream), m); if (r?.conflict || r?.exists) throw new Error('el archivo cambió fuera del programa'); this.stale = null; if (!old) await refresh(this.id); } catch (e) { fail(new Error('Las capas no se guardaron en el proyecto: ' + e.message)); }
+  }
   async bytes() {
     // Las capas se guardan aparte, con la huella de lo que se escribe en el archivo
     if (this.layers) {
-      const flat = { width: this.img.width, height: this.img.height, data: this.img.data.slice() }, all = packLayers({ ...flat, layers: this.layers, active: this.active });
+      const flat = { width: this.img.width, height: this.img.height, data: this.img.data.slice() }, all = packLayers({ ...flat, layers: this.layers, groups: this.groups, active: this.active });
       await printOf(flat).then((key) => api('layersSave', key, all)).then((ok) => { if (!ok) throw new Error('ocupan demasiado'); }).catch((e) => toast(`Las capas de «${this.rel.split('/').pop()}» no se guardaron: ${e.message}`, 'error'));
       return this.tga ? encodeTga(flat) : encodePng(flat);
     }
@@ -275,6 +304,7 @@ export class ImageEditor {
     this.canvas.focus();
     if (this.tool === 'pan' || e.button === 1 || e.button === 2) { this.drag = [e.clientX - this.off[0], e.clientY - this.off[1]]; return; }
     const p = this.at(e);
+    if (SEL_TOOLS.includes(this.tool)) { if (!this.sel.start(this.tool, p, e, { img: this.img })) this.panel(); return; }
     if (this.tool === 'pick' || e.altKey) { this.take(p); return; }
     if (this.readOnly || !this.canPaint()) return;
     this.begin();
@@ -290,6 +320,7 @@ export class ImageEditor {
     if (this.drag) { this.off = [e.clientX - this.drag[0], e.clientY - this.drag[1]]; this.draw(); return; }
     const p = this.at(e);
     this.over = p;
+    if (this.sel.job) { for (const q of e.getCoalescedEvents?.() ?? [e]) this.sel.move(this.at(q)); return; }
     if (this.before) {
       if (this.tool === 'line' || this.tool === 'rect') {
         this.paper.set(this.before);
@@ -305,7 +336,9 @@ export class ImageEditor {
     this.draw();
   }
   flush() { const b = this.box; if (b[2] > b[0]) { this.mix(b); this.syncBuffer(...b); } this.draw(); }
-  up() { this.drag = null; if (this.before) this.finish(); }
+  /** Borra lo elegido en la capa actual. */
+  wipe() { if (!this.sel.check() || this.before || this.readOnly || !this.canPaint()) return; this.begin(); const w = this.img.width; this.sel.mask.forEach((v, i) => { if (v) this.put(i % w, Math.floor(i / w), [0, 0, 0, 0]); }); this.finish(); }
+  up() { if (this.sel.job) { this.sel.end(); this.panel(); return; } this.drag = null; if (this.before) this.finish(); }
   finish() { this.flush(); this.commit(); this.palette(); }
 
   // ---------- Panel ----------
@@ -315,12 +348,15 @@ export class ImageEditor {
     const code = h('input', { value: [r, g, b, a].map(hex).join(''), maxLength: 9, spellcheck: false, 'aria-label': 'Color en hexadecimal RRGGBBAA', onchange: (e) => { const m = /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(e.target.value.trim()); if (m) set([0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).concat(m[2] ? parseInt(m[2], 16) : 255)); else this.panel(); } });
     const alpha = h('output', {}, String(a));
     this.colors = h('div.swatches');
+    const picking = SEL_TOOLS.includes(this.tool);
     this.side.replaceChildren(
+      ...(picking || this.sel.mask ? [h('h3', {}, 'Zona elegida'), h('div.row.wrap.selbar', {}, this.sel.controls(this.tool, { redraw: () => this.panel(), remove: () => this.wipe() }))] : []),
       h('h3', {}, 'Color'), h('div.row', {}, h('input', { type: 'color', value: '#' + [r, g, b].map(hex).join(''), 'aria-label': 'Color', oninput: (e) => { const v = e.target.value; this.color = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)).concat(this.color[3]); code.value = this.color.map(hex).join(''); }, onchange: () => { if (this.color[3] === 0) this.color[3] = 255; this.panel(); } }), code),
       h('label.field', {}, h('span', {}, 'Opacidad ', alpha), h('input', { type: 'range', min: 0, max: 255, value: a, oninput: (e) => { this.color = [...this.color.slice(0, 3), +e.target.value]; alpha.textContent = e.target.value; code.value = this.color.map(hex).join(''); } })),
       h('label.field', {}, 'Tamaño del pincel', h('input', { type: 'number', min: 1, max: 64, value: this.size, oninput: (e) => { this.size = Math.min(64, Math.max(1, Math.trunc(+e.target.value) || 1)); } })),
       h('h3', {}, 'Colores de la imagen'), this.colors,
       h('h3', {}, 'Capas'), layersBox(this),
+      h('h3', {}, 'Ajustes de color'), colorTools(this),
       h('h3', {}, 'Imagen'), h('div.row', {}, h('span.dim', {}, `${this.img.width} × ${this.img.height}`), button('Cambiar tamaño', () => this.resize(), { cls: 'small' })),
       h('p.hint', {}, 'Rueda: acercar. Botón derecho: mover. Alt + clic: tomar color.'));
     this.film();

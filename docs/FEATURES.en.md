@@ -62,9 +62,14 @@ You see the list of files before anything is created. Your files are never overw
 - Paint on the model or on the image, with symmetry, gradients and materials.
 - See the grid of every pixel on the texture and on the model.
 - Paint only inside an area, copy it and use it as a stamp.
-- Keep your own palette.
+- Select freehand or by colour, and add or subtract areas. **New**
+- Adjust hue, brightness, contrast and curves of an area, a layer or the whole texture. **New**
+- Keep your own palette, import, export or generate it, and swap one for another across the model. **New**
+- See several textures at once, with glow and transparency, and create variants of a creature. **New**
+- Create metal, glow and relief maps for Vibrant Visuals. **New**
+- Move the drawing together with its piece and find room for new pieces. **New**
 - Spread the texture over the pieces automatically.
-- Paint in layers with their own opacity, and hide or merge them whenever you like. **New**
+- Paint in layers with their own opacity, blend modes and groups, and hide or merge them whenever you like. **New**
 - Select several UV faces at once and move or resize them together. **New**
 - Change the UV size and choose whether the drawing stays in place, the pieces grow too, or nothing is adjusted. **New**
 - Animate a block's texture inside the game. **New**

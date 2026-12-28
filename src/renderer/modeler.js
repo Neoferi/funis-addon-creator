@@ -19,7 +19,9 @@ import * as Paint from '../shared/paint.js';
 import { Painter, UvView } from './modelpaint.js';
 import { Timeline } from './timeline.js';
 import { Work } from './modelwork.js';
+import { Skins } from './modeltex.js';
 import { QuadView } from './quadview.js';
+import { ENVS } from './material.js';
 import { HandPose } from './handpose.js';
 import { chainOf } from '../shared/ik.js';
 import { cutCube, renameMany, applyRename, textureMeshes, imageToCubes, LiveCheck } from './modeltools.js';
@@ -87,7 +89,7 @@ export class Modeler {
     host.append(this.host);
     this.view = new Scene3D(this.stage);
     if (memory.ortho) this.view.camera.fov = 5;
-    this.work = new Work(this); this.quad = new QuadView(this); this.check = new LiveCheck(this);
+    this.work = new Work(this); this.skins = new Skins(this); this.quad = new QuadView(this); this.check = new LiveCheck(this);
     this.setupScene();
     this.painter = new Painter(this); this.time = new Timeline(this);
     this.keys = (e) => this.key(e);
@@ -215,9 +217,10 @@ export class Modeler {
     if (!t?.obj?.img || this.dead) { if (!quiet) toast('Esa textura no se pudo abrir', 'error'); return false; }
     this.tex = { path, tab: t, ed: t.obj };
     t.obj.syncBuffer?.(); // pudo soltarse mientras no se veía
+    t.obj.onSel = () => { if (!this.dead && this.tex?.ed === t.obj) this.painter.showSel(); };
     t.obj.onEdit = () => { if (!this.dead && this.tex?.ed === t.obj) { this.syncTexture(); this.docs.saved(); } };
     memory.tex.set(this.geoId, path);
-    this.syncTexture(true); this.uv.fit(); this.build(); this.panels();
+    this.syncTexture(true); this.uv.fit(); this.build(); this.panels(); this.painter.showSel(); this.skins.changed().catch(fail);
     return true;
   }
   /** Si la pestaña de la textura se cerró o se recargó, se vuelve a enlazar. */
@@ -227,10 +230,20 @@ export class Modeler {
     return !!this.tex;
   }
   get img() { return this.tex?.ed.img ?? null; }
+  tabOf(ed) { return this.docs.tabOf?.(ed) ?? null; }
+  shade() { return memory.shade; }
+  carrying() { return memory.carry !== false; }
+  setCarry(v) { memory.carry = v; }
+  setShade(v) { memory.shade = v; if (['game', 'pbr'].includes(v)) this.skins.redraw().catch(fail); else { this.build(); this.panels(); } }
+  /** Las otras texturas de este modelo que se pueden cambiar. */
+  otherTextures() {
+    const l = (this.texPaths ?? []).filter((p) => p !== this.tex?.path && state.index.get('texture')?.has(p));
+    return { count: l.length, open: async () => { const out = []; for (const p of l) { const f = textureFile(p), t = f && (await this.docs.open(...f).catch(() => null)); if (t?.obj?.img && !t.obj.readOnly) out.push(t.obj); } return out; } };
+  }
   syncTexture(force) {
     const img = this.img;
     if (!img) return;
-    if (force || this.mapOf !== img.data) { this.map?.dispose(); this.map = makeTexture(img); this.mapOf = img.data; for (const m of this.mats ?? []) { m.map = memory.shade === 'texture' ? this.map : null; m.needsUpdate = true; } }
+    if (force || this.mapOf !== img.data) { this.map?.dispose(); this.map = makeTexture(img); this.mapOf = img.data; this.skins.remap(this.map); }
     this.map.needsUpdate = true; this.paintU.pxSize.value.set(img.width, img.height);
     this.uv.draw(); this.view.draw();
   }
@@ -240,9 +253,9 @@ export class Modeler {
     if (!this.g || this.dead) return;
     const first = !this.model;
     if (this.root) { this.view.scene.remove(this.root); this.root.traverse((o) => o.geometry?.dispose()); [...this.mats, ...(this.tints?.values() ?? [])].forEach((m) => m.dispose()); }
-    const tex = memory.shade === 'texture' && this.map && this.img;
-    this.mats = [new THREE.MeshBasicMaterial({ map: tex ? this.map : null, color: tex ? 0xffffff : 0x8fb4e8, vertexColors: true, alphaTest: 0.05, side: THREE.DoubleSide, wireframe: memory.shade === 'wire', transparent: !!tex && (this.mode === 'paint' || hasPartialAlpha(this.img)) })];
-    showPixels(this.mats[0], this.paintU); this.paintU.pxOn.value = this.mode === 'paint' && memory.pixels ? 1 : 0;
+    const tex = !['solid', 'parts', 'wire'].includes(memory.shade) && this.map && this.img, mats = this.skins.mats(memory.shade, tex ? this.map : null);
+    this.mats = [mats?.[0] ?? new THREE.MeshBasicMaterial({ map: tex ? this.map : null, color: tex ? 0xffffff : 0x8fb4e8, vertexColors: true, alphaTest: 0.05, side: THREE.DoubleSide, wireframe: memory.shade === 'wire', transparent: !!tex && (this.mode === 'paint' || hasPartialAlpha(this.img)) }), ...(mats?.slice(1) ?? [])];
+    if (this.mats[0].isMeshBasicMaterial) showPixels(this.mats[0], this.paintU); this.paintU.pxOn.value = this.mode === 'paint' && memory.pixels ? 1 : 0;
     const d = this.g.description;
     this.hoverKey = this.hoverLine = null; this.uv.stale();
     this.model = buildModel({ bones: this.g.bones, tw: +d.texture_width || 64, th: +d.texture_height || 64 }, this.mats);
@@ -399,11 +412,11 @@ export class Modeler {
   }
   /** Aplica el último movimiento del arrastre sobre el modelo tal como estaba al empezar. */
   flushDrag() { const ops = this.next; this.next = null; if (!ops) return; this.restore(); try { if (ops.length) G.applyOps(this.g, ops); } catch { this.restore(); } }
-  dragEnd() {
+  dragEnd(uv = false) {
     if (!this.dragging) return;
     this.flushDrag();
     this.dragging = false;
-    if (this.mode === 'animate') this.time.dragEnd(); else if (this.moved && JSON.stringify(this.base) !== JSON.stringify(this.g)) this.commit();
+    if (this.mode === 'animate') this.time.dragEnd(); else if (this.moved && JSON.stringify(this.base) !== JSON.stringify(this.g)) this.commit(uv ? this.skins.carry(this.base) : []);
     this.build(); this.panels(true);
   }
 
@@ -419,7 +432,7 @@ export class Modeler {
     if (!same) this.docs.apply(t, text);
     if (!same || more.length) this.step(same ? more : [t, ...more]);
   }
-  step(tabs) { this.steps.push(tabs); if (this.steps.length > 500) this.steps.shift(); this.back = []; }
+  step(tabs) { if (memory.shade === 'pbr' && tabs.some((t) => t.kind === 'image')) this.skins.load().then(() => { if (!this.dead) this.build(); }).catch(fail); this.steps.push(tabs); if (this.steps.length > 500) this.steps.shift(); this.back = []; }
   async undo(from = this.steps, to = this.back, act = 'undo') {
     if (this.dragging || this.painter.busy) return;
     const s = from.pop();
@@ -433,11 +446,12 @@ export class Modeler {
   edit(ops, sel) {
     if (!this.can()) return false;
     const shut = ops.find((o) => typeof o.bone === 'string' && G.boneOf(this.g, o.bone) && this.work.locked(o.bone)); if (shut) { toast(`«${shut.bone}» está bloqueado. Desbloquéalo con su candado en la lista.`, 'error'); this.panels(true); return false; }
+    const g0 = ops.length && ops.every((o) => o.op === 'set_uv') ? structuredClone(this.g) : null;
     try { G.applyOps(this.g, ops); } catch (e) { fail(new Error(e.message.replace(/^Operación \d+ \([^)]*\): /, ''))); this.panels(true); return false; }
     if (sel) this.sel = sel;
     if (sel?.length) this.reveal(sel.at(-1));
     this.sel = this.sel.filter((s) => { const b = G.boneOf(this.g, s.bone); return b && (s.index == null || G.cubesOf(b)[s.index]); });
-    this.commit(); this.build(); this.panels();
+    this.commit(g0 ? this.skins.carry(g0) : []); this.build(); this.panels();
     return true;
   }
   select(s, add = false) {
@@ -785,7 +799,7 @@ export class Modeler {
       ['edit', 'animate'].includes(this.mode) && sel('Ajuste al girar', memory.turn, [[45, '45°'], [22.5, '22,5°'], [15, '15°'], [5, '5°'], [1, '1°'], [0, 'Libre']], (v) => { memory.turn = v; this.attach(); }),
       h('span.sep'),
       !this.readOnly && button('', () => this.undo(), { ic: 'undo', title: 'Deshacer (Ctrl+Z)' }), !this.readOnly && button('', () => this.redo(), { ic: 'redo', title: 'Rehacer (Ctrl+Y)' }),
-      button('Vista', (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, [...VIEWS.map(([l, d]) => ({ label: l, run: () => this.look(d) })), '-', { label: memory.ortho ? 'Usar perspectiva' : 'Quitar la perspectiva', run: () => { memory.ortho = !memory.ortho; this.view.camera.fov = memory.ortho ? 5 : 45; this.look(this.dir); } }, { label: this.quad.on ? 'Volver a una sola vista' : 'Cuatro vistas a la vez', key: '5', run: () => this.quads() }, ...this.work.data.cameras.map((c) => ({ label: `Ir a «${c.name}»`, run: () => this.work.goCamera(c) })), this.work.own && { label: 'Guardar esta vista…', run: () => this.work.addCamera() }, this.work.data.cameras.length > 0 && { label: 'Quitar las vistas guardadas', run: () => { this.work.data.cameras = []; this.work.save(); } }, { label: memory.locators === false ? 'Mostrar los localizadores' : 'Ocultar los localizadores', run: () => { memory.locators = memory.locators === false; this.overlay(); this.view.draw(); } }, { label: memory.bounds ? 'Ocultar los límites visibles' : 'Mostrar los límites visibles', run: () => { memory.bounds = !memory.bounds; this.overlay(); this.view.draw(); } }, { label: 'Mostrar u ocultar la cuadrícula', run: () => { this.grid.visible = !this.grid.visible; this.view.draw(); } }, '-', ...[['texture', 'Con textura'], ['solid', 'Color liso'], ['parts', 'Color de cada pieza'], ['wire', 'Solo aristas']].map(([v, l]) => ({ label: (memory.shade === v ? '✓ ' : '') + l, run: () => { memory.shade = v; this.build(); } }))]); }, { ic: 'eye' }),
+      button('Vista', (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, [...VIEWS.map(([l, d]) => ({ label: l, run: () => this.look(d) })), '-', { label: memory.ortho ? 'Usar perspectiva' : 'Quitar la perspectiva', run: () => { memory.ortho = !memory.ortho; this.view.camera.fov = memory.ortho ? 5 : 45; this.look(this.dir); } }, { label: this.quad.on ? 'Volver a una sola vista' : 'Cuatro vistas a la vez', key: '5', run: () => this.quads() }, ...this.work.data.cameras.map((c) => ({ label: `Ir a «${c.name}»`, run: () => this.work.goCamera(c) })), this.work.own && { label: 'Guardar esta vista…', run: () => this.work.addCamera() }, this.work.data.cameras.length > 0 && { label: 'Quitar las vistas guardadas', run: () => { this.work.data.cameras = []; this.work.save(); } }, { label: memory.locators === false ? 'Mostrar los localizadores' : 'Ocultar los localizadores', run: () => { memory.locators = memory.locators === false; this.overlay(); this.view.draw(); } }, { label: memory.bounds ? 'Ocultar los límites visibles' : 'Mostrar los límites visibles', run: () => { memory.bounds = !memory.bounds; this.overlay(); this.view.draw(); } }, { label: 'Mostrar u ocultar la cuadrícula', run: () => { this.grid.visible = !this.grid.visible; this.view.draw(); } }, '-', ...[['texture', 'Con textura'], ['game', 'Como en el juego'], ['pbr', 'Brillo y relieve (aproximado)'], ['solid', 'Color liso'], ['parts', 'Color de cada pieza'], ['wire', 'Solo aristas']].map(([v, l]) => ({ label: (memory.shade === v ? '✓ ' : '') + l, run: () => this.setShade(v) })), ...(memory.shade === 'game' ? ['-', ...['day', 'sunset', 'night', 'cave'].map((k) => ({ label: (this.skins.env === k ? '✓ ' : '') + ENVS[k].label, run: () => { this.skins.env = k; this.build(); } }))] : [])]); }, { ic: 'eye' }),
       button('Más', (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, this.actions()); }, { ic: 'gear' }),
       h('div.seg.modes', { role: 'tablist' }, modes.map(([id, ic, label]) => h('button.tool', { role: 'tab', class: 'm-' + id, 'aria-selected': String(id === this.mode), 'aria-pressed': String(id === this.mode), onclick: () => this.setMode(id) }, icon(ic, 17), h('span', {}, label)))),
     ].filter(Boolean));
@@ -800,7 +814,7 @@ export class Modeler {
       own && { label: 'Añadir desde una imagen…', run: () => imageToCubes((cubes, img, o) => this.fromImage(cubes, img, o)) },
       own && this.sel.length > 0 && { label: 'Centrar el pivote', run: () => this.centerPivot() },
       own && { label: 'Centrar el modelo y apoyarlo en el suelo', run: () => this.edit([{ op: 'center', ground: true }]) }, own && { label: 'Escalar…', run: async () => { const v = await prompt('Escalar', 'Factor (2 = el doble)', '1.5', { check: (x) => (+x > 0 && +x <= 64 ? null : 'Escribe un número mayor que 0') }); if (v) this.edit([{ op: 'scale', factor: +v, ...(this.main ? { bones: [...new Set(this.sel.flatMap((s) => [s.bone, ...G.descendants(this.g, s.bone).map((b) => b.name)]))], around: G.vec(this.mainBone.pivot) } : {}) }]); } },
-      own && '-', own && { label: 'Repartir la textura (UV)…', run: () => this.autoUv() }, own && { label: 'Nueva textura…', run: () => this.newTexture() }, { label: 'Imagen de referencia…', run: () => this.pickReference() },
+      own && '-', own && { label: 'Repartir la textura (UV)…', run: () => this.autoUv() }, own && { label: 'Nueva textura…', run: () => this.newTexture() }, own && this.img && { label: 'Buscar sitio en la textura…', run: () => this.skins.place().catch(fail) }, own && this.img && { label: 'Limpiar lo que no se usa…', run: () => this.skins.clean().catch(fail) }, { label: 'Imagen de referencia…', run: () => this.pickReference() },
       { label: 'Revisar el modelo', run: () => this.report() }, '-',
       ...(own ? pluginCommands('model').map((c) => ({ label: `${c.label} (${c.plugin})`, run: c.run })) : []),
       { label: 'Exportar GLB (glTF)', run: () => this.exportAs('glb') }, { label: 'Exportar OBJ', run: () => this.exportAs('obj') }, { label: 'Exportar .bbmodel', run: () => this.exportAs('bbmodel') }, { label: 'Guardar captura PNG', run: () => this.exportAs('png') },
@@ -911,7 +925,7 @@ export class Modeler {
   }
   textureRow() {
     const cur = this.tex?.path, l = [...new Set([...(this.texPaths ?? []), cur].filter(Boolean))], list = h('datalist#model-textures', {}, idx('texture').filter((t) => state.index.get('texture')?.has(t)).slice(0, 3000).map((t) => h('option', { value: t })));
-    return h('div.field', {}, h('div.row.texrow', {}, thumb(this.tex?.ed?.buffer), h('div.texinfo.grow', {}, h('strong', {}, cur?.split('/').pop() ?? 'Sin textura'), h('small.dim', {}, this.img ? `${this.img.width} × ${this.img.height} px` : '')), !this.readOnly && !this.geoRead && button('', () => this.newTexture(), { ic: 'plus', cls: 'ghost small', title: 'Nueva textura' })), l.length > 1 && h('div.texlist', {}, l.filter((x) => x !== cur).map((x) => h('button.link', { type: 'button', title: x, onclick: () => this.setTexture(x) }, icon('image', 13), h('span', {}, x.split('/').pop())))), h('div.row', {}, h('input', { value: cur ?? '', list: 'model-textures', placeholder: l[0] ?? 'textures/entity/…', spellcheck: false, 'aria-label': 'Textura', onchange: (e) => { const v = e.target.value.trim(); if (v) this.setTexture(v); } })), list);
+    return h('div.field', {}, h('div.row.texrow', {}, thumb(this.tex?.ed?.buffer), h('div.texinfo.grow', {}, h('strong', {}, cur?.split('/').pop() ?? 'Sin textura'), h('small.dim', {}, this.img ? `${this.img.width} × ${this.img.height} px` : '')), !this.readOnly && !this.geoRead && button('', () => this.newTexture(), { ic: 'plus', cls: 'ghost small', title: 'Nueva textura' })), this.skins.rows(), h('div.row', {}, h('input', { value: cur ?? '', list: 'model-textures', placeholder: l[0] ?? 'textures/entity/…', spellcheck: false, 'aria-label': 'Textura', onchange: (e) => { const v = e.target.value.trim(); if (v) this.setTexture(v); } })), list);
   }
   /** El objeto o la armadura que usa este modelo, sobre un jugador. */
   handView(on) { if (on && !this.hand) this.hand = new HandPose(this, this.users.filter((u) => u.kind === 'attachable' && state.index.get('attachable')?.has(u.id))); else if (!on && this.hand) { const x = this.hand; this.hand = null; x.dispose(); } }
@@ -930,9 +944,9 @@ export class Modeler {
     this.dead = true;
     removeEventListener('keydown', this.keys);
     this.off.forEach((f) => f());
-    if (this.tex?.ed) this.tex.ed.onEdit = null;
+    if (this.tex?.ed) this.tex.ed.onEdit = this.tex.ed.onSel = null; this.paintU.pxSel.value?.dispose();
     cancelAnimationFrame(this.raf);
-    this.handView(false); if (this.quad.on) this.quad.close(); this.check.dispose(); this.work.dispose();
+    this.handView(false); if (this.quad.on) this.quad.close(); this.check.dispose(); this.work.dispose(); this.skins.dispose();
     this.time.dispose(); this.uv.dispose();
     this.gizmo.detach(); this.gizmo.dispose();
     this.view.dispose(); this.map?.dispose();

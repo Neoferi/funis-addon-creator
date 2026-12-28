@@ -6,7 +6,7 @@ import { boneOf, cubesOf } from './geo.js';
 
 export const WORK = 'funis_work/';
 export const workPath = (id) => `${WORK}${String(id).replace(/^geometry\./, '').replace(/[^\w.-]/g, '_').toLowerCase()}.json`;
-export const emptyWork = () => ({ version: 1, groups: [], locked: [], colors: {}, refs: [], cameras: [], curves: {}, marks: {}, poles: {} });
+export const emptyWork = () => ({ version: 1, groups: [], locked: [], colors: {}, refs: [], cameras: [], curves: {}, marks: {}, poles: {}, over: [], greenDown: false });
 const list = (x) => (Array.isArray(x) ? x : []), name = (x) => String(x ?? '').slice(0, 60), n3 = (x) => (Array.isArray(x) && x.length === 3 && x.every(Number.isFinite) ? x : null);
 /** Firma de un cubo: así se le reconoce aunque cambie de número. */
 export const signOf = (c) => [...(c?.origin ?? []), ...(c?.size ?? [])].join();
@@ -22,10 +22,11 @@ export function readWork(json) {
   const dict = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   w.curves = Object.fromEntries(Object.entries(dict(json.curves)).filter(([, l]) => Array.isArray(l)).slice(0, 2000));
   w.marks = Object.fromEntries(Object.entries(dict(json.marks)).slice(0, 2000).map(([k, l]) => [k, list(l).filter((m) => +m?.t >= 0).slice(0, 200).map((m) => ({ t: +m.t, name: name(m.name) }))]).filter(([, l]) => l.length));
+  w.over = list(json.over).filter((o) => typeof o?.path === 'string' && /^textures\//i.test(o.path) && !/\.\./.test(o.path)).slice(0, 16).map((o) => ({ path: o.path, on: o.on !== false, how: ['cut', 'blend', 'glow', 'add'].includes(o.how) ? o.how : 'cut' })); w.greenDown = json.greenDown === true;
   w.poles = Object.fromEntries(Object.entries(dict(json.poles)).filter(([, v]) => n3(v)).slice(0, 500));
   return w;
 }
-export const isEmpty = (w) => !w.groups.length && !w.locked.length && !Object.keys(w.colors).length && !w.refs.length && !w.cameras.length && !Object.keys(w.curves).length && !Object.keys(w.marks).length && !Object.keys(w.poles).length;
+export const isEmpty = (w) => !w.groups.length && !w.locked.length && !Object.keys(w.colors).length && !w.refs.length && !w.cameras.length && !Object.keys(w.curves).length && !Object.keys(w.marks).length && !Object.keys(w.poles).length && !w.over.length && !w.greenDown;
 export const printWork = (w) => JSON.stringify(w, null, '\t') + '\n';
 
 export const itemsOf = (g, sel) => sel.map((s) => (s.index == null ? { bone: s.bone } : { bone: s.bone, index: s.index, sign: signOf(cubesOf(boneOf(g, s.bone))[s.index]) }));

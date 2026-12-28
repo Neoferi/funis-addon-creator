@@ -52,18 +52,18 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
-| Varias texturas sobre un modelo | ❌ | Se pinta una |
-| Tono, saturación, brillo, contraste, curvas | ❌ | |
+| Varias texturas sobre un modelo, emisivas y transparentes; variantes | ✅ | `renderer/modeltex.js`, `shared/variants.js`; `test/ui/texturas.mjs` |
+| Tono, saturación, brillo, contraste, curvas, invertir y limitar a paleta | ✅ | `renderer/texadjust.js`, `shared/texedit.js`; `test/texedit.test.js` |
 | Zona rectangular, copiar y sello | ✅ | `renderer/modelpaint.js` |
-| Selección libre, varita, sumar y restar | ❌ | |
+| Selección libre, varita, sumar, restar, ampliar y reducir | ✅ | `renderer/pixsel.js` |
 | Capas y opacidad | ✅ | `renderer/layers.js`, `shared/layers.js` |
-| Modos de mezcla y grupos de capas | ❌ | |
+| Modos de mezcla y grupos de capas | ✅ | `shared/layers.js`, `renderer/layers.js` |
 | Bloqueo de transparencia | ✅ | `lock` en `renderer/modelpaint.js` |
-| Paletas | 🟡 | Paleta propia de 64 colores. No importa, ordena ni sustituye |
-| Mover el UV llevándose el dibujo, plantilla para piezas nuevas | ❌ | Compensar solo cambia el tamaño entero |
-| Ver las zonas sin uso | 🟡 | Se oscurecen, no se limpian |
-| Capas portátiles | ❌ | Viven en `data/capas` |
-| PBR | 🟡 | `shared/filetypes.js` valida `texture_set`. Sin vista previa |
+| Paletas: importar, exportar, ordenar, crear y sustituir | ✅ | `renderer/palette.js` |
+| Mover el UV llevándose el dibujo, plantilla para piezas nuevas | ✅ | `carry`, `placePieces` y `templateOn` en `shared/texedit.js` |
+| Ver y limpiar las zonas sin uso | ✅ | `unusedMask`; mira todos los modelos que usan la textura |
+| Capas portátiles | ✅ | `funis_work/texturas/*.capas` |
+| PBR (MER, normales, alturas y `texture_set`) | ✅ | Vista aproximada en `renderer/modeltex.js`; `src/main/tooltex.js`. Sentido de las normales sin comprobar en el juego |
 
 ### D · Animación
 
@@ -271,3 +271,14 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | Error evitado | Pegar una postura borraba las expresiones Molang de los huesos. Ahora se respetan y se dice cuáles. Con prueba |
 
 **Sin comprobar en el juego:** que la curva convertida en claves y los pies clavados se vean igual que en el editor, y que sonidos y partículas lleguen en su momento.
+
+## Fase C · Resultado (28/12/2026)
+
+| Qué | Resultado real |
+| --- | --- |
+| Pruebas | `npm test`: 257 de 257. Ventana nueva: `texturas`. Batería de ventanas: pasan las 28; `estructuras` falló una vez y pasó las dos siguientes, sola y con carga |
+| Texturas del addon grande | Copia, en memoria: 205 entidades y 200 texturas sin errores, la más lenta 0,2 s. 25 texturas tienen zonas pintadas que ningún modelo usa |
+| Variantes | Se pueden dar de alta en las 205 entidades sin perder nada de su archivo |
+| Rendimiento con 5.000 archivos | Revisar todo 2.385 ms y 922 MB al final. La fase D, medida a la vez, da 2.387 ms: el PC iba más lento que cuando se midieron 1.873 ms |
+
+**Sin comprobar en el juego:** variantes al azar, capas que brillan o son transparentes, y los mapas PBR, sobre todo si el relieve sale hacia fuera. El fallo suelto de `estructuras` no tiene causa conocida: el resumen de pruebas ahora dice qué comprobación falla.

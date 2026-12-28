@@ -17,7 +17,7 @@ const run = ([name, ...args]) => new Promise((done) => {
   p.on('close', (code) => {
     clearTimeout(kill);
     // Las pruebas antiguas no devuelven un código: enseñan «errores [] avisos []» al terminar
-    const lines = out.split(/\r?\n/), wrong = lines.filter((l) => /^FALLO/.test(l) || (/^errores:? /.test(l) && !/^errores:? \[\]( (avisos:? )?\[\])?\s*$/.test(l)) || /No se tocaron/.test(l));
+    const lines = out.split(/\r?\n/), wrong = lines.filter((l) => /^FALLO|^\s*✖/.test(l) || (/^errores:? /.test(l) && !/^errores:? \[\]( (avisos:? )?\[\])?\s*$/.test(l)) || /No se tocaron/.test(l));
     const failed = code !== 0 || wrong.length > 0;
     console.log(`${failed ? '✖' : '✔'} ${[name, ...args].join(' ')} (${((Date.now() - t) / 1000).toFixed(0)} s)`);
     if (failed) { bad.push(name); console.log((wrong.length ? wrong : lines.slice(-14)).map((l) => '    ' + l.slice(0, 300)).join('\n')); }

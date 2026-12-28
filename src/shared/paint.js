@@ -166,6 +166,8 @@ const POPS = {
   image(cx, o) { if (o.rows) { const k = Math.max(1, Math.round(+o.scale || 1)); drawRows(o.rows, o.palette, (x, y, c) => { for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) cx.set((+o.x || 0) + x * k + a, (+o.y || 0) + y * k + b, c); }); return; } if (o.material) { const f = MATERIALS[o.material] ?? bad('Material desconocido: ' + o.material), rp = o.colors?.length > 1 ? o.colors.map(parseColor) : ramp(o.colors?.[0] ?? o.color ?? '#888888', 7, o.contrast ?? 0.26), W = o.w ?? cx.img.width, H = o.h ?? cx.img.height; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = f(x, y, W, H, (+o.seed || 1) | 0); cx.set((+o.x || 0) + x, (+o.y || 0) + y, t === null ? [0, 0, 0, 0] : tone(rp, t)); } return; } const c = parseColor(o.color); for (let y = +o.y || 0; y < (+o.y || 0) + (o.h ?? cx.img.height); y++) for (let x = +o.x || 0; x < (+o.x || 0) + (o.w ?? cx.img.width); x++) cx.set(x, y, c); },
   replace(cx, o) { const a = parseColor(o.from), b = parseColor(o.to), k = +(o.tolerance ?? 0), d = cx.img.data; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - a[0]) + Math.abs(d[i + 1] - a[1]) + Math.abs(d[i + 2] - a[2]) <= k && d[i + 3]) d.set(b, i); },
 };
+/** Operaciones que aporta otro módulo. */
+export const addPaintOps = (o) => { Object.assign(POPS, o); PAINT_OPS.splice(0, PAINT_OPS.length, ...Object.keys(POPS)); };
 export const PAINT_OPS = Object.keys(POPS);
 /** Aplica operaciones de pintura sobre la imagen (la modifica). */
 export function paintOps(img, g, ops) {
@@ -174,7 +176,7 @@ export function paintOps(img, g, ops) {
   const world = new Map();
   const mid = (z) => { if (!world.has(z.cube)) { const l = cubeCorners(z.cube).map((p) => toWorld(g, z.bone, p)[1]); world.set(z.cube, [Math.min(...l), Math.max(...l)]); } return world.get(z.cube); };
   const cx = {
-    img,
+    img, g,
     zones(o) { if (!g) bad('Esta operación necesita un modelo'); return regions(g, img, o); },
     set(x, y, c, k = 1) { if (x < 0 || y < 0 || x >= img.width || y >= img.height) return; if (c[3] === 255 && k >= 1) img.data.set(c, (y * img.width + x) * 4); else blendPx(img, x, y, c, k); },
     heights(l) { let a = Infinity, b = -Infinity; for (const z of l) { const [p, q] = mid(z); a = Math.min(a, p); b = Math.max(b, q); } return [a, b]; },

@@ -2,6 +2,17 @@
 
 ## Sin publicar
 
+**Texturas**
+- **Selección** por rectángulo, a mano alzada (O) y varita por color (W), con tolerancia. Se suma con Mayús, se resta con Alt, se amplía, se reduce y se invierte. Vale igual sobre el modelo, el UV y el editor de imágenes.
+- **Ajustar color**: tono, saturación, brillo, contraste, curva, invertir y limitar a una paleta, con vista previa, en la zona, las piezas, la capa o toda la textura.
+- **Capas** con modos de mezcla, grupos y bloqueo de transparencia; el pincel también tiene modos. Se guardan en `funis_work/`: viajan con el proyecto y no se exportan.
+- **Paletas**: importar (.gpl, .pal, .hex, .json o una imagen), exportar, ordenar y crear. **Cambiar la paleta** de una textura, o de todas las del modelo.
+- **Varias texturas a la vez** sobre el modelo: recortadas, transparentes, que brillan o que suman luz, y vista «Como en el juego» de día, de noche o en una cueva.
+- **Nueva variante**: otra textura para la misma criatura, dada de alta en la entidad y su controlador; puede salir una al azar.
+- **Mover el dibujo con la pieza** al cambiar el UV, **buscar sitio** para piezas nuevas con una plantilla y **limpiar** lo que ningún modelo usa.
+- **Mapas PBR** (MER, normales o alturas y `texture_set`) con superficies listas y vista aproximada de Vibrant Visuals. La versión mínima del manifest solo sube si lo marcas.
+- Para Claude: `add_variant`, `make_pbr` y las operaciones `adjust`, `recolor` y `clean` en `edit_texture`.
+
 **Animación**
 - **Editor de curvas**: los puntos se arrastran en tiempo y en valor, y cada tramo puede llevar una **curva Bézier** con tiradores. Minecraft no guarda tiradores, así que el addon lleva claves normales y el programa dice la diferencia máxima; los tiradores quedan en `funis_work/`.
 - **Solo las claves elegidas**: estirar o encoger en el tiempo, invertir y ajustar a fotogramas.
