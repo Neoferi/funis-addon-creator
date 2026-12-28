@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 1.7.0 — 27/12/2026
 
 **Texturas y UV**
 - Capas al pintar: añadir, ocultar, ordenar, duplicar, unir y cambiar la opacidad. El PNG se guarda mezclado y las capas quedan en `data/capas`.

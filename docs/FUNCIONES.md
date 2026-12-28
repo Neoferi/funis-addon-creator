@@ -2,7 +2,7 @@
 
 [English](FEATURES.en.md) · [Volver a la portada](../README.md) · [Manual](MANUAL.md)
 
-**Nuevo** marca lo que llegó con la versión 1.6.0. **Próxima versión** marca lo que ya está hecho pero aún no viene en la descarga.
+**Nuevo** marca lo que llegó con la versión 1.7.0.
 
 - [Proyectos](#proyectos)
 - [Crear contenido](#crear-contenido)
@@ -25,8 +25,8 @@
 - Abrir los addons que ya tienes en Minecraft. El programa los encuentra solo.
 - Añadir skins, plantilla de mundo y experimentos.
 - Organizar archivos: copiar, mover, duplicar, cambiar nombres y arrastrar desde Windows.
-- Ver dónde se usa un archivo antes de tocarlo. **Nuevo**
-- Encontrar archivos que nadie usa y los que están repetidos. **Nuevo**
+- Ver dónde se usa un archivo antes de tocarlo.
+- Encontrar archivos que nadie usa y los que están repetidos.
 
 ## Crear contenido
 
@@ -55,14 +55,14 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 ## Texturas
 
 - Pintar sobre el modelo o sobre la imagen, con simetría, degradados y materiales.
-- Ver la rejilla de cada píxel en la textura y en el modelo. **Nuevo**
-- Pintar solo dentro de una zona, copiarla y usarla como sello. **Nuevo**
-- Guardar una paleta propia. **Nuevo**
+- Ver la rejilla de cada píxel en la textura y en el modelo.
+- Pintar solo dentro de una zona, copiarla y usarla como sello.
+- Guardar una paleta propia.
 - Repartir la textura entre las piezas automáticamente.
-- Pintar por capas, con su opacidad, y ocultarlas o unirlas cuando quieras. **Próxima versión**
-- Elegir varias caras a la vez en el UV y moverlas o cambiarles el tamaño juntas. **Próxima versión**
-- Cambiar el tamaño del UV y decidir si el dibujo se queda en su sitio, si también crecen las piezas o si no se ajusta nada. **Próxima versión**
-- Animar la textura de un bloque dentro del juego. **Próxima versión**
+- Pintar por capas, con su opacidad, y ocultarlas o unirlas cuando quieras. **Nuevo**
+- Elegir varias caras a la vez en el UV y moverlas o cambiarles el tamaño juntas. **Nuevo**
+- Cambiar el tamaño del UV y decidir si el dibujo se queda en su sitio, si también crecen las piezas o si no se ajusta nada. **Nuevo**
+- Animar la textura de un bloque dentro del juego. **Nuevo**
 
 ## Animaciones
 
@@ -72,7 +72,7 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Añadir sonidos y partículas en un momento de la animación.
 - Dibujar cuándo cambia de una animación a otra, y simularlo.
 - Guardar el resultado como GIF.
-- Ver un objeto en la mano del jugador, o una criatura en llamas. **Próxima versión**
+- Ver un objeto en la mano del jugador, o una criatura en llamas. **Nuevo**
 
 ## Partículas
 
@@ -80,7 +80,7 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Copiar una de Minecraft y cambiarla.
 - Ver el efecto en movimiento mientras cambias ritmo, forma, tamaño y colores.
 
-### Dibujar la textura de una partícula (nuevo)
+### Dibujar la textura de una partícula
 
 ![Ventana para crear la textura de una partícula](img/texturas-particulas.png)
 
@@ -90,7 +90,7 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 4. En **Animación** elige si crece, se encoge, gira, se desvanece, se deshace, parpadea o se mueve por dentro.
 5. Pulsa **Crear y usar**. Con **Crear y pintar a mano** se abre además en el editor.
 
-### Usar tu propia imagen (nuevo)
+### Usar tu propia imagen
 
 1. En la misma ventana, abre **Mi imagen** y elige un archivo PNG, JPG, WebP o TGA.
 2. Si la imagen trae varios fotogramas, indica cuántas columnas y filas tiene. Casi siempre se detectan solas.
@@ -104,33 +104,31 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Abrirlas con un objeto, una criatura o un bloque.
 - Mostrar datos del jugador: nombre, vida, nivel o dinero.
 - Probarlas antes de entrar al juego.
-- Usar los formularios oficiales de Minecraft, que no dependen del JSON UI. **Nuevo**
-- Pasar un menú de JSON UI a formularios oficiales. **Nuevo**
+- Usar los formularios oficiales de Minecraft, que no dependen del JSON UI.
+- Pasar un menú de JSON UI a formularios oficiales.
 
 ## Código
 
 - Sugerencias en JSON, Molang, comandos, JavaScript y TypeScript, con los nombres de tu addon.
 - Ir a donde se define algo y cambiar un nombre en todos los scripts.
 - Convertir TypeScript a JavaScript al guardar.
-- Cambiar la versión de la API de scripts sin tocar el manifest a mano. **Nuevo**
+- Cambiar la versión de la API de scripts sin tocar el manifest a mano.
 - Consultar la documentación dentro del programa.
-- Al crear tu primer script, el manifest se prepara solo. **Próxima versión**
+- Al crear tu primer script, el manifest se prepara solo. **Nuevo**
 
 ## Revisar y probar
 
 - **Problemas** revisa todo el addon y te lleva a cada error.
-- Avisa de scripts lentos, tablas de botín en círculo y componentes más nuevos que tu versión. **Nuevo**
-- Avisa de variables Molang que el juego no da al generar el mundo. **Próxima versión**
+- Avisa de scripts lentos, tablas de botín en círculo y componentes más nuevos que tu versión.
+- Avisa de variables Molang que el juego no da al generar el mundo. **Nuevo**
 - **Juego** muestra los errores de Minecraft mientras juegas.
 - El depurador para un script en la línea que marques y enseña sus valores.
-- Crear un pack con pruebas automáticas para el juego. **Nuevo**
+- Crear un pack con pruebas automáticas para el juego.
 - [Lista para probar un addon en Minecraft](PROBAR-EN-EL-JUEGO.md).
 
 ## Exportar
 
 ![Ventana de exportar](img/exportar.png)
-
-Todo este apartado es **nuevo**.
 
 - Un archivo `.mcaddon` para compartir, o un `.mcpack` por pack.
 - Instalarlo en un mundo o en un servidor. Antes se guarda una copia del mundo.
@@ -142,8 +140,8 @@ Todo este apartado es **nuevo**.
 - Deshacer y rehacer en todos los editores.
 - El botón del reloj guarda versiones de cada archivo durante 14 días.
 - Lo que eliminas va a la papelera de Windows.
-- Recuperar lo que no habías guardado si el programa se cierra de golpe. **Nuevo**
-- Guardar fotos de todo el addon con Git y probar ideas en ramas. **Nuevo**
+- Recuperar lo que no habías guardado si el programa se cierra de golpe.
+- Guardar fotos de todo el addon con Git y probar ideas en ramas.
 
 ## Inteligencia artificial
 
@@ -159,8 +157,8 @@ Es opcional y está apagada hasta que la configuras.
 - Instalar complementos, que piden permiso y funcionan aislados.
 - Usar el programa en seis idiomas.
 - Trabajar sin internet después de la primera descarga.
-- Actualizar con un clic y volver a la versión anterior si algo falla. **Nuevo**
-- Instalador opcional, además del ZIP. **Nuevo**
+- Actualizar con un clic y volver a la versión anterior si algo falla.
+- Instalador opcional, además del ZIP.
 
 ## Lo que no hace
 

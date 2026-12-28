@@ -2,7 +2,7 @@
 
 [Español](FUNCIONES.md) · [Back to the front page](../README.en.md) · [Manual (Spanish)](MANUAL.md)
 
-**New** marks what arrived with version 1.6.0. **Next version** marks what is finished but not in the download yet. The pictures show the program in Spanish.
+**New** marks what arrived with version 1.7.0. The pictures show the program in Spanish.
 
 - [Projects](#projects)
 - [Create content](#create-content)
@@ -25,8 +25,8 @@
 - Open the add-ons you already have in Minecraft. The program finds them by itself.
 - Add skins, a world template and experiments.
 - Organize files: copy, move, duplicate, rename and drag from Windows.
-- See where a file is used before you touch it. **New**
-- Find files nobody uses and files that are repeated. **New**
+- See where a file is used before you touch it.
+- Find files nobody uses and files that are repeated.
 
 ## Create content
 
@@ -55,14 +55,14 @@ You see the list of files before anything is created. Your files are never overw
 ## Textures
 
 - Paint on the model or on the image, with symmetry, gradients and materials.
-- See the grid of every pixel on the texture and on the model. **New**
-- Paint only inside an area, copy it and use it as a stamp. **New**
-- Keep your own palette. **New**
+- See the grid of every pixel on the texture and on the model.
+- Paint only inside an area, copy it and use it as a stamp.
+- Keep your own palette.
 - Spread the texture over the pieces automatically.
-- Paint in layers with their own opacity, and hide or merge them whenever you like. **Next version**
-- Select several UV faces at once and move or resize them together. **Next version**
-- Change the UV size and choose whether the drawing stays in place, the pieces grow too, or nothing is adjusted. **Next version**
-- Animate a block's texture inside the game. **Next version**
+- Paint in layers with their own opacity, and hide or merge them whenever you like. **New**
+- Select several UV faces at once and move or resize them together. **New**
+- Change the UV size and choose whether the drawing stays in place, the pieces grow too, or nothing is adjusted. **New**
+- Animate a block's texture inside the game. **New**
 
 ## Animations
 
@@ -72,7 +72,7 @@ You see the list of files before anything is created. Your files are never overw
 - Add sounds and particles at a point of the animation.
 - Draw when one animation changes to another, and simulate it.
 - Save the result as a GIF.
-- See an item in the player's hand, or a creature on fire. **Next version**
+- See an item in the player's hand, or a creature on fire. **New**
 
 ## Particles
 
@@ -80,7 +80,7 @@ You see the list of files before anything is created. Your files are never overw
 - Copy a Minecraft one and change it.
 - Watch the effect move while you change its rate, shape, size and colors.
 
-### Draw a particle's texture (new)
+### Draw a particle's texture
 
 ![Window for creating a particle texture](img/texturas-particulas.png)
 
@@ -90,7 +90,7 @@ You see the list of files before anything is created. Your files are never overw
 4. Choose an animation: grow, shrink, spin, fade, dissolve, blink or move inside.
 5. Create it and use it. You can also open it in the texture editor to paint by hand.
 
-### Use your own image (new)
+### Use your own image
 
 1. In the same window, open the tab for your own image and choose a PNG, JPG, WebP or TGA file.
 2. If the image holds several frames, say how many columns and rows it has. They are usually detected.
@@ -104,33 +104,31 @@ You see the list of files before anything is created. Your files are never overw
 - Open them with an item, a creature or a block.
 - Show player data: name, health, level or money.
 - Try them before you enter the game.
-- Use Minecraft's official forms, which do not depend on JSON UI. **New**
-- Turn a JSON UI menu into official forms. **New**
+- Use Minecraft's official forms, which do not depend on JSON UI.
+- Turn a JSON UI menu into official forms.
 
 ## Code
 
 - Suggestions in JSON, Molang, commands, JavaScript and TypeScript, using the names in your add-on.
 - Go to where something is defined, and rename it in every script.
 - Convert TypeScript to JavaScript when you save.
-- Change the script API version without editing the manifest by hand. **New**
+- Change the script API version without editing the manifest by hand.
 - Read the documentation inside the program.
-- When you create your first script, the manifest is set up for you. **Next version**
+- When you create your first script, the manifest is set up for you. **New**
 
 ## Check and test
 
 - The problems panel checks the whole add-on and takes you to each error.
-- Warnings about slow scripts, loot tables that call each other in a circle, and components newer than your version. **New**
-- Warnings about Molang variables the game does not provide while generating the world. **Next version**
+- Warnings about slow scripts, loot tables that call each other in a circle, and components newer than your version.
+- Warnings about Molang variables the game does not provide while generating the world. **New**
 - The game panel shows Minecraft's errors while you play.
 - The debugger stops a script on the line you mark and shows its values.
-- Create a pack with automatic in-game tests. **New**
+- Create a pack with automatic in-game tests.
 - [Checklist for testing an add-on in Minecraft (Spanish)](PROBAR-EN-EL-JUEGO.md).
 
 ## Export
 
 ![Export window](img/exportar.png)
-
-This whole section is **new**.
 
 - One `.mcaddon` file to share, or one `.mcpack` per pack.
 - Install it in a world or on a server. The world is backed up first.
@@ -142,8 +140,8 @@ This whole section is **new**.
 - Undo and redo in every editor.
 - The clock button keeps versions of each file for 14 days.
 - What you delete goes to the Windows recycle bin.
-- Recover unsaved work if the program closes suddenly. **New**
-- Take snapshots of the whole add-on with Git, and try ideas in branches. **New**
+- Recover unsaved work if the program closes suddenly.
+- Take snapshots of the whole add-on with Git, and try ideas in branches.
 
 ## Artificial intelligence
 
@@ -159,8 +157,8 @@ It is optional, and off until you set it up.
 - Install plugins, which ask for permission and run isolated.
 - Use the program in six languages.
 - Work without internet after the first download.
-- Update in one click, and go back to the previous version if something fails. **New**
-- Optional installer, besides the ZIP. **New**
+- Update in one click, and go back to the previous version if something fails.
+- Optional installer, besides the ZIP.
 
 ## What it does not do
 
