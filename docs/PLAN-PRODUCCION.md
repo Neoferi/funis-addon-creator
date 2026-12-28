@@ -1,6 +1,6 @@
 # Plan: Funis Addon Creator a producción
 
-Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0 más las herramientas de Claude). **Propuesta: no hay nada programado.**
+Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0 más las herramientas de Claude). Aprobado por el usuario: se hacen todas las fases en el orden A, F, B, D, C, E, H, G y J, cada una en su rama y sin subir nada.
 
 ✅ existe · 🟡 a medias · ❌ falta. «Falta» significa que no aparece en el código. Rutas dentro de `src/` salvo que se indique.
 
@@ -106,14 +106,14 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
-| Editor visual | 🟡 | `renderer/structure.js`: colocar, borrar, cambiar, rellenar, reemplazar, capas y deshacer. Sin varias cajas ni copiar y pegar |
-| Girar y reflejar con estados, datos y entidades | 🟡 | `shared/structops.js`, solo desde Claude. Cuatro giros dejan igual todas las estructuras de la copia |
-| Formas, túneles, cuevas, salas, esparcir, paletas | 🟡 | `shared/structops.js`, más de 30 operaciones, solo desde Claude. Sin pinceles ni suavizar |
-| Editar cofres, vaults, generadores y entidades | 🟡 | `main/toolstruct.js`, solo desde Claude |
-| Importar `.nbt`, `.schem` y `.litematic` | ❌ | |
-| Montar un edificio jigsaw completo | ❌ | `shared/worldcheck.js` revisa las piezas, no las monta |
-| Ver si un mob cabe y puede salir | ✅ | `shared/structview.js`, desde Claude |
-| Mundos enteros | ❌ | Fuera de objetivo: antes, estudio de riesgos |
+| Editor visual | ✅ | Varias cajas con tiradores, copiar y pegar entre archivos con vista previa, deshacer por trazo, una sola capa. `test/ui/estructuras.mjs` |
+| Girar y reflejar con estados, datos y entidades | ✅ | También al pegar. Las 1.882 estructuras de la copia vuelven a quedar iguales al deshacer |
+| Formas, túneles, cuevas, salas, esparcir, paletas | ✅ | Misma lógica en la ventana y en Claude (`shared/structedit.js`). Pinceles, suavizar, agua, vaciar y cambio de material |
+| Editar cofres, vaults, generadores y entidades | ✅ | `renderer/structforms.js`, con el NBT avanzado aparte |
+| Importar `.nbt`, `.schem` y `.litematic` | ✅ | `shared/structimport.js`, con informe. **Falta verlo en el juego**: orientación de repetidores, pistones, campanas y parecidos |
+| Montar un edificio jigsaw completo | ✅ | `shared/jigsaw.js`. Sin terreno ni procesadores; el reparto por semilla no es el de Minecraft |
+| Ver si un mob cabe y puede salir | ✅ | `shared/structview.js`, en la ventana con las casillas pintadas |
+| Mundos enteros | ⏸ | Estudio en `docs/ESTUDIO-MUNDOS.md`. Espera la decisión del usuario |
 
 ### G · Interfaces
 
@@ -236,3 +236,15 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | A12 | Los 20 puntos de Electron y los de MCP, con prueba |
 | A13 | 4.051 archivos oficiales sin avisos y 48 de 48 casos malos detectados |
 | A14 | **Pendiente**: se hará al acabar todas las fases, a petición del usuario |
+
+## Fase F · Resultado (28/12/2026)
+
+| Qué | Resultado real |
+| --- | --- |
+| Copia del addon grande | 1.882 de 1.882 estructuras: copiar, vaciar, pegar, girar y deshacer las deja iguales byte a byte. La más lenta, 208 ms |
+| Estructura de 1.048.576 bloques | Pincel 13 ms, rellenar todo 357 ms, girar 411 ms, suavizar todo 934 ms, guardar 7 ms |
+| Ventana | `test/ui/estructuras.mjs`: ratón, teclado, formularios, jigsaw, construcción de Java y Claude |
+| Frente a la fase A, 5.000 archivos | Arranque 0,63 s (0,9), abrir en 3D 0,48 s (0,58), revisar todo 1,9 s (2,4), memoria al final 901 MB (935) |
+| Mundos enteros | Sin programar. `docs/ESTUDIO-MUNDOS.md` recomienda no hacerlo |
+
+**Sin comprobar en el juego:** hacia dónde miran repetidores, comparadores, pistones, varas del End, campanas, afiladoras y jigsaws que vienen de Java, los formularios de bóveda y generador de pruebas, y una estructura pegada girada.

@@ -296,7 +296,18 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     },
   };
 
-  const kit = { need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
+  /** Archivos de la carpeta que el usuario eligió para referencias: solo por nombre y sin salir de ella. */
+  const refRoot = () => { const d = host.refDir(); if (!d) throw new Error('El usuario no ha elegido una carpeta de referencias. Puede hacerlo en el botón Claude de la aplicación.'); return d; };
+  const refFiles = async (re) => (await fsp.readdir(refRoot(), { withFileTypes: true }).catch(() => { throw new Error('La carpeta de referencias ya no está'); })).filter((x) => x.isFile() && re.test(x.name)).map((x) => x.name).slice(0, 200);
+  async function refFile(name, re, max) {
+    const dir = refRoot();
+    if (/[\\/:]/.test(name) || name.startsWith('.') || !re.test(name)) throw new Error('Indica solo el nombre de un archivo válido de esa carpeta');
+    const [root, p] = await Promise.all([fsp.realpath(dir), fsp.realpath(path.join(dir, name)).catch(() => { throw new Error(`No existe «${name}» en la carpeta de referencias`); })]);
+    if (path.dirname(p) !== root) throw new Error('Ese archivo está fuera de la carpeta permitida');
+    if ((await fsp.stat(p)).size > max) throw new Error(`El archivo pesa más de ${max >> 20} MB`);
+    return fsp.readFile(p);
+  }
+  const kit = { refFiles, refFile, need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
   Object.assign(RUN, structRun(kit), fileRun(kit, host), lookRun(kit, host), serverRun(kit, host));
 
   return {

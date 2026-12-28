@@ -66,7 +66,9 @@ QUE FUNCIONE EN EL JUEGO
 - Una criatura necesita su ancho y alto redondeados hacia arriba, libres. Si no cabe alrededor del generador, no aparece: check_mob_space lo dice.
 - Una sala natural no es una caja: después de expand_room usa replace con mezcla, scatter y algún carve en las esquinas.
 - En un trial spawner, spawn_range es la distancia a la que aparecen; en un vault, el botín y la llave van con set_block_data.
-- Las estructuras se colocan con /structure load, con una feature o con jigsaw. Falta siempre probarlo en un mundo nuevo.` },
+- Las estructuras se colocan con /structure load, con una feature o con jigsaw. Falta siempre probarlo en un mundo nuevo.
+Construcciones de Java: import_structure las trae de la carpeta de referencias del usuario; hazlo antes con dry_run y enséñale el informe.
+Edificios jigsaw: assemble_jigsaw los arma y los dibuja; prueba varias semillas y mira las salidas sin cerrar. Ejemplo: assemble_jigsaw { id: "miaddon:mazmorra", seed: 3 }` },
   generacion: { title: 'que salgan en el mundo: features, reglas, jigsaw, pools y biomas', text: `GENERACIÓN DE MUNDO (behavior pack)
 PROCESO
 1. check_worldgen antes de empezar: así sabes qué fallaba ya. Copia las costumbres del addon con search {folder: "features/"}.

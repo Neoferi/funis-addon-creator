@@ -101,6 +101,14 @@ Si el juego no consigue conectarse, Windows le está impidiendo hablar con progr
 - **Controladores de animación:** diagrama de estados que se edita arrastrando, con revisión de fallos y simulación.
 - **Bloques:** geometría, materiales, permutaciones y estados.
 - **Estructuras:** colocar, borrar, cambiar, copiar, rellenar una zona, reemplazar todos los bloques de un tipo, cambiar el tamaño y ver por capas. Se conservan entidades, cofres y demás datos que no toques.
+  - **Seleccionar** (tecla 7): marca dos esquinas. Con Mayús añades más cajas. Los conos estiran una cara y el rombo mueve la caja.
+  - **Copiar y pegar:** Ctrl+C, Ctrl+X y Ctrl+V, también entre dos estructuras. Antes de colocarlo se mueve con el ratón o las flechas; R lo gira y M lo refleja.
+  - **Operaciones:** formas, paredes, cambiar de material, vaciar, suavizar, agua, túneles, cuevas, agrandar salas y repartir adornos. «Vista previa» lo enseña y tú decides si se queda.
+  - **Pincel** (tecla 8): pinta, añade, quita o suaviza arrastrando. Un trazo se deshace de una vez.
+  - **Mirar** (tecla 1) y clic en un cofre, cartel, generador, bóveda, jigsaw o bloque de comandos abre su formulario.
+  - **¿Cabe una criatura?** pinta en verde dónde cabe y puede salir, y en rojo dónde se queda encerrada.
+  - **Armar edificio jigsaw** une todas las piezas para verlas antes de entrar en el juego. Minecraft hará otro reparto y contará el terreno.
+- **Construcciones de Java:** en «Nuevo archivo», «Construcción de Java» convierte un `.nbt`, `.schem` o `.litematic` y te dice qué bloques no existen en Bedrock.
 - **Texturas:** PNG y TGA con lápiz, borrador, relleno, línea, rectángulo, cuentagotas y cambio de tamaño. Los JPG solo se pueden ver.
 
 Los bloques vanilla con modelo especial (camas, carteles, estandartes, cabezas) se muestran simplificados.

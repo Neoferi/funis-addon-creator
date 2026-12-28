@@ -22,6 +22,19 @@
 - La conexión con Claude rechaza versiones de protocolo desconocidas y tiene un máximo de llamadas por minuto y a la vez.
 - El programa incluye `LICENCIAS.txt` con los avisos de lo que usa de otros. La lista completa está en `docs/TERCEROS.md`.
 
+**Editor de estructuras**
+- Varias cajas de selección que se estiran y se mueven con el ratón. Copiar, cortar y pegar entre estructuras, girando o reflejando antes de colocar.
+- Formas, paredes, cambio de material, vaciar, suavizar, agua, túneles, cuevas, agrandar salas y repartir adornos, con vista previa.
+- Pincel para pintar, añadir, quitar o suavizar. Un trazo se deshace de una vez.
+- Formularios para cofres, carteles, generadores, bóvedas, jigsaw, bloques de comandos y entidades, y sus datos completos aparte.
+- **Construcciones de Java**: `.nbt`, `.schem` y `.litematic`, con un informe de lo que no existe en Bedrock.
+- **Edificio jigsaw** armado con todas sus piezas, y vista de dónde cabe una criatura y si puede salir.
+- Para Claude: `import_structure` y `assemble_jigsaw`.
+
+**Arreglos**
+- La carpeta de referencias, la del servidor de pruebas y la aceptación de la EULA se perdían al cerrar el programa.
+- Al salir de un campo de posición, los botones se movían y el clic podía caer en otro sitio.
+
 **Estructuras para Claude y el asistente**
 - Herramientas nuevas para archivos `.mcstructure`: `structure_info`, `read_structure`, `edit_structure`, `render_structure`, `check_structure` y `check_mob_space`.
 - `edit_structure` construye con más de 30 operaciones (formas, túneles, cuevas, agrandar salas, copiar, girar, unir, repartir adornos, cambiar cofres, vaults y generadores, entidades). Si una falla no se guarda nada, y `dry_run` enseña el resultado sin guardar.

@@ -11,6 +11,7 @@ import { grouped } from './recent.js';
 import { addScriptModule } from '../shared/ui.js';
 
 const EXTRA = [
+  { id: 'java_structure', group: 'file', label: 'Construcción de Java', ic: 'download', pack: 'BP', folder: 'structures', wizard: true, desc: 'Convierte un .nbt, .schem o .litematic de Java en una estructura de Bedrock y te dice qué bloques no tienen equivalente.', fields: [] },
   { id: 'structure', group: 'file', label: 'Estructura', ic: 'cube', pack: 'BP', folder: 'structures', desc: 'Un espacio vacío para construir en el editor de estructuras.', fields: [], noNs: true, build: (c) => ({ write: [['BP', `structures/${c.sub}${c.id}.mcstructure`, Structure.create([16, 16, 16]).toBytes()]], merge: [], lang: {}, open: ['BP', `structures/${c.sub}${c.id}.mcstructure`] }) },
 ];
 const MAX_FILE = 16 * 1024 * 1024;
@@ -222,14 +223,14 @@ export async function newFile(id, base = '') {
           !kinds.has('RP') && cur.named && h('p.hint', {}, 'Este proyecto no tiene resource pack: solo se crea la parte de comportamiento.'),
           h('div.willbox', { hidden: true }, h('strong', {}, 'Se creará'), out)]),
         h('span.grow'), h('footer.sticky', {}, err, button('Cancelar', () => close()), submit)].filter(Boolean));
-      submit.lastChild.textContent = cur.wizard ? 'Elegir preajuste' : 'Crear';
+      submit.lastChild.textContent = cur.id === 'java_structure' ? 'Elegir archivo' : cur.wizard ? 'Elegir preajuste' : 'Crear';
       if (!out.parentElement) h('div', {}, out);
       (form.querySelector(`[data-k="${keep ?? 'id'}"]`) ?? submit).focus();
       preview();
     }
     async function go(e) {
       e.preventDefault();
-      if (cur.wizard) { close({ wizard: true }); return; }
+      if (cur.wizard) { close({ wizard: cur.id }); return; }
       const bad = problem(ctx());
       if (bad) { err.textContent = bad; return; }
       submit.disabled = true;
@@ -243,6 +244,7 @@ export async function newFile(id, base = '') {
     return h('div.newfile', {}, h('div.presetside', {}, search, listBox), form);
   }, { wide: 'huge presetdialog' });
   if (!r) return;
+  if (r.wizard === 'java_structure') { await (await import('./structimportui.js')).importJavaDialog(); return; }
   if (r.wizard) { (await import('./newparticle.js')).newParticle(); return; }
   emit('open', { id: idOf(r.open[0]), rel: r.open[1] });
   if (r.n > 1) toast(`Listo: ${r.n} archivos creados o actualizados`);

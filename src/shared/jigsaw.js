@@ -2,9 +2,9 @@
  * Arma un edificio jigsaw como lo haría el juego: elige piezas de los pools, casa los bloques jigsaw y evita que se pisen.
  * No conoce el terreno: todas las piezas se colocan como «rigid». El reparto exacto por semilla no es el de Minecraft.
  */
-import { T } from './nbt.js';
+import { T, Structure } from './nbt.js';
 import { get, makeTurn, splitBlock } from './structblock.js';
-import { Clip, rng } from './structops.js';
+import { Clip, rng, StructEditor } from './structops.js';
 import { dataBlocks } from './structview.js';
 import { pieceKey } from './worldcheck.js';
 
@@ -92,4 +92,26 @@ export function pieceClip(s, turn, keepJigsaw = false) {
     c.layers[0][k] = i; c.data.delete(k);
   }
   return c.turn(makeTurn(turn));
+}
+
+/** Pools y estructuras jigsaw de unos JSON, y lo que se puede armar con ellos. */
+export function jigsawSources(docs) {
+  const pools = new Map(), structs = new Map();
+  for (const j of docs) { const p = j?.['minecraft:template_pool'], s = j?.['minecraft:jigsaw']; if (p?.description?.identifier) pools.set(p.description.identifier, p); if (s?.description?.identifier) structs.set(s.description.identifier, s); }
+  const far = (v) => (typeof v === 'number' ? v : v?.horizontal);
+  return { pools, structs, opts: [...[...structs].map(([id, s]) => ({ id, start: s.start_pool, startName: s.start_jigsaw_name, depth: s.max_depth, far: far(s.max_distance_from_center) })), ...[...pools.keys()].map((id) => ({ id, pool: true, start: id }))] };
+}
+/** Claves de todas las piezas que nombran los pools. */
+export function poolPieces(pools) {
+  const out = new Set(), walk = (x) => { if (typeof x?.location === 'string') out.add(pieceKey(x.location)); for (const v of Object.values(x ?? {})) if (v && typeof v === 'object') walk(v); };
+  for (const p of pools.values()) walk(p.elements);
+  return [...out];
+}
+/** Une las piezas colocadas en una sola estructura. */
+export function joinPieces(r, files) {
+  const size = r.hi.map((v, i) => v - r.lo[i] + 1);
+  if (size.some((v) => v > 512) || size[0] * size[1] * size[2] > 2e7) throw new Error(`Mide ${size.join(' × ')}: es demasiado grande para una sola estructura`);
+  const s = Structure.create(size), e = new StructEditor(s); s.layers[0].fill(-1);
+  for (const p of r.placed) { e.begin(); e.paste(pieceClip(files.get(p.key), p.turn), p.at.map((v, i) => v - r.lo[i])); }
+  return s;
 }

@@ -69,7 +69,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // ---------- Ajustes ----------
 const settingsFile = path.join(dataDir, 'settings.json');
-const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {}, ignored: {}, allow: {} };
+const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {}, ignored: {}, allow: {}, refDir: '', testServer: '', mcEula: false };
 let settings = { ...DEFAULTS };
 try {
   const s = readSafe(settingsFile) ?? {};

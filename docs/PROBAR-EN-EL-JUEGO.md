@@ -25,6 +25,9 @@ Las pruebas automáticas comprueban los archivos. Lo que ocurre dentro del juego
 | Objeto en la mano | `/give @s tu:objeto`, en primera y tercera persona | Tamaño y postura correctos en las dos | Sin `attachable` |
 | Botín | `/loot spawn ~ ~ ~ loot "tabla"` varias veces | Sale lo esperado, también lo de las tablas encadenadas | Sin `loot table` |
 | Generación | Mundo nuevo y zonas sin explorar | Aparecen las vetas o estructuras | Sin `feature` |
+| Estructura girada o pegada | `/structure load tu:estructura ~ ~ ~` | Escaleras, puertas y cofres miran bien y los cofres tienen su contenido | Sin `structure` |
+| Construcción de Java | Igual, con una que tenga repetidores, pistones y campanas | Miran hacia donde miraban en Java | – |
+| Bóveda y generador de pruebas | Úsalos una vez | Dan el botín y los mobs que pusiste | – |
 | Menú con botones | Ábrelo y pulsa cada botón | Cada botón hace lo suyo; cerrar con Esc no hace nada | Sin errores de script |
 | Pregunta de dos respuestas | Contesta una vez cada cosa | El sí y el no no están cambiados | – |
 | Formulario | Mándalo mal y luego bien | Vuelve a pedirlo sin borrar lo escrito | – |

@@ -333,3 +333,2103 @@ Nessun errore registrato
 没有错误记录
 記録されたエラーはありません
 Nenhum erro registrado
+
+Marca dos esquinas. Con Mayús se añade otra caja (7)
+Mark two corners. Hold Shift to add another box (7)
+Segna due angoli. Con Maiusc si aggiunge un'altra scatola (7)
+标记两个角。按住 Shift 可再加一个框 (7)
+2 つの角を指定。Shift で箱を追加 (7)
+Marque dois cantos. Com Shift adiciona outra caixa (7)
+
+Pinta, añade, quita o suaviza arrastrando (8)
+Paint, add, remove or smooth by dragging (8)
+Dipingi, aggiungi, togli o leviga trascinando (8)
+拖动以涂刷、添加、移除或平滑 (8)
+ドラッグで塗る・足す・消す・なめらかにする (8)
+Pinte, adicione, remova ou suavize arrastando (8)
+
+Marca antes una zona con «Seleccionar».
+Mark an area with “Select” first.
+Prima segna una zona con «Seleziona».
+请先用“选择”标记一个区域。
+先に「選択」で範囲を指定してください。
+Marque antes uma área com “Selecionar”.
+
+Cortado: {0}. Ctrl+V para pegar, también en otra estructura.
+Cut: {0}. Ctrl+V to paste, also into another structure.
+Tagliato: {0}. Ctrl+V per incollare, anche in un'altra struttura.
+已剪切：{0}。按 Ctrl+V 粘贴，也可粘贴到其他结构。
+切り取り: {0}。Ctrl+V で貼り付け。別の構造物にも貼れます。
+Recortado: {0}. Ctrl+V para colar, também em outra estrutura.
+
+Copiado: {0}. Ctrl+V para pegar, también en otra estructura.
+Copied: {0}. Ctrl+V to paste, also into another structure.
+Copiato: {0}. Ctrl+V per incollare, anche in un'altra struttura.
+已复制：{0}。按 Ctrl+V 粘贴，也可粘贴到其他结构。
+コピー: {0}。Ctrl+V で貼り付け。別の構造物にも貼れます。
+Copiado: {0}. Ctrl+V para colar, também em outra estrutura.
+
+No hay nada copiado.
+Nothing has been copied.
+Non c'è niente di copiato.
+没有已复制的内容。
+コピーしたものがありません。
+Não há nada copiado.
+
+Ver solo una capa, bajando
+Show a single layer, going down
+Mostra un solo strato, scendendo
+仅显示一层，向下
+1 層だけ表示（下へ）
+Ver só uma camada, descendo
+
+Ver solo una capa, subiendo
+Show a single layer, going up
+Mostra un solo strato, salendo
+仅显示一层，向上
+1 層だけ表示（上へ）
+Ver só uma camada, subindo
+
+Todas
+All
+Tutti
+全部
+すべて
+Todas
+
+Esfera u óvalo
+Sphere or oval
+Sfera o ovale
+球体或椭球
+球・楕円体
+Esfera ou oval
+
+Cúpula
+Dome
+Cupola
+穹顶
+ドーム
+Cúpula
+
+Vertical (Y)
+Vertical (Y)
+Verticale (Y)
+垂直 (Y)
+縦 (Y)
+Vertical (Y)
+
+Construir
+Build
+Costruire
+建造
+建てる
+Construir
+
+Hueco por dentro
+Hollow inside
+Vuoto all'interno
+内部空心
+中を空洞にする
+Oco por dentro
+
+Del revés
+Upside down
+Capovolto
+颠倒
+逆さま
+Invertido
+
+Paredes
+Walls
+Pareti
+墙壁
+壁
+Paredes
+
+Poner
+Put
+Metti
+放置
+置くもの
+Colocar
+
+Conservar la orientación
+Keep the orientation
+Mantieni l'orientamento
+保留朝向
+向きを保つ
+Manter a orientação
+
+Cambiar de material
+Change material
+Cambia materiale
+更换材料
+素材を変える
+Trocar de material
+
+Material de ahora
+Current material
+Materiale attuale
+当前材料
+今の素材
+Material atual
+
+Material nuevo
+New material
+Nuovo materiale
+新材料
+新しい素材
+Material novo
+
+Cambia tablones, escaleras, vallas, puertas… por sus parejas. Conserva la orientación y lo que guardan.
+Swaps planks, stairs, fences, doors… for their counterparts. Keeps the orientation and what they store.
+Cambia assi, scale, recinzioni, porte… con gli equivalenti. Mantiene l'orientamento e il contenuto.
+将木板、楼梯、栅栏、门等换成对应的方块。保留朝向和其中的内容。
+板材・階段・フェンス・ドアなどを対応するものに替えます。向きと中身は保たれます。
+Troca tábuas, escadas, cercas, portas… pelos seus pares. Mantém a orientação e o que guardam.
+
+Sin pareja en ese material: {0}
+No counterpart in that material: {0}
+Senza equivalente in quel materiale: {0}
+该材料没有对应方块：{0}
+その素材に対応するものがありません: {0}
+Sem par nesse material: {0}
+
+No hay ningún bloque de ese material que se pueda cambiar
+There is no block of that material that can be changed
+Non c'è nessun blocco di quel materiale da cambiare
+没有可更换的该材料方块
+その素材で替えられるブロックがありません
+Não há nenhum bloco desse material que se possa trocar
+
+Vaciar lo macizo
+Hollow out solids
+Svuota il pieno
+掏空实心
+中身をくり抜く
+Esvaziar o maciço
+
+Grosor de la cáscara
+Shell thickness
+Spessore del guscio
+外壳厚度
+外殻の厚さ
+Espessura da casca
+
+Suavizar
+Smooth
+Leviga
+平滑
+なめらかにする
+Suavizar
+
+Pasadas
+Passes
+Passate
+次数
+回数
+Passadas
+
+Llenar
+Fill
+Riempi
+填充
+満たす
+Encher
+
+Líquido
+Liquid
+Liquido
+液体
+液体
+Líquido
+
+Gira también escaleras, puertas, cofres y entidades. Si solo es una parte, su base debe ser cuadrada.
+Also turns stairs, doors, chests and entities. If it is only a part, its base must be square.
+Gira anche scale, porte, bauli ed entità. Se è solo una parte, la base deve essere quadrata.
+楼梯、门、箱子和实体也会一起旋转。若只旋转一部分，其底面必须是正方形。
+階段・ドア・チェスト・エンティティも回します。一部だけなら底面が正方形である必要があります。
+Gira também escadas, portas, baús e entidades. Se for só uma parte, a base deve ser quadrada.
+
+Reflejar
+Mirror
+Rifletti
+镜像
+反転
+Espelhar
+
+Lados que se cambian
+Sides that swap
+Lati che si scambiano
+互换的方向
+入れ替わる側
+Lados que se trocam
+
+Este y oeste
+East and west
+Est e ovest
+东与西
+東と西
+Leste e oeste
+
+Norte y sur
+North and south
+Nord e sud
+北与南
+北と南
+Norte e sul
+
+Dejar sin nada
+Leave as void
+Lascia senza niente
+留空（结构空位）
+何もなしにする
+Deixar sem nada
+
+Al colocar la estructura, lo que ya hubiera en el mundo se queda como está en esa zona.
+When the structure is placed, whatever was already in the world stays as it is in that area.
+Quando si piazza la struttura, ciò che c'era nel mondo resta com'è in quella zona.
+放置结构时，该区域中世界原有的内容保持不变。
+構造物を置いたとき、その範囲は元の世界のまま残ります。
+Ao colocar a estrutura, o que já havia no mundo fica como está nessa área.
+
+Cuevas y terreno
+Caves and terrain
+Grotte e terreno
+洞穴与地形
+洞窟と地形
+Cavernas e terreno
+
+Túnel
+Tunnel
+Tunnel
+隧道
+トンネル
+Túnel
+
+Redondeado
+Rounded
+Arrotondato
+圆角
+丸くする
+Arredondado
+
+Pared
+Wall
+Parete
+墙
+壁
+Parede
+
+Une los centros de las cajas marcadas, en el orden en que las marcaste. Hacen falta dos o más.
+Joins the centres of the marked boxes, in the order you marked them. Two or more are needed.
+Unisce i centri delle scatole segnate, nell'ordine in cui le hai segnate. Ne servono due o più.
+按标记顺序连接各框的中心。至少需要两个。
+指定した順に箱の中心をつなぎます。2 つ以上必要です。
+Une os centros das caixas marcadas, na ordem em que as marcou. São precisas duas ou mais.
+
+Irregular (0 a 1)
+Roughness (0 to 1)
+Irregolarità (da 0 a 1)
+不规则度（0 到 1）
+でこぼこ (0〜1)
+Irregular (0 a 1)
+
+Tamaño de las formas
+Size of the shapes
+Dimensione delle forme
+形状大小
+形の大きさ
+Tamanho das formas
+
+Suelo plano
+Flat floor
+Pavimento piatto
+平坦地面
+床を平らに
+Chão plano
+
+Agrandar sala
+Enlarge room
+Ingrandisci stanza
+扩大房间
+部屋を広げる
+Ampliar sala
+
+Roca alrededor
+Rock around it
+Roccia intorno
+周围岩层
+周りの岩
+Rocha em volta
+
+Ampliar la estructura si no cabe
+Enlarge the structure if it does not fit
+Ingrandisci la struttura se non ci sta
+放不下时扩大结构
+入らなければ構造物を広げる
+Ampliar a estrutura se não couber
+
+La caja marcada es la sala que quieres. Conserva cofres, generadores, muebles y la entrada.
+The marked box is the room you want. It keeps chests, spawners, furniture and the entrance.
+La scatola segnata è la stanza che vuoi. Mantiene bauli, generatori, arredi e l'ingresso.
+标记的框就是想要的房间。保留箱子、刷怪笼、家具和入口。
+指定した箱が欲しい部屋の大きさです。チェスト・スポナー・家具・入口は残ります。
+A caixa marcada é a sala que você quer. Mantém baús, geradores, móveis e a entrada.
+
+Repartir adornos
+Scatter decoration
+Distribuisci decorazioni
+散布装饰
+飾りを散らす
+Espalhar enfeites
+
+En el techo
+On the ceiling
+Sul soffitto
+在天花板上
+天井に
+No teto
+
+En las paredes
+On the walls
+Sulle pareti
+在墙上
+壁に
+Nas paredes
+
+Adornos
+Decorations
+Decorazioni
+装饰
+飾り
+Enfeites
+
+Cantidad (0 a 1)
+Amount (0 to 1)
+Quantità (da 0 a 1)
+数量（0 到 1）
+量 (0〜1)
+Quantidade (0 a 1)
+
+Peso: cuánto sale de este
+Weight: how much of this one appears
+Peso: quanto ne esce
+权重：该方块出现的多少
+重み: これが出る割合
+Peso: quanto sai deste
+
+Peso
+Weight
+Peso
+权重
+重み
+Peso
+
+El elegido: {0}
+The chosen one: {0}
+Quello scelto: {0}
+已选：{0}
+選択中: {0}
+O escolhido: {0}
+
+Se usará el bloque elegido
+The chosen block will be used
+Si userà il blocco scelto
+将使用已选方块
+選んだブロックを使います
+Será usado o bloco escolhido
+
+Añadir bloque
+Add block
+Aggiungi blocco
+添加方块
+ブロックを追加
+Adicionar bloco
+
+Todo lo macizo
+Everything solid
+Tutto il pieno
+所有实心方块
+固いものすべて
+Tudo o que é maciço
+
+Todos los adornos
+All decorations
+Tutte le decorazioni
+所有装饰
+飾りすべて
+Todos os enfeites
+
+Marca al menos dos zonas con «Seleccionar» y Mayús
+Mark at least two areas with “Select” and Shift
+Segna almeno due zone con «Seleziona» e Maiusc
+请用“选择”加 Shift 标记至少两个区域
+「選択」と Shift で 2 つ以上の範囲を指定してください
+Marque pelo menos duas áreas com “Selecionar” e Shift
+
+No cambia nada en esa zona.
+Nothing changes in that area.
+Non cambia niente in quella zona.
+该区域没有变化。
+その範囲では何も変わりません。
+Nada muda nessa área.
+
+Colocar lo copiado
+Place the copy
+Piazza la copia
+放置副本
+コピーを配置
+Colocar a cópia
+
+Haz clic donde lo quieras o arrastra el rombo. Flechas y Re Pág o Av Pág: una casilla. R gira, M refleja, Intro coloca, Esc cancela.
+Click where you want it or drag the diamond. Arrows and Page Up or Page Down: one cell. R turns, M mirrors, Enter places, Esc cancels.
+Fai clic dove lo vuoi o trascina il rombo. Frecce e Pag su o Pag giù: una casella. R gira, M riflette, Invio piazza, Esc annulla.
+点击目标位置或拖动菱形。方向键及 Page Up/Down：移动一格。R 旋转，M 镜像，Enter 放置，Esc 取消。
+置きたい場所をクリックするか、ひし形をドラッグ。矢印と Page Up/Down で 1 マス。R で回転、M で反転、Enter で配置、Esc で中止。
+Clique onde quiser ou arraste o losango. Setas e Page Up ou Page Down: uma casa. R gira, M espelha, Enter coloca, Esc cancela.
+
+Pegar también el aire
+Paste the air too
+Incolla anche l'aria
+同时粘贴空气
+空気も貼り付ける
+Colar também o ar
+
+Desde
+From
+Da
+从
+始点
+De
+
+Hasta
+To
+A
+到
+終点
+Até
+
+Selección
+Selection
+Selezione
+选区
+選択範囲
+Seleção
+
+Marcar
+Mark
+Segna
+标记
+指定
+Marcar
+
+Elegir esta caja
+Choose this box
+Scegli questa scatola
+选择此框
+この箱を選ぶ
+Escolher esta caixa
+
+Quitar esta caja
+Remove this box
+Togli questa scatola
+移除此框
+この箱を外す
+Remover esta caixa
+
+Copiar (Ctrl+C)
+Copy (Ctrl+C)
+Copia (Ctrl+C)
+复制 (Ctrl+C)
+コピー (Ctrl+C)
+Copiar (Ctrl+C)
+
+Cortar (Ctrl+X)
+Cut (Ctrl+X)
+Taglia (Ctrl+X)
+剪切 (Ctrl+X)
+切り取り (Ctrl+X)
+Recortar (Ctrl+X)
+
+Llenar de aire (Supr)
+Fill with air (Del)
+Riempi d'aria (Canc)
+用空气填充 (Del)
+空気で満たす (Del)
+Encher de ar (Del)
+
+Recortar
+Crop
+Ritaglia
+裁剪
+切り抜く
+Cortar ao tamanho
+
+La estructura se queda solo con esta caja
+The structure keeps only this box
+La struttura tiene solo questa scatola
+结构只保留此框
+構造物をこの箱だけにします
+A estrutura fica só com esta caixa
+
+Pegar (Ctrl+V)
+Paste (Ctrl+V)
+Incolla (Ctrl+V)
+粘贴 (Ctrl+V)
+貼り付け (Ctrl+V)
+Colar (Ctrl+V)
+
+Operaciones
+Operations
+Operazioni
+操作
+操作
+Operações
+
+Operación
+Operation
+Operazione
+操作项
+操作の種類
+Operação
+
+Vista previa: cambia el tamaño.
+Preview: the size changes.
+Anteprima: cambia la dimensione.
+预览：尺寸改变。
+プレビュー: 大きさが変わります。
+Prévia: o tamanho muda.
+
+Vista previa: cambian {0} casillas.
+Preview: {0} cells change.
+Anteprima: cambiano {0} caselle.
+预览：{0} 格改变。
+プレビュー: {0} マス変わります。
+Prévia: mudam {0} casas.
+
+Otra variante
+Another variant
+Un'altra variante
+换一个变体
+別のパターン
+Outra variante
+
+Pintar lo que hay
+Paint what is there
+Dipingi ciò che c'è
+涂刷已有方块
+あるものを塗る
+Pintar o que existe
+
+Redondo
+Round
+Rotondo
+圆形
+丸
+Redondo
+
+Plano
+Flat
+Piatto
+扁平
+平ら
+Plano
+
+Qué hace
+What it does
+Cosa fa
+作用
+はたらき
+O que faz
+
+Tamaño: {0}
+Size: {0}
+Dimensione: {0}
+大小：{0}
+大きさ: {0}
+Tamanho: {0}
+
+Solo la superficie
+Surface only
+Solo la superficie
+仅表面
+表面だけ
+Só a superfície
+
+Arrastra sobre los bloques. Fuera de ellos o con el botón derecho se mueve la vista.
+Drag over the blocks. Outside them, or with the right button, the view moves.
+Trascina sui blocchi. Fuori da essi o col tasto destro si muove la vista.
+在方块上拖动。在方块外或按右键则移动视角。
+ブロックの上をドラッグ。外側や右ボタンでは視点が動きます。
+Arraste sobre os blocos. Fora deles ou com o botão direito a vista se move.
+
+Revisar
+Check
+Controlla
+检查
+点検
+Revisar
+
+Puertas a medias, bloques que caen, datos rotos…
+Half doors, falling blocks, broken data…
+Porte a metà, blocchi che cadono, dati rotti…
+残缺的门、会掉落的方块、损坏的数据…
+半分のドア、落ちるブロック、壊れたデータなど
+Portas pela metade, blocos que caem, dados quebrados…
+
+¿Cabe una criatura?
+Does a creature fit?
+Ci sta una creatura?
+生物放得下吗？
+生き物は入れる？
+Cabe uma criatura?
+
+Armar edificio jigsaw
+Assemble jigsaw building
+Monta edificio jigsaw
+拼装拼图建筑
+ジグソー建築を組み立てる
+Montar edifício jigsaw
+
+Revisión de la estructura
+Structure check
+Controllo della struttura
+结构检查
+構造物の点検
+Revisão da estrutura
+
+Sin problemas.
+No problems.
+Nessun problema.
+没有问题。
+問題なし。
+Sem problemas.
+
+No existe esa criatura.
+That creature does not exist.
+Quella creatura non esiste.
+该生物不存在。
+その生き物は存在しません。
+Essa criatura não existe.
+
+No tiene collision_box: se usa la medida normal.
+It has no collision_box: the normal size is used.
+Non ha collision_box: si usa la misura normale.
+没有 collision_box：使用默认尺寸。
+collision_box がないため標準の大きさを使います。
+Não tem collision_box: usa-se a medida normal.
+
+Cabe en {0} posiciones. Desde la zona más amplia ({1}) puede llegar a la salida.
+Fits in {0} positions. From the widest area ({1}) it can reach the exit.
+Ci sta in {0} posizioni. Dalla zona più ampia ({1}) può arrivare all'uscita.
+可容纳于 {0} 个位置。从最大区域（{1}）可以到达出口。
+{0} か所に入れます。いちばん広い場所 ({1}) から出口へ行けます。
+Cabe em {0} posições. Da área mais ampla ({1}) consegue chegar à saída.
+
+Cabe en {0} posiciones. Desde la zona más amplia ({1}) no puede llegar a ninguna salida.
+Fits in {0} positions. From the widest area ({1}) it cannot reach any exit.
+Ci sta in {0} posizioni. Dalla zona più ampia ({1}) non può arrivare a nessuna uscita.
+可容纳于 {0} 个位置。从最大区域（{1}）无法到达任何出口。
+{0} か所に入れます。いちばん広い場所 ({1}) からはどの出口にも行けません。
+Cabe em {0} posições. Da área mais ampla ({1}) não consegue chegar a nenhuma saída.
+
+No cabe en ningún sitio.
+It does not fit anywhere.
+Non ci sta da nessuna parte.
+任何地方都放不下。
+どこにも入れません。
+Não cabe em lugar nenhum.
+
+Generador en {0} ({1}). 
+Spawner at {0} ({1}). 
+Generatore in {0} ({1}). 
+刷怪笼位于 {0}（{1}）。 
+スポナー {0} ({1})。 
+Gerador em {0} ({1}). 
+
+Cabe y puede salir.
+It fits and can get out.
+Ci sta e può uscire.
+放得下且能出去。
+入れて、外に出られます。
+Cabe e consegue sair.
+
+Cabe, pero no puede salir.
+It fits, but cannot get out.
+Ci sta, ma non può uscire.
+放得下，但出不去。
+入れますが、外に出られません。
+Cabe, mas não consegue sair.
+
+No cabe a su alrededor: no aparecerá.
+It does not fit around it: it will not spawn.
+Non ci sta intorno: non apparirà.
+周围放不下：不会生成。
+周りに入れないので出現しません。
+Não cabe ao redor: não vai aparecer.
+
+Ver dónde cabe
+Show where it fits
+Mostra dove ci sta
+显示可容纳处
+入れる場所を表示
+Ver onde cabe
+
+Verde: cabe y puede salir. Rojo: cabe, pero se queda encerrada. Esc para quitarlo.
+Green: fits and can get out. Red: fits, but is trapped. Esc to hide it.
+Verde: ci sta e può uscire. Rosso: ci sta, ma resta chiusa. Esc per toglierlo.
+绿色：放得下且能出去。红色：放得下但被困住。按 Esc 关闭。
+緑: 入れて外に出られる。赤: 入れるが閉じ込められる。Esc で消えます。
+Verde: cabe e consegue sair. Vermelho: cabe, mas fica presa. Esc para tirar.
+
+Criatura
+Creature
+Creatura
+生物
+生き物
+Criatura
+
+Usa su collision_box y sus grupos. Cuenta el suelo firme, el alto libre y los escalones de un bloque. En el juego puede haber más obstáculos.
+Uses its collision_box and its groups. It counts firm ground, free height and one-block steps. In the game there may be more obstacles.
+Usa la sua collision_box e i suoi gruppi. Conta il suolo solido, l'altezza libera e i gradini di un blocco. Nel gioco possono esserci altri ostacoli.
+使用其 collision_box 及组件组。考虑坚实地面、可用高度和一格台阶。游戏中可能还有其他障碍。
+collision_box とグループを使います。足場・高さ・1 ブロックの段差を数えます。ゲーム内では他の障害物があるかもしれません。
+Usa a collision_box e os grupos dela. Conta o chão firme, a altura livre e degraus de um bloco. No jogo pode haver mais obstáculos.
+
+Comprobar
+Check it
+Verifica
+检测
+確かめる
+Verificar
+
+{0} cajas
+{0} boxes
+{0} scatole
+{0} 个框
+{0} 個の箱
+{0} caixas
+
+Ítems fijos
+Fixed items
+Oggetti fissi
+固定物品
+決まったアイテム
+Itens fixos
+
+Añadir ítem
+Add item
+Aggiungi oggetto
+添加物品
+アイテムを追加
+Adicionar item
+
+El contenido se sortea cuando un jugador lo abre.
+The contents are rolled when a player opens it.
+Il contenuto viene estratto quando un giocatore lo apre.
+玩家打开时随机生成内容。
+プレイヤーが開けたときに中身が決まります。
+O conteúdo é sorteado quando um jogador o abre.
+
+Tiene {0} huecos, desde 0. Los encantamientos se cambian en los datos avanzados.
+It has {0} slots, starting at 0. Enchantments are changed in the advanced data.
+Ha {0} spazi, da 0. Gli incantesimi si cambiano nei dati avanzati.
+有 {0} 个格子，从 0 开始。附魔请在高级数据中修改。
+0 から始まる {0} マスです。エンチャントは詳細データで変えます。
+Tem {0} espaços, a partir de 0. Os encantamentos são alterados nos dados avançados.
+
+Este bloque solo tiene los huecos 0 a {0}
+This block only has slots 0 to {0}
+Questo blocco ha solo gli spazi da 0 a {0}
+此方块只有 0 到 {0} 号格子
+このブロックのマスは 0〜{0} だけです
+Este bloco só tem os espaços 0 a {0}
+
+Hay dos ítems en el mismo hueco
+Two items are in the same slot
+Due oggetti sono nello stesso spazio
+两个物品在同一格子
+同じマスにアイテムが 2 つあります
+Há dois itens no mesmo espaço
+
+Texto de delante
+Front text
+Testo davanti
+正面文字
+表の文字
+Texto da frente
+
+Texto de detrás
+Back text
+Testo dietro
+背面文字
+裏の文字
+Texto de trás
+
+Cuántas cada vez
+How many each time
+Quante per volta
+每次数量
+1 回の数
+Quantas por vez
+
+A cuántos bloques salen
+How many blocks away they appear
+A quanti blocchi appaiono
+出现在多少格内
+何ブロック以内に出るか
+A quantos blocos aparecem
+
+Jugador a menos de
+Player closer than
+Giocatore a meno di
+玩家距离小于
+プレイヤーとの距離
+Jogador a menos de
+
+Ominoso
+Ominous
+Infausto
+不祥
+不吉
+Sinistro
+
+Añadir criatura
+Add creature
+Aggiungi creatura
+添加生物
+生き物を追加
+Adicionar criatura
+
+Añadir botín
+Add loot
+Aggiungi bottino
+添加战利品
+戦利品を追加
+Adicionar saque
+
+Criaturas en total
+Creatures in total
+Creature in totale
+生物总数
+合計の数
+Criaturas no total
+
+Más por jugador
+Extra per player
+In più per giocatore
+每名玩家额外
+1 人ごとの追加
+A mais por jogador
+
+Más a la vez por jugador
+Extra at once per player
+In più insieme per giocatore
+每名玩家同时额外
+1 人ごとの同時追加
+A mais ao mesmo tempo por jogador
+
+Ticks entre una y otra
+Ticks between them
+Tick tra l'una e l'altra
+间隔刻数
+間隔 (tick)
+Ticks entre uma e outra
+
+Recompensa
+Reward
+Ricompensa
+奖励
+報酬
+Recompensa
+
+Llave
+Key
+Chiave
+钥匙
+鍵
+Chave
+
+Llaves que pide
+Keys it asks for
+Chiavi che chiede
+所需钥匙数
+必要な鍵の数
+Chaves que pede
+
+Se activa a
+Turns on at
+Si attiva a
+激活距离
+起動する距離
+Ativa a
+
+Se apaga a
+Turns off at
+Si spegne a
+关闭距离
+停止する距離
+Desativa a
+
+Cada jugador la puede abrir una sola vez.
+Each player can open it only once.
+Ogni giocatore può aprirla una sola volta.
+每名玩家只能打开一次。
+プレイヤー 1 人につき 1 回だけ開けられます。
+Cada jogador pode abri-lo uma única vez.
+
+«Se apaga a» debe ser igual o mayor que «Se activa a»
+“Turns off at” must be equal to or greater than “Turns on at”
+«Si spegne a» deve essere uguale o maggiore di «Si attiva a»
+“关闭距离”必须大于或等于“激活距离”
+「停止する距離」は「起動する距離」以上にしてください
+“Desativa a” deve ser igual ou maior que “Ativa a”
+
+Su nombre
+Its name
+Il suo nome
+自身名称
+自分の名前
+O nome dele
+
+Nombre que busca en la otra pieza
+Name it looks for in the other piece
+Nome che cerca nell'altro pezzo
+在另一部件中寻找的名称
+相手の部品で探す名前
+Nome que procura na outra peça
+
+Pool del que sale la otra pieza
+Pool the other piece comes from
+Pool da cui esce l'altro pezzo
+另一部件来自的池
+相手の部品が出るプール
+Pool de onde sai a outra peça
+
+Bloque en el que se convierte
+Block it turns into
+Blocco in cui si trasforma
+变成的方块
+変わるブロック
+Bloco em que se transforma
+
+Puede girar
+Can rotate
+Può girare
+可旋转
+回転できる
+Pode girar
+
+Alineado
+Aligned
+Allineato
+对齐
+そろえる
+Alinhado
+
+Unión (en los que miran arriba o abajo)
+Joint (for those facing up or down)
+Giunzione (per quelli rivolti in alto o in basso)
+接合方式（朝上或朝下的）
+つなぎ方（上か下を向くもの）
+União (nos que apontam para cima ou para baixo)
+
+Prioridad al colocar
+Placement priority
+Priorità nel piazzare
+放置优先级
+配置の優先度
+Prioridade ao colocar
+
+Prioridad al elegir
+Selection priority
+Priorità nello scegliere
+选择优先级
+選択の優先度
+Prioridade ao escolher
+
+«{0}» se escribe con prefijo, como miaddon:puerta
+“{0}” is written with a prefix, like myaddon:door
+«{0}» si scrive con prefisso, come mioaddon:porta
+“{0}”需要带前缀，例如 myaddon:door
+「{0}」は myaddon:door のように接頭辞を付けて書きます
+“{0}” se escreve com prefixo, como meuaddon:porta
+
+Nombre al mirarlo
+Name when looking at it
+Nome quando lo si guarda
+查看时的名称
+見たときの名前
+Nome ao olhar
+
+Espera en ticks
+Wait in ticks
+Attesa in tick
+等待刻数
+待ち時間 (tick)
+Espera em ticks
+
+Siempre activo, sin redstone
+Always active, without redstone
+Sempre attivo, senza redstone
+始终激活，无需红石
+レッドストーンなしで常に動作
+Sempre ativo, sem redstone
+
+Datos avanzados (NBT)
+Advanced data (NBT)
+Dati avanzati (NBT)
+高级数据 (NBT)
+詳細データ (NBT)
+Dados avançados (NBT)
+
+Para quien conoce el formato. La letra tras el número es su tipo: 1b, 2s, 3, 4L, 5.0f, 6.0d.
+For those who know the format. The letter after the number is its type: 1b, 2s, 3, 4L, 5.0f, 6.0d.
+Per chi conosce il formato. La lettera dopo il numero è il tipo: 1b, 2s, 3, 4L, 5.0f, 6.0d.
+适合熟悉该格式的人。数字后的字母是其类型：1b、2s、3、4L、5.0f、6.0d。
+形式を知っている人向け。数字の後の文字が型です: 1b, 2s, 3, 4L, 5.0f, 6.0d。
+Para quem conhece o formato. A letra após o número é o tipo: 1b, 2s, 3, 4L, 5.0f, 6.0d.
+
+Guardar los datos avanzados
+Save the advanced data
+Salva i dati avanzati
+保存高级数据
+詳細データを保存
+Salvar os dados avançados
+
+Datos del bloque
+Block data
+Dati del blocco
+方块数据
+ブロックのデータ
+Dados do bloco
+
+Estado del bloque
+Block state
+Stato del blocco
+方块状态
+ブロックの状態
+Estado do bloco
+
+Estados
+States
+Stati
+状态
+状態
+Estados
+
+Esta estructura no guarda ninguna entidad.
+This structure stores no entities.
+Questa struttura non contiene entità.
+此结构没有保存任何实体。
+この構造物にエンティティはありません。
+Esta estrutura não guarda nenhuma entidade.
+
+Se añade en la esquina de la caja marcada.
+It is added at the corner of the marked box.
+Si aggiunge nell'angolo della scatola segnata.
+将添加在标记框的角上。
+指定した箱の角に追加します。
+É adicionada no canto da caixa marcada.
+
+Se añade en el centro. Después puedes cambiar su posición.
+It is added in the centre. You can change its position afterwards.
+Si aggiunge al centro. Poi puoi cambiarne la posizione.
+将添加在中心。之后可以更改位置。
+中央に追加します。位置は後から変えられます。
+É adicionada no centro. Depois você pode mudar a posição.
+
+Abre un proyecto con behavior pack
+Open a project with a behavior pack
+Apri un progetto con behavior pack
+请打开含行为包的项目
+ビヘイビアーパックのあるプロジェクトを開いてください
+Abra um projeto com behavior pack
+
+Este addon no tiene pools de piezas en worldgen/template_pools.
+This addon has no template pools in worldgen/template_pools.
+Questo addon non ha pool di pezzi in worldgen/template_pools.
+此附加包在 worldgen/template_pools 中没有部件池。
+このアドオンの worldgen/template_pools にプールがありません。
+Este addon não tem pools de peças em worldgen/template_pools.
+
+Salidas sin cerrar: {0}
+Unclosed exits: {0}
+Uscite non chiuse: {0}
+未封闭的出口：{0}
+閉じていない出口: {0}
+Saídas sem fechar: {0}
+
+Todas las salidas quedan cerradas.
+All exits are closed.
+Tutte le uscite sono chiuse.
+所有出口均已封闭。
+すべての出口が閉じています。
+Todas as saídas ficam fechadas.
+
+Edificio jigsaw
+Jigsaw building
+Edificio jigsaw
+拼图建筑
+ジグソー建築
+Edifício jigsaw
+
+Qué armar
+What to assemble
+Cosa montare
+拼装内容
+組み立てるもの
+O que montar
+
+Semilla
+Seed
+Seme
+种子
+シード
+Semente
+
+Otra
+Another
+Un'altra
+换一个
+別のもの
+Outra
+
+Profundidad
+Depth
+Profondità
+深度
+深さ
+Profundidade
+
+Distancia
+Distance
+Distanza
+距离
+距離
+Distância
+
+Armar
+Assemble
+Monta
+拼装
+組み立てる
+Montar
+
+Marcar cada pieza
+Outline each piece
+Evidenzia ogni pezzo
+标出每个部件
+部品ごとに枠を付ける
+Marcar cada peça
+
+Sigue las reglas del juego, pero con la misma semilla Minecraft hace otro reparto. No cuenta el terreno ni los procesadores.
+It follows the game's rules, but Minecraft gives another layout with the same seed. Terrain and processors are not counted.
+Segue le regole del gioco, ma con lo stesso seme Minecraft fa un'altra disposizione. Non conta il terreno né i processori.
+遵循游戏规则，但同一种子下 Minecraft 的布局会不同。不考虑地形和处理器。
+ゲームの規則に従いますが、同じシードでも Minecraft では別の配置になります。地形とプロセッサは考慮しません。
+Segue as regras do jogo, mas com a mesma semente o Minecraft faz outra distribuição. Não conta o terreno nem os processadores.
+
+Guardar como estructura
+Save as a structure
+Salva come struttura
+另存为结构
+構造物として保存
+Salvar como estrutura
+
+Guardada en {0}
+Saved to {0}
+Salvata in {0}
+已保存到 {0}
+{0} に保存しました
+Salva em {0}
+
+{0} piezas · {1}
+{0} pieces · {1}
+{0} pezzi · {1}
+{0} 个部件 · {1}
+部品 {0} 個 · {1}
+{0} peças · {1}
+
+El archivo está dañado
+The file is damaged
+Il file è danneggiato
+文件已损坏
+ファイルが壊れています
+O arquivo está danificado
+
+Construcción de Java
+Java build
+Costruzione Java
+Java 版建筑
+Java 版の建築
+Construção do Java
+
+La ruta debe empezar por structures/ y terminar en .mcstructure
+The path must start with structures/ and end in .mcstructure
+Il percorso deve iniziare con structures/ e finire in .mcstructure
+路径必须以 structures/ 开头并以 .mcstructure 结尾
+パスは structures/ で始まり .mcstructure で終わる必要があります
+O caminho deve começar por structures/ e terminar em .mcstructure
+
+Lo que no existe en Bedrock
+What does not exist in Bedrock
+Ciò che non esiste in Bedrock
+基岩版中不存在的内容
+統合版にないもの
+O que não existe no Bedrock
+
+Dejarlo sin nada
+Leave it as void
+Lasciarlo senza niente
+留空
+何もなしにする（空き）
+Deixar sem nada (vazio)
+
+Poner aire
+Put air
+Mettere aria
+放空气
+空気を置く
+Colocar ar
+
+Marcarlo con lana magenta
+Mark it with magenta wool
+Segnarlo con lana magenta
+用品红色羊毛标记
+赤紫色の羊毛で印を付ける
+Marcar com lã magenta
+
+Traer también las entidades
+Bring the entities too
+Importa anche le entità
+同时导入实体
+エンティティも取り込む
+Trazer também as entidades
+
+Guardar en
+Save to
+Salva in
+保存到
+保存先
+Salvar em
+
+Importar
+Import
+Importa
+导入
+取り込む
+Importar
+
+Importada: {0}
+Imported: {0}
+Importata: {0}
+已导入：{0}
+取り込みました: {0}
+Importada: {0}
+
+Convierte un .nbt, .schem o .litematic de Java en una estructura de Bedrock y te dice qué bloques no tienen equivalente.
+Turns a Java .nbt, .schem or .litematic into a Bedrock structure and tells you which blocks have no equivalent.
+Converte un .nbt, .schem o .litematic di Java in una struttura Bedrock e ti dice quali blocchi non hanno equivalente.
+将 Java 版的 .nbt、.schem 或 .litematic 转换为基岩版结构，并告诉你哪些方块没有对应物。
+Java 版の .nbt・.schem・.litematic を統合版の構造物に変換し、対応するもののないブロックを知らせます。
+Converte um .nbt, .schem ou .litematic do Java em uma estrutura do Bedrock e diz quais blocos não têm equivalente.
+
+Elegir archivo
+Choose file
+Scegli file
+选择文件
+ファイルを選ぶ
+Escolher arquivo
+
+«{0}» debe ser una posición [x, y, z]
+“{0}” must be a position [x, y, z]
+«{0}» deve essere una posizione [x, y, z]
+“{0}”必须是位置 [x, y, z]
+「{0}」は位置 [x, y, z] にしてください
+“{0}” deve ser uma posição [x, y, z]
+
+Falta «{0}»
+“{0}” is missing
+Manca «{0}»
+缺少“{0}”
+「{0}」がありません
+Falta “{0}”
+
+«{0}» debe ser un número entre {1} y {2}
+“{0}” must be a number between {1} and {2}
+«{0}» deve essere un numero tra {1} e {2}
+“{0}”必须是 {1} 到 {2} 之间的数
+「{0}」は {1}〜{2} の数にしてください
+“{0}” deve ser um número entre {1} e {2}
+
+La zona {0} queda fuera de la estructura, que mide {1}
+Area {0} is outside the structure, which measures {1}
+La zona {0} è fuori dalla struttura, che misura {1}
+区域 {0} 超出结构范围，结构尺寸为 {1}
+範囲 {0} は構造物 ({1}) の外です
+A área {0} fica fora da estrutura, que mede {1}
+
+La zona se sale de la estructura, que mide {0}
+The area goes outside the structure, which measures {0}
+La zona esce dalla struttura, che misura {0}
+区域超出结构范围，结构尺寸为 {0}
+範囲が構造物 ({0}) からはみ出しています
+A área sai da estrutura, que mede {0}
+
+Lo que se pega ({0}) queda fuera de la estructura, que mide {1}. Amplíala antes con resize
+What you paste ({0}) falls outside the structure, which measures {1}. Enlarge it first
+Ciò che incolli ({0}) è fuori dalla struttura, che misura {1}. Prima ingrandiscila
+粘贴的内容（{0}）超出结构范围，结构尺寸为 {1}。请先扩大结构
+貼り付けるもの ({0}) が構造物 ({1}) の外です。先に広げてください
+O que se cola ({0}) fica fora da estrutura, que mede {1}. Amplie-a antes
+
+Tamaño no válido: {0}. Cada lado va de 1 a {1}
+Invalid size: {0}. Each side goes from 1 to {1}
+Dimensione non valida: {0}. Ogni lato va da 1 a {1}
+尺寸无效：{0}。每边为 1 到 {1}
+大きさが無効です: {0}。各辺は 1〜{1}
+Tamanho inválido: {0}. Cada lado vai de 1 a {1}
+
+La posición queda fuera de la estructura, que mide {0}
+The position is outside the structure, which measures {0}
+La posizione è fuori dalla struttura, che misura {0}
+位置超出结构范围，结构尺寸为 {0}
+位置が構造物 ({0}) の外です
+A posição fica fora da estrutura, que mede {0}
+
+replace no encontró {0} en esa zona
+{0} was not found in that area
+{0} non trovato in quella zona
+在该区域未找到 {0}
+その範囲に {0} がありません
+{0} não foi encontrado nessa área
+
+No había {0}
+There was no {0}
+Non c'era {0}
+没有 {0}
+{0} はありませんでした
+Não havia {0}
+
+El túnel sube más de un bloque de golpe en algún punto: hará falta una escalera.
+The tunnel rises more than one block at once somewhere: stairs will be needed.
+Il tunnel sale di più di un blocco in un colpo solo: servirà una scala.
+隧道某处一次升高超过一格：需要楼梯。
+トンネルに 1 ブロックより高い段差があります。階段が必要です。
+O túnel sobe mais de um bloco de uma vez em algum ponto: será preciso uma escada.
+
+No quedó nada que excavar: baja roughness o amplía la zona
+Nothing was left to dig: lower the roughness or enlarge the area
+Non è rimasto niente da scavare: abbassa l'irregolarità o ingrandisci la zona
+没有可挖掘的内容：降低不规则度或扩大区域
+掘るところがありません。でこぼこを下げるか範囲を広げてください
+Não sobrou nada para escavar: baixe a irregularidade ou amplie a área
+
+La estructura está vacía
+The structure is empty
+La struttura è vuota
+结构为空
+構造物が空です
+A estrutura está vazia
+
+scatter no encontró ningún hueco adecuado, o la densidad es muy baja
+No suitable spot was found, or the amount is very low
+Non c'è nessuno spazio adatto, o la quantità è molto bassa
+未找到合适的位置，或数量过低
+合う場所がないか、量が少なすぎます
+Não foi encontrado nenhum lugar adequado, ou a quantidade é muito baixa
+
+shell no encontró nada macizo que vaciar en esa zona
+There is nothing solid to hollow out in that area
+Non c'è niente di pieno da svuotare in quella zona
+该区域没有可掏空的实心部分
+その範囲にくり抜くものがありません
+Não há nada maciço para esvaziar nessa área
+
+smooth no encontró nada que suavizar
+There is nothing to smooth
+Non c'è niente da levigare
+没有可平滑的内容
+なめらかにするものがありません
+Não há nada para suavizar
+
+La zona es demasiado grande para suavizarla de una vez
+The area is too big to smooth in one go
+La zona è troppo grande per levigarla in una volta
+区域过大，无法一次平滑
+範囲が大きすぎて一度になめらかにできません
+A área é grande demais para suavizar de uma vez
+
+En esa posición no hay ningún bloque
+There is no block at that position
+In quella posizione non c'è nessun blocco
+该位置没有方块
+その位置にブロックはありません
+Nessa posição não há nenhum bloco
+
+No existe la entidad «{0}» en el addon ni en Minecraft
+Entity “{0}” does not exist in the addon or in Minecraft
+L'entità «{0}» non esiste nell'addon né in Minecraft
+附加包和 Minecraft 中都没有实体“{0}”
+エンティティ「{0}」はアドオンにも Minecraft にもありません
+A entidade “{0}” não existe no addon nem no Minecraft
+
+No existe el ítem «{0}»
+Item “{0}” does not exist
+L'oggetto «{0}» non esiste
+物品“{0}”不存在
+アイテム「{0}」は存在しません
+O item “{0}” não existe
+
+La tabla de botín se escribe entera: loot_tables/….json (llegó «{0}»)
+Write the whole loot table path: loot_tables/….json (got “{0}”)
+La tabella del bottino si scrive intera: loot_tables/….json (ricevuto «{0}»)
+请写出完整的战利品表路径：loot_tables/….json（收到“{0}”）
+戦利品テーブルは loot_tables/….json の形で全部書いてください (「{0}」)
+Escreva a tabela de saque inteira: loot_tables/….json (veio “{0}”)
+
+No existe la tabla de botín «{0}» en el addon ni en Minecraft
+Loot table “{0}” does not exist in the addon or in Minecraft
+La tabella del bottino «{0}» non esiste nell'addon né in Minecraft
+附加包和 Minecraft 中都没有战利品表“{0}”
+戦利品テーブル「{0}」はアドオンにも Minecraft にもありません
+A tabela de saque “{0}” não existe no addon nem no Minecraft
+
+El destino queda fuera de la estructura
+The destination is outside the structure
+La destinazione è fuori dalla struttura
+目标位置超出结构范围
+行き先が構造物の外です
+O destino fica fora da estrutura
+
+Los datos de una entidad son un objeto con «identifier»
+An entity's data is an object with “identifier”
+I dati di un'entità sono un oggetto con «identifier»
+实体数据是包含“identifier”的对象
+エンティティのデータは「identifier」を持つオブジェクトです
+Os dados de uma entidade são um objeto com “identifier”
+
+Los datos de un bloque son un objeto { … }
+A block's data is an object { … }
+I dati di un blocco sono un oggetto { … }
+方块数据是一个对象 { … }
+ブロックのデータはオブジェクト { … } です
+Os dados de um bloco são um objeto { … }
+
+Estos bloques del addon guardan una dirección que el programa no sabe girar, revísalos: {0}
+These addon blocks store a direction the program cannot turn, check them: {0}
+Questi blocchi dell'addon hanno una direzione che il programma non sa girare, controllali: {0}
+这些附加包方块保存了程序无法旋转的方向，请检查：{0}
+アドオンのこれらのブロックは向きを回せませんでした。確認してください: {0}
+Estes blocos do addon guardam uma direção que o programa não sabe girar, revise-os: {0}
+
+Para girar un cuarto de vuelta solo una zona, su base debe ser cuadrada. Copia, amplía y pega si no lo es
+To turn only an area by a quarter turn, its base must be square. If it is not, copy, enlarge and paste
+Per girare di un quarto solo una zona, la base deve essere quadrata. Se non lo è, copia, ingrandisci e incolla
+只将一个区域旋转四分之一圈时，其底面必须是正方形。否则请复制、扩大后再粘贴
+一部分だけを 90° 回すには底面が正方形である必要があります。違う場合はコピーして広げてから貼り付けてください
+Para girar só uma área um quarto de volta, a base deve ser quadrada. Se não for, copie, amplie e cole
+
+«at» queda fuera de la estructura
+The position is outside the structure
+La posizione è fuori dalla struttura
+位置超出结构范围
+位置が構造物の外です
+A posição fica fora da estrutura
+
+En «at» hay {0} y no hay ningún hueco cerca. Indica una casilla de aire dentro de la sala
+There is {0} there and no gap nearby. Mark an area whose centre is inside the room
+Lì c'è {0} e nessuno spazio vicino. Segna una zona col centro dentro la stanza
+该处是 {0}，附近没有空隙。请标记中心位于房间内的区域
+そこは {0} で、近くに空きがありません。中心が部屋の中にある範囲を指定してください
+Ali há {0} e nenhum vão por perto. Marque uma área cujo centro esteja dentro da sala
+
+La sala con sus paredes no cabe: faltan {0}. Mueve «at», baja thickness, o usa grow: true para ampliar la estructura
+The room with its walls does not fit: {0} missing. Move the area, use less rock around it, or let the structure grow
+La stanza con le pareti non ci sta: mancano {0}. Sposta la zona, usa meno roccia intorno o lascia crescere la struttura
+房间连同墙壁放不下：还差 {0}。请移动区域、减少周围岩层，或允许扩大结构
+壁を含めた部屋が入りません ({0} 不足)。範囲を動かすか、周りの岩を薄くするか、構造物を広げてください
+A sala com as paredes não cabe: faltam {0}. Mova a área, use menos rocha em volta ou deixe a estrutura crescer
+
+{0}: {1} antes y {2} después
+{0}: {1} before and {2} after
+{0}: {1} prima e {2} dopo
+{0}：之前 {1}，之后 {2}
+{0}: 前 {1}、後 {2}
+{0}: {1} antes e {2} depois
+
+La estructura creció a {0}; todo se desplazó {1}
+The structure grew to {0}; everything shifted by {1}
+La struttura è cresciuta a {0}; tutto si è spostato di {1}
+结构扩大到 {0}；所有内容平移了 {1}
+構造物が {0} に広がり、全体が {1} ずれました
+A estrutura cresceu para {0}; tudo se deslocou {1}
+
+La sala no tiene paredes de las que copiar el material; indícalo con wall
+The room has no walls to copy the material from
+La stanza non ha pareti da cui copiare il materiale
+房间没有可复制材料的墙壁
+素材を写す壁が部屋にありません
+A sala não tem paredes de onde copiar o material
+
+La sala no tiene salida: une otro hueco con tunnel
+The room has no exit: join it to another gap with a tunnel
+La stanza non ha uscita: uniscila a un altro spazio con un tunnel
+房间没有出口：请用隧道连接到其他空间
+部屋に出口がありません。トンネルで別の空間とつないでください
+A sala não tem saída: una-a a outro vão com um túnel
+
+La construcción mide {0}: cada lado puede tener de 1 a 512 bloques
+The build measures {0}: each side can have 1 to 512 blocks
+La costruzione misura {0}: ogni lato può avere da 1 a 512 blocchi
+建筑尺寸为 {0}：每边可为 1 到 512 个方块
+建築は {0} です。各辺は 1〜512 ブロックまでです
+A construção mede {0}: cada lado pode ter de 1 a 512 blocos
+
+El archivo .nbt no tiene lista de bloques
+The .nbt file has no block list
+Il file .nbt non ha l'elenco dei blocchi
+.nbt 文件没有方块列表
+.nbt ファイルにブロックの一覧がありません
+O arquivo .nbt não tem lista de blocos
+
+El archivo .schem no tiene bloques
+The .schem file has no blocks
+Il file .schem non ha blocchi
+.schem 文件没有方块
+.schem ファイルにブロックがありません
+O arquivo .schem não tem blocos
+
+El archivo .litematic no tiene ninguna zona con bloques
+The .litematic file has no region with blocks
+Il file .litematic non ha nessuna zona con blocchi
+.litematic 文件没有含方块的区域
+.litematic ファイルにブロックのある範囲がありません
+O arquivo .litematic não tem nenhuma área com blocos
+
+La zona «{0}» está incompleta
+Region “{0}” is incomplete
+La zona «{0}» è incompleta
+区域“{0}”不完整
+範囲「{0}」が不完全です
+A área “{0}” está incompleta
+
+Es un .schematic antiguo, con bloques por número. Ábrelo en Java con una versión reciente de WorldEdit y guárdalo como .schem
+It is an old .schematic with numeric blocks. Open it in Java with a recent WorldEdit and save it as .schem
+È un vecchio .schematic con blocchi numerici. Aprilo in Java con un WorldEdit recente e salvalo come .schem
+这是使用数字方块的旧版 .schematic。请在 Java 版中用较新的 WorldEdit 打开并保存为 .schem
+番号式の古い .schematic です。Java 版の新しい WorldEdit で開き、.schem で保存してください
+É um .schematic antigo, com blocos por número. Abra-o no Java com um WorldEdit recente e salve como .schem
+
+El archivo no es una construcción de Java que se pueda leer
+The file is not a readable Java build
+Il file non è una costruzione Java leggibile
+该文件不是可读取的 Java 版建筑
+読み取れる Java 版の建築ではありません
+O arquivo não é uma construção do Java que se possa ler
+
+El archivo no es un NBT de Java
+The file is not a Java NBT
+Il file non è un NBT di Java
+该文件不是 Java 版 NBT
+Java 版の NBT ではありません
+O arquivo não é um NBT do Java
+
+Hacen falta los datos de Minecraft para traducir los bloques. Descárgalos en Ajustes
+Minecraft's data is needed to translate the blocks. Download it in Libraries
+Servono i dati di Minecraft per tradurre i blocchi. Scaricali in Librerie
+转换方块需要 Minecraft 数据。请在“库”中下载
+ブロックの変換に Minecraft のデータが必要です。ライブラリからダウンロードしてください
+São necessários os dados do Minecraft para traduzir os blocos. Baixe-os em Bibliotecas
+
+ítem {0}
+item {0}
+oggetto {0}
+物品 {0}
+アイテム {0}
+item {0}
+
+encantamientos y nombres de los ítems guardados
+enchantments and names of the stored items
+incantesimi e nomi degli oggetti contenuti
+所存物品的附魔和名称
+入っているアイテムのエンチャントと名前
+encantamentos e nomes dos itens guardados
+
+botín {0}
+loot {0}
+bottino {0}
+战利品 {0}
+戦利品 {0}
+saque {0}
+
+criatura del generador {0}
+spawner creature {0}
+creatura del generatore {0}
+刷怪笼生物 {0}
+スポナーの生き物 {0}
+criatura do gerador {0}
+
+los comandos se copian tal cual: la sintaxis de Java es distinta, revísalos
+commands are copied as they are: Java syntax is different, check them
+i comandi si copiano così come sono: la sintassi di Java è diversa, controllali
+命令原样复制：Java 版语法不同，请检查
+コマンドはそのまま写します。Java 版は書き方が違うので確認してください
+os comandos são copiados como estão: a sintaxe do Java é diferente, revise-os
+
+contenido o ajustes de {0}
+contents or settings of {0}
+contenuto o impostazioni di {0}
+{0} 的内容或设置
+{0} の中身や設定
+conteúdo ou ajustes de {0}
+
+dibujos de los estandartes
+banner patterns
+disegni degli stendardi
+旗帜图案
+旗の模様
+desenhos dos estandartes
+
+caras de las cabezas de jugador
+faces of player heads
+volti delle teste di giocatore
+玩家头颅的面部
+プレイヤーの頭の顔
+rostos das cabeças de jogador
+
+planta de la maceta {0}
+plant in the pot {0}
+pianta del vaso {0}
+花盆中的植物 {0}
+植木鉢の植物 {0}
+planta do vaso {0}
+
+Tamaño {0}. {1} bloques convertidos, de {2} tipos; {3} con contenido o texto.
+Size {0}. {1} blocks converted, of {2} types; {3} with contents or text.
+Dimensione {0}. {1} blocchi convertiti, di {2} tipi; {3} con contenuto o testo.
+尺寸 {0}。已转换 {1} 个方块，共 {2} 种；其中 {3} 个含内容或文字。
+大きさ {0}。{2} 種類、{1} ブロックを変換。中身や文字のあるもの {3} 個。
+Tamanho {0}. {1} blocos convertidos, de {2} tipos; {3} com conteúdo ou texto.
+
+Sin equivalente en Bedrock:
+No equivalent in Bedrock:
+Senza equivalente in Bedrock:
+基岩版中没有对应物：
+統合版に対応するものがないもの:
+Sem equivalente no Bedrock:
+
+- {0} ×{1}: {2} (el primero en {3})
+- {0} ×{1}: {2} (the first at {3})
+- {0} ×{1}: {2} (il primo in {3})
+- {0} ×{1}：{2}（第一个位于 {3}）
+- {0} ×{1}: {2} (最初は {3})
+- {0} ×{1}: {2} (o primeiro em {3})
+
+… y {0} tipos más
+… and {0} more types
+… e altri {0} tipi
+…以及另外 {0} 种
+…ほか {0} 種類
+… e mais {0} tipos
+
+Orientación supuesta, revísalos: 
+Guessed orientation, check them: 
+Orientamento presunto, controllali: 
+朝向为推测，请检查：
+向きは推測です。確認してください: 
+Orientação suposta, revise-os: 
+
+Conviene mirar en el juego cómo quedan: 
+Worth checking in the game: 
+Conviene guardare nel gioco come vengono: 
+建议在游戏中查看效果：
+ゲーム内で見え方を確認してください: 
+Convém ver no jogo como ficam: 
+
+No se ha podido pasar: 
+Could not be carried over: 
+Non è stato possibile passare: 
+无法转换：
+移せなかったもの: 
+Não foi possível passar: 
+
+Entidades: 
+Entities: 
+Entità: 
+实体：
+エンティティ: 
+Entidades: 
+
+. Solo se conservan su sitio, su giro y su nombre
+. Only their place, rotation and name are kept
+. Si conservano solo posizione, rotazione e nome
+。仅保留位置、旋转和名称
+。位置・向き・名前だけ残ります
+. Só se mantêm o lugar, o giro e o nome
+
+Entidades que no se han pasado: 
+Entities not carried over: 
+Entità non passate: 
+未转换的实体：
+移せなかったエンティティ: 
+Entidades que não foram passadas: 
+
+no existe en Bedrock
+does not exist in Bedrock
+non esiste in Bedrock
+基岩版中不存在
+統合版にありません
+não existe no Bedrock
+
+la parte móvil la pone el juego
+the game adds the moving part
+la parte mobile la mette il gioco
+活动部分由游戏生成
+動く部分はゲームが付けます
+a parte móvel é o jogo que coloca
+
+No existe la pieza «{0}»
+Piece “{0}” does not exist
+Il pezzo «{0}» non esiste
+部件“{0}”不存在
+部品「{0}」は存在しません
+A peça “{0}” não existe
+
+«{0}» mide {1}: el juego no genera piezas de más de 64
+“{0}” measures {1}: the game does not generate pieces over 64
+«{0}» misura {1}: il gioco non genera pezzi oltre 64
+“{0}”尺寸为 {1}：游戏不会生成超过 64 的部件
+「{0}」は {1} です。64 を超える部品は生成されません
+“{0}” mede {1}: o jogo não gera peças com mais de 64
+
+No existe el pool «{0}»
+Pool “{0}” does not exist
+Il pool «{0}» non esiste
+池“{0}”不存在
+プール「{0}」は存在しません
+O pool “{0}” não existe
+
+El pool «{0}» no tiene ninguna pieza que colocar
+Pool “{0}” has no piece to place
+Il pool «{0}» non ha nessun pezzo da piazzare
+池“{0}”没有可放置的部件
+プール「{0}」に置ける部品がありません
+O pool “{0}” não tem nenhuma peça para colocar
+
+La primera pieza no tiene un jigsaw llamado «{0}»
+The first piece has no jigsaw named “{0}”
+Il primo pezzo non ha un jigsaw chiamato «{0}»
+第一个部件没有名为“{0}”的拼图方块
+最初の部品に「{0}」というジグソーがありません
+A primeira peça não tem um jigsaw chamado “{0}”
+
+El edificio pasa de {0} piezas: se para aquí
+The building goes over {0} pieces: it stops here
+L'edificio supera {0} pezzi: si ferma qui
+建筑超过 {0} 个部件：到此为止
+部品が {0} 個を超えたのでここで止めます
+O edifício passa de {0} peças: para aqui
+
+se llegó a la profundidad máxima
+the maximum depth was reached
+si è raggiunta la profondità massima
+已达到最大深度
+最大の深さに達しました
+chegou-se à profundidade máxima
+
+el pool está vacío
+the pool is empty
+il pool è vuoto
+池为空
+プールが空です
+o pool está vazio
+
+no existe el pool
+the pool does not exist
+il pool non esiste
+池不存在
+プールが存在しません
+o pool não existe
+
+ninguna pieza encaja
+no piece fits
+nessun pezzo si incastra
+没有合适的部件
+合う部品がありません
+nenhuma peça encaixa
+
+ninguna pieza tiene un jigsaw llamado «{0}»
+no piece has a jigsaw named “{0}”
+nessun pezzo ha un jigsaw chiamato «{0}»
+没有部件含有名为“{0}”的拼图方块
+「{0}」というジグソーを持つ部品がありません
+nenhuma peça tem um jigsaw chamado “{0}”
+
+ningún jigsaw mira hacia el lado contrario
+no jigsaw faces the opposite way
+nessun jigsaw guarda dalla parte opposta
+没有朝向相反方向的拼图方块
+反対を向くジグソーがありません
+nenhum jigsaw olha para o lado contrário
+
+no queda sitio
+no room left
+non c'è più posto
+没有空间了
+場所がありません
+não há mais espaço
+
+Mide {0}: es demasiado grande para una sola estructura
+It measures {0}: too big for a single structure
+Misura {0}: troppo grande per una sola struttura
+尺寸为 {0}：对单个结构来说太大
+{0} は 1 つの構造物には大きすぎます
+Mede {0}: é grande demais para uma única estrutura
+
+Línea {0}: {1}
+Line {0}: {1}
+Riga {0}: {1}
+第 {0} 行：{1}
+{0} 行目: {1}
+Linha {0}: {1}
+
+se esperaba «{0}»{1}
+“{0}” was expected{1}
+si aspettava «{0}»{1}
+应为“{0}”{1}
+「{0}」が必要です{1}
+esperava-se “{0}”{1}
+
+ y se acaba el texto
+ and the text ends
+ e il testo finisce
+，但文本已结束
+（文字が終わっています）
+ e o texto acaba
+
+ y hay «{0}»
+ and there is “{0}”
+ e c'è «{0}»
+，但这里是“{0}”
+（「{0}」があります）
+ e há “{0}”
+
+falta cerrar unas comillas
+a quote is not closed
+manca la chiusura delle virgolette
+引号未闭合
+引用符が閉じていません
+falta fechar aspas
+
+texto mal escrito
+badly written text
+testo scritto male
+文本有误
+文字列の書き方が違います
+texto mal escrito
+
+no se entiende «{0}»
+“{0}” is not understood
+non si capisce «{0}»
+无法理解“{0}”
+「{0}」が分かりません
+não se entende “{0}”
+
+«{0}» debe ser un número entero
+“{0}” must be a whole number
+«{0}» deve essere un numero intero
+“{0}”必须是整数
+「{0}」は整数にしてください
+“{0}” deve ser um número inteiro
+
+«{0}» debe ser un entero de {1} a {2}
+“{0}” must be a whole number from {1} to {2}
+«{0}» deve essere un intero da {1} a {2}
+“{0}”必须是 {1} 到 {2} 的整数
+「{0}」は {1}〜{2} の整数にしてください
+“{0}” deve ser um inteiro de {1} a {2}
+
+demasiado anidado
+nested too deeply
+troppo annidato
+嵌套过深
+入れ子が深すぎます
+aninhado demais
+
+«{0}» está repetido
+“{0}” is repeated
+«{0}» è ripetuto
+“{0}”重复
+「{0}」が重複しています
+“{0}” está repetido
+
+falta cerrar «]»
+“]” is missing
+manca «]»
+缺少“]”
+「]」がありません
+falta fechar “]”
+
+la lista solo admite números enteros
+the list only takes whole numbers
+l'elenco accetta solo numeri interi
+该列表只接受整数
+このリストには整数だけ入れられます
+a lista só aceita números inteiros
+
+todos los elementos de una lista deben ser del mismo tipo
+all items in a list must be of the same type
+tutti gli elementi di un elenco devono essere dello stesso tipo
+列表中所有元素必须为同一类型
+リストの要素はすべて同じ型にしてください
+todos os elementos de uma lista devem ser do mesmo tipo
+
+sobra texto: «{0}»
+extra text: “{0}”
+testo in più: «{0}»
+多余文本：“{0}”
+余分な文字: 「{0}」
+sobra texto: “{0}”
+
+No existe el bloque «{0}»: en el juego saldrá un bloque desconocido
+Block “{0}” does not exist: the game will show an unknown block
+Il blocco «{0}» non esiste: nel gioco apparirà un blocco sconosciuto
+方块“{0}”不存在：游戏中会显示未知方块
+ブロック「{0}」は存在しません。ゲームでは不明なブロックになります
+O bloco “{0}” não existe: no jogo aparecerá um bloco desconhecido
+
+«{0}» no está en la versión instalada de Minecraft. Si es un nombre antiguo, el juego lo convierte al cargarla
+“{0}” is not in the installed Minecraft version. If it is an old name, the game converts it on load
+«{0}» non è nella versione installata di Minecraft. Se è un nome vecchio, il gioco lo converte al caricamento
+已安装的 Minecraft 版本中没有“{0}”。若是旧名称，游戏加载时会转换
+「{0}」はインストール済みの Minecraft にありません。古い名前なら読み込み時に変換されます
+“{0}” não está na versão instalada do Minecraft. Se for um nome antigo, o jogo o converte ao carregar
+
+«{0}» no tiene {1}
+“{0}” does not have {1}
+«{0}» non ha {1}
+“{0}”没有 {1}
+「{0}」に {1} はありません
+“{0}” não tem {1}
+
+Cama a medias: falta {0}
+Half a bed: {0} is missing
+Letto a metà: manca {0}
+床不完整：缺少{0}
+ベッドが半分です: {0}がありません
+Cama pela metade: falta {0}
+
+la cabecera
+the head
+la testata
+床头
+頭側
+a cabeceira
+
+los pies
+the foot
+i piedi
+床尾
+足側
+os pés
+
+«{0}» no tiene nada debajo: se romperá
+“{0}” has nothing below: it will break
+«{0}» non ha niente sotto: si romperà
+“{0}”下方没有方块：会破坏
+「{0}」の下に何もないので壊れます
+“{0}” não tem nada embaixo: vai quebrar
+
+«{0}» está en el aire: caerá al actualizarse
+“{0}” is in the air: it will fall when updated
+«{0}» è in aria: cadrà quando si aggiorna
+“{0}”悬空：更新时会掉落
+「{0}」は宙に浮いています。更新されると落ちます
+“{0}” está no ar: vai cair ao atualizar
+
+Datos de {0} sin su bloque
+{0} data without its block
+Dati di {0} senza il suo blocco
+{0} 的数据没有对应方块
+ブロックのない {0} のデータ
+Dados de {0} sem o bloco
+
+{0}: no existe la tabla de botín «{1}»
+{0}: loot table “{1}” does not exist
+{0}: la tabella del bottino «{1}» non esiste
+{0}：战利品表“{1}”不存在
+{0}: 戦利品テーブル「{1}」は存在しません
+{0}: a tabela de saque “{1}” não existe
+
+{0}: no existe la entidad «{1}»
+{0}: entity “{1}” does not exist
+{0}: l'entità «{1}» non esiste
+{0}：实体“{1}”不存在
+{0}: エンティティ「{1}」は存在しません
+{0}: a entidade “{1}” não existe
+
+{0}: no existe el ítem «{1}»
+{0}: item “{1}” does not exist
+{0}: l'oggetto «{1}» non esiste
+{0}：物品“{1}”不存在
+{0}: アイテム「{1}」は存在しません
+{0}: o item “{1}” não existe
+
+No existe la entidad «{0}»
+Entity “{0}” does not exist
+L'entità «{0}» non esiste
+实体“{0}”不存在
+エンティティ「{0}」は存在しません
+A entidade “{0}” não existe
+
+Hueco cerrado sin salida, de {0} casillas
+Closed gap with no exit, {0} cells
+Spazio chiuso senza uscita, di {0} caselle
+无出口的封闭空间，{0} 格
+出口のない閉じた空間 ({0} マス)
+Vão fechado sem saída, de {0} casas
+
+Mide {0}: con más de 64 por lado puede no generarse, y el juego no avisa
+It measures {0}: over 64 per side it may not generate, and the game gives no warning
+Misura {0}: oltre 64 per lato può non generarsi, e il gioco non avvisa
+尺寸为 {0}：单边超过 64 可能无法生成，且游戏不会提示
+{0} です。1 辺が 64 を超えると生成されないことがあり、ゲームは知らせません
+Mede {0}: com mais de 64 por lado pode não ser gerada, e o jogo não avisa
+
+solo existe mientras se mueve
+it only exists while moving
+esiste solo mentre si muove
+只在移动时存在
+動いている間だけ存在します
+só existe enquanto se move
+
+bloque de pruebas de Java
+Java test block
+blocco di prova di Java
+Java 版测试方块
+Java 版のテスト用ブロック
+bloco de testes do Java
+
+es de un mod
+it comes from a mod
+è di una mod
+来自模组
+MOD のものです
+é de um mod
+
+Puerta a medias: falta la mitad de abajo
+Half a door: the bottom half is missing
+Porta a metà: manca la metà di sotto
+门不完整：缺少下半部分
+ドアが半分です: 下の半分がありません
+Porta pela metade: falta a metade de baixo
+
+Puerta a medias: falta la mitad de arriba
+Half a door: the top half is missing
+Porta a metà: manca la metà di sopra
+门不完整：缺少上半部分
+ドアが半分です: 上の半分がありません
+Porta pela metade: falta a metade de cima

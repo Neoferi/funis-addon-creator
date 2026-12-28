@@ -139,15 +139,10 @@ export function lookRun(kit, host) {
       return `${f.name}, última escritura ${new Date(f.time).toLocaleString('es')}${f.cut ? '. Es muy grande: solo se ha leído el final' : ''}. ${all.length} mensajes, ${total} distintos${foreign ? `; ${foreign} no son de archivos de este addon o no lo dicen` : ''}.\n${out.join('\n') || 'Sin errores.'}`;
     },
     async add_reference(a, ctx) {
-      const dir = host.refDir();
-      if (!dir) throw new Error('El usuario no ha elegido una carpeta de referencias. Puede hacerlo en el botón Claude de la aplicación.');
       const IMG = /\.(png|jpe?g|webp|bmp|gif|tga)$/i;
-      if (!a.file) { const l = (await fsp.readdir(dir, { withFileTypes: true }).catch(() => { throw new Error('La carpeta de referencias ya no está'); })).filter((x) => x.isFile() && IMG.test(x.name)).map((x) => x.name); return l.length ? `${l.length} imágenes:\n${l.slice(0, 100).join('\n')}` : 'La carpeta de referencias no tiene imágenes.'; }
-      if (/[\\/:]/.test(a.file) || a.file.startsWith('.') || !IMG.test(a.file)) throw new Error('Indica solo el nombre de una imagen de esa carpeta');
-      const [root, p] = await Promise.all([fsp.realpath(dir), fsp.realpath(path.join(dir, a.file)).catch(() => { throw new Error(`No existe «${a.file}» en la carpeta de referencias`); })]);
-      if (path.dirname(p) !== root) throw new Error('Esa imagen está fuera de la carpeta permitida');
-      if ((await fsp.stat(p)).size > 40 * 1024 * 1024) throw new Error('La imagen pesa más de 40 MB');
-      const png = Buffer.from(await askUi('refimage', { data: await fsp.readFile(p), name: a.file }, 30000)), i = host.addRef(png, String(a.label ?? a.file).slice(0, 80));
+      if (!a.file) { const l = await kit.refFiles(IMG); return l.length ? `${l.length} imágenes:\n${l.slice(0, 100).join('\n')}` : 'La carpeta de referencias no tiene imágenes.'; }
+      const data = await kit.refFile(a.file, IMG, 40 * 1024 * 1024);
+      const png = Buffer.from(await askUi('refimage', { data, name: a.file }, 30000)), i = host.addRef(png, String(a.label ?? a.file).slice(0, 80));
       return { text: `Referencia ${i}: ${a.file}. Mídela con analyze_reference (index: ${i}).`, images: ctx.vision ? [png] : [] };
     },
   };

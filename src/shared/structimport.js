@@ -119,7 +119,7 @@ export function importJava(bytes, { ext, blocks, known = null, own, unknown = 'v
   }
   // Datos: cofres, carteles, generadores… Uno por uno, para que un dato raro no estropee los demás
   const have = new Map(j.tiles.filter((t) => t.at.length === 3).map((t) => [t.at.join(), t]));
-  const put = (at, o) => { try { e.run({ op: 'set_block_data', at, ...o }); return true; } catch (err) { lost.add(err.message.replace(/^Operación \d+ \(\w+\): /, '').replace(/\. No se ha guardado nada\.$/, '')); return false; } };
+  const put = (at, o) => { try { e.run({ op: 'set_block_data', at, ...o }); return true; } catch (err) { lost.add((err.cause ?? err).message); return false; } };
   let tiles = 0;
   for (const t of have.values()) { if (!s.inside(...t.at)) continue; const b = e.at(...t.at); if (!b) continue; const o = tileOps(t, b, known, lost); if (o && put(t.at, o)) tiles++; }
   // Color de camas y estandartes, planta de las macetas, tipo y giro de cabezas: en Bedrock van en los datos del bloque
