@@ -176,3 +176,25 @@ Sin tarjeta gráfica (dibujo por software, a 1859×1183) y con una partícula en
 Falta medirlo en un equipo modesto de verdad.
 
 Repetir: `node test/ui/rendimiento.mjs 5000 4 ligero`
+
+### Fase A de producción (28/12/2026)
+
+Mismo equipo, sin frenar el procesador. «Antes» es el código de las herramientas de Claude; «después», el de la fase A. Con 5.000 archivos, media de 4 pasadas antes y 7 después; con 10.000, de 2 y 2.
+
+| | 5.000, antes | 5.000, después | 10.000, antes | 10.000, después |
+| --- | --- | --- | --- | --- |
+| Arrancar | 0,9 s | 0,9 s | 0,9 s | 0,9 s |
+| Abrir el proyecto | 0,1 s | 0,1 s | 0,1 s | 0,1 s |
+| Abrir el modelo 3D | 0,58 s | 0,58 s | 0,60 s | 0,56 s |
+| Guardar | 31 ms | 31 ms | 28 y 200 ms | 29 y 204 ms |
+| Revisar todo el addon | 2,5 s | 2,4 s | 4,4 s | 4,4 s |
+| Abrir un modelo de 1.000 cubos | 0,31 s | 0,30 s | 0,32 s | 0,32 s |
+| Duplicar 5 veces con 1.000 cubos | 338 ms | 356 ms | 411 ms | 399 ms |
+| Pausa más larga al editar 1.000 cubos | 75 ms | 79 ms | 73 ms | 59 ms |
+| Memoria al final | 892 MB | 935 MB | 978 MB | 992 MB |
+
+Los tiempos no cambian: las diferencias caben en lo que varía una pasada de otra. La memoria al final sube entre un 1 y un 5 %.
+
+Archivos enormes: un JSON de 100 MB paraba la ventana 716 ms y gastaba 3,4 GB. Ahora sale un mensaje sin parón.
+
+Repetir: `node test/ui/rendimiento.mjs 10000` y `node test/ui/sesion.mjs 120`

@@ -21,8 +21,8 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | Disco lleno | ✅ | `test/disk.test.js`: disco lleno, archivo ocupado y corte a mitad |
 | JSON roto, PNG cortado, NBT truncado | ✅ | `shared/image.js`, `shared/nbt.js`: error claro en menos de 20 ms |
 | Límites de tamaño | ✅ | 10 MB por JSON y 10.000 cubos por modelo. `test/ui/enormes.mjs` |
-| Referencia de 10.000 archivos y modelos de 300 a 1.000 cubos | 🟡 | `test/ui/rendimiento.mjs` acepta 10.000, pero lo medido son 5.000. No mide modelos grandes |
-| Sesión de 2 horas | 🟡 | `test/ui/memoria.mjs` dura un minuto |
+| Referencia de 10.000 archivos y modelos de 300 a 1.000 cubos | ✅ | Medido antes y después de la fase A. Números en `PLAN-TECNICO.md` |
+| Sesión de 2 horas | 🟡 | `test/ui/sesion.mjs` está hecha y probada un minuto. Las 2 horas se dejan para el final, a petición del usuario |
 | Seguridad de Electron | ✅ | `test/security.test.js` y `test/ui/seguridad.mjs`: los 20 puntos de la lista oficial |
 | Seguridad de la conexión con Claude | ✅ | `main/claude.js`: solo este equipo, clave, Host, Origin, versión y máximo de llamadas. `test/security.test.js` |
 | Falsas alarmas | ✅ | `test/validator.test.js`: 4.051 archivos oficiales sin avisos y 48 casos malos detectados |
@@ -107,7 +107,7 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
 | Editor visual | 🟡 | `renderer/structure.js`: colocar, borrar, cambiar, rellenar, reemplazar, capas y deshacer. Sin varias cajas ni copiar y pegar |
-| Girar y reflejar con estados, datos y entidades | 🟡 | `shared/structblock.js`, solo desde Claude. 1 de 268 estructuras no queda igual tras cuatro giros |
+| Girar y reflejar con estados, datos y entidades | 🟡 | `shared/structops.js`, solo desde Claude. Cuatro giros dejan igual todas las estructuras de la copia |
 | Formas, túneles, cuevas, salas, esparcir, paletas | 🟡 | `shared/structops.js`, más de 30 operaciones, solo desde Claude. Sin pinceles ni suavizar |
 | Editar cofres, vaults, generadores y entidades | 🟡 | `main/toolstruct.js`, solo desde Claude |
 | Importar `.nbt`, `.schem` y `.litematic` | ❌ | |
@@ -151,7 +151,7 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | --- | --- | --- |
 | Una herramienta por función visual | 🟡 | 50 o más en `main/tools.js`. En estructuras, Claude hace más que la ventana |
 | `dry_run`, todo o nada, respuestas cortas | ✅ | `main/toolfiles.js`, `main/toolstruct.js` |
-| Deshacer el encargo entero | 🟡 | El asistente sí; Claude por conexión no |
+| Deshacer el encargo entero | 🟡 | Todo lo hecho por Claude o el asistente se deshace en «Cambios recientes», llamada a llamada |
 | Fotos de comprobación | ✅ | `main/toollook.js` |
 | Antes y después | 🟡 | Solo estructuras |
 | Guías con ejemplos probados | 🟡 | `shared/guides.js`. Las pruebas no ejecutan todos los ejemplos |
@@ -165,7 +165,7 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | Ayuda dentro del programa y proyecto guiado | ❌ | Hay manual y addon de ejemplo |
 | Seis idiomas | 🟡 | Interfaz completa. El editor de código en portugués, a medias; sin revisar por nativos |
 | Actualizar y volver atrás | 🟡 | `main/appupdate.js`, `test/ui/actualizar.mjs`. Falta desde dos versiones reales |
-| Dependencias y licencias | ❌ | No existe `docs/TERCEROS.md` |
+| Dependencias y licencias | ✅ | `docs/TERCEROS.md`, `test/licenses.test.js`. El programa lleva `LICENCIAS.txt` |
 | Vulnerabilidades | ✅ | `npm audit`: 0 el 28/12/2026 |
 | Publicación en borrador | 🟡 | `release.yml`, sin ejecutar |
 
@@ -218,3 +218,21 @@ Cada paso es un cambio con su prueba, en la rama `fase-a`.
 | A15 | Repetir A1 y cerrar | Ningún tiempo peor que antes; `npm test`, ventana y GitHub en verde |
 
 A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
+
+### Resultado (28/12/2026)
+
+| Paso | Resultado real |
+| --- | --- |
+| A1 y A15 | Los tiempos no cambian. La memoria al final sube entre un 1 y un 5 % |
+| A2 | Todas las dependencias apuntadas. `npm test` falla si falta una |
+| A3 y A4 | Las 144 animaciones y todos los modelos vanilla: solo cambia lo tocado |
+| A5 | Más de 2.000 JSON vanilla, sin diferencias |
+| A6 | Mismo UV en todos los modelos. Avisa de lo que se pierde |
+| A7 | 1.881 de 1.882 estructuras idénticas tras cuatro giros. En la otra, un cráneo pasa de -180° a 180°, que es el mismo ángulo |
+| A8 | 50 archivos en 1,7 s. En la copia del addon grande, 194 archivos, y los 8.676 quedan idénticos al deshacer |
+| A9 | El original queda intacto en los tres casos |
+| A10 | Un JSON de 100 MB da un mensaje y la ventana no se para |
+| A11 | Comprobado con rutas, nombres y claves puestos a propósito |
+| A12 | Los 20 puntos de Electron y los de MCP, con prueba |
+| A13 | 4.051 archivos oficiales sin avisos y 48 de 48 casos malos detectados |
+| A14 | **Pendiente**: se pasa al final |
