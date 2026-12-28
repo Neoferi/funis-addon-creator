@@ -2,6 +2,18 @@
 
 ## Sin publicar
 
+**Animación**
+- **Editor de curvas**: los puntos se arrastran en tiempo y en valor, y cada tramo puede llevar una **curva Bézier** con tiradores. Minecraft no guarda tiradores, así que el addon lleva claves normales y el programa dice la diferencia máxima; los tiradores quedan en `funis_work/`.
+- **Solo las claves elegidas**: estirar o encoger en el tiempo, invertir y ajustar a fotogramas.
+- **Posturas**: copiar, pegar, pegar en espejo y guardar en una biblioteca del proyecto.
+- **Pies y manos quietos**: la punta se queda donde está, se clava en el suelo o no se hunde. El doblado tiene punto de guía para rodillas y codos.
+- **Traer una animación de otro modelo**, eligiendo qué hueso hace de cada uno.
+- **Marcadores** (tecla M) y repetir solo un tramo (Mayús y arrastrar en la regla).
+- **Sonidos con su onda** en la línea de tiempo; sonidos y partículas suenan y salen al reproducir, y se arrastran.
+- Optimizar claves con una diferencia máxima elegida.
+- La vista previa conoce las propiedades de la entidad y deja probar consultas y variables.
+- Para Claude: operaciones `bezier`, `pose`, `pin`, `ground`, `retarget`, `optimize`, `scale_keys`, `reverse_keys`, `snap_keys` y `move_effect` en `edit_animation`.
+
 **Modelado**
 - **Colocar en la mano**: en «Mostrar», el objeto sale sobre el jugador de Minecraft, en primera y tercera persona, en las dos manos o puesto (casco, armadura, escudo). Se mueve con flechas y se guarda en su animación; si falta, se crea y se enlaza.
 - **Cuatro vistas a la vez** (tecla 5), vistas guardadas y varias imágenes de referencia por modelo, que se conservan al cerrar.

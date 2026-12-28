@@ -69,19 +69,19 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
-| Arrastrar puntos en la gráfica | 🟡 | `renderer/timeline.js`: cambia el valor, no el tiempo |
+| Arrastrar puntos en la gráfica | ✅ | `renderer/graph.js`, `test/ui/animar.mjs` |
 | Lineal, suave, salto y preparadas | ✅ | `shared/anim.js` |
-| Bézier con error visible | ❌ | |
+| Bézier con error visible | ✅ | `shared/beziers.js`; tiradores en `funis_work/` |
 | Elegir claves por zona, mover y copiar | ✅ | `renderer/timeline.js`. La comparación decía que faltaba |
-| Escalar o invertir solo las claves elegidas | ❌ | `retime` cambia la animación entera |
+| Escalar o invertir solo las claves elegidas | ✅ | `scale_keys`, `reverse_keys`, `snap_keys` en `shared/animedit.js` |
 | Reflejar un hueso | ✅ | `mirror` en `shared/anim.js` |
-| Copiar poses, biblioteca, otro esqueleto | ❌ | |
-| Cinemática inversa que se guarda en claves | ✅ | `shared/ik.js`. Falta el punto de guía (polo) a la vista |
-| Pies fijos al suelo | ❌ | |
-| Sonidos, partículas y comandos | 🟡 | Se crean y se oyen; sin dibujo de la onda |
-| Marcadores y repetir un tramo | ❌ | |
+| Copiar poses, biblioteca, otro esqueleto | ✅ | `renderer/animside.js`, `shared/retarget.js` |
+| Cinemática inversa que se guarda en claves | ✅ | `shared/ik.js`, con punto de guía |
+| Pies fijos al suelo | ✅ | `pin` y `ground` en `shared/animedit.js` |
+| Sonidos, partículas y comandos | ✅ | `renderer/animfx.js`, con la onda del sonido |
+| Marcadores y repetir un tramo | ✅ | `renderer/timeline.js` |
 | Rastro de movimiento y papel cebolla | ✅ | `renderer/animtools.js` |
-| Optimizar claves | ✅ | `simplify` en `shared/anim.js` |
+| Optimizar claves | ✅ | `optimize`: diferencia máxima medida |
 | Vista previa con controladores, propiedades y variables | ✅ | `renderer/preview.js`, `renderer/controller.js` |
 
 ### E · Partículas
@@ -260,3 +260,14 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | Error corregido de la 1.7.0 | Un dibujo con grosor en un hueso con pivote se veía fuera de su sitio. Con prueba |
 
 **Sin comprobar en el juego:** las posturas en la mano, sobre todo en primera persona y en la mano secundaria; el sitio de los dibujos con grosor. Tampoco se ha abierto en el Blockbench real un `.bbmodel` exportado: el sentido de giro de las animaciones se basa en su formato.
+
+## Fase D · Resultado (28/12/2026)
+
+| Qué | Resultado real |
+| --- | --- |
+| Pruebas | `npm test`: 248 de 248. Ventana nueva: `animar`. Batería de ventanas: pasan las 27 |
+| Optimizar en 1.658 animaciones reales | Copia del addon grande, en memoria: ningún fallo, 81.362 claves quedan en 68.901 y la mayor diferencia es 0,05, el límite pedido |
+| Rendimiento con 5.000 archivos | Igual que en la fase B: revisar todo 1.873 ms, 922 MB al final |
+| Error evitado | Pegar una postura borraba las expresiones Molang de los huesos. Ahora se respetan y se dice cuáles. Con prueba |
+
+**Sin comprobar en el juego:** que la curva convertida en claves y los pies clavados se vean igual que en el editor, y que sonidos y partículas lleguen en su momento.

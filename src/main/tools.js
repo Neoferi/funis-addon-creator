@@ -8,6 +8,8 @@ import * as P from './packs.js';
 import { inspect } from '../shared/geotools.js';
 import * as G from '../shared/geo.js';
 import * as A from '../shared/anim.js';
+import '../shared/animedit.js';
+import '../shared/beziers.js';
 import { paintOps, newImage, palette, silhouette, overlap, remap, resizeImage, blendPx, getPx, PAINT_OPS, MATERIALS } from '../shared/paint.js';
 import { decodeImage, decodePng, encodePng } from '../shared/image.js';
 import { linkAnimation, BASES } from '../shared/bases.js';
@@ -263,7 +265,16 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       if (!json.animations || typeof json.animations !== 'object') json.animations = {};
       const have = rig && new Set(rig.map((x) => x.name.toLowerCase()));
       for (const o of a.ops) if (have && o.bone !== undefined && !have.has(String(o.bone).toLowerCase())) throw new Error(`El modelo no tiene el hueso «${o.bone}». Huesos: ${rig.map((x) => x.name).join(', ')}`);
-      const log = a.ops.length ? A.animOps(json, a.ops.map((o) => (o.op === 'preset' ? { ...o, rig: rig ?? (() => { throw new Error('«preset» necesita model para conocer los huesos'); })() } : o.op === 'ik' ? { ...o, geo: geo ?? (() => { throw new Error('«ik» necesita model para conocer los huesos'); })() } : o))) : [];
+      const need = (o) => { throw new Error(`«${o.op}» necesita model para conocer los huesos`); };
+      const ops = await Promise.all(a.ops.map(async (o) => {
+        if (o.op === 'preset') return { ...o, rig: rig ?? need(o) };
+        if (o.op === 'ik' || o.op === 'pin' || o.op === 'ground') return { ...o, geo: geo ?? need(o) };
+        if (o.op !== 'retarget') return o;
+        // La animación de origen puede estar en otro archivo y hecha para otro modelo
+        const src = o.path ? (await animFile(o.path)).json.animations?.[o.from] ?? (() => { throw new Error(`No existe «${o.from}» en ${o.path}`); })() : o.from;
+        return { ...o, geo: geo ?? need(o), from: src, source: o.source ? (await geoFile(o.source, o.source_geometry)).g : undefined };
+      }));
+      const log = ops.length ? A.animOps(json, ops) : [];
       const text = rewriteJson(rawOf(f?.old), json), rel = await save(ctx, id, a.path, text, f?.old);
       let linked = '';
       if (a.link) {

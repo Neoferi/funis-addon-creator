@@ -133,6 +133,13 @@ El panel **Modelos 3D** crea entidades, bloques e ítems a partir de una base, c
 - **Modelar:** cubos y huesos, mover, tamaño, girar, pivote, simetría, formas complejas (cilindros, esferas, conos, pirámides…), UV por caja o por cara e imágenes de referencia. Elige varias piezas para alinearlas o repartirlas y une vértices con X.
 - **Pintar:** directamente sobre el modelo o sobre la textura, con simetría, degradados y materiales. La rejilla enseña cada píxel, también sobre las piezas, y lo que ningún cubo usa sale oscurecido. Con **Zona** (M) solo se pinta dentro; Ctrl+C la copia y el **Sello** (T) la pega. `[` y `]` cambian el tamaño del pincel.
 - **Animar:** línea de tiempo, claves, curvas de aceleración, Molang, movimientos listos (reposo, andar, volar, atacar…), sonidos y partículas. Arrastra la punta de una pata o un brazo y los demás huesos se doblan solos, usa papel cebolla, reproduce varias animaciones a la vez y guarda el resultado como GIF.
+  - **Curvas:** arrastra los puntos en tiempo y valor. Con la transición **Bézier** aparecen tiradores; al lado se ve cuánto se separa el resultado de la curva.
+  - **Elegir claves:** arrastra un recuadro. El asa de la regla las estira o encoge; con clic derecho se invierten o se ajustan a fotogramas.
+  - **Posturas:** copia, pega, pega en espejo o guarda en la biblioteca. Los huesos que se mueven con una expresión no se tocan.
+  - **Sujetar pies y manos:** deja quieta la punta, clávala en el suelo o evita que se hunda. **Guía** decide hacia dónde se dobla la rodilla o el codo.
+  - **Marcador** (M) y **Tramo** (Mayús y arrastrar en la regla) para repetir solo una parte.
+  - **Sonido y partículas:** suenan y salen al reproducir; arrástralos para cambiar su momento.
+  - **Opciones de animación → Traer de otro modelo:** copia una animación y elige qué hueso hace de cada uno.
 - **Mostrar:** cómo se ve un bloque en la mano, el suelo, un marco y el inventario. Si el modelo lo usa un objeto o una armadura, sale puesto en el jugador (abajo).
 
 ### Colocar un objeto en la mano

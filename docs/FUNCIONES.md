@@ -74,7 +74,12 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Línea de tiempo con claves, curvas y Molang.
 - Movimientos listos: reposo, andar, volar, atacar y más.
 - Arrastrar una pata o un brazo y que el resto se doble solo.
-- Añadir sonidos y partículas en un momento de la animación.
+- Añadir sonidos y partículas en un momento de la animación, ver la onda del sonido y arrastrarlos.
+- Dibujar las curvas arrastrando puntos y tiradores. **Nuevo**
+- Copiar posturas, pegarlas en espejo y guardarlas en una biblioteca. **Nuevo**
+- Dejar los pies quietos en el suelo. **Nuevo**
+- Traer una animación hecha para otro modelo. **Nuevo**
+- Poner marcadores y repetir solo un tramo. **Nuevo**
 - Dibujar cuándo cambia de una animación a otra, y simularlo.
 - Guardar el resultado como GIF.
 - Ver un objeto en la mano del jugador, o una criatura en llamas. **Nuevo**

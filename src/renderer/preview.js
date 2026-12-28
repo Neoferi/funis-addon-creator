@@ -3,7 +3,7 @@ import { h, button, fail, idx, state } from './core.js';
 import { Scene3D, THREE, makeTexture, missingTexture } from './scene.js';
 import { buildModel, textureMesh, Clip, Controller, resetPose } from './model.js';
 import { geometry, geometriesIn, inherit, jsonAt, jsonOf, texture, textureFile } from './assets.js';
-import { MolangContext, compileMolang } from '../shared/molang.js';
+import { MolangContext, compileMolang, feed, simulated } from '../shared/molang.js';
 import { ENVS, Stage, gameMaterial } from './material.js';
 import { Effects } from './effects.js';
 import { colorOf, materialOf, matches, readMaterials } from '../shared/materials.js';
@@ -148,11 +148,12 @@ export class Preview {
       const c = a ? null : (await jsonOf('animationController', id))?.animation_controllers?.[id];
       if (a) defs.set(k, { kind: 'clip', def: a, id }); else if (c) defs.set(k, { kind: 'controller', def: c, id });
     }));
-    const bp = (server ?? await jsonOf('entity', d.identifier))?.['minecraft:entity']?.components ?? {}, shorts = (o) => new Map(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.toLowerCase(), v]));
+    const ent = (server ?? await jsonOf('entity', d.identifier))?.['minecraft:entity'], props = Object.fromEntries(Object.entries(ent?.description?.properties ?? {}).map(([k, v]) => ['property:' + k.toLowerCase(), typeof v?.default === 'number' ? v.default : v?.default === true || v?.default === 'true' ? 1 : Array.isArray(v?.range) ? +v.range[0] || 0 : v?.type === 'enum' ? v.default ?? v.values?.[0] ?? 0 : 0]));
+    const bp = ent?.components ?? {}, shorts = (o) => new Map(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.toLowerCase(), v]));
     const particles = shorts(d.particle_effects), sounds = shorts(d.sound_effects), seats = [].concat(bp['minecraft:rideable']?.seats ?? []).map((s) => s?.position).filter(Array.isArray), hit = bp['minecraft:collision_box'];
     const animate = arr(d.scripts?.animate).map((a) => (typeof a === 'string' ? [a, 1] : Object.entries(a ?? {})[0] ?? ['', 0])).map(([k, c]) => [k.toLowerCase(), compileMolang(c)]);
     return {
-      parts, notes, defs, animate, vars, particles, sounds, textures, seats, worn: !!json['minecraft:attachable'],
+      props, parts, notes, defs, animate, vars, particles, sounds, textures, seats, worn: !!json['minecraft:attachable'],
       hit: hit && { w: +hit.width || 1, h: +hit.height || 1 }, base: +bp['minecraft:scale']?.value || 1, pre: arr(d.scripts?.pre_animation).map((x) => compileMolang(x)),
       scale: d.scripts?.scale != null ? compileMolang(d.scripts.scale) : null,
       options: { texture: [...textures.keys()], geometry: [...geos.keys()] },
@@ -361,6 +362,7 @@ export class Preview {
     for (const k of defs.keys()) this.clips.set(k, find(k));
     this.ctx = new MolangContext(this.queries);
     this.ctx.vars = this.data.vars;
+    this.queries.property = (n) => this.extra['property:' + String(n).toLowerCase()] ?? this.data.props?.['property:' + String(n).toLowerCase()] ?? 0;
     this.ctx.fire = (ev) => this.fx.fire(ev);
     this.ctx.stop = (x) => this.fx.stop(x);
     this.fx.live = [];
@@ -371,7 +373,7 @@ export class Preview {
     const q = this.queries;
     q.life_time += dt; q.delta_time = dt;
     q.modified_distance_moved += q.modified_move_speed * dt * 4;
-    Object.assign(q, this.extra);
+    Object.assign(q, this.extra); feed(this.ctx, this.extra);
     for (const f of this.data.pre) f(this.ctx);
     this.models.forEach(resetPose);
     const list = this.auto ? this.data.animate.map(([k, c]) => [this.clips.get(k), +c(this.ctx) || 0]) : [...this.manual].map((k) => [this.clips.get(k), 1]);
@@ -460,8 +462,8 @@ export class Preview {
       kids.push(h('div.row', {}, h('h3', {}, 'Animaciones'), play),
         h('label.check', {}, h('input', { type: 'checkbox', checked: this.auto, onchange: (e) => { this.auto = e.target.checked; this.setupClips(); this.panel(); } }), h('span', {}, 'Automático (scripts.animate)')), h('div.list', {}, boxes));
       // Consultas que usan las animaciones de esta entidad, para simular situaciones
-      const used = [...new Set([...r.source.matchAll(/\b(?:query|q)\.([a-z_]+)\b(?!\s*\()/gi)].map((m) => m[1].toLowerCase()))].filter((x) => !['anim_time', 'life_time', 'delta_time', 'all_animations_finished', 'any_animation_finished', 'modified_distance_moved'].includes(x)).sort().slice(0, 40);
-      if (used.length) kids.push(h('h3', {}, 'Consultas simuladas'), h('div.queries', {}, used.map((k) => h('label', {}, h('span', {}, k), h('input', { type: 'number', step: 'any', value: this.extra[k] ?? this.queries[k] ?? 0, oninput: (e) => { this.extra[k] = +e.target.value || 0; } })))));
+      const used = simulated(r.source);
+      if (used.length) kids.push(h('h3', {}, 'Consultas y variables de prueba'), h('div.queries', {}, used.map((k) => h('label', {}, h('span', {}, k.replace(/^property:/, '')), h('input', { type: typeof r.props?.[k] === 'string' ? 'text' : 'number', step: 'any', value: this.extra[k] ?? this.queries[k] ?? r.props?.[k] ?? 0, oninput: (e) => { this.extra[k] = typeof r.props?.[k] === 'string' ? e.target.value : +e.target.value || 0; } })))));
     }
     kids.push(this.scenePanel(r));
     if (r.particles?.size || r.sounds?.size) kids.push(h('h3', {}, 'Sonidos y partículas lanzados'), this.log);

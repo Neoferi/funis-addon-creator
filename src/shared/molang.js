@@ -358,3 +358,12 @@ export class MolangContext {
   }
   set(name, v) { this.vars.set(name, v); }
 }
+
+/** Consultas, propiedades de la entidad («property:…») y variables que lee un texto con Molang. */
+export function simulated(src) {
+  const q = [...src.matchAll(/\b(?:query|q)\.([a-z_]+)\b(?!\s*\()/gi)].map((x) => x[1].toLowerCase()).filter((x) => !['anim_time', 'life_time', 'delta_time', 'all_animations_finished', 'any_animation_finished', 'modified_distance_moved'].includes(x));
+  const p = [...src.matchAll(/\b(?:query|q)\.property\s*\(\s*\\?'([^'\\]+)/gi)].map((x) => 'property:' + x[1].toLowerCase()), v = [...src.matchAll(/\b(?:variable|v)\.([a-z_]\w*)\b(?!\s*=[^=])/gi)].map((x) => 'variable.' + x[1].toLowerCase());
+  return [...new Set([...q, ...p, ...v])].sort().slice(0, 40);
+}
+/** Pone en un contexto los valores de prueba. */
+export function feed(ctx, vals) { for (const [k, v] of Object.entries(vals)) if (k.startsWith('variable.')) ctx.vars.set(k, v); ctx.queries.property ??= (n) => vals['property:' + String(n).toLowerCase()] ?? 0; return ctx; }

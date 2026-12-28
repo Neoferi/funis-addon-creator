@@ -23,6 +23,8 @@ Las pruebas automáticas comprueban los archivos. Lo que ocurre dentro del juego
 | Criaturas | `/summon tu:criatura` | Se ve con su textura, no morada y negra ni invisible | Sin `geometry`, `texture` ni `render controller` |
 | Animaciones | Míralas quietas y andando | Cambian solas y no se quedan en cruz | Sin `animation` |
 | Objeto en la mano | `/give @s tu:objeto`, en primera y tercera persona | Tamaño y postura correctos en las dos | Sin `attachable` |
+| Curva Bézier y pies clavados | Mira la animación de cerca y despacio | Se mueve como en el editor y el pie no patina | Sin `animation` |
+| Sonido y partículas de la animación | Míralos con la animación en marcha | Llegan en su momento y salen del localizador | Sin `sound` ni `particle` |
 | Postura guardada en «Mostrar» | Coge el objeto en cada mano y cambia de vista con F5 | Igual que en el editor, en las dos manos y vistas | Sin `animation` |
 | Dibujo con grosor | Un modelo con `texture_meshes` en un hueso con pivote | En el mismo sitio que en el editor | Sin `geometry` |
 | Botín | `/loot spawn ~ ~ ~ loot "tabla"` varias veces | Sale lo esperado, también lo de las tablas encadenadas | Sin `loot table` |

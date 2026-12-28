@@ -74,7 +74,12 @@ You see the list of files before anything is created. Your files are never overw
 - Timeline with keyframes, curves and Molang.
 - Ready-made movements: idle, walk, fly, attack and more.
 - Drag a leg or an arm and the rest bends by itself.
-- Add sounds and particles at a point of the animation.
+- Add sounds and particles at a point of the animation, see the sound's waveform and drag them.
+- Shape the curves by dragging points and handles. **New**
+- Copy poses, paste them mirrored and keep them in a library. **New**
+- Keep feet still on the ground. **New**
+- Bring in an animation made for another model. **New**
+- Set markers and loop just one section. **New**
 - Draw when one animation changes to another, and simulate it.
 - Save the result as a GIF.
 - See an item in the player's hand, or a creature on fire. **New**

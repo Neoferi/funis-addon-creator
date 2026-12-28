@@ -281,3 +281,6 @@ textarea { font: inherit; color: var(--text); background: #11141a; border: 1px s
 .pgroups { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 6px 6px; } .pgroups .chip { border: 0; cursor: pointer; padding: 2px 8px; } .pgroups .chip:hover { color: var(--text); }
 .renames { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow: auto; font: 12.5px Consolas, monospace; } .imgprev { width: 128px; max-height: 128px; object-fit: contain; image-rendering: pixelated; border-radius: 4px; background: repeating-conic-gradient(#2b303a 0 25%, #383f4b 0 50%) 0 0 / 12px 12px; }
 .refrow { border: 0; } .refrow > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 3px 0; } .refrow > .field { margin: 5px 0; } .eye2 { background: none; border: 0; padding: 3px; color: var(--dim); cursor: pointer; } .warnline { color: #ffc27a; }
+
+.poserow { margin: 2px 0; }
+.bring { max-height: 40vh; overflow: auto; }

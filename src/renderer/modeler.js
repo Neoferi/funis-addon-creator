@@ -21,6 +21,7 @@ import { Timeline } from './timeline.js';
 import { Work } from './modelwork.js';
 import { QuadView } from './quadview.js';
 import { HandPose } from './handpose.js';
+import { chainOf } from '../shared/ik.js';
 import { cutCube, renameMany, applyRename, textureMeshes, imageToCubes, LiveCheck } from './modeltools.js';
 import { calc } from '../shared/calc.js';
 import { Compass, section, scrubbing, hintBar, thumb, pixelUniforms, showPixels } from './studio.js';
@@ -273,6 +274,13 @@ export class Modeler {
     if (memory.locators !== false) for (const b of this.g.bones) { const node = this.nodeOf(b.name), p = G.vec(b.pivot), on = this.sel.some((s) => s.bone === b.name); if (!node || this.hidden.has(b.name)) continue; const v = []; for (const q of Object.values(b.locators ?? {})) { const o = G.vec(Array.isArray(q) ? q : q?.offset), c = [-(o[0] - p[0]), o[1] - p[1], o[2] - p[2]]; for (const i of [0, 1, 2]) for (const s of [-0.75, 0.75]) v.push(...c.map((x, k) => (k === i ? x + s : x))); } if (v.length) this.marks(node, v, 0x37e0ff, on ? 1 : 0.55); }
     if (memory.bounds) { const d = this.g.description, w = (+d.visible_bounds_width || 0) / 2, hh = (+d.visible_bounds_height || 0) / 2, o = G.vec(d.visible_bounds_offset), c = [-o[0], o[1], o[2]], v = []; for (let i = 0; i < 8; i++) for (const k of [1, 2, 4]) if (!(i & k)) for (const q of [i, i | k]) v.push(c[0] + (q & 1 ? w : -w), c[1] + (q & 2 ? hh : -hh), c[2] + (q & 4 ? w : -w)); this.marks(this.root, v, 0xb465ff); }
   }
+  /** Guía hacia la que se doblan el codo o la rodilla. */
+  poleMark() {
+    const p = this.tool === 'ik' && this.main && this.time.pole(this.main.bone); if (!p || !this.model) return;
+    const c = [-p[0], p[1], p[2]], v = [], mid = chainOf(this.g, this.main.bone, memory.chain).at(-1), n = this.nodeOf(mid.name); for (const i of [0, 1, 2]) for (const s of [-1.2, 1.2]) v.push(...c.map((x, k) => (k === i ? x + s : x)));
+    if (n) v.push(...c, ...this.model.group.worldToLocal(n.getWorldPosition(new THREE.Vector3())).toArray());
+    this.marks(this.model.group, v, 0xff9f43);
+  }
   /** Bordes de lo seleccionado. */
   overlay() {
     this.lines?.forEach((l) => { l.removeFromParent(); l.geometry.dispose(); l.material.dispose(); });
@@ -285,7 +293,7 @@ export class Modeler {
       const l = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)), new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: color === 0xffd400 ? 1 : 0.5 }));
       l.renderOrder = 5; node.add(l); this.lines.push(l);
     };
-    if (this.mode === 'edit') this.guides();
+    if (this.mode === 'edit') this.guides(); else if (this.mode === 'animate') this.poleMark();
     const by = Map.groupBy(this.sel, (s) => s.bone);
     for (const [name, l] of by) {
       const b = G.boneOf(this.g, name);
@@ -321,7 +329,9 @@ export class Modeler {
     if (this.mode === 'edit' && this.geoRead) return;
     if (this.tool === 'ik') {
       this.anchor.matrix.copy(this.model.group.matrixWorld); this.anchor.matrixWorldNeedsUpdate = true;
-      this.proxy.position.copy(this.time.tip(b, node)); this.proxy.quaternion.identity(); this.proxy.scale.set(1, 1, 1);
+      const pole = this.time.poling && this.time.pole(b.name);
+      if (pole) this.proxy.position.set(-pole[0], pole[1], pole[2]); else this.proxy.position.copy(this.time.tip(b, node));
+       this.proxy.quaternion.identity(); this.proxy.scale.set(1, 1, 1);
       this.anchor.updateMatrixWorld(true);
       this.gizmo.setMode('translate'); this.gizmo.setSpace('local'); this.gizmo.attach(this.proxy);
       return;
@@ -545,13 +555,13 @@ export class Modeler {
     if (this.dead || !this.host.offsetParent || document.querySelector('dialog[open], .menu') || /^(INPUT|SELECT|TEXTAREA)$/.test(a?.tagName) || !(a === document.body || this.host.contains(a))) return;
     const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
     const run = ctrl ? { z: () => (e.shiftKey ? this.redo() : this.undo()), y: () => this.redo(), d: () => this.duplicate(), c: () => ({ animate: this.time, paint: this.painter }[this.mode] ?? this).copy(), v: () => ({ animate: this.time, paint: this.painter }[this.mode] ?? this).paste(), a: () => (this.mode === 'edit' ? this.selectAll() : this.mode === 'paint' && this.painter.selectAll()), g: () => this.addBone() }[k]
-      : { escape: () => { if (this.mode === 'paint') this.painter.setArea(null); this.from = this.near = null; if (this.tool === 'vertex') this.showVertex(); }, delete: () => ({ animate: this.time, paint: this.painter }[this.mode] ?? this).remove(), f: () => this.focusSel(), ' ': () => this.mode === 'animate' && this.time.toggle(), 0: () => this.look(VIEWS[0][1]), 1: () => this.look(VIEWS[1][1]), 3: () => this.look(VIEWS[4][1]), 7: () => this.look(VIEWS[5][1]), 5: () => this.quads(), k: () => this.mode === 'edit' && cutCube(this), ...(this.mode === 'paint' ? this.painter.keys : Object.fromEntries(TOOLS.filter((t) => fits(t[0], this.mode)).map((t) => [t[4], () => this.setTool(t[0])]))) }[k];
+      : { escape: () => { if (this.mode === 'paint') this.painter.setArea(null); this.from = this.near = null; if (this.tool === 'vertex') this.showVertex(); }, delete: () => ({ animate: this.time, paint: this.painter }[this.mode] ?? this).remove(), f: () => this.focusSel(), ' ': () => this.mode === 'animate' && this.time.toggle(), 0: () => this.look(VIEWS[0][1]), 1: () => this.look(VIEWS[1][1]), 3: () => this.look(VIEWS[4][1]), 7: () => this.look(VIEWS[5][1]), 5: () => this.quads(), k: () => this.mode === 'edit' && cutCube(this), ...(this.mode === 'animate' ? { m: () => this.time.mark() } : {}), ...(this.mode === 'paint' ? this.painter.keys : Object.fromEntries(TOOLS.filter((t) => fits(t[0], this.mode)).map((t) => [t[4], () => this.setTool(t[0])]))) }[k];
     if (!run) return;
     e.preventDefault(); e.stopPropagation();
     Promise.resolve(run()).catch(fail);
   }
   quads() { if (this.mode === 'display') return; this.quad.toggle(); this.front.classList.toggle('gone', this.quad.on); this.view.draw(); }
-  setTool(t) { this.tool = memory.tool = t; this.from = this.near = null; this.mark.hidden = true; this.attach(); this.toolbar(); if (t === 'vertex') this.showVertex(); this.view.draw(); }
+  setTool(t) { this.tool = memory.tool = t; if (this.time.poling) this.time.poling = false; if (this.mode === 'animate') this.overlay(); this.from = this.near = null; this.mark.hidden = true; this.attach(); this.toolbar(); if (t === 'vertex') this.showVertex(); this.view.draw(); }
   setMode(m) {
     if (m === this.mode) return;
     if (this.time.playing) this.time.toggle();
@@ -768,7 +778,9 @@ export class Modeler {
       ...(this.mode === 'edit' && !this.readOnly ? [button('Cubo', () => this.addCube(), { ic: 'plus', title: 'Añadir cubo' }), button('Forma', () => this.addShape(), { ic: 'plus', title: 'Añadir forma redondeada o compleja' }), button('', () => this.mirror(), { ic: 'mirror', title: 'Reflejar en el otro lado' })] : []),
       ['edit', 'animate'].includes(this.mode) && h('span.bar'),
       this.mode === 'edit' && sel('Ejes', memory.space, [['bone', 'Ejes del hueso'], ['global', 'Ejes globales'], ['local', 'Ejes propios']], (v) => { memory.space = v; this.attach(); this.view.draw(); }),
-      this.mode === 'animate' && this.tool === 'ik' && sel('Huesos que se doblan', memory.chain, [1, 2, 3, 4, 5, 6].map((n) => [n, `${n} huesos`]), (v) => { memory.chain = v; }),
+      this.mode === 'animate' && this.tool === 'ik' && sel('Huesos que se doblan', memory.chain, [1, 2, 3, 4, 5, 6].map((n) => [n, `${n} huesos`]), (v) => { memory.chain = v; this.overlay(); this.view.draw(); }),
+      this.mode === 'animate' && this.tool === 'ik' && h('button.btn.ghost.small', { type: 'button', 'aria-pressed': String(!!this.time.poling), title: 'Mover el punto hacia el que se doblan el codo o la rodilla', onclick: () => this.time.guide() }, 'Guía'),
+      this.mode === 'animate' && this.tool === 'ik' && this.time.poling && button('Quitar guía', () => this.time.guide(false, true), { cls: 'ghost small' }),
       ['edit', 'animate'].includes(this.mode) && sel('Ajuste al mover', memory.snap, [[1, '1 px'], [0.5, '0,5 px'], [0.25, '0,25 px'], [0.1, '0,1 px'], [0, 'Libre']], (v) => { memory.snap = v; }),
       ['edit', 'animate'].includes(this.mode) && sel('Ajuste al girar', memory.turn, [[45, '45°'], [22.5, '22,5°'], [15, '15°'], [5, '5°'], [1, '1°'], [0, 'Libre']], (v) => { memory.turn = v; this.attach(); }),
       h('span.sep'),

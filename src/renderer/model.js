@@ -152,7 +152,7 @@ function channel(v) {
 }
 
 /** Sonidos, partículas e instrucciones de una animación, por orden de tiempo. */
-function eventsOf(def) {
+export function eventsOf(def) {
   const out = [], each = (o, f) => { for (const [t, v] of Object.entries(o && typeof o === 'object' && !Array.isArray(o) ? o : {})) if (Number.isFinite(parseFloat(t))) for (const x of [].concat(v ?? [])) f(parseFloat(t), x); };
   each(def.sound_effects, (t, x) => x?.effect && out.push({ t, kind: 'sound', effect: x.effect, locator: x.locator }));
   each(def.particle_effects, (t, x) => x?.effect && out.push({ t, kind: 'particle', effect: x.effect, locator: x.locator, pre: x.pre_effect_script, bound: x.bind_to_actor }));

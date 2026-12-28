@@ -131,14 +131,22 @@ export const ANIM_OPS = {
   /** Lleva la punta de una cadena de huesos a un sitio y guarda las rotaciones. */
   ik(j, o) {
     const a = need(j, o.id), g = o.geo ?? bad('Falta el modelo'), t = at(o.time ?? 0);
-    const r = solveIk(g, { bone: String(o.bone ?? bad('Falta «bone»')), chain: Math.max(1, Math.min(8, Math.round(+o.chain || 2))), target: val(o.target), bend: o.bend }, (name) => poseOf(a, name, t));
+    const r = solveIk(g, { bone: String(o.bone ?? bad('Falta «bone»')), chain: Math.max(1, Math.min(8, Math.round(+o.chain || 2))), target: val(o.target), bend: o.bend, pole: Array.isArray(o.pole) ? val(o.pole) : null }, (name) => poseOf(a, name, t));
     for (const x of r) ANIM_OPS.keys(j, { id: o.id, bone: x.bone, channel: 'rotation', keys: [[t, x.rotation, o.ease ?? 'smooth']] });
     return r.map((x) => x.bone).join(', ');
   },
-  effect(j, o) { const a = need(j, o.id), k = { sound: 'sound_effects', particle: 'particle_effects', command: 'timeline' }[o.kind] ?? bad('kind debe ser sound, particle o command'), t = timeKey(at(o.time)); a[k] ??= {}; if (o.value === null) { delete a[k][t]; if (!Object.keys(a[k]).length) delete a[k]; return; } a[k][t] = o.kind === 'command' ? o.value : { effect: String(o.value), ...(o.locator ? { locator: String(o.locator) } : {}) }; },
+  effect(j, o) {
+    const a = need(j, o.id), k = { sound: 'sound_effects', particle: 'particle_effects', command: 'timeline' }[o.kind] ?? bad('kind debe ser sound, particle o command'), t = timeKey(at(o.time)); a[k] ??= {}; if (o.value === null && o.index === undefined) { for (const x of Object.keys(a[k])) if (Math.abs(parseFloat(x) - parseFloat(t)) < 0.0005) delete a[k][x]; if (!Object.keys(a[k]).length) delete a[k]; return; } const name = Object.keys(a[k]).find((x) => Math.abs(parseFloat(x) - parseFloat(t)) < 0.0005) ?? t, was = a[k][name] === undefined ? [] : [].concat(a[k][name]), i = o.add ? was.length : o.index ?? 0, old = was[i];
+    // Lo que ya llevara esa entrada (guion previo, si va pegada…) se conserva
+    if (o.value === null) was.splice(i, 1); else if (o.kind === 'command') was[i] = o.value; else { const { locator, ...rest } = old && typeof old === 'object' ? old : {}; was[i] = { ...rest, effect: String(o.value), ...(o.locator ? { locator: String(o.locator) } : {}) }; }
+    if (o.index === undefined && !o.add) was.length = Math.min(was.length, 1);
+    if (!was.length) { delete a[k][name]; if (!Object.keys(a[k]).length) delete a[k]; } else a[k][name] = was.length === 1 ? was[0] : was;
+  },
   preset(j, o) { const p = PRESETS[o.type] ?? bad(`Movimiento desconocido: ${o.type}. Disponibles: ${Object.keys(PRESETS).join(', ')}`); if (!Array.isArray(o.rig)) bad('Falta la lista de huesos'); if (!j.animations[o.id]) ANIM_OPS.create(j, { id: o.id }); const r = parts(o.rig), k = +o.intensity || 1, made = p(r, k, +o.speed || 1); if (!Object.keys(made.bones).length) bad('Ningún hueso tiene un nombre reconocible (head, body, left_arm, right_leg, tail, wing…).'); const a = j.animations[o.id]; a.animation_length = made.length; if (made.loop === true) a.loop = true; else if (made.loop) a.loop = made.loop; else delete a.loop; a.bones = made.bones; return Object.keys(made.bones).join(', '); },
 };
 function need(j, id) { return j.animations?.[id] ?? bad(`No existe la animación «${id}»`); }
+/** Piezas internas para animedit.js, que añade más operaciones. */
+export const KIT = { bad, need: (j, id) => need(j, id), boneIn, store, chan, at, val, nums: (v) => nums(v), slim: (l, t) => slim(l, t), lengthOf };
 export function animOps(json, ops) {
   if (!Array.isArray(ops) || !ops.length) bad('Falta la lista de operaciones');
   const w = structuredClone(json), log = [];

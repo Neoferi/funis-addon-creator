@@ -6,7 +6,7 @@ import { boneOf, cubesOf } from './geo.js';
 
 export const WORK = 'funis_work/';
 export const workPath = (id) => `${WORK}${String(id).replace(/^geometry\./, '').replace(/[^\w.-]/g, '_').toLowerCase()}.json`;
-export const emptyWork = () => ({ version: 1, groups: [], locked: [], colors: {}, refs: [], cameras: [], curves: {} });
+export const emptyWork = () => ({ version: 1, groups: [], locked: [], colors: {}, refs: [], cameras: [], curves: {}, marks: {}, poles: {} });
 const list = (x) => (Array.isArray(x) ? x : []), name = (x) => String(x ?? '').slice(0, 60), n3 = (x) => (Array.isArray(x) && x.length === 3 && x.every(Number.isFinite) ? x : null);
 /** Firma de un cubo: así se le reconoce aunque cambie de número. */
 export const signOf = (c) => [...(c?.origin ?? []), ...(c?.size ?? [])].join();
@@ -19,10 +19,13 @@ export function readWork(json) {
   w.colors = Object.fromEntries(Object.entries(json.colors ?? {}).filter(([, v]) => /^#[0-9a-f]{6}$/i.test(v)).slice(0, 2000));
   w.refs = list(json.refs).filter((r) => typeof r?.file === 'string' && /^funis_work\/[\w.-]+\.png$/.test(r.file)).slice(0, 24).map((r) => ({ file: r.file, name: name(r.name), view: ['front', 'back', 'left', 'right', 'side', 'top'].includes(r.view) ? r.view : 'front', size: +r.size > 0 ? +r.size : 32, x: +r.x || 0, y: +r.y || 0, opacity: Math.min(1, Math.max(0.05, +r.opacity || 0.5)), hidden: r.hidden === true }));
   w.cameras = list(json.cameras).filter((c) => n3(c?.position) && n3(c?.target)).slice(0, 24).map((c) => ({ name: name(c.name), position: c.position, target: c.target }));
-  w.curves = json.curves && typeof json.curves === 'object' && !Array.isArray(json.curves) ? json.curves : {};
+  const dict = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  w.curves = Object.fromEntries(Object.entries(dict(json.curves)).filter(([, l]) => Array.isArray(l)).slice(0, 2000));
+  w.marks = Object.fromEntries(Object.entries(dict(json.marks)).slice(0, 2000).map(([k, l]) => [k, list(l).filter((m) => +m?.t >= 0).slice(0, 200).map((m) => ({ t: +m.t, name: name(m.name) }))]).filter(([, l]) => l.length));
+  w.poles = Object.fromEntries(Object.entries(dict(json.poles)).filter(([, v]) => n3(v)).slice(0, 500));
   return w;
 }
-export const isEmpty = (w) => !w.groups.length && !w.locked.length && !Object.keys(w.colors).length && !w.refs.length && !w.cameras.length && !Object.keys(w.curves).length;
+export const isEmpty = (w) => !w.groups.length && !w.locked.length && !Object.keys(w.colors).length && !w.refs.length && !w.cameras.length && !Object.keys(w.curves).length && !Object.keys(w.marks).length && !Object.keys(w.poles).length;
 export const printWork = (w) => JSON.stringify(w, null, '\t') + '\n';
 
 export const itemsOf = (g, sel) => sel.map((s) => (s.index == null ? { bone: s.bone } : { bone: s.bone, index: s.index, sign: signOf(cubesOf(boneOf(g, s.bone))[s.index]) }));
@@ -36,5 +39,7 @@ export function piecesOf(g, group) {
 export function renameWork(w, map) {
   const to = (n) => map[n] ?? n;
   for (const g of w.groups) for (const x of g.items) x.bone = to(x.bone);
+  for (const l of Object.values(w.curves)) for (const s of l) s.bone = to(s.bone);
+  w.poles = Object.fromEntries(Object.entries(w.poles).map(([k, v]) => [to(k), v]));
   w.locked = w.locked.map(to); w.colors = Object.fromEntries(Object.entries(w.colors).map(([k, v]) => [to(k), v]));
 }

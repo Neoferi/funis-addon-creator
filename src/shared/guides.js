@@ -251,8 +251,14 @@ OPERACIONES (todas llevan id:'animation.prefijo_nombre.accion')
 - ease {bone, channel, time, curve}: acelera o frena desde la clave de ese segundo hasta la siguiente. curve: in_, out_ o in_out_ seguido de sine, quad, cubic, quart, quint, expo, circ, back, elastic o bounce, o [x1,y1,x2,y2]. out_back para golpes que se pasan, out_bounce para caídas, in_out_sine para lo tranquilo.
 - delay {bones:[de la base a la punta], step:0.08} en un bucle: cada hueso repite su movimiento un poco más tarde. Es la forma rápida de dar arrastre a colas, orejas y capas.
 - ik {bone, target:[x,y,z], chain:2, time}: lleva la punta de una cadena a un punto y calcula las rotaciones. Para pies que no patinan y manos que tocan algo. Necesita model en la llamada.
-- bake {bone} convierte Molang en claves; simplify {bone, tolerance} quita las que sobran
-- effect {kind:'sound|particle|command', time, value, locator}
+- En ik, pole:[x,y,z] es el punto hacia el que miran el codo o la rodilla.
+- pin {bone, from, to, chain:2, target, ground:true}: la punta del hueso se queda clavada en ese tramo aunque el cuerpo se mueva. Sin target se queda donde está al empezar. ground {bones:[pies], from, to}: ningún pie baja del suelo. Necesitan model en la llamada.
+- bezier {bone, channel, time, out:[[dt,dv]×3], in:[[dt,dv]×3], tolerance}: curva con tiradores hasta la clave siguiente, un tirador por eje. Bedrock no guarda tiradores: queda en claves lineales y la respuesta dice el error máximo.
+- scale_keys {keys, factor, pivot}, reverse_keys {keys}, snap_keys {keys, fps:20}: solo las claves elegidas [{bone, channel, time}]; sin keys, todas
+- pose {time, pose:{hueso:{rotation:[x,y,z]}}, mirror, full}: varias claves de golpe; mirror la pone en espejo y full devuelve al reposo lo que no nombras
+- retarget {id:'animation.nueva', from:'animation.origen', path:'archivo de origen', source:'modelo de origen', map:{hueso_origen:'hueso_destino'}, scale}: trae una animación hecha para otro esqueleto. Los huesos se emparejan solos; map corrige los que fallen. Necesita model
+- optimize {bone, tolerance}: quita claves y canales que no cambian lo que se ve y dice la diferencia máxima. bake {bone} convierte Molang en claves; simplify {bone, tolerance} quita claves lineales
+- effect {kind:'sound|particle|command', time, value, locator, add:true}: add suma otro en el mismo momento; move_effect {kind, time, to}
 - preset {type, intensity, speed}
 
 EN EL JUEGO: la entidad de cliente lista la animación en «animations» y la activa en scripts.animate, o un controlador decide cuándo. create_from_preset con una base ya deja un controlador de reposo, movimiento y ataque. Condiciones útiles: query.modified_move_speed > 0.05, !query.is_on_ground, variable.attack_time > 0.0, query.is_in_water, query.property('prefijo:estado') == 1.` },

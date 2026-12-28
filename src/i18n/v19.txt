@@ -3441,3 +3441,598 @@ O ficheiro é do Blockbench 5: verifique o sentido das rotações
 {0} 段贝塞尔曲线转换为普通关键帧（最大误差 {1}）
 ベジェ曲線の区間 {0} 個を通常のキーに変換 (最大誤差 {1})
 {0} troços com curva Bézier passam a chaves normais (erro máximo {1})
+
+Curva Bézier guardada en {0} claves intermedias. Diferencia máxima con la curva: {1}.
+Bézier curve saved as {0} in-between keys. Largest difference from the curve: {1}.
+Curva di Bézier salvata in {0} chiavi intermedie. Differenza massima dalla curva: {1}.
+贝塞尔曲线已保存为 {0} 个中间关键帧。与曲线的最大差值：{1}。
+ベジェ曲線を {0} 個の中間キーで保存しました。曲線との最大差：{1}。
+Curva de Bézier salva em {0} chaves intermediárias. Diferença máxima em relação à curva: {1}.
+
+Cuanto más pequeña, más claves guarda el archivo
+The smaller it is, the more keys the file stores
+Più è piccola, più chiavi salva il file
+数值越小，文件保存的关键帧越多
+小さいほどファイルに保存するキーが増えます
+Quanto menor, mais chaves o arquivo guarda
+
+Diferencia permitida
+Allowed difference
+Differenza consentita
+允许的差值
+許容する差
+Diferença permitida
+
+Ver los tiradores
+Show the handles
+Mostra le maniglie
+显示控制柄
+ハンドルを表示
+Ver as alças
+
+Postura copiada
+Pose copied
+Posa copiata
+已复制姿势
+ポーズをコピーしました
+Pose copiada
+
+Ningún hueso de esa postura existe en este modelo
+This model has none of the bones in that pose
+Nessun osso di quella posa esiste in questo modello
+此模型中没有该姿势的任何骨骼
+このポーズのボーンはこのモデルにありません
+Nenhum osso dessa pose existe neste modelo
+
+Sin pareja en este modelo: {0}
+No match in this model: {0}
+Senza corrispondenza in questo modello: {0}
+此模型中没有对应的骨骼：{0}
+このモデルに対応するものがありません：{0}
+Sem correspondência neste modelo: {0}
+
+Guardar la postura
+Save the pose
+Salva la posa
+保存姿势
+ポーズを保存
+Salvar a pose
+
+Queda en el proyecto y sirve para todos sus modelos. No se exporta con el addon.
+It stays in the project and works for all its models. It is not exported with the add-on.
+Resta nel progetto e vale per tutti i suoi modelli. Non viene esportata con l'addon.
+保存在项目中，可用于其所有模型。不会随附加包导出。
+プロジェクトに残り、すべてのモデルで使えます。アドオンには書き出されません。
+Fica no projeto e serve para todos os seus modelos. Não é exportada com o addon.
+
+Poner esta postura
+Apply this pose
+Applica questa posa
+应用此姿势
+このポーズを適用
+Aplicar esta pose
+
+Ponerla en espejo
+Apply it mirrored
+Applicala a specchio
+镜像应用
+左右反転で適用
+Aplicar espelhada
+
+Quitar de la biblioteca
+Remove from the library
+Togli dalla libreria
+从库中移除
+ライブラリから削除
+Remover da biblioteca
+
+Aún no hay posturas guardadas en este proyecto.
+There are no saved poses in this project yet.
+Non ci sono ancora pose salvate in questo progetto.
+此项目中还没有保存的姿势。
+このプロジェクトにはまだ保存したポーズがありません。
+Ainda não há poses salvas neste projeto.
+
+Todo el cuerpo (si no, el hueso elegido y los que cuelgan de él)
+Whole body (otherwise, the selected bone and the ones under it)
+Tutto il corpo (altrimenti l'osso scelto e quelli che ne dipendono)
+整个身体（否则为所选骨骼及其下属骨骼）
+全身（オフなら選んだボーンとその下のボーン）
+Corpo inteiro (senão, o osso escolhido e os que dependem dele)
+
+Copiar postura
+Copy pose
+Copia posa
+复制姿势
+ポーズをコピー
+Copiar pose
+
+Pegar postura
+Paste pose
+Incolla posa
+粘贴姿势
+ポーズを貼り付け
+Colar pose
+
+Pegar en espejo
+Paste mirrored
+Incolla a specchio
+镜像粘贴
+左右反転で貼り付け
+Colar espelhada
+
+Guardar en la biblioteca…
+Save to the library…
+Salva nella libreria…
+保存到库…
+ライブラリに保存…
+Salvar na biblioteca…
+
+Posturas
+Poses
+Pose
+姿势
+ポーズ
+Poses
+
+Desde (s)
+From (s)
+Da (s)
+从（秒）
+開始（秒）
+De (s)
+
+Hasta (s)
+To (s)
+A (s)
+到（秒）
+終了（秒）
+Até (s)
+
+Sujetar pies y manos
+Hold feet and hands
+Blocca piedi e mani
+固定手脚
+手足を固定
+Prender pés e mãos
+
+Dejar quieta la punta
+Keep the tip still
+Tieni ferma la punta
+保持末端不动
+先端を固定
+Deixar a ponta parada
+
+La punta del hueso no se mueve en ese tramo aunque el cuerpo sí
+The tip of the bone stays put in that range even if the body moves
+La punta dell'osso non si muove in quel tratto anche se il corpo sì
+在该区间内，即使身体移动，骨骼末端也不动
+その区間では体が動いてもボーンの先端は動きません
+A ponta do osso não se move nesse trecho mesmo que o corpo se mova
+
+Clavar en el suelo
+Pin to the ground
+Fissa a terra
+固定在地面
+地面に固定
+Fixar no chão
+
+Lo mismo, a la altura del suelo
+The same, at ground height
+Lo stesso, all'altezza del suolo
+同上，但位于地面高度
+同じ動作を地面の高さで行います
+O mesmo, na altura do chão
+
+Que no se hunda
+Keep above ground
+Non farlo affondare
+不陷入地面
+沈まないようにする
+Não deixar afundar
+
+Solo corrige los momentos en que la punta baja del suelo
+Only fixes the moments when the tip goes below the ground
+Corregge solo i momenti in cui la punta scende sotto il suolo
+只修正末端低于地面的时刻
+先端が地面より下がる瞬間だけを直します
+Só corrige os momentos em que a ponta fica abaixo do chão
+
+Actúa sobre «{0}». Se doblan {1} huesos; cámbialo con la herramienta de doblar. El resultado queda en claves normales.
+Works on “{0}”. {1} bones bend; change that with the bend tool. The result is saved as normal keys.
+Agisce su «{0}». Si piegano {1} ossa; cambialo con lo strumento per piegare. Il risultato resta in chiavi normali.
+作用于“{0}”。弯曲 {1} 块骨骼；可用弯曲工具更改。结果保存为普通关键帧。
+「{0}」に作用します。曲がるボーンは {1} 本で、曲げツールで変更できます。結果は通常のキーになります。
+Atua sobre “{0}”. {1} ossos se dobram; mude isso com a ferramenta de dobrar. O resultado fica em chaves normais.
+
+No hay animaciones en el proyecto ni en los datos de Minecraft
+There are no animations in the project or in the Minecraft data
+Non ci sono animazioni nel progetto né nei dati di Minecraft
+项目和 Minecraft 数据中都没有动画
+プロジェクトにも Minecraft のデータにもアニメーションがありません
+Não há animações no projeto nem nos dados do Minecraft
+
+Traer una animación de otro modelo
+Bring an animation from another model
+Porta un'animazione da un altro modello
+从其他模型引入动画
+別のモデルからアニメーションを取り込む
+Trazer uma animação de outro modelo
+
+Qué hueso de tu modelo hace de cada uno. Los vacíos no se traen.
+Which bone in your model plays each one. Empty ones are not brought in.
+Quale osso del tuo modello fa da ciascuno. Quelli vuoti non vengono portati.
+选择你的模型中与每块骨骼对应的骨骼。留空的不会引入。
+それぞれに対応するモデルのボーンを選びます。空のものは取り込みません。
+Qual osso do seu modelo faz o papel de cada um. Os vazios não são trazidos.
+
+No se encuentra esa animación
+That animation was not found
+Animazione non trovata
+找不到该动画
+そのアニメーションが見つかりません
+Essa animação não foi encontrada
+
+Elige una animación
+Choose an animation
+Scegli un'animazione
+选择一个动画
+アニメーションを選んでください
+Escolha uma animação
+
+Animación de origen
+Source animation
+Animazione di origine
+源动画
+元のアニメーション
+Animação de origem
+
+Modelo para el que se hizo
+Model it was made for
+Modello per cui è stata fatta
+该动画所属的模型
+元のモデル
+Modelo para o qual foi feita
+
+Nombre de la nueva
+Name of the new one
+Nome della nuova
+新动画的名称
+新しい名前
+Nome da nova
+
+Escala de los desplazamientos
+Scale of the movements
+Scala degli spostamenti
+位移缩放
+移動量の倍率
+Escala dos deslocamentos
+
+Las animaciones de Minecraft son de Mojang: úsalas como punto de partida, no para copiarlas tal cual.
+Minecraft animations belong to Mojang: use them as a starting point, not to copy them as they are.
+Le animazioni di Minecraft sono di Mojang: usale come punto di partenza, non per copiarle così come sono.
+Minecraft 的动画归 Mojang 所有：请作为起点使用，不要原样复制。
+Minecraft のアニメーションは Mojang のものです。そのままコピーせず、出発点として使ってください。
+As animações do Minecraft são da Mojang: use-as como ponto de partida, não para copiá-las como estão.
+
+Traer
+Bring in
+Porta
+引入
+取り込む
+Trazer
+
+Curva Bézier
+Bézier curve
+Curva di Bézier
+贝塞尔曲线
+ベジェ曲線
+Curva de Bézier
+
+Bézier
+Bézier
+Bézier
+贝塞尔
+ベジェ
+Bézier
+
+Escalar en el tiempo…
+Scale in time…
+Scala nel tempo…
+按时间缩放…
+時間方向に拡大縮小…
+Escalar no tempo…
+
+Escalar en el tiempo
+Scale in time
+Scala nel tempo
+按时间缩放
+時間方向に拡大縮小
+Escalar no tempo
+
+Invertir en el tiempo
+Reverse in time
+Inverti nel tempo
+时间反转
+時間を逆にする
+Inverter no tempo
+
+Ajustar a fotogramas…
+Snap to frames…
+Allinea ai fotogrammi…
+对齐到帧…
+フレームに合わせる…
+Ajustar aos quadros…
+
+Ajustar a fotogramas
+Snap to frames
+Allinea ai fotogrammi
+对齐到帧
+フレームに合わせる
+Ajustar aos quadros
+
+Fotogramas por segundo
+Frames per second
+Fotogrammi al secondo
+每秒帧数
+1 秒あたりのフレーム数
+Quadros por segundo
+
+El juego avanza 20 pasos por segundo.
+The game runs at 20 steps per second.
+Il gioco avanza di 20 passi al secondo.
+游戏每秒推进 20 步。
+ゲームは 1 秒に 20 ステップ進みます。
+O jogo avança 20 passos por segundo.
+
+Marcador
+Marker
+Segnaposto
+标记
+マーカー
+Marcador
+
+Poner un marcador aquí…
+Add a marker here…
+Metti un segnaposto qui…
+在此添加标记…
+ここにマーカーを追加…
+Colocar um marcador aqui…
+
+Cambiar el nombre del marcador…
+Rename the marker…
+Rinomina il segnaposto…
+重命名标记…
+マーカー名を変更…
+Renomear o marcador…
+
+Quitar el marcador
+Remove the marker
+Togli il segnaposto
+移除标记
+マーカーを削除
+Remover o marcador
+
+Repetir entre marcadores
+Loop between markers
+Ripeti tra i segnaposti
+在标记之间循环
+マーカー間を繰り返す
+Repetir entre marcadores
+
+Repetir desde aquí
+Loop from here
+Ripeti da qui
+从此处开始循环
+ここから繰り返す
+Repetir a partir daqui
+
+Repetir hasta aquí
+Loop up to here
+Ripeti fino a qui
+循环到此处
+ここまで繰り返す
+Repetir até aqui
+
+Reproducir entera
+Play all of it
+Riproduci tutta
+完整播放
+全体を再生
+Reproduzir inteira
+
+Repetir solo un tramo. Mayús y arrastrar sobre la regla lo marca
+Loop only a section. Shift and drag on the ruler to set it
+Ripeti solo un tratto. Maiusc e trascina sul righello per segnarlo
+只循环一段。按住 Shift 在标尺上拖动来设定
+一部分だけを繰り返します。Shift を押しながら目盛りをドラッグして指定します
+Repetir só um trecho. Shift e arrastar na régua para marcá-lo
+
+Tramo
+Section
+Tratto
+区间
+区間
+Trecho
+
+Poner un marcador en este momento (M)
+Add a marker at this moment (M)
+Metti un segnaposto in questo momento (M)
+在当前时刻添加标记（M）
+現在の位置にマーカーを追加（M）
+Colocar um marcador neste momento (M)
+
+Oír los sonidos y ver las partículas al reproducir
+Hear the sounds and see the particles during playback
+Senti i suoni e vedi le particelle durante la riproduzione
+播放时听到声音并看到粒子
+再生中に音を鳴らしパーティクルを表示します
+Ouvir os sons e ver as partículas ao reproduzir
+
+Sonido y partículas
+Sound and particles
+Suono e particelle
+声音和粒子
+音とパーティクル
+Som e partículas
+
+Consultas y variables de prueba
+Test queries and variables
+Query e variabili di prova
+测试用查询和变量
+テスト用のクエリと変数
+Consultas e variáveis de teste
+
+Hay varios en este momento
+There are several at this moment
+Ce ne sono diversi in questo momento
+此时刻有多个
+この時点には複数あります
+Há vários neste momento
+
+Añadir otro
+Add another
+Aggiungine un altro
+再添加一个
+もう一つ追加
+Adicionar outro
+
+Escribe otro nombre y pulsa para sumarlo al que ya hay
+Type another name and press to add it to the existing one
+Scrivi un altro nome e premi per aggiungerlo a quello che c'è
+输入另一个名称并点击，将其加到现有的旁边
+別の名前を入力して押すと、今あるものに追加します
+Digite outro nome e clique para somá-lo ao que já existe
+
+Traer de otro modelo…
+Bring from another model…
+Porta da un altro modello…
+从其他模型引入…
+別のモデルから取り込む…
+Trazer de outro modelo…
+
+Claves quitadas: {0}. {1}
+Keys removed: {0}. {1}
+Chiavi tolte: {0}. {1}
+已移除关键帧：{0}。{1}
+削除したキー：{0}。{1}
+Chaves removidas: {0}. {1}
+
+Mover el punto hacia el que se doblan el codo o la rodilla
+Move the point the elbow or knee bends toward
+Sposta il punto verso cui si piegano gomito o ginocchio
+移动肘部或膝盖弯曲所指向的点
+ひじやひざが曲がる方向の点を動かします
+Mover o ponto para o qual o cotovelo ou o joelho se dobram
+
+«{0}» se mueve con una expresión: conviértela antes en claves
+“{0}” moves with an expression: turn it into keys first
+«{0}» si muove con un'espressione: prima convertila in chiavi
+“{0}”由表达式驱动：请先将其转换为关键帧
+「{0}」は式で動いています。先にキーに変換してください
+“{0}” se move com uma expressão: converta-a antes em chaves
+
+La cadena no llega: se queda a {0} píxeles.
+The chain does not reach: it stops {0} pixels away.
+La catena non arriva: si ferma a {0} pixel.
+骨骼链够不到：还差 {0} 像素。
+チェーンが届きません。{0} ピクセル足りません。
+A cadeia não alcança: fica a {0} pixels.
+
+No hay claves que cambiar
+There are no keys to change
+Non ci sono chiavi da cambiare
+没有可更改的关键帧
+変更できるキーがありません
+Não há chaves para mudar
+
+El tramo tiene que durar algo
+The section has to last some time
+Il tratto deve avere una durata
+区间必须有一定时长
+区間には長さが必要です
+O trecho precisa ter alguma duração
+
+El tramo es demasiado largo
+The section is too long
+Il tratto è troppo lungo
+区间太长
+区間が長すぎます
+O trecho é longo demais
+
+Sujeto en {0}.
+Held at {0}.
+Bloccato in {0}.
+已固定在 {0}。
+{0} に固定しました。
+Preso em {0}.
+
+Pies corregidos: {0}.
+Feet fixed: {0}.
+Piedi corretti: {0}.
+已修正的脚：{0}。
+修正した足：{0}。
+Pés corrigidos: {0}.
+
+Ningún pie bajaba del suelo.
+No foot went below the ground.
+Nessun piede scendeva sotto il suolo.
+没有脚低于地面。
+地面より下がる足はありませんでした。
+Nenhum pé ficava abaixo do chão.
+
+{0} claves menos; diferencia máxima {1}
+{0} fewer keys; largest difference {1}
+{0} chiavi in meno; differenza massima {1}
+减少了 {0} 个关键帧; 最大差值 {1}
+キーを {0} 個減らしました; 最大差 {1}
+{0} chaves a menos; diferença máxima {1}
+
+Huesos traídos: {0}; sin pareja: {1}
+Bones brought in: {0}; without a match: {1}
+Ossa portate: {0}; senza corrispondenza: {1}
+已引入的骨骼：{0}；没有对应：{1}
+取り込んだボーン：{0}、対応なし：{1}
+Ossos trazidos: {0}; sem correspondência: {1}
+
+Huesos traídos: {0}
+Bones brought in: {0}
+Ossa portate: {0}
+已引入的骨骼：{0}
+取り込んだボーン：{0}
+Ossos trazidos: {0}
+
+Ese tramo ya no tiene curva
+That section no longer has a curve
+Quel tratto non ha più una curva
+该区间已没有曲线
+その区間にはもう曲線がありません
+Esse trecho não tem mais curva
+
+No hay nada en ese momento
+There is nothing at that moment
+Non c'è niente in quel momento
+该时刻没有内容
+その時点には何もありません
+Não há nada nesse momento
+
+Factor no válido
+Invalid factor
+Fattore non valido
+无效的系数
+係数が無効です
+Fator inválido
+
+Claves puestas: {0}. Se mueven con una expresión y se quedan igual: {1}
+Keys added: {0}. These move with an expression and stay as they were: {1}
+Chiavi messe: {0}. Si muovono con un'espressione e restano uguali: {1}
+已添加关键帧：{0}. 以下骨骼由表达式驱动，保持不变：{1}
+追加したキー：{0}. 式で動くため変更なし：{1}
+Chaves colocadas: {0}. Movem-se com uma expressão e ficam iguais: {1}
+
+Claves puestas: {0}
+Keys added: {0}
+Chiavi messe: {0}
+已添加关键帧：{0}
+追加したキー：{0}
+Chaves colocadas: {0}
