@@ -11,22 +11,22 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
 | Ida y vuelta de estructuras | ✅ | `shared/nbt.js`. 546 estructuras idénticas byte a byte |
-| Ida y vuelta de partículas y JSON | 🟡 | `renderer/particlepanel.js` cambia solo el dato tocado. Falta la prueba con todos los archivos vanilla |
-| Ida y vuelta de geometría | 🟡 | `renderer/modeler.js` (`putNode`) reescribe la geometría entera al cambiarla: se pierden los comentarios de dentro |
-| Ida y vuelta de animación | 🟡 | `shared/anim.js`: al tocar un canal se pierden los campos que no conoce y los tiempos pasan a 4 decimales. `renderer/timeline.js`: mover una clave con salto guarda solo el valor de después |
+| Ida y vuelta de partículas y JSON | ✅ | `test/roundtrip.test.js`: todos los archivos vanilla, sin diferencias |
+| Ida y vuelta de geometría | ✅ | `shared/jsonpatch.js` escribe solo lo que cambia y conserva los comentarios |
+| Ida y vuelta de animación | ✅ | `shared/anim.js`, `renderer/timeline.js`: las 144 animaciones vanilla, sin tocar otras claves |
 | Deshacer en cada editor | ✅ | Código, modelo, textura, estructura, partícula e interfaz |
-| Deshacer cambios de varios archivos | 🟡 | Solo los encargos del asistente. Lo que hace Claude o «reemplazar en todo» se recupera archivo por archivo en el historial |
+| Deshacer cambios de varios archivos | ✅ | `main/changes.js`, `renderer/recent.js`, `test/ui/deshacer.mjs`: 50 archivos idénticos en 1,1 s |
 | Cierre brusco | ✅ | `main/drafts.js`, `test/ui/recuperacion.mjs` |
 | Archivo ocupado o cambiado por otro programa | ✅ | `main/packs.js`, `renderer/workspace.js` |
-| Disco lleno | 🟡 | Hay mensaje en `main/packs.js`, sin prueba |
+| Disco lleno | ✅ | `test/disk.test.js`: disco lleno, archivo ocupado y corte a mitad |
 | JSON roto, PNG cortado, NBT truncado | ✅ | `shared/image.js`, `shared/nbt.js`: error claro en menos de 20 ms |
-| Límites de tamaño | 🟡 | 128 MB por archivo (`main/packs.js`). Sin límite propio para JSON o modelos enormes |
+| Límites de tamaño | ✅ | 10 MB por JSON y 10.000 cubos por modelo. `test/ui/enormes.mjs` |
 | Referencia de 10.000 archivos y modelos de 300 a 1.000 cubos | 🟡 | `test/ui/rendimiento.mjs` acepta 10.000, pero lo medido son 5.000. No mide modelos grandes |
 | Sesión de 2 horas | 🟡 | `test/ui/memoria.mjs` dura un minuto |
-| Seguridad de Electron | 🟡 | `main/main.js`: ventana aislada, CSP y permisos cerrados. Falta repasar la lista oficial punto por punto |
-| Seguridad de la conexión con Claude | ✅ | `main/claude.js`: solo este equipo, clave, Host y Origin, permisos aparte |
-| Falsas alarmas | ✅ | `renderer/problems.js`, `test/tools.test.js`. Hay que ampliar los casos |
-| Registro de errores para copiar | ❌ | Si la ventana falla solo sale un aviso |
+| Seguridad de Electron | ✅ | `test/security.test.js` y `test/ui/seguridad.mjs`: los 20 puntos de la lista oficial |
+| Seguridad de la conexión con Claude | ✅ | `main/claude.js`: solo este equipo, clave, Host, Origin, versión y máximo de llamadas. `test/security.test.js` |
+| Falsas alarmas | ✅ | `test/validator.test.js`: 4.051 archivos oficiales sin avisos y 48 casos malos detectados |
+| Registro de errores para copiar | ✅ | `main/errorlog.js`, `shared/scrub.js` |
 
 ### B · Modelado
 
@@ -45,7 +45,7 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | Cuatro vistas a la vez | ❌ | Hay vistas fijas de una en una |
 | Imágenes de referencia | 🟡 | Una por modelo |
 | Avisos: UV vacío, cubos repetidos, medidas | 🟡 | `check` en `shared/geo.js`, no en vivo. Faltan piezas sueltas y densidad de píxeles |
-| `.bbmodel` de ida y vuelta | 🟡 | `shared/bbmodel.js`: sin animaciones. En 14 de 124 modelos vanilla cambia algún UV |
+| `.bbmodel` de ida y vuelta | 🟡 | `shared/bbmodel.js`: UV exactos y aviso de lo que se pierde. Faltan las animaciones |
 | Imagen a modelo con grosor | 🟡 | Se dibuja (`pixelGeometry`), no crea el modelo |
 
 ### C · Texturas

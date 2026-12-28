@@ -83,6 +83,7 @@ También puedes arrastrar para mover (con Ctrl, copiar), arrastrar archivos desd
 - **TypeScript:** al guardar un `.ts` se crea su `.js` al lado. Nunca se reemplaza un `.js` que no haya creado el programa, y si el addon tiene `tsconfig.json` se respeta su propio sistema.
 - **Problemas:** revisa de una vez todos los JSON y scripts, también los cerrados. Avisa de módulos sin declarar en el manifest, archivos que faltan y scripts que nadie importa.
 - **Historial:** el botón del reloj compara un archivo con sus versiones anteriores y las recupera.
+- **Cambios recientes:** el botón de la flecha, arriba, enseña los cambios que tocaron varios archivos: reemplazar en todo, crear o renombrar, el asistente, Claude y los complementos. **Deshacer** los devuelve todos de una vez, y **Rehacer** los repite. Si editaste después alguno de esos archivos, ese no se toca y te lo dice.
 - **Cierre de golpe:** lo que no habías guardado se conserva aparte cada pocos segundos. Al volver a abrir el proyecto puedes recuperarlo o descartarlo.
 - Los avisos azules («no se encontró…») son orientativos: el recurso puede venir de otro pack.
 
@@ -144,7 +145,9 @@ Las capas viven en `data/capas`, no en el addon. Si abres la textura en otro equ
 3. Cambia el dibujo de cada uno.
 4. Elige la duración y pulsa **Animar en el juego**. Si varios bloques usan la textura, elige también el bloque.
 
-Exporta a GLB, OBJ, `.bbmodel` y PNG. Solo trabaja con modelos de cubos, que son los que admite Bedrock; las mallas de Blockbench no se pueden importar.
+Exporta a GLB, OBJ, `.bbmodel` y PNG. Solo trabaja con modelos de cubos, que son los que admite Bedrock; las mallas de Blockbench no se pueden importar. Si el modelo tiene algo que un `.bbmodel` no guarda, te lo dice antes de exportar.
+
+Un modelo de más de 10.000 cubos no se dibuja: se abre como texto.
 
 ## Interfaces
 
@@ -252,7 +255,7 @@ Permisos aparte, apagados al principio:
 - El Molang de las vistas previas se interpreta con un lector propio; nunca se ejecuta código de un addon.
 - Las claves de IA se guardan cifradas con tu cuenta de Windows y nunca llegan a la interfaz. Solo se usan para hablar con el proveedor elegido.
 - Los complementos se ejecutan aislados: sin internet, sin acceso a tus archivos fuera del proyecto y solo con los permisos que aceptaste.
-- La conexión con Claude solo escucha en `127.0.0.1` y exige una clave aleatoria.
+- La conexión con Claude solo escucha en `127.0.0.1`, exige una clave aleatoria y limita las llamadas a 600 por minuto y 16 a la vez.
 - El depurador solo usa `127.0.0.1`, solo mientras lo enciendes, y el registro del juego únicamente se lee.
 - El `.exe` tiene desactivadas las opciones de depuración y comprueba que su contenido no se haya modificado.
 
@@ -261,6 +264,12 @@ Permisos aparte, apagados al principio:
 Antes de cambiar un archivo se guarda su versión anterior en `data\backups`, como mucho una cada 3 minutos por archivo. Se conservan 14 días y se recuperan desde «Historial de versiones». Lo que eliminas va a la papelera de Windows.
 
 Si el programa o el equipo se cierran de golpe, al volver a abrir el proyecto te ofrece recuperar lo que no habías guardado.
+
+## Si el programa falla
+
+Pulsa la versión, arriba, y abre **Registro de errores**. Ahí están los fallos del propio programa, sin tus rutas, nombres ni claves. Se quedan en tu equipo: si quieres avisar de uno, pulsa **Copiar** y pégalo donde quieras. **Vaciar** los borra.
+
+Los archivos JSON de más de 10 MB no se abren en el editor, porque pararían la ventana.
 
 ## Compilar desde el código
 

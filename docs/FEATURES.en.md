@@ -119,6 +119,8 @@ You see the list of files before anything is created. Your files are never overw
 ## Check and test
 
 - The problems panel checks the whole add-on and takes you to each error.
+- Warns about components that do not exist and suggests the closest name. **New**
+- A log of the program's own errors, without your data, to copy if you want to report one. **New**
 - Warnings about slow scripts, loot tables that call each other in a circle, and components newer than your version.
 - Warnings about Molang variables the game does not provide while generating the world. **New**
 - The game panel shows Minecraft's errors while you play.
@@ -138,6 +140,7 @@ You see the list of files before anything is created. Your files are never overw
 ## Save and go back
 
 - Undo and redo in every editor.
+- Undo a change across many files in one step, including Claude's. **New**
 - The clock button keeps versions of each file for 14 days.
 - What you delete goes to the Windows recycle bin.
 - Recover unsaved work if the program closes suddenly.

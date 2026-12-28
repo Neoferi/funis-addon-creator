@@ -9,6 +9,13 @@ import { tryJsonc } from './jsonc.js';
 const OPT = { allowTrailingComma: true, disallowComments: false, allowEmptyContent: false }, MAX_LCS = 4e6;
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 export const sameJson = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+/** Lo mismo para dos valores recién leídos de un JSON, sin copiarlos: en un modelo grande es varias veces más rápido. */
+function equal(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const k = Object.keys(a);
+  return k.length === Object.keys(b).length && k.every((x) => Object.hasOwn(b, x) && equal(a[x], b[x]));
+}
 
 /** Parejas [i, j] de elementos iguales y en el mismo orden. */
 function common(a, b) {
@@ -112,7 +119,7 @@ export function patchJson(text, path, value, unit = '\t', eol = text.includes('\
   out += text.slice(at);
   // Red de seguridad: si el resultado no es exactamente lo pedido, se escribe el valor entero
   const now = clash ? null : tryJsonc(out), got = now && path.reduce((o, k) => o?.[k], now);
-  if (now && sameJson(got, value)) return out;
+  if (now && equal(got, value)) return out;
   return text.slice(0, node.offset) + print(value, /^[ \t]*/.exec(text.slice(lineAt(node.offset)))[0]) + text.slice(node.offset + node.length);
 }
 

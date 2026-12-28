@@ -2,6 +2,26 @@
 
 ## Sin publicar
 
+**Estabilidad**
+- **Cambios recientes**: un botón arriba deshace de una vez un cambio que tocó muchos archivos, también si lo hizo Claude, el asistente o «reemplazar en todo». Respeta los archivos que editaste después.
+- Guardar una animación, un modelo o una partícula escribe solo lo que cambiaste: se conservan los comentarios, el orden y los campos que el programa no conoce.
+- Al mover una clave de animación con salto ya no se pierde el valor de antes.
+- Exportar a `.bbmodel` conserva los UV de cada cara y avisa de lo que ese formato no guarda.
+- Girar una estructura cuatro veces la deja como estaba: bloques, cofres y entidades.
+- Si el disco se llena, un archivo está ocupado o se va la luz al guardar, el original queda intacto.
+- Un JSON de más de 10 MB o un modelo de más de 10.000 cubos da un mensaje, en vez de parar el programa.
+- **Registro de errores** en «Versión del programa»: los fallos del propio programa, sin tus rutas, nombres ni claves, para que los copies si quieres avisar. No se envía nada.
+
+**Validación**
+- Los 4.051 archivos oficiales de Minecraft se revisan sin un solo aviso falso. Antes había 162, casi todos en recetas de horno y herrería.
+- Avisa de fallos que antes callaba: componentes `minecraft:` que no existen en ítems y bloques (con el nombre parecido), datos de un tipo equivocado, números por encima del máximo y valores con una letra cambiada.
+- Molang: se admiten las asignaciones entre paréntesis y las partes de una consulta, como `query.spellcolor.r`.
+
+**Seguridad**
+- Repasadas punto por punto las listas oficiales de Electron y de MCP, con una prueba para cada punto.
+- La conexión con Claude rechaza versiones de protocolo desconocidas y tiene un máximo de llamadas por minuto y a la vez.
+- El programa incluye `LICENCIAS.txt` con los avisos de lo que usa de otros. La lista completa está en `docs/TERCEROS.md`.
+
 **Estructuras para Claude y el asistente**
 - Herramientas nuevas para archivos `.mcstructure`: `structure_info`, `read_structure`, `edit_structure`, `render_structure`, `check_structure` y `check_mob_space`.
 - `edit_structure` construye con más de 30 operaciones (formas, túneles, cuevas, agrandar salas, copiar, girar, unir, repartir adornos, cambiar cofres, vaults y generadores, entidades). Si una falla no se guarda nada, y `dry_run` enseña el resultado sin guardar.

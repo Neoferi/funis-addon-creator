@@ -121,6 +121,8 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - **Problemas** revisa todo el addon y te lleva a cada error.
 - Avisa de scripts lentos, tablas de botín en círculo y componentes más nuevos que tu versión.
 - Avisa de variables Molang que el juego no da al generar el mundo. **Nuevo**
+- Avisa de componentes que no existen y propone el nombre parecido. **Nuevo**
+- Un registro de los fallos del programa, sin datos tuyos, para copiarlo si quieres avisar. **Nuevo**
 - **Juego** muestra los errores de Minecraft mientras juegas.
 - El depurador para un script en la línea que marques y enseña sus valores.
 - Crear un pack con pruebas automáticas para el juego.
@@ -138,6 +140,7 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 ## Guardar y volver atrás
 
 - Deshacer y rehacer en todos los editores.
+- Deshacer de una vez un cambio de muchos archivos, también los de Claude. **Nuevo**
 - El botón del reloj guarda versiones de cada archivo durante 14 días.
 - Lo que eliminas va a la papelera de Windows.
 - Recuperar lo que no habías guardado si el programa se cierra de golpe.
