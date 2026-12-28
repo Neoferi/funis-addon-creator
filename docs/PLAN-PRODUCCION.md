@@ -1,0 +1,220 @@
+# Plan: Funis Addon Creator a producción
+
+Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0 más las herramientas de Claude). **Propuesta: no hay nada programado.**
+
+✅ existe · 🟡 a medias · ❌ falta. «Falta» significa que no aparece en el código. Rutas dentro de `src/` salvo que se indique.
+
+## Tabla de estado
+
+### A · Estabilidad
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Ida y vuelta de estructuras | ✅ | `shared/nbt.js`. 546 estructuras idénticas byte a byte |
+| Ida y vuelta de partículas y JSON | 🟡 | `renderer/particlepanel.js` cambia solo el dato tocado. Falta la prueba con todos los archivos vanilla |
+| Ida y vuelta de geometría | 🟡 | `renderer/modeler.js` (`putNode`) reescribe la geometría entera al cambiarla: se pierden los comentarios de dentro |
+| Ida y vuelta de animación | 🟡 | `shared/anim.js`: al tocar un canal se pierden los campos que no conoce y los tiempos pasan a 4 decimales. `renderer/timeline.js`: mover una clave con salto guarda solo el valor de después |
+| Deshacer en cada editor | ✅ | Código, modelo, textura, estructura, partícula e interfaz |
+| Deshacer cambios de varios archivos | 🟡 | Solo los encargos del asistente. Lo que hace Claude o «reemplazar en todo» se recupera archivo por archivo en el historial |
+| Cierre brusco | ✅ | `main/drafts.js`, `test/ui/recuperacion.mjs` |
+| Archivo ocupado o cambiado por otro programa | ✅ | `main/packs.js`, `renderer/workspace.js` |
+| Disco lleno | 🟡 | Hay mensaje en `main/packs.js`, sin prueba |
+| JSON roto, PNG cortado, NBT truncado | ✅ | `shared/image.js`, `shared/nbt.js`: error claro en menos de 20 ms |
+| Límites de tamaño | 🟡 | 128 MB por archivo (`main/packs.js`). Sin límite propio para JSON o modelos enormes |
+| Referencia de 10.000 archivos y modelos de 300 a 1.000 cubos | 🟡 | `test/ui/rendimiento.mjs` acepta 10.000, pero lo medido son 5.000. No mide modelos grandes |
+| Sesión de 2 horas | 🟡 | `test/ui/memoria.mjs` dura un minuto |
+| Seguridad de Electron | 🟡 | `main/main.js`: ventana aislada, CSP y permisos cerrados. Falta repasar la lista oficial punto por punto |
+| Seguridad de la conexión con Claude | ✅ | `main/claude.js`: solo este equipo, clave, Host y Origin, permisos aparte |
+| Falsas alarmas | ✅ | `renderer/problems.js`, `test/tools.test.js`. Hay que ampliar los casos |
+| Registro de errores para copiar | ❌ | Si la ventana falla solo sale un aviso |
+
+### B · Modelado
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Colocar objetos en la mano moviéndolos | 🟡 | `renderer/gameshot.js` y `preview.js` los enseñan. No se mueven con flechas ni se guarda la pose |
+| Casco, armadura y escudo puestos | 🟡 | Se ven en la vista previa. No se editan sobre el jugador |
+| Mallas de textura | 🟡 | Se dibujan (`renderer/model.js`), no se editan |
+| Límites visibles, localizadores y `binding` | ✅ | `renderer/modeler.js`, `shared/geo.js` |
+| Cortar un cubo | ❌ | |
+| Reemplazar nombres en lote, grupos de selección | ❌ | |
+| Ocultar piezas | ✅ | `renderer/modeler.js` |
+| Bloquear y colorear piezas | ❌ | |
+| Espacios global, hueso y local; mover solo el pivote | ✅ | `renderer/modeler.js` |
+| Escribir medidas con operaciones | ❌ | |
+| Cuatro vistas a la vez | ❌ | Hay vistas fijas de una en una |
+| Imágenes de referencia | 🟡 | Una por modelo |
+| Avisos: UV vacío, cubos repetidos, medidas | 🟡 | `check` en `shared/geo.js`, no en vivo. Faltan piezas sueltas y densidad de píxeles |
+| `.bbmodel` de ida y vuelta | 🟡 | `shared/bbmodel.js`: sin animaciones. En 14 de 124 modelos vanilla cambia algún UV |
+| Imagen a modelo con grosor | 🟡 | Se dibuja (`pixelGeometry`), no crea el modelo |
+
+### C · Texturas
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Varias texturas sobre un modelo | ❌ | Se pinta una |
+| Tono, saturación, brillo, contraste, curvas | ❌ | |
+| Zona rectangular, copiar y sello | ✅ | `renderer/modelpaint.js` |
+| Selección libre, varita, sumar y restar | ❌ | |
+| Capas y opacidad | ✅ | `renderer/layers.js`, `shared/layers.js` |
+| Modos de mezcla y grupos de capas | ❌ | |
+| Bloqueo de transparencia | ✅ | `lock` en `renderer/modelpaint.js` |
+| Paletas | 🟡 | Paleta propia de 64 colores. No importa, ordena ni sustituye |
+| Mover el UV llevándose el dibujo, plantilla para piezas nuevas | ❌ | Compensar solo cambia el tamaño entero |
+| Ver las zonas sin uso | 🟡 | Se oscurecen, no se limpian |
+| Capas portátiles | ❌ | Viven en `data/capas` |
+| PBR | 🟡 | `shared/filetypes.js` valida `texture_set`. Sin vista previa |
+
+### D · Animación
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Arrastrar puntos en la gráfica | 🟡 | `renderer/timeline.js`: cambia el valor, no el tiempo |
+| Lineal, suave, salto y preparadas | ✅ | `shared/anim.js` |
+| Bézier con error visible | ❌ | |
+| Elegir claves por zona, mover y copiar | ✅ | `renderer/timeline.js`. La comparación decía que faltaba |
+| Escalar o invertir solo las claves elegidas | ❌ | `retime` cambia la animación entera |
+| Reflejar un hueso | ✅ | `mirror` en `shared/anim.js` |
+| Copiar poses, biblioteca, otro esqueleto | ❌ | |
+| Cinemática inversa que se guarda en claves | ✅ | `shared/ik.js`. Falta el punto de guía (polo) a la vista |
+| Pies fijos al suelo | ❌ | |
+| Sonidos, partículas y comandos | 🟡 | Se crean y se oyen; sin dibujo de la onda |
+| Marcadores y repetir un tramo | ❌ | |
+| Rastro de movimiento y papel cebolla | ✅ | `renderer/animtools.js` |
+| Optimizar claves | ✅ | `simplify` en `shared/anim.js` |
+| Vista previa con controladores, propiedades y variables | ✅ | `renderer/preview.js`, `renderer/controller.js` |
+
+### E · Partículas
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Componentes | 🟡 | `shared/particles.js` entiende los 27 que usa vanilla. Falta la tabla frente a la referencia oficial |
+| No borrar lo desconocido | ✅ | `renderer/particlepanel.js` |
+| Tiradores 3D para el emisor | ❌ | |
+| Curvas y degradados | 🟡 | Degradado arrastrable; las curvas, con números |
+| Molang con sugerencias y errores en cada campo | 🟡 | Avisa de errores; sugerencias solo en el código |
+| Eventos con secuencia, azar, sonido y subefectos | 🟡 | Se editan y se simulan. Sin línea de tiempo |
+| Unida a una criatura | 🟡 | `renderer/effects.js`, en la vista de la entidad. No al editar la partícula |
+| Varios efectos a la vez | 🟡 | Solo los que lanza una animación |
+| Choque con bloques y luz del entorno | ❌ | Choca solo con el suelo |
+| Texturas por capas y máscaras | ❌ | `shared/particletex.js`: 17 formas sueltas, con semilla |
+| Bucle sin salto | 🟡 | Solo en algunas animaciones |
+| Coste y avisos para móviles | 🟡 | Hay contador, sin avisos |
+| Igualdad con Wintersky | ❌ | |
+
+### F · Estructuras
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Editor visual | 🟡 | `renderer/structure.js`: colocar, borrar, cambiar, rellenar, reemplazar, capas y deshacer. Sin varias cajas ni copiar y pegar |
+| Girar y reflejar con estados, datos y entidades | 🟡 | `shared/structblock.js`, solo desde Claude. 1 de 268 estructuras no queda igual tras cuatro giros |
+| Formas, túneles, cuevas, salas, esparcir, paletas | 🟡 | `shared/structops.js`, más de 30 operaciones, solo desde Claude. Sin pinceles ni suavizar |
+| Editar cofres, vaults, generadores y entidades | 🟡 | `main/toolstruct.js`, solo desde Claude |
+| Importar `.nbt`, `.schem` y `.litematic` | ❌ | |
+| Montar un edificio jigsaw completo | ❌ | `shared/worldcheck.js` revisa las piezas, no las monta |
+| Ver si un mob cabe y puede salir | ✅ | `shared/structview.js`, desde Claude |
+| Mundos enteros | ❌ | Fuera de objetivo: antes, estudio de riesgos |
+
+### G · Interfaces
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Formularios oficiales nuevos y anteriores | ✅ | `shared/uiforms.js`: elige según el manifest. Falta que sea lo primero que se ofrece |
+| Datos en vivo; ocultar o desactivar | 🟡 | Datos observables sí. Condiciones no |
+| Cierre, `UserBusy` y doble apertura | ✅ | `shared/uiscript.js` |
+| Desconexión con el menú abierto | 🟡 | El error se recoge; no hay prueba |
+| El servidor vuelve a comprobar el dinero | ✅ | `shared/uiscript.js`. Permisos y requisitos no existen todavía |
+| Condiciones y motivo del bloqueo | ❌ | |
+| Páginas, búsqueda y categorías | ❌ | |
+| Plantillas completas | 🟡 | 4 oficiales y 9 de diseño libre. Faltan misiones, clases, bestiario, viajes, equipos y administración |
+| Paneles apilados, scroll, grid, animaciones, barras de jefe | ❌ | `shared/ui.js` usa posiciones fijas |
+| Importar JSON UI existente | ❌ | |
+| Vista en varias pantallas | 🟡 | Ordenador, teléfono y pequeña. Sin tableta, consola, zona segura ni mando |
+
+### H · Programación y addons
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| TypeScript, o JavaScript con tipos | ✅ | `renderer/code.js`, `shared/scripts.js` |
+| No subir de versión sin permiso | ✅ | `shared/apiversion.js` |
+| Plantillas de sistemas (jefes, misiones, economía…) | ❌ | Solo fragmentos en `shared/snippets.js` |
+| Análisis de scripts | 🟡 | `shared/perf.js`, `renderer/scriptcheck.js`. Falta: suscripciones repetidas, API obsoleta y permisos de `beforeEvents` |
+| Asistente para subir de versión | ❌ | Se cambian manifest y tipos, no el contenido |
+| Formularios enlazados para el contenido | 🟡 | `shared/presets.js` crea; después se edita en JSON |
+| Vista de relaciones | 🟡 | «¿Dónde se usa?» y `rename_id`. Sin mapa a la vista |
+| GameTest | ✅ | `shared/gametest.js`, sin probar en el juego |
+| Servidor desechable | 🟡 | `main/bds.js`, probado solo con un servidor simulado |
+
+### I · Claude y asistente
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Una herramienta por función visual | 🟡 | 50 o más en `main/tools.js`. En estructuras, Claude hace más que la ventana |
+| `dry_run`, todo o nada, respuestas cortas | ✅ | `main/toolfiles.js`, `main/toolstruct.js` |
+| Deshacer el encargo entero | 🟡 | El asistente sí; Claude por conexión no |
+| Fotos de comprobación | ✅ | `main/toollook.js` |
+| Antes y después | 🟡 | Solo estructuras |
+| Guías con ejemplos probados | 🟡 | `shared/guides.js`. Las pruebas no ejecutan todos los ejemplos |
+
+### J · Producción
+
+| Punto | Estado | Prueba o hueco |
+| --- | --- | --- |
+| Teclado y foco visible | 🟡 | Sin revisión completa ni medida de contraste |
+| Tamaño de texto y atajos configurables | ❌ | |
+| Ayuda dentro del programa y proyecto guiado | ❌ | Hay manual y addon de ejemplo |
+| Seis idiomas | 🟡 | Interfaz completa. El editor de código en portugués, a medias; sin revisar por nativos |
+| Actualizar y volver atrás | 🟡 | `main/appupdate.js`, `test/ui/actualizar.mjs`. Falta desde dos versiones reales |
+| Dependencias y licencias | ❌ | No existe `docs/TERCEROS.md` |
+| Vulnerabilidades | ✅ | `npm audit`: 0 el 28/12/2026 |
+| Publicación en borrador | 🟡 | `release.yml`, sin ejecutar |
+
+## Riesgos principales
+
+1. **Tamaño del encargo.** Son diez fases. Si se empiezan varias a la vez, ninguna queda estable.
+2. **Perder datos al guardar.** Hay casos reales en animación y `.bbmodel`. Va antes que cualquier función nueva.
+3. **Lo que solo se ve en Minecraft.** Mano, partículas, formularios y piezas jigsaw. Necesito tus capturas y permiso para un servidor.
+4. **Dos lógicas distintas.** Si la ventana de estructuras se hace aparte de lo que usa Claude, darán resultados distintos. Debe usar `structops.js`.
+5. **Licencias.** Blockbench, Snowstorm y bridge son GPL, y Amulet es de pago: solo se observa cómo se comportan.
+6. **JSON UI y Ore UI.** Lo que se invierta en JSON UI puede dejar de funcionar.
+7. **Archivos grandes de código.** `modeler.js`, `timeline.js` y `ui.js` reciben casi todo lo nuevo. Hay que separar piezas al tocarlas.
+
+## Orden recomendado
+
+| Orden | Fase | Motivo |
+| --- | --- | --- |
+| 1 | A · Estabilidad | Todo lo demás guarda archivos |
+| 2 | F · Estructuras, parte visual | La lógica ya existe: mucho resultado con poco riesgo |
+| 3 | B · Modelado, empezando por la mano | Es la carencia que más estorba con objetos 3D |
+| 4 | D · Animación | Aprovecha la pose de la mano |
+| 5 | C · Texturas | Independiente |
+| 6 | E · Partículas | Usa las texturas por capas de C |
+| 7 | H · Programación | Base de los sistemas |
+| 8 | G · Interfaces | Las plantillas necesitan los sistemas de H |
+| 9 | J · Producción | Cierre |
+
+I no va aparte: cada fase entrega sus herramientas y guías. `docs/TERCEROS.md` se crea en la fase A.
+
+## Fase A en pasos pequeños
+
+Cada paso es un cambio con su prueba, en la rama `fase-a`.
+
+| Paso | Qué se hace | Se acepta cuando |
+| --- | --- | --- |
+| A1 | Medir antes de tocar: 10.000 archivos y modelos de 300 y 1.000 cubos | Los números quedan en `PLAN-TECNICO.md` |
+| A2 | `docs/TERCEROS.md` con dependencias, licencias y datos descargados | Una prueba falla si se añade una dependencia sin apuntarla |
+| A3 | Animación: conservar campos desconocidos, tiempos y claves con salto | Tocar una clave en cada una de las 144 animaciones vanilla no cambia ninguna otra |
+| A4 | Geometría: escribir solo lo que cambia | Mover un cubo en los 196 archivos de modelos vanilla deja igual lo demás, con sus comentarios |
+| A5 | Prueba de ida y vuelta de partículas, entidades y estructuras | Todos los archivos vanilla instalados y las estructuras de la copia, sin diferencias |
+| A6 | `.bbmodel`: corregir los UV que cambian y avisar de lo que se pierde | 124 de 124 modelos con el mismo UV |
+| A7 | El giro de estructuras que falla | 268 de 268 iguales tras cuatro giros |
+| A8 | Deshacer un cambio de varios archivos en un paso, también lo hecho por Claude | Tras cambiar 50 archivos, «Deshacer» los deja idénticos y respeta los que editaste después |
+| A9 | Pruebas de fallo: disco lleno, archivo ocupado y corte a mitad de guardar | El original sigue idéntico en los tres casos |
+| A10 | Límites para JSON y modelos enormes | Un JSON de 100 MB da un mensaje y la ventana no se para más de 200 ms |
+| A11 | Registro de errores local con botón «Copiar» | No contiene rutas de usuario, nombres ni claves; no envía nada |
+| A12 | Lista de seguridad de Electron y de MCP, punto por punto | Una prueba por cada punto que aplique |
+| A13 | Validador: más casos buenos y malos | Cero avisos en los ejemplos oficiales; todos los malos detectados |
+| A14 | Sesión larga de 2 horas, de noche y sin nadie | La memoria de la segunda hora no supera en más de un 10 % a la primera |
+| A15 | Repetir A1 y cerrar | Ningún tiempo peor que antes; `npm test`, ventana y GitHub en verde |
+
+A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
