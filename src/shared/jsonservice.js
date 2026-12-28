@@ -7,7 +7,7 @@
 import { getLanguageService, TextDocument } from 'vscode-json-languageservice';
 import { TYPES } from './filetypes.js';
 import { refFor, isCommand, looksMolang, allowsMolang } from './refs.js';
-import { validate as validateMolang } from './molang.js';
+import { validate as validateMolang, featureVars } from './molang.js';
 import { KIND_NAME } from './calibrate.js';
 
 const MAX_REFS = 4000;
@@ -155,7 +155,8 @@ export function createJsonService({ load, base }) {
         }
         if (!key && !splitScript(n) && allowsMolang(d.type) && looksMolang(v) && !/^\s*[/@]/.test(v) && !isCommand(d.type, path, v) && !/^\/[^/]+\/description\/identifier$/.test(path)) {
           const escaped = v.length !== n.length - 2;
-          for (const e of validateMolang(v, known)) {
+          const more = /^bp_feature/.test(d.type) ? featureVars(v, { scatter: d.type === 'bp_feature_rule' || /^\/minecraft:scatter_feature\//.test(path) }) : [];
+          for (const e of [...validateMolang(v, known), ...more]) {
             out.push({ message: e.message, severity: e.severity, range: escaped ? range(d, n.offset, n.offset + n.length) : range(d, n.offset + 1 + e.start, n.offset + 1 + e.end) });
           }
         }

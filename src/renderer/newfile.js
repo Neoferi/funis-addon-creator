@@ -7,6 +7,7 @@ import { Structure } from '../shared/nbt.js';
 import { parseJsonc, tryJsonc } from '../shared/jsonc.js';
 import { linkAnimation } from '../shared/bases.js';
 import { isPng } from '../shared/image.js';
+import { addScriptModule } from '../shared/ui.js';
 
 const EXTRA = [
   { id: 'structure', group: 'file', label: 'Estructura', ic: 'cube', pack: 'BP', folder: 'structures', desc: 'Un espacio vacío para construir en el editor de estructuras.', fields: [], noNs: true, build: (c) => ({ write: [['BP', `structures/${c.sub}${c.id}.mcstructure`, Structure.create([16, 16, 16]).toBytes()]], merge: [], lang: {}, open: ['BP', `structures/${c.sub}${c.id}.mcstructure`] }) },
@@ -60,6 +61,14 @@ export async function create(p) {
     for (const f of files.length ? files : ['texts/en_US.lang']) await edit(rp, f, '', (t) => addLang(t, lang));
     if (!files.length && !hasFile(rp, 'texts/languages.json')) jobs.push({ id: rp, rel: 'texts/languages.json', data: enc.encode('["en_US"]\n'), mtime: null });
   }
+  // El primer script de un addon necesita su módulo en el manifest; si no, el juego no lo ejecuta
+  const bp = idOf('BP'), first = jobs.find((j) => j.id === bp && /^scripts\/.+\.[jt]s$/i.test(j.rel) && !/\.d\.ts$/i.test(j.rel));
+  let linked = null;
+  if (first && hasFile(bp, 'manifest.json') && !jobs.some((j) => j.id === bp && j.rel === 'manifest.json')) {
+    const main = ['scripts/main.js', 'scripts/main.ts'].find((f) => hasFile(bp, f)) ?? first.rel;
+    // Si el manifest no se puede cambiar ahora, el script se crea igual y el panel Problemas lo avisa
+    await edit(bp, 'manifest.json', '', (t) => { const next = addScriptModule(t, main, crypto.randomUUID()); if (next) linked = main; return next ?? t; }).catch(() => { linked = null; });
+  }
   const ids = new Set(), written = [];
   try {
     for (const j of jobs) {
@@ -69,6 +78,7 @@ export async function create(p) {
       ids.add(j.id); written.push({ id: j.id, rel: j.rel, before: j.before ?? null, mtime: r.mtime });
     }
   } finally { for (const id of ids) await refresh(id).catch(fail); }
+  if (linked) toast('Se añadió al manifest el módulo de scripts, para que el juego ejecute este archivo.');
   if (old8.length) toast(`No se añadió el nombre a ${old8.join(', ')} porque no está en UTF-8.`, 'error');
   return written;
 }

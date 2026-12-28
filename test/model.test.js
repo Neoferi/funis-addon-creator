@@ -97,3 +97,24 @@ test('texturas: píxeles que usa el modelo y formas', async () => {
   assert.equal(shapePixels('rect', 0, 0, 3, 3).length, 16); assert.equal(shapePixels('rect', 0, 0, 3, 3, true).length, 12);
   assert.equal(shapePixels('ellipse', 2, 2, 2, 2).length, 1); const e = shapePixels('ellipse', 0, 0, 8, 8); assert.ok(e.length < 81 && !e.some(([x, y]) => !x && !y));
 });
+
+// ---------- Tamaño del UV ----------
+const uvModel = () => ({ description: { identifier: 'geometry.uv', texture_width: 64, texture_height: 32 }, bones: [{ name: 'a', pivot: [0, 0, 0], cubes: [{ origin: [0, 0, 0], size: [4, 6, 2], uv: [8, 4] }, { origin: [4, 0, 0], size: [2, 2, 2], uv: [0, 16], mirror: true }, { origin: [0, 8, 0], size: [2, 3, 4], uv: { north: { uv: [10, 10] }, up: { uv: [20, 6], uv_size: [-2, -4], uv_rotation: 90 } } }] }] });
+/** Qué parte de la textura ve cada cara, de 0 a 1. */
+const seen = (g) => g.bones.flatMap((b) => b.cubes.map((c) => Object.fromEntries(Object.entries(G.faceUv(c, c.size, c.mirror ?? false)).map(([f, { r, rot }]) => [f, [...r.map((x, i) => +(x / (i % 2 ? g.description.texture_height : g.description.texture_width)).toFixed(6)), rot ?? 0]]))));
+test('tamaño del UV: compensar deja el dibujo en su sitio', () => {
+  for (const [width, height] of [[128, 64], [32, 16], [100, 32]]) { const g = uvModel(), was = seen(g); G.applyOps(g, [{ op: 'uv_resize', width, height, adjust: 'uv' }]); assert.deepEqual(seen(g), was); assert.deepEqual([g.description.texture_width, g.description.texture_height], [width, height]); assert.deepEqual(g.bones[0].cubes[0].size, [4, 6, 2]); }
+});
+test('tamaño del UV: con escala también crecen las piezas, y el UV de caja se conserva si puede', () => {
+  const g = uvModel(), was = seen(g); G.applyOps(g, [{ op: 'uv_resize', width: 128, height: 64, adjust: 'scale' }]);
+  assert.deepEqual(seen(g), was); assert.deepEqual(g.bones[0].cubes.map((c) => c.size), [[8, 12, 4], [4, 4, 4], [4, 6, 8]]); assert.deepEqual(g.bones[0].cubes[0].uv, [16, 8]); assert.equal(g.bones[0].cubes[1].mirror, true);
+  const h = uvModel(); G.applyOps(h, [{ op: 'uv_resize', width: 32, height: 16, adjust: 'scale' }]); assert.deepEqual(seen(h), was); assert.deepEqual(h.bones[0].cubes[2].size, [1, 1.5, 2]);
+  assert.throws(() => G.applyOps(uvModel(), [{ op: 'uv_resize', width: 128, height: 32, adjust: 'scale' }]), /misma proporción/);
+});
+test('tamaño del UV: mantener solo cambia los números de la textura', () => {
+  const g = uvModel(), cubes = structuredClone(g.bones[0].cubes); G.applyOps(g, [{ op: 'uv_resize', width: 128, height: 128, adjust: 'keep' }]); assert.deepEqual(g.bones[0].cubes, cubes); assert.throws(() => G.applyOps(g, [{ op: 'uv_resize', width: 0, height: 16 }]));
+});
+test('transición por el camino más corto', async () => {
+  const { shortBlend } = await import('../src/shared/anim.js'), mid = (a, b, out) => shortBlend([a * out, 0, 0], [b * (1 - out), 0, 0], out)[0];
+  assert.equal(mid(350, 10, 0.5), 360); assert.equal(mid(-170, 170, 0.5), -180); assert.equal(mid(0, 90, 0.5), 45); assert.equal(mid(20, 40, 1), 20); assert.equal(mid(20, 40, 0), 40);
+});

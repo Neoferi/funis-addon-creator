@@ -21,6 +21,7 @@ import { IPC } from '../shared/ipc.js';
 import { createGit } from './git.js';
 import { createExporter } from './export.js';
 import { createDrafts, readSafe, writeSafe } from './drafts.js';
+import { createLayers } from './layers.js';
 import { createAppUpdate } from './appupdate.js';
 import { spawn } from 'node:child_process';
 import realFs from 'original-fs';
@@ -65,16 +66,26 @@ function saveSettings() {
   try { writeSafe(settingsFile, settings); } catch (e) { console.error('No se guardaron los ajustes:', e.code); }
 }
 
-function claudeToken(reset = false) {
-  if (!reset && settings.claudeToken) {
-    try {
-      const b = Buffer.from(settings.claudeToken.slice(2), 'base64');
-      const t = settings.claudeToken.startsWith('e:') ? safeStorage.decryptString(b) : b.toString('utf8');
-      if (t.length >= 40) return t;
-    } catch { /* clave de otro equipo: se genera una nueva */ }
-  }
+// ---------- Claves cifradas por Windows ----------
+/** Claves ya descifradas, solo en memoria. En el disco están cifradas. */
+const secrets = { token: '', ai: new Map() };
+const lock = async (t) => (await safeStorage.encryptStringAsync(t)).toString('base64');
+/** Descifra al arrancar lo que haya guardado, también lo que cifraron versiones anteriores. Lo de otro equipo se ignora. */
+async function unlockSecrets() {
+  const open = async (b64, again) => {
+    const r = await safeStorage.decryptStringAsync(Buffer.from(b64, 'base64'));
+    if (r.shouldReEncrypt) await lock(r.result).then(again).catch(() => {});
+    return r.result;
+  };
+  const t = settings.claudeToken;
+  if (typeof t === 'string' && t) try { secrets.token = t.startsWith('e:') ? await open(t.slice(2), (b) => { settings.claudeToken = 'e:' + b; saveSettings(); }) : Buffer.from(t.slice(2), 'base64').toString('utf8'); } catch { /* se generará una nueva */ }
+  for (const [k, v] of Object.entries(settings.aiKeys)) if (typeof v === 'string' && v) try { secrets.ai.set(k, await open(v, (b) => { settings.aiKeys[k] = b; saveSettings(); })); } catch { /* clave de otro equipo */ }
+}
+async function claudeToken(reset = false) {
+  if (!reset && secrets.token.length >= 40) return secrets.token;
   const t = crypto.randomBytes(32).toString('base64url');
-  settings.claudeToken = safeStorage.isEncryptionAvailable() ? 'e:' + safeStorage.encryptString(t).toString('base64') : 'p:' + Buffer.from(t).toString('base64');
+  settings.claudeToken = await safeStorage.isAsyncEncryptionAvailable() ? 'e:' + await lock(t) : 'p:' + Buffer.from(t).toString('base64');
+  secrets.token = t;
   saveSettings();
   return t;
 }
@@ -82,7 +93,7 @@ function claudeToken(reset = false) {
 const defaultUsers = path.join(app.getPath('appData'), 'Minecraft Bedrock', 'Users');
 P.configurePacks({ usersDir: (dev && process.env.FAC_USERS_DIR) || settings.usersDir || defaultUsers, backupDir: path.join(dataDir, 'backups') });
 
-const drafts = createDrafts(path.join(dataDir, 'borradores'));
+const drafts = createDrafts(path.join(dataDir, 'borradores')), layers = createLayers(path.join(dataDir, 'capas'));
 const libs = createLibs({
   fetch: (u, o) => net.fetch(u, o),
   dir: path.join(dataDir, 'libs'),
@@ -286,9 +297,7 @@ function aiConfig() {
   return { provider, url: provider === 'custom' ? str(p.url) : PROVIDERS[provider]?.url ?? '', model: str(p.model) || (PROVIDERS[provider]?.models?.[0] ?? ''), effort: EFFORTS.includes(p.effort) ? p.effort : 'medium', vision: typeof p.vision === 'boolean' ? p.vision : !!VISION[provider], auto: a.auto === true, lang: settings.lang };
 }
 function aiKey(provider = aiConfig().provider) {
-  const k = Object.hasOwn(settings.aiKeys, provider) ? settings.aiKeys[provider] : '';
-  if (typeof k !== 'string' || !k) return '';
-  try { return safeStorage.decryptString(Buffer.from(k, 'base64')); } catch { return ''; } // clave de otro equipo
+  return secrets.ai.get(provider) ?? '';
 }
 const assistant = createAssistant({
   fetch: (u, o) => net.fetch(u, o), tools, config: aiConfig, key: () => aiKey(), hasProject: () => !!current,
@@ -318,20 +327,21 @@ function setAi(o) {
     if (k === 'custom' && typeof o.url === 'string' && o.url.trim() !== (p.url ?? '')) {
       const bad = checkUrl(o.url.trim());
       if (bad) throw new Error(bad);
-      p.url = o.url.trim(); delete settings.aiKeys.custom; // la clave era para la otra dirección
+      p.url = o.url.trim(); delete settings.aiKeys.custom; secrets.ai.delete('custom'); // la clave era para la otra dirección
     }
     a.per = { ...a.per, [k]: p };
   }
   saveSettings();
   return aiState();
 }
-function setAiKey(provider, key) {
+async function setAiKey(provider, key) {
   if (!Object.hasOwn(PROVIDERS, provider)) throw new Error('IA desconocida');
-  if (!key) delete settings.aiKeys[provider];
+  if (!key) { delete settings.aiKeys[provider]; secrets.ai.delete(provider); }
   else {
-    if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows no permite guardar la clave cifrada en este equipo');
+    if (!await safeStorage.isAsyncEncryptionAvailable()) throw new Error('Windows no permite guardar la clave cifrada en este equipo');
     if (!/^[\x21-\x7e]{8,1000}$/.test(key.trim())) throw new Error('Esa clave no parece completa');
-    settings.aiKeys[provider] = safeStorage.encryptString(key.trim()).toString('base64');
+    settings.aiKeys[provider] = await lock(key.trim());
+    secrets.ai.set(provider, key.trim());
   }
   saveSettings();
   return aiState();
@@ -403,7 +413,7 @@ const gamelog = createGameLog({ emit: (e) => send('gamelog', e), dirs: () => [..
 
 const claudeState = () => ({
   on: claude.running, write: settings.claudeWrite, port: claude.port || settings.claudePort,
-  command: claude.running ? `claude mcp add --transport http --scope user funis-addon-creator http://127.0.0.1:${claude.port}/mcp --header "Authorization: Bearer ${claudeToken()}"` : '',
+  command: claude.running ? `claude mcp add --transport http --scope user funis-addon-creator http://127.0.0.1:${claude.port}/mcp --header "Authorization: Bearer ${secrets.token}"` : '',
 });
 
 // ---------- IPC: cada mensaje comprueba quién lo envía y el tipo de sus argumentos ----------
@@ -437,6 +447,8 @@ function registerIpc() {
   handle('draftDrop', (id, rel) => drafts.drop(id, rel));
   handle('draftList', () => drafts.list(current?.ids ?? []));
   handle('draftRead', (id, rel) => drafts.read(id, rel));
+  handle('layersSave', (key, data) => layers.save(key, data));
+  handle('layersRead', (key) => layers.read(key));
   handle('history', (id, rel) => P.history(id, rel));
   handle('historyRead', (id, rel, time) => P.historyRead(id, rel, time));
   handle('mkdir', (id, rel) => P.makeDir(id, rel));
@@ -522,7 +534,7 @@ function registerIpc() {
   });
   handle('claudeState', () => claudeState());
   handle('claudeToggle', async (on) => {
-    if (on) await claude.start(claudeToken(), settings.claudePort); else await claude.stop();
+    if (on) await claude.start(await claudeToken(), settings.claudePort); else await claude.stop();
     settings.claudeOn = on;
     saveSettings();
     return claudeState();
@@ -531,7 +543,7 @@ function registerIpc() {
   handle('claudeResetKey', async () => {
     const was = claude.running;
     await claude.stop();
-    const t = claudeToken(true);
+    const t = await claudeToken(true);
     if (was) await claude.start(t, settings.claudePort);
     return claudeState();
   });
@@ -572,9 +584,8 @@ app.whenReady().then(async () => {
   protocol.handle('app', serve);
   startWorker();
   registerIpc();
-  await libs.recover();
-  await refreshLibs();
-  if (settings.claudeOn) await claude.start(claudeToken(), settings.claudePort).catch(() => {});
+  await Promise.all([libs.recover().then(refreshLibs), unlockSecrets()]);
+  if (settings.claudeOn) await claude.start(await claudeToken(), settings.claudePort).catch(() => {});
   createWindow();
-  drafts.prune().catch(() => {}); P.pruneBackups().catch(() => {});
+  drafts.prune().catch(() => {}); layers.prune().catch(() => {}); P.pruneBackups().catch(() => {});
 });

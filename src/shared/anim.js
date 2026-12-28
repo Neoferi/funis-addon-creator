@@ -227,3 +227,10 @@ function gait(r, k, L, amp, set) {
   r.tail.forEach((q, i) => set(q.name, wave(8, L, (a) => [0, S(a - i * 0.7) * (8 + i * 3) * k, 0])));
   for (const e of r.ears) set(e.name, wave(8, L, (a) => [S(a * 2) * 5 * k, 0, 0]));
 }
+
+/** Giro entre dos posturas por el camino más corto en cada eje. a y b ya llevan su peso: out y 1 - out. */
+export function shortBlend(a = [0, 0, 0], b = [0, 0, 0], out) {
+  if (out <= 0) return [...b];
+  if (out >= 1) return [...a];
+  return a.map((x, i) => { const from = x / out, d = b[i] / (1 - out) - from; return from + (d - 360 * Math.round(d / 360)) * (1 - out); });
+}

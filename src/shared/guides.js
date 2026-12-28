@@ -123,7 +123,7 @@ OPERACIONES (cada una es {op, …})
 - move {bone, by}; scale {bone, factor, around}; center {ground:true}; pivot {bone, pivot}; center_pivot {bone}
 - align {items:[{bone, index}], axis:'x|y|z', to:'min|center|max', at} iguala varias piezas con la última de la lista; distribute {items, axis} deja el mismo hueco entre tres o más. Sin index se mueve el hueso entero.
 - auto_uv {density, mode:'auto|box|face', share}: reparte la textura sin solapes. Hazlo al acabar la forma.
-- set_uv {bone, index, face, uv, uv_size, rotation}; face_uv {bone} separa las caras para colocarlas una a una; texture_size {width, height}; locator {bone, name, offset}; visible_bounds; identifier {id}
+- set_uv {bone, index, face, uv, uv_size, rotation}; face_uv {bone} separa las caras para colocarlas una a una; texture_size {width, height} solo cambia el número; uv_resize {width, height, adjust:'keep|uv|scale'} cambia el tamaño del UV y, con uv, cada cara sigue viendo lo mismo; locator {bone, name, offset}; visible_bounds; identifier {id}
 - display {slot, rotation, translation, scale}: cómo se ve un bloque en gui, firstperson_righthand, thirdperson_righthand, ground, fixed, head.
 
 REVISIÓN: mira three_quarter, front, right y back. Pregúntate: ¿se reconoce en negro? ¿pesa donde debe? ¿hay huecos, piezas flotando o planos que coinciden? ¿los pies tocan y = 0? ¿los dos lados son iguales donde deben?` },

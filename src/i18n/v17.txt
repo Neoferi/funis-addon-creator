@@ -1,0 +1,426 @@
+Capa base
+Base layer
+Livello di base
+底图层
+ベースレイヤー
+Camada de base
+
+Capa {0}
+Layer {0}
+Livello {0}
+图层 {0}
+レイヤー {0}
+Camada {0}
+
+Capas desconocidas
+Unknown layers
+Livelli sconosciuti
+未知图层
+不明なレイヤーです
+Camadas desconhecidas
+
+Bloque animado
+Animated block
+Blocco animato
+动态方块
+アニメーションブロック
+Bloco animado
+
+Crear fotogramas
+Create frames
+Crea fotogrammi
+创建帧
+フレームを作成
+Criar quadros
+
+Repite el dibujo hacia abajo. Después cambia cada fotograma y anímalo en el juego.
+Repeats the drawing downwards. Then change each frame and animate it in the game.
+Ripete il disegno verso il basso. Poi modifica ogni fotogramma e animalo nel gioco.
+把图案向下重复。然后修改每一帧，再在游戏中制作动画。
+絵を下方向に繰り返します。その後、各フレームを描き替えてゲーム内で動かします。
+Repete o desenho para baixo. Depois altere cada quadro e anime-o no jogo.
+
+Para animarla, la textura tiene que ser cuadrada.
+To animate it, the texture has to be square.
+Per animarla, la texture deve essere quadrata.
+要制作动画，纹理必须是正方形。
+アニメーションにするには、テクスチャが正方形である必要があります。
+Para animá-la, a textura precisa ser quadrada.
+
+Duración de cada fotograma
+Duration of each frame
+Durata di ogni fotogramma
+每帧时长
+1フレームの長さ
+Duração de cada quadro
+
+Nombre del bloque
+Block name
+Nome del blocco
+方块名称
+ブロック名
+Nome do bloco
+
+Animación cambiada
+Animation changed
+Animazione modificata
+动画已修改
+アニメーションを変更しました
+Animação alterada
+
+Animación añadida. En el juego se verá en los bloques que usan esta textura.
+Animation added. In the game it will show on the blocks that use this texture.
+Animazione aggiunta. Nel gioco si vedrà sui blocchi che usano questa texture.
+动画已添加。在游戏中会显示在使用此纹理的方块上。
+アニメーションを追加しました。ゲームでは、このテクスチャを使うブロックに表示されます。
+Animação adicionada. No jogo, aparecerá nos blocos que usam esta textura.
+
+Mezclar un fotograma con el siguiente
+Blend each frame into the next
+Sfuma un fotogramma nel successivo
+相邻帧之间平滑过渡
+次のフレームへなめらかにつなぐ
+Misturar um quadro com o seguinte
+
+Guardar cambios
+Save changes
+Salva modifiche
+保存更改
+変更を保存
+Salvar alterações
+
+Quitar animación
+Remove animation
+Rimuovi animazione
+移除动画
+アニメーションを削除
+Remover animação
+
+La textura ya no está animada
+The texture is no longer animated
+La texture non è più animata
+该纹理不再有动画
+テクスチャのアニメーションを解除しました
+A textura não está mais animada
+
+Animar en el juego
+Animate in the game
+Anima nel gioco
+在游戏中播放动画
+ゲームで動かす
+Animar no jogo
+
+Animada como «{0}».
+Animated as “{0}”.
+Animata come «{0}».
+动画名称：“{0}”。
+「{0}」としてアニメーションになっています。
+Animada como “{0}”.
+
+Se apunta en textures/flipbook_textures.json.
+It is listed in textures/flipbook_textures.json.
+Viene registrata in textures/flipbook_textures.json.
+会登记在 textures/flipbook_textures.json 中。
+textures/flipbook_textures.json に登録されます。
+Fica registrada em textures/flipbook_textures.json.
+
+La capa elegida está oculta. Muéstrala o elige otra para pintar.
+The chosen layer is hidden. Show it or choose another one to paint.
+Il livello scelto è nascosto. Mostralo o scegline un altro per dipingere.
+所选图层已隐藏。请显示它或选择其他图层再绘制。
+選択中のレイヤーは非表示です。表示するか、別のレイヤーを選んでください。
+A camada escolhida está oculta. Mostre-a ou escolha outra para pintar.
+
+Una textura admite hasta {0} capas
+A texture can have up to {0} layers
+Una texture ammette fino a {0} livelli
+一个纹理最多支持 {0} 个图层
+1枚のテクスチャで使えるレイヤーは最大 {0} 枚です
+Uma textura aceita até {0} camadas
+
+Las capas de «{0}» no se guardaron: {1}
+The layers of “{0}” were not saved: {1}
+I livelli di «{0}» non sono stati salvati: {1}
+“{0}”的图层未保存：{1}
+「{0}」のレイヤーを保存できませんでした：{1}
+As camadas de “{0}” não foram salvas: {1}
+
+ocupan demasiado
+they take up too much space
+occupano troppo spazio
+占用空间过大
+サイズが大きすぎます
+ocupam espaço demais
+
+Añadir capa
+Add layer
+Aggiungi livello
+添加图层
+レイヤーを追加
+Adicionar camada
+
+Con capas pintas por encima sin tocar lo de abajo. El PNG se guarda ya mezclado.
+With layers you paint on top without touching what is below. The PNG is saved already merged.
+Con i livelli dipingi sopra senza toccare ciò che sta sotto. Il PNG viene salvato già unito.
+使用图层可以在上方绘制而不影响下方内容。PNG 会以合并后的形式保存。
+レイヤーを使うと、下の絵に触れずに上から描けます。PNG は結合した状態で保存されます。
+Com camadas você pinta por cima sem mexer no que está embaixo. O PNG é salvo já mesclado.
+
+Opacidad de la capa
+Layer opacity
+Opacità del livello
+图层不透明度
+レイヤーの不透明度
+Opacidade da camada
+
+Ocultar capa
+Hide layer
+Nascondi livello
+隐藏图层
+レイヤーを隠す
+Ocultar camada
+
+Mostrar capa
+Show layer
+Mostra livello
+显示图层
+レイヤーを表示
+Mostrar camada
+
+Doble clic para cambiar el nombre
+Double-click to rename
+Doppio clic per rinominare
+双击重命名
+ダブルクリックで名前を変更
+Clique duas vezes para renomear
+
+Duplicar capa
+Duplicate layer
+Duplica livello
+复制图层
+レイヤーを複製
+Duplicar camada
+
+Subir capa
+Move layer up
+Sposta livello su
+上移图层
+レイヤーを上へ
+Subir camada
+
+Bajar capa
+Move layer down
+Sposta livello giù
+下移图层
+レイヤーを下へ
+Descer camada
+
+Eliminar capa
+Delete layer
+Elimina livello
+删除图层
+レイヤーを削除
+Excluir camada
+
+Unir con la de abajo
+Merge down
+Unisci con quello sotto
+向下合并
+下のレイヤーと結合
+Mesclar com a de baixo
+
+Unir todas
+Merge all
+Unisci tutti
+合并全部
+すべて結合
+Mesclar todas
+
+Las capas se guardan en la carpeta de datos del programa, no en el addon. En otro equipo solo verás la imagen mezclada.
+Layers are kept in the program's data folder, not in the addon. On another computer you will only see the merged image.
+I livelli sono salvati nella cartella dati del programma, non nell'addon. Su un altro computer vedrai solo l'immagine unita.
+图层保存在程序的数据文件夹中，而不在附加包里。在其他电脑上只能看到合并后的图像。
+レイヤーはアドオンではなく、プログラムのデータフォルダーに保存されます。別のパソコンでは結合後の画像だけが表示されます。
+As camadas ficam na pasta de dados do programa, não no addon. Em outro computador você verá apenas a imagem mesclada.
+
+Compensar UV
+Counter UV
+Compensa UV
+补偿 UV
+UV を補正
+Compensar UV
+
+Compensar UV y escala
+Counter UV and scale
+Compensa UV e scala
+补偿 UV 和缩放
+UV とスケールを補正
+Compensar UV e escala
+
+Mantener UV
+Keep UV
+Mantieni UV
+保持 UV
+UV を維持
+Manter UV
+
+El dibujo se queda en su sitio: cada cara sigue viendo lo mismo.
+The drawing stays in place: each face keeps showing the same thing.
+Il disegno resta al suo posto: ogni faccia continua a mostrare la stessa cosa.
+图案保持原位：每个面显示的内容不变。
+絵の位置は変わらず、各面の見た目もそのままです。
+O desenho fica no lugar: cada face continua mostrando a mesma coisa.
+
+Como la anterior, y además las piezas crecen o encogen en la misma proporción. Las animaciones que mueven huesos no se ajustan.
+Like the previous one, and the pieces also grow or shrink in the same proportion. Animations that move bones are not adjusted.
+Come la precedente, e inoltre i pezzi crescono o si rimpiccioliscono in proporzione. Le animazioni che spostano le ossa non vengono adattate.
+与上一项相同，且部件按相同比例放大或缩小。移动骨骼的动画不会调整。
+前の項目に加えて、パーツも同じ比率で拡大・縮小します。ボーンを動かすアニメーションは調整されません。
+Como a anterior, e além disso as peças crescem ou encolhem na mesma proporção. As animações que movem ossos não são ajustadas.
+
+Los números no cambian, así que cada cara pasa a ver otra parte del dibujo.
+The numbers do not change, so each face ends up showing another part of the drawing.
+I numeri non cambiano, quindi ogni faccia mostra un'altra parte del disegno.
+数值不变，因此每个面会显示图案的其他部分。
+数値は変わらないため、各面には絵の別の部分が表示されます。
+Os números não mudam, então cada face passa a mostrar outra parte do desenho.
+
+Tamaño del UV
+UV size
+Dimensione UV
+UV 尺寸
+UV サイズ
+Tamanho do UV
+
+Textura de {0} × {1} px: {2} × {3} px por unidad
+Texture of {0} × {1} px: {2} × {3} px per unit
+Texture di {0} × {1} px: {2} × {3} px per unità
+纹理 {0} × {1} 像素：每单位 {2} × {3} 像素
+テクスチャ {0} × {1} px：1単位あたり {2} × {3} px
+Textura de {0} × {1} px: {2} × {3} px por unidade
+
+Para escalar también las piezas, el ancho y el alto tienen que cambiar en la misma proporción
+To scale the pieces too, width and height have to change in the same proportion
+Per scalare anche i pezzi, larghezza e altezza devono cambiare nella stessa proporzione
+要同时缩放部件，宽度和高度必须按相同比例变化
+パーツも拡大・縮小するには、幅と高さを同じ比率で変える必要があります
+Para escalar também as peças, a largura e a altura precisam mudar na mesma proporção
+
+Mantener la proporción
+Keep proportions
+Mantieni le proporzioni
+保持比例
+縦横比を維持
+Manter a proporção
+
+Original
+Original
+Originale
+原始尺寸
+元のサイズ
+Original
+
+Igualar a la textura
+Match the texture
+Adatta alla texture
+与纹理一致
+テクスチャに合わせる
+Igualar à textura
+
+Coordenadas
+Coordinates
+Coordinate
+坐标
+座標
+Coordenadas
+
+Mayús + clic elige varias
+Shift + click selects several
+Maiusc + clic ne seleziona più di una
+Shift + 单击可多选
+Shift + クリックで複数選択
+Shift + clique seleciona várias
+
+Para colocar cada cara por separado, elige «UV por cara».
+To place each face separately, choose “Per-face UV”.
+Per posizionare ogni faccia separatamente, scegli «UV per faccia».
+要单独放置每个面，请选择“逐面 UV”。
+各面を個別に配置するには「面ごとの UV」を選んでください。
+Para posicionar cada face separadamente, escolha “UV por face”.
+
+{0} caras elegidas. Se mueven y cambian de tamaño juntas.
+{0} faces chosen. They move and resize together.
+{0} facce scelte. Si spostano e si ridimensionano insieme.
+已选择 {0} 个面。它们会一起移动和调整大小。
+{0} 面を選択中。まとめて移動・サイズ変更されます。
+{0} faces escolhidas. Elas se movem e mudam de tamanho juntas.
+
+Se añadió al manifest el módulo de scripts, para que el juego ejecute este archivo.
+The script module was added to the manifest, so the game runs this file.
+Al manifest è stato aggiunto il modulo degli script, così il gioco esegue questo file.
+已向 manifest 添加脚本模块，游戏会运行此文件。
+ゲームがこのファイルを実行するよう、manifest にスクリプトモジュールを追加しました。
+O módulo de scripts foi adicionado ao manifest, para que o jogo execute este arquivo.
+
+Mano
+Hand
+Mano
+手
+手
+Mão
+
+Mano principal
+Main hand
+Mano principale
+主手
+メインハンド
+Mão principal
+
+Mano secundaria
+Off hand
+Mano secondaria
+副手
+オフハンド
+Mão secundária
+
+«textures/flipbook_textures.json» tiene errores. Corrígelo antes de añadirle datos.
+“textures/flipbook_textures.json” has errors. Fix it before adding data to it.
+«textures/flipbook_textures.json» contiene errori. Correggilo prima di aggiungervi dati.
+“textures/flipbook_textures.json”有错误。请先修复再添加数据。
+「textures/flipbook_textures.json」にエラーがあります。データを追加する前に修正してください。
+“textures/flipbook_textures.json” tem erros. Corrija-o antes de adicionar dados.
+
+«textures/terrain_texture.json» tiene errores. Corrígelo antes de añadirle datos.
+“textures/terrain_texture.json” has errors. Fix it before adding data to it.
+«textures/terrain_texture.json» contiene errori. Correggilo prima di aggiungervi dati.
+“textures/terrain_texture.json”有错误。请先修复再添加数据。
+「textures/terrain_texture.json」にエラーがあります。データを追加する前に修正してください。
+“textures/terrain_texture.json” tem erros. Corrija-o antes de adicionar dados.
+
+Usa adjust keep, uv o scale
+Use adjust keep, uv or scale
+Usa adjust keep, uv o scale
+adjust 请使用 keep、uv 或 scale
+adjust には keep、uv、scale のいずれかを使ってください
+Use adjust keep, uv ou scale
+
+Molang: «variable.worldy» no existe al repartir una feature: la altura aún no está decidida. Usa query.heightmap(variable.worldx, variable.worldz).
+Molang: “variable.worldy” does not exist while scattering a feature: the height is not decided yet. Use query.heightmap(variable.worldx, variable.worldz).
+Molang: «variable.worldy» non esiste durante la distribuzione di una feature: l'altezza non è ancora decisa. Usa query.heightmap(variable.worldx, variable.worldz).
+Molang：分布 feature 时不存在“variable.worldy”：高度尚未确定。请使用 query.heightmap(variable.worldx, variable.worldz)。
+Molang：feature の配置中は「variable.worldy」は存在しません。高さがまだ決まっていないためです。query.heightmap(variable.worldx, variable.worldz) を使ってください。
+Molang: “variable.worldy” não existe ao distribuir uma feature: a altura ainda não foi decidida. Use query.heightmap(variable.worldx, variable.worldz).
+
+Molang: el juego no da «{0}» a las features. ¿Querías decir «{1}»?
+Molang: the game does not give “{0}” to features. Did you mean “{1}”?
+Molang: il gioco non fornisce «{0}» alle feature. Intendevi «{1}»?
+Molang：游戏不向 feature 提供“{0}”。你是想用“{1}”吗？
+Molang：ゲームは feature に「{0}」を渡しません。「{1}」のことですか？
+Molang: o jogo não fornece “{0}” às features. Você quis dizer “{1}”?
+
+ Las piezas con «UV de caja» que lo necesiten pasan a «UV por cara».
+ Pieces with “Box UV” that need it switch to “Per-face UV”.
+ I pezzi con «UV a scatola» che ne hanno bisogno passano a «UV per faccia».
+ 需要的“盒式 UV”部件会改为“逐面 UV”。
+ 必要に応じて「ボックス UV」のパーツは「面ごとの UV」に変わります。
+ As peças com “UV de caixa” que precisarem passam para “UV por face”.

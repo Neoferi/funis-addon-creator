@@ -2,7 +2,7 @@
 
 [English](FEATURES.en.md) · [Volver a la portada](../README.md) · [Manual](MANUAL.md)
 
-**Nuevo** marca lo que llegó con la versión 1.6.0.
+**Nuevo** marca lo que llegó con la versión 1.6.0. **Próxima versión** marca lo que ya está hecho pero aún no viene en la descarga.
 
 - [Proyectos](#proyectos)
 - [Crear contenido](#crear-contenido)
@@ -59,6 +59,10 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Pintar solo dentro de una zona, copiarla y usarla como sello. **Nuevo**
 - Guardar una paleta propia. **Nuevo**
 - Repartir la textura entre las piezas automáticamente.
+- Pintar por capas, con su opacidad, y ocultarlas o unirlas cuando quieras. **Próxima versión**
+- Elegir varias caras a la vez en el UV y moverlas o cambiarles el tamaño juntas. **Próxima versión**
+- Cambiar el tamaño del UV y decidir si el dibujo se queda en su sitio, si también crecen las piezas o si no se ajusta nada. **Próxima versión**
+- Animar la textura de un bloque dentro del juego. **Próxima versión**
 
 ## Animaciones
 
@@ -68,6 +72,7 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Añadir sonidos y partículas en un momento de la animación.
 - Dibujar cuándo cambia de una animación a otra, y simularlo.
 - Guardar el resultado como GIF.
+- Ver un objeto en la mano del jugador, o una criatura en llamas. **Próxima versión**
 
 ## Partículas
 
@@ -109,11 +114,13 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Convertir TypeScript a JavaScript al guardar.
 - Cambiar la versión de la API de scripts sin tocar el manifest a mano. **Nuevo**
 - Consultar la documentación dentro del programa.
+- Al crear tu primer script, el manifest se prepara solo. **Próxima versión**
 
 ## Revisar y probar
 
 - **Problemas** revisa todo el addon y te lleva a cada error.
 - Avisa de scripts lentos, tablas de botín en círculo y componentes más nuevos que tu versión. **Nuevo**
+- Avisa de variables Molang que el juego no da al generar el mundo. **Próxima versión**
 - **Juego** muestra los errores de Minecraft mientras juegas.
 - El depurador para un script en la línea que marques y enseña sus valores.
 - Crear un pack con pruebas automáticas para el juego. **Nuevo**

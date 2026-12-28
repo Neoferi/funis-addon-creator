@@ -612,8 +612,33 @@ export class Modeler {
     const g0 = structuredClone(this.g), { keep, ...o } = r;
     try { G.applyOps(this.g, [{ op: 'auto_uv', ...o }]); } catch (e) { fail(e); return; }
     const more = [];
-    if (this.img && (await this.texReady()) && !this.tex.ed.readOnly) { const d = this.g.description; this.tex.ed.replace(keep ? Paint.remap(g0, this.img, this.g, 1) : Paint.newImage(d.texture_width, d.texture_height)); more.push(this.tex.tab); }
+    if (this.img && (await this.texReady()) && !this.tex.ed.readOnly) { const d = this.g.description; if (keep) this.tex.ed.each((img) => Paint.remap(g0, img, this.g, 1)); else this.tex.ed.replace(Paint.newImage(d.texture_width, d.texture_height)); more.push(this.tex.tab); }
     this.commit(more); this.syncTexture(true); this.uv.fit(); this.build(); this.panels();
+  }
+  /** Tamaño del UV del modelo, con o sin ajustar las coordenadas a la vez. */
+  async uvSize() {
+    if (!this.can()) return;
+    const [w0, h0] = this.uv.size, img = this.img, HOW = { uv: ['Compensar UV', 'El dibujo se queda en su sitio: cada cara sigue viendo lo mismo.'], scale: ['Compensar UV y escala', 'Como la anterior, y además las piezas crecen o encogen en la misma proporción. Las animaciones que mueven huesos no se ajustan.'], keep: ['Mantener UV', 'Los números no cambian, así que cada cara pasa a ver otra parte del dibujo.'] };
+    const r = await dialog('Tamaño del UV', (close) => {
+      const a = h('input', { type: 'number', min: 1, max: 8192, step: 1, value: w0, required: true }), b = h('input', { type: 'number', min: 1, max: 8192, step: 1, value: h0, required: true }), link = h('input', { type: 'checkbox', checked: true });
+      const how = h('select', { onchange: () => show() }, Object.entries(HOW).map(([k, [l]]) => h('option', { value: k }, l))), hint = h('p.hint'), out = h('p.dim', { role: 'status' }), err = h('p.error', { role: 'alert' });
+      const show = () => {
+        const x = +a.value, y = +b.value, some = this.g.bones.some((q) => G.cubesOf(q).some((c) => !c.uv || Array.isArray(c.uv)));
+        hint.textContent = HOW[how.value][1] + (how.value !== 'keep' && some && (x !== w0 || y !== h0) ? ' Las piezas con «UV de caja» que lo necesiten pasan a «UV por cara».' : '');
+        out.textContent = img && x > 0 && y > 0 ? `Textura de ${img.width} × ${img.height} px: ${+(img.width / x).toFixed(3)} × ${+(img.height / y).toFixed(3)} px por unidad` : '';
+        err.textContent = '';
+      };
+      const set = (x, y) => { a.value = Math.max(1, Math.round(x)); b.value = Math.max(1, Math.round(y)); show(); };
+      a.oninput = () => { if (link.checked && +a.value > 0) b.value = Math.max(1, Math.round((+a.value * h0) / w0)); show(); };
+      b.oninput = () => { if (link.checked && +b.value > 0) a.value = Math.max(1, Math.round((+b.value * w0) / h0)); show(); };
+      show();
+      return h('form', { onsubmit: (e) => { e.preventDefault(); if (how.value === 'scale' && +a.value * h0 !== +b.value * w0) { err.textContent = 'Para escalar también las piezas, el ancho y el alto tienen que cambiar en la misma proporción'; return; } close({ width: +a.value, height: +b.value, adjust: how.value }); } },
+        h('div.row', {}, h('label.field', {}, 'Ancho', a), h('label.field', {}, 'Alto', b)), h('label.check', {}, link, h('span', {}, 'Mantener la proporción')),
+        h('div.row.wrap', {}, button('Original', () => set(w0, h0), { cls: 'small' }), img && button('Igualar a la textura', () => set(img.width, img.height), { cls: 'small' }), button('× 2', () => set(+a.value * 2, +b.value * 2), { cls: 'small' }), button('× ½', () => set(+a.value / 2, +b.value / 2), { cls: 'small' })),
+        h('label.field', {}, 'Coordenadas', how), hint, out, err, h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, 'Aplicar')));
+    });
+    if (!r || (r.width === w0 && r.height === h0)) return;
+    this.edit([{ op: 'uv_resize', ...r }]); this.uv.fit();
   }
   async newTexture() {
     const rp = state.project?.rp;

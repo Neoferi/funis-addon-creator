@@ -1,23 +1,91 @@
 /** Visor y editor de texturas PNG/TGA. Trabaja sobre los bytes RGBA, sin pasar por el lienzo, para no perder color. */
-import { h, button, icon, toast, dialog } from './core.js';
+import { h, api, button, icon, toast, dialog, fail } from './core.js';
 import { decodeImage, encodePng, encodeTga, isPng } from '../shared/image.js';
+import { compose, packLayers, unpackLayers, MAX_LAYERS } from '../shared/layers.js';
+import { layersBox } from './layers.js';
+import { flipbookBox } from './flipbook.js';
 
 const TOOLS = [
   ['pan', 'select', 'Mover', 'Mover la imagen (H)', 'h'], ['pencil', 'pencil', 'Lápiz', 'Lápiz (B)', 'b'], ['eraser', 'eraser', 'Borrador', 'Borrador (E)', 'e'], ['bucket', 'bucket', 'Relleno', 'Rellenar zona del mismo color (G)', 'g'],
   ['pick', 'pick', 'Cuentagotas', 'Tomar color (I)', 'i'], ['line', 'line', 'Línea', 'Línea (L)', 'l'], ['rect', 'rect', 'Rectángulo', 'Rectángulo (R)', 'r'],
 ];
+/** Huella de una imagen: con ella se encuentran sus capas. */
+async function printOf({ width, height, data }) {
+  const b = new Uint8Array(data.length + 8), v = new DataView(b.buffer);
+  v.setUint32(0, width); v.setUint32(4, height); b.set(data, 8);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(hex).join('');
+}
 const hex = (n) => n.toString(16).padStart(2, '0');
 
 export class ImageEditor {
-  constructor(host, { rel, bytes, onDirty, readOnly = false }) {
-    this.host = host; this.rel = rel; this.onDirty = onDirty;
+  constructor(host, { id = null, rel, bytes, onDirty, readOnly = false }) {
+    this.host = host; this.id = id; this.rel = rel; this.onDirty = onDirty;
+    this.layers = null; this.active = 0; // sin capas la imagen es lo único que hay
     this.tga = /\.tga$/i.test(rel);
     this.readOnly = readOnly || (!this.tga && !isPng(bytes));
     this.why = readOnly ? '' : this.readOnly ? 'Este archivo es un JPG: se puede ver, pero no editar.' : '';
     this.undoStack = []; this.redoStack = []; this.saved = 0;
     this.color = [59, 110, 245, 255]; this.size = 1; this.grid = true;
     this.tool = 'pan'; this.zoom = 1; this.off = [0, 0];
-    this.ready = decodeImage(bytes, rel).then((img) => { if (!this.dead) { this.img = { width: img.width, height: img.height, data: new Uint8ClampedArray(img.data) }; this.build(); } }).catch((e) => host.append(h('p.empty', {}, 'No se pudo abrir la imagen: ' + e.message)));
+    this.ready = decodeImage(bytes, rel).then(async (img) => {
+      if (this.dead) return;
+      const own = { width: img.width, height: img.height, data: new Uint8ClampedArray(img.data) };
+      if (!this.readOnly) await this.findLayers(own);
+      if (!this.dead) { this.img = own; this.build(); }
+    }).catch((e) => host.append(h('p.empty', {}, 'No se pudo abrir la imagen: ' + e.message)));
+  }
+
+  // ---------- Capas ----------
+  /** Capas que se guardaron con esta misma imagen. */
+  async findLayers(img) {
+    try {
+      const b = await api('layersRead', await printOf(img)), s = b && unpackLayers(b);
+      if (!s || s.width !== img.width || s.height !== img.height) return;
+      this.layers = s.layers; this.active = s.active; this.nextId = s.layers.length + 1;
+    } catch { /* se abre como imagen normal */ }
+  }
+  get layer() { return this.layers?.[this.active] ?? null; }
+  /** Píxeles sobre los que se pinta: los de la capa elegida o los de la imagen. */
+  get paper() { return this.layer?.data ?? this.img.data; }
+  /** ¿Se verá lo que se pinte? */
+  canPaint() { if (!this.layer || this.layer.visible) return true; toast('La capa elegida está oculta. Muéstrala o elige otra para pintar.', 'error'); return false; }
+  /** Vuelve a mezclar una zona de la imagen. */
+  mix(box) { if (this.layers) compose(this.layers, this.img.width, this.img.height, this.img.data, box); }
+  shot() { return { width: this.img.width, height: this.img.height, data: this.layers ? null : this.img.data, layers: this.layers?.map((l) => ({ ...l })) ?? null, active: this.active }; }
+  restore(s) {
+    const same = this.img.width === s.width && this.img.height === s.height, own = !!this.layers && same;
+    this.layers = s.layers?.map((l) => ({ ...l })) ?? null; this.active = s.active;
+    if (!s.layers) this.img = { width: s.width, height: s.height, data: s.data };
+    else { if (!own) this.img = { width: s.width, height: s.height, data: new Uint8ClampedArray(s.width * s.height * 4) }; this.mix(); }
+    this.syncBuffer(); if (!same) this.fit(); this.panel();
+  }
+  /** Cambia la lista de capas, la opacidad o la imagen entera como un paso que se puede deshacer. fn cambia una copia del estado. */
+  change(fn, from = this.shot()) {
+    if (this.before || this.readOnly) return false;
+    const to = { ...from, layers: from.layers?.map((l) => ({ ...l })) ?? null };
+    if (fn(to) === false) return false;
+    const old = new Set([from.data, ...(from.layers ?? []).map((l) => l.data)]), fresh = [to.data, ...(to.layers ?? []).map((l) => l.data)].filter((d) => d && !old.has(d));
+    const op = { whole: true, a: from, b: to, n: 1024 + fresh.reduce((n, d) => n + d.length * 2, 0) };
+    this.push(op); this.apply(op, op.b);
+    return true;
+  }
+  newId() { return (this.nextId = (this.nextId ?? 1) + 1); }
+  addLayer(name, data = null) {
+    return this.change((s) => {
+      s.layers ??= [{ id: this.newId(), name: 'Capa base', visible: true, opacity: 1, data: s.data }]; s.data = null;
+      if (s.layers.length >= MAX_LAYERS) { toast(`Una textura admite hasta ${MAX_LAYERS} capas`, 'error'); return false; }
+      s.layers.splice(s.active + 1, 0, { id: this.newId(), name: name ?? `Capa ${s.layers.length + 1}`, visible: true, opacity: 1, data: data ?? new Uint8ClampedArray(s.width * s.height * 4) });
+      s.active = Math.min(s.layers.length - 1, s.active + 1);
+      return true;
+    });
+  }
+  /** Hace lo mismo en todas las capas: cambiar de tamaño o recolocar el dibujo. */
+  each(fn) {
+    return this.change((s) => {
+      const one = (data) => fn({ width: s.width, height: s.height, data: data.slice() }), l = s.layers ? s.layers.map((x) => one(x.data)) : [one(s.data)];
+      if (s.layers) s.layers.forEach((x, i) => { x.data = new Uint8ClampedArray(l[i].data); }); else s.data = new Uint8ClampedArray(l[0].data);
+      s.width = l[0].width; s.height = l[0].height;
+    });
   }
 
   build() {
@@ -114,14 +182,14 @@ export class ImageEditor {
   at(e) { const r = this.canvas.getBoundingClientRect(); return [Math.floor((e.clientX - r.left - this.off[0]) / this.zoom), Math.floor((e.clientY - r.top - this.off[1]) / this.zoom)]; }
   get(x, y) { const { width: w, height: hh, data } = this.img; if (x < 0 || y < 0 || x >= w || y >= hh) return null; const i = (y * w + x) * 4; return [...data.subarray(i, i + 4)]; }
   touch(x, y) { const b = this.box; if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x + 1 > b[2]) b[2] = x + 1; if (y + 1 > b[3]) b[3] = y + 1; }
-  put(x, y, c) { const { width: w, height: hh, data } = this.img; if (x < 0 || y < 0 || x >= w || y >= hh) return; const i = (y * w + x) * 4; data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = c[3]; this.touch(x, y); }
+  put(x, y, c) { const { width: w, height: hh } = this.img, data = this.paper; if (x < 0 || y < 0 || x >= w || y >= hh) return; const i = (y * w + x) * 4; data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = c[3]; this.touch(x, y); }
   dab(x, y, c) { const k = Math.floor((this.size - 1) / 2); for (let a = 0; a < this.size; a++) for (let b = 0; b < this.size; b++) this.put(x - k + a, y - k + b, c); }
   stroke([x0, y0], [x1, y1], c) {
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
     for (let e = dx + dy, i = 0; i < 40000; i++) { this.dab(x0, y0, c); if (x0 === x1 && y0 === y1) break; const t = 2 * e; if (t >= dy) { e += dy; x0 += sx; } if (t <= dx) { e += dx; y0 += sy; } }
   }
   flood(x, y, c) {
-    const { width: w, height: hh, data } = this.img, px = new Uint32Array(data.buffer, data.byteOffset, w * hh);
+    const { width: w, height: hh } = this.img, data = this.paper, px = new Uint32Array(data.buffer, data.byteOffset, w * hh);
     if (x < 0 || y < 0 || x >= w || y >= hh) return;
     const from = px[y * w + x];
     const to = new Uint32Array(new Uint8Array(c).buffer)[0];
@@ -138,28 +206,30 @@ export class ImageEditor {
       this.touch(a - row, yy); this.touch(b - row, yy);
     }
   }
-  begin() { this.before = this.img.data.slice(); this.box = [Infinity, Infinity, 0, 0]; }
+  begin() { this.before = this.paper.slice(); this.box = [Infinity, Infinity, 0, 0]; }
   commit() {
     const [x0, y0, x1, y1] = this.box, w = this.img.width, before = this.before;
     this.before = null;
     if (x1 <= x0) return;
     const cut = (src) => { const o = new Uint8ClampedArray((x1 - x0) * (y1 - y0) * 4); for (let y = y0; y < y1; y++) o.set(src.subarray((y * w + x0) * 4, (y * w + x1) * 4), (y - y0) * (x1 - x0) * 4); return o; };
-    this.push({ box: this.box, a: cut(before), b: cut(this.img.data) });
+    const op = { box: this.box, layer: this.layer?.id, a: cut(before), b: cut(this.paper) };
+    op.n = op.a.length * 2;
+    this.push(op);
   }
   push(op) {
     this.undoStack.push(op);
     let bytes = 0;
-    for (const o of this.undoStack) bytes += (o.a.data ?? o.a).length * 2;
-    while (this.undoStack.length > 1 && (this.undoStack.length > 300 || bytes > 256e6)) { const o = this.undoStack.shift(); bytes -= (o.a.data ?? o.a).length * 2; this.saved--; }
+    for (const o of this.undoStack) bytes += o.n;
+    while (this.undoStack.length > 1 && (this.undoStack.length > 300 || bytes > 256e6)) { const o = this.undoStack.shift(); bytes -= o.n; this.saved--; }
     if (this.saved > this.undoStack.length - 1) this.saved = -1;
     this.redoStack = [];
     this.changed();
   }
   apply(op, v) {
-    if (op.whole) { this.img = { ...v, data: v.data.slice() }; this.syncBuffer(); this.fit(); this.panel(); } else {
-      const [x0, y0, x1, y1] = op.box, w = this.img.width;
-      for (let y = y0; y < y1; y++) this.img.data.set(v.subarray((y - y0) * (x1 - x0) * 4, (y - y0 + 1) * (x1 - x0) * 4), (y * w + x0) * 4);
-      this.syncBuffer(x0, y0, x1, y1);
+    if (op.whole) this.restore(v); else {
+      const [x0, y0, x1, y1] = op.box, w = this.img.width, data = this.layers?.find((l) => l.id === op.layer)?.data ?? this.img.data;
+      for (let y = y0; y < y1; y++) data.set(v.subarray((y - y0) * (x1 - x0) * 4, (y - y0 + 1) * (x1 - x0) * 4), (y * w + x0) * 4);
+      this.mix(op.box); this.syncBuffer(x0, y0, x1, y1);
     }
     this.draw(); this.changed();
   }
@@ -167,10 +237,21 @@ export class ImageEditor {
   redo() { if (this.before) return; const op = this.redoStack.pop(); if (op) { this.undoStack.push(op); this.apply(op, op.b); } }
   get dirty() { return this.undoStack.length !== this.saved; }
   changed() { if (this.undoBtn) { this.undoBtn.disabled = !this.undoStack.length; this.redoBtn.disabled = !this.redoStack.length; } this.onDirty(this.dirty); this.onEdit?.(); }
-  /** Reemplaza la imagen entera como un solo paso que se puede deshacer. */
-  replace(img) { const op = { whole: true, a: { ...this.img, data: this.img.data.slice() }, b: { width: img.width, height: img.height, data: new Uint8ClampedArray(img.data) } }; this.push(op); this.apply(op, op.b); }
+  /** Reemplaza la imagen, o la capa elegida, como un solo paso que se puede deshacer. */
+  replace(img) {
+    const data = new Uint8ClampedArray(img.data);
+    this.change((s) => { if (s.layers && s.width === img.width && s.height === img.height) s.layers[s.active].data = data; else Object.assign(s, { width: img.width, height: img.height, data, layers: null, active: 0 }); });
+  }
   markSaved() { this.saved = this.undoStack.length; this.changed(); }
-  async bytes() { return this.tga ? encodeTga(this.img) : encodePng(this.img); }
+  async bytes() {
+    // Las capas se guardan aparte, con la huella de lo que se escribe en el archivo
+    if (this.layers) {
+      const flat = { width: this.img.width, height: this.img.height, data: this.img.data.slice() }, all = packLayers({ ...flat, layers: this.layers, active: this.active });
+      await printOf(flat).then((key) => api('layersSave', key, all)).then((ok) => { if (!ok) throw new Error('ocupan demasiado'); }).catch((e) => toast(`Las capas de «${this.rel.split('/').pop()}» no se guardaron: ${e.message}`, 'error'));
+      return this.tga ? encodeTga(flat) : encodePng(flat);
+    }
+    return this.tga ? encodeTga(this.img) : encodePng(this.img);
+  }
 
   down(e) {
     this.canvas.setPointerCapture(e.pointerId);
@@ -178,7 +259,7 @@ export class ImageEditor {
     if (this.tool === 'pan' || e.button === 1 || e.button === 2) { this.drag = [e.clientX - this.off[0], e.clientY - this.off[1]]; return; }
     const p = this.at(e);
     if (this.tool === 'pick' || e.altKey) { this.take(p); return; }
-    if (this.readOnly) return;
+    if (this.readOnly || !this.canPaint()) return;
     this.begin();
     this.start = this.prev = p;
     const c = this.tool === 'eraser' ? [0, 0, 0, 0] : this.color;
@@ -194,18 +275,19 @@ export class ImageEditor {
     this.over = p;
     if (this.before) {
       if (this.tool === 'line' || this.tool === 'rect') {
-        this.img.data.set(this.before);
+        this.paper.set(this.before);
         const [a, b] = [this.start, p];
         const old = this.box;
         this.box = [Infinity, Infinity, 0, 0];
         if (this.tool === 'line') this.stroke(a, b, this.paint); else { this.stroke(a, [b[0], a[1]], this.paint); this.stroke([b[0], a[1]], b, this.paint); this.stroke(b, [a[0], b[1]], this.paint); this.stroke([a[0], b[1]], a, this.paint); }
-        this.syncBuffer(Math.min(old[0], this.box[0]), Math.min(old[1], this.box[1]), Math.max(old[2], this.box[2]), Math.max(old[3], this.box[3]));
+        const all = [Math.min(old[0], this.box[0]), Math.min(old[1], this.box[1]), Math.max(old[2], this.box[2]), Math.max(old[3], this.box[3])];
+        if (all[2] > all[0]) { this.mix(all); this.syncBuffer(...all); }
       } else for (const q of e.getCoalescedEvents?.() ?? [e]) { const n = this.at(q); this.stroke(this.prev, n, this.paint); this.prev = n; }
       if (this.tool !== 'line' && this.tool !== 'rect') this.flush();
     } else if (this.tool === 'pick' && e.buttons === 1) this.take(p);
     this.draw();
   }
-  flush() { const b = this.box; if (b[2] > b[0]) this.syncBuffer(...b); this.draw(); }
+  flush() { const b = this.box; if (b[2] > b[0]) { this.mix(b); this.syncBuffer(...b); } this.draw(); }
   up() { this.drag = null; if (this.before) this.finish(); }
   finish() { this.flush(); this.commit(); this.palette(); }
 
@@ -221,9 +303,11 @@ export class ImageEditor {
       h('label.field', {}, h('span', {}, 'Opacidad ', alpha), h('input', { type: 'range', min: 0, max: 255, value: a, oninput: (e) => { this.color = [...this.color.slice(0, 3), +e.target.value]; alpha.textContent = e.target.value; code.value = this.color.map(hex).join(''); } })),
       h('label.field', {}, 'Tamaño del pincel', h('input', { type: 'number', min: 1, max: 64, value: this.size, oninput: (e) => { this.size = Math.min(64, Math.max(1, Math.trunc(+e.target.value) || 1)); } })),
       h('h3', {}, 'Colores de la imagen'), this.colors,
+      h('h3', {}, 'Capas'), layersBox(this),
       h('h3', {}, 'Imagen'), h('div.row', {}, h('span.dim', {}, `${this.img.width} × ${this.img.height}`), button('Cambiar tamaño', () => this.resize(), { cls: 'small' })),
       h('p.hint', {}, 'Rueda: acercar. Botón derecho: mover. Alt + clic: tomar color.'));
     this.film();
+    if (this.id) this.side.append(flipbookBox(this));
     this.palette();
   }
   /** Vista en movimiento de una tira de fotogramas cuadrados. */
@@ -252,14 +336,14 @@ export class ImageEditor {
       return h('form', { onsubmit: go }, h('div.row', {}, h('label.field', {}, 'Ancho', a), h('label.field', {}, 'Alto', b)), h('label.field', {}, 'Modo', mode), h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, 'Aplicar')));
     });
     if (!v || (v.w === this.img.width && v.hh === this.img.height)) return;
-    const s = this.img, out = { width: v.w, height: v.hh, data: new Uint8ClampedArray(v.w * v.hh * 4) };
-    for (let y = 0; y < v.hh; y++) for (let x = 0; x < v.w; x++) {
-      const sx = v.mode === 'scale' ? Math.floor(((x + 0.5) * s.width) / v.w) : x, sy = v.mode === 'scale' ? Math.floor(((y + 0.5) * s.height) / v.hh) : y;
-      if (sx < s.width && sy < s.height) out.data.set(s.data.subarray((sy * s.width + sx) * 4, (sy * s.width + sx) * 4 + 4), (y * v.w + x) * 4);
-    }
-    const op = { whole: true, a: s, b: { ...out, data: out.data.slice() } };
-    this.push(op);
-    this.apply(op, op.b);
+    this.each((s) => {
+      const out = { width: v.w, height: v.hh, data: new Uint8ClampedArray(v.w * v.hh * 4) };
+      for (let y = 0; y < v.hh; y++) for (let x = 0; x < v.w; x++) {
+        const sx = v.mode === 'scale' ? Math.floor(((x + 0.5) * s.width) / v.w) : x, sy = v.mode === 'scale' ? Math.floor(((y + 0.5) * s.height) / v.hh) : y;
+        if (sx < s.width && sy < s.height) out.data.set(s.data.subarray((sy * s.width + sx) * 4, (sy * s.width + sx) * 4 + 4), (y * v.w + x) * 4);
+      }
+      return out;
+    });
   }
 
   dispose() { this.dead = true; clearInterval(this.reel); this.ro?.disconnect(); if (this.keys) removeEventListener('keydown', this.keys); }

@@ -199,3 +199,18 @@ test('historial: guarda versiones, las lista y no sale de su carpeta', async () 
     await assert.rejects(P.historyRead(id, '../a.js', l[0].time)); await assert.rejects(P.history(id, '../../x')); await assert.rejects(P.historyRead(id, 'scripts/a.js', 1.5)); await assert.rejects(P.historyRead(id, 'scripts/a.js', 5), /ya no está/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// ---------- Scripts en un addon que no los tenía, y variables de las features ----------
+test('manifest: se añade solo el módulo de scripts, con la versión del addon', async () => {
+  const { addScriptModule } = await import('../src/shared/ui.js');
+  const base = '{\n\t// mío\n\t"format_version": 2,\n\t"header": { "name": "a", "uuid": "u", "version": [1,0,0], "min_engine_version": [1,21,60] },\n\t"modules": [{ "type": "data", "uuid": "d", "version": [1,0,0] }]\n}\n';
+  const t = addScriptModule(base, 'scripts/uno.ts', 'nuevo'), { parseJsonc } = await import('../src/shared/jsonc.js'), m = parseJsonc(t);
+  assert.ok(t.includes('// mío')); assert.deepEqual(m.modules[1], { type: 'script', language: 'javascript', uuid: 'nuevo', version: [1, 0, 0], entry: 'scripts/uno.js' });
+  assert.deepEqual(m.dependencies, [{ module_name: '@minecraft/server', version: '1.17.0' }]); assert.equal(addScriptModule(t, 'scripts/dos.js', 'x'), null);
+  const own = parseJsonc(addScriptModule(base.replace('"modules"', '"dependencies": [{ "module_name": "@minecraft/server", "version": "1.9.0" }], "modules"'), 'scripts/main.js', 'x')); assert.equal(own.dependencies.length, 1); assert.equal(own.dependencies[0].version, '1.9.0');
+});
+test('features: variables que el juego no da', async () => {
+  const { featureVars } = await import('../src/shared/molang.js'), n = (s, o) => featureVars(s, o).length;
+  assert.equal(n('query.heightmap(v.worldx, variable.worldz)', { scatter: true }), 0); assert.equal(n('variable.worldy + 1', { scatter: true }), 1); assert.equal(n('variable.worldy + 1'), 0);
+  assert.match(featureVars('variable.wordlx')[0].message, /variable\.worldx/); assert.equal(n('variable.mi_altura'), 0); assert.equal(n('variable.originz2 = variable.worldx; return variable.originz2;'), 0); assert.equal(n('variable.worldx +'), 0);
+});
