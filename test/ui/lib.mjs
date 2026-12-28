@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url';
 /** Abre el programa y lo maneja como una persona, siempre con proyectos de prueba en la carpeta temporal. */
 export const S = path.join(os.tmpdir(), 'funis-pruebas').replaceAll('\\', '/') + '/', R = fileURLToPath(new URL('../../', import.meta.url)).replaceAll('\\', '/');
 const { _electron } = createRequire(R)('playwright-core');
-export async function start(name, { users = S + 'Users', lang = 'es', size = [1500, 940], keep = false } = {}) {
+export async function start(name, { users = S + 'Users', lang = 'es', size = [1500, 940], keep = false, claude = 0 } = {}) {
   const data = S + 'data-' + name;
   if (!keep) fs.rmSync(data, { recursive: true, force: true }); fs.mkdirSync(data, { recursive: true });
-  if (!keep) fs.writeFileSync(data + '/settings.json', JSON.stringify({ lang, autoCheck: false }));
+  if (!keep) fs.writeFileSync(data + '/settings.json', JSON.stringify({ lang, autoCheck: false, ...(claude ? { claudeOn: true, claudeWrite: true, claudePort: claude, claudeToken: 'p:' + Buffer.from(TOKEN).toString('base64') } : {}) }));
   const env = { ...process.env, FAC_USERS_DIR: users, FAC_DATA_DIR: data }; delete env.ELECTRON_RUN_AS_NODE;
   const app = await _electron.launch({ executablePath: createRequire(R)('electron'), args: [R], env }), w = await app.firstWindow(), errors = [];
   w.on('pageerror', (e) => errors.push('pageerror ' + e.message)); w.on('console', (m) => { if (m.type() === 'error') errors.push('console ' + m.text().slice(0, 300)); });
@@ -20,6 +20,13 @@ export async function start(name, { users = S + 'Users', lang = 'es', size = [15
     async open(n) { await w.locator('.homefilter input').fill(n); await w.locator('.cardp', { hasText: n }).first().click(); await w.waitForSelector('main.work:not([hidden])'); await w.waitForTimeout(700); } };
 }
 fs.mkdirSync(S + 'shots', { recursive: true });
+/** Llama a una herramienta como lo hace Claude: por HTTP y con clave. Devuelve { text, images, error, ms }. */
+const TOKEN = 'clave-solo-para-estas-pruebas-'.repeat(2);
+export const mcp = (port) => async (name, args = {}) => {
+  const t = performance.now(), r = await fetch(`http://127.0.0.1:${port}/mcp`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) });
+  const j = await r.json(), c = j.result?.content ?? [];
+  return { text: c.filter((x) => x.type === 'text').map((x) => x.text).join('\n') || JSON.stringify(j.error ?? r.status), images: c.filter((x) => x.type === 'image').map((x) => Buffer.from(x.data, 'base64')), error: !!(j.error || j.result?.isError), ms: Math.round(performance.now() - t) };
+};
 /** Proyecto pequeño, creado a mano en una carpeta Users aparte. */
 export function sandbox(name) {
   const users = S + 'U-' + name, root = users + '/Shared/games/com.mojang/', js = (o) => JSON.stringify(o, null, 2);

@@ -52,7 +52,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // ---------- Ajustes ----------
 const settingsFile = path.join(dataDir, 'settings.json');
-const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
+const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {}, ignored: {} };
 let settings = { ...DEFAULTS };
 try {
   const s = readSafe(settingsFile) ?? {};
@@ -280,6 +280,10 @@ const tools = createTools({
   project: () => current, files: (id) => fileCache.get(id) ?? [], askUi,
   search: (q, ids) => work('search', searchArgs(q, ids)),
   libs: async () => ({ dir: libsDir, versions: (await libs.activeDir()).meta?.versions }),
+  ignored: {
+    get: () => { const l = current && Object.hasOwn(settings.ignored, current.ids[0]) ? settings.ignored[current.ids[0]] : []; return Array.isArray(l) ? l.filter((r) => typeof r?.message === 'string' && r.message) : []; },
+    set: (l) => { if (l.length) settings.ignored[current.ids[0]] = l; else delete settings.ignored[current.ids[0]]; saveSettings(); },
+  },
 });
 
 const claude = createClaudeServer({

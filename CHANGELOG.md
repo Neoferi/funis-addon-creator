@@ -1,5 +1,15 @@
 # Cambios
 
+## Sin publicar
+
+**Claude y el asistente**
+- `check_project` revisa el addon entero, agrupa los avisos iguales con su número, separa errores, advertencias y avisos leves, y deja filtrar por gravedad. Con `ignore_problem` se aparta un aviso concreto en ese proyecto.
+- `search_docs` responde según la versión de `@minecraft/server` del manifest, marca lo que es más nuevo y recorta las listas largas de valores.
+- `list_presets` da una lista corta y el detalle solo del que se pida.
+
+**Corregido**
+- Avisos falsos: `vertical_search_range` en formatos anteriores al 1.26.50, `places_feature` en `conditional_list`, los modelos con el formato antiguo y los eventos de `sounds.json` que usa el propio Minecraft.
+
 ## 1.7.0 — 28/12/2026
 
 **Texturas y UV**

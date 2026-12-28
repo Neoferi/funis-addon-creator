@@ -295,6 +295,7 @@ on('ask', async ({ n, type, args }) => {
     let v = null;
     if (type === 'active') { await indexReady(); v = { namespace: namespace(), file: ws.active && !ws.active.vanilla ? { pack: ws.active.packKind, path: ws.active.rel, unsaved: ws.active.dirty } : null }; }
     else if (type === 'validate') v = await validateText(args.id, args.rel, args.text);
+    else if (type === 'validateMany') { await indexReady(); v = await Promise.all(args.files.map((f) => validateText(f.id, f.rel, f.text).then((r) => r.problems ?? [], () => []))); }
     else if (type === 'open') { await ws.open(args.id, args.rel); v = 'Abierto: ' + args.rel; } else if (type === 'isDirty') v = !!ws.find(args.id, args.rel)?.dirty;
     else if (type === 'docs') v = await searchDocs(args.query);
     else if (type === 'ui') v = await askUi(args);

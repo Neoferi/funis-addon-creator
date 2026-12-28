@@ -13,6 +13,16 @@ import { bindsFrom } from './geo.js';
 
 const MAX_REFS = 4000;
 const versionOf = (d) => d.json.root?.properties?.find((p) => p.keyNode.value === 'format_version')?.valueNode?.value;
+const before = (v, limit) => { const a = String(v ?? '0').split('.').map(Number), b = limit.split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; return false; };
+/** Propiedades que Mojang documenta y el esquema de validación no conoce. since: en qué versión cambiaron de nombre. */
+const REAL = {
+  bp_feature: [
+    { path: /^\/minecraft:snap_to_surface_feature\/vertical_search_range$/, until: '1.26.50', now: 'search_range' },
+    { path: /^\/minecraft:conditional_list\/conditional_features\/\d+\/places_feature$/ },
+  ],
+  // Hasta la 1.12 cada modelo era una clave «geometry.nombre» en la raíz
+  rp_model: [{ path: /^\/geometry\.[^/]+$/, until: '1.12.0' }],
+};
 /** Tipos cuyo esquema es incompleto y sin segunda fuente: sus avisos se muestran como sugerencia. */
 const SOFT = new Set(['rp_ui', 'rp_ui_texture', 'rp_color', 'rp_lighting', 'rp_atmospherics', 'rp_biomes_client', 'rp_biome', 'rp_fog', 'rp_material', 'rp_culling', 'rp_blocks', 'rp_sounds', 'rp_sound_definitions', 'rp_animation', 'bp_trading', 'bp_camera']);
 
@@ -89,8 +99,12 @@ export function createJsonService({ load, base }) {
     const parts = n ? pathOf(n).split('/').slice(1).filter((p) => !/^\d+$/.test(p)) : [];
     const pair = parts.length ? `${parts.at(-2) ?? ''}>${parts.at(-1)}` : null;
     if (/^Property .* is not allowed/.test(x.message)) {
+      const p = n ? pathOf(n) : '', r = REAL[d.type]?.find((q) => q.path.test(p));
+      if (r && (!r.until || before(versionOf(d), r.until))) return true;
       return !!set && !!pair && ['?', ...Object.values(KIND_NAME)].some((k) => set.has(`${pair}:${k}`));
     }
+    // Una lista de nombres válidos que se quedó corta: Minecraft usa ese mismo nombre en el mismo sitio
+    if (/^Value is not accepted/.test(x.message) && set && pair && n?.parent?.type === 'property' && n.parent.keyNode === n && Object.values(KIND_NAME).some((k) => set.has(`${pair}:${k}`))) return true;
     if (/^Incorrect type/.test(x.message) && set && pair && n) {
       const value = n.type === 'property' ? n.valueNode : n.parent?.type === 'property' && n.parent.keyNode === n ? n.parent.valueNode : n;
       if (set.has(`${pair}:${KIND_NAME[value?.type]}`)) return true;
@@ -211,6 +225,8 @@ const splitScript = (n) => n.parent?.type === 'array' && n.parent.items.some((x)
 
 const TYPES_MS = new Set(TYPES.filter((t) => t.ms).map((t) => t.id));
 const ES = [
+  [/^From format version ([\d.]+) `(.+)` is named `(.+)`\.$/, 'Desde el formato $1, «$2» se llama «$3».'],
+  [/^`(.+)` requires format version ([\d.]+) or later\. Older format versions name it `(.+)`\.$/, '«$1» necesita el formato $2 o posterior; antes se llamaba «$3».'],
   [/^Property (.+) is not allowed\.$/, 'La propiedad «$1» no existe aquí.'],
   [/^Missing property "(.+)"\.$/, 'Falta la propiedad «$1».'],
   [/^Incorrect type\. Expected "(.+)"\.$/, 'Tipo incorrecto: se esperaba $1.'],

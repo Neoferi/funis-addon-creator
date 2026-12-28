@@ -13,9 +13,11 @@ import { linkAnimation, BASES } from '../shared/bases.js';
 import { tryJsonc, parseJsonc, stripJsonc } from '../shared/jsonc.js';
 import { GUIDES } from '../shared/guides.js';
 import * as U from '../shared/ui.js';
+import { groupProblems, printGroups, LEVELS } from '../shared/report.js';
 import { FORM_TEMPLATES, FORM_KINDS, isOfficial } from '../shared/uiforms.js';
 
 const TEXT = /\.(json|js|ts|mcfunction|lang|material|txt|md|properties|mcmeta)$/i;
+const BATCH = 60;
 const VIEWS = ['front', 'back', 'left', 'right', 'top', 'bottom', 'three_quarter', 'three_quarter_back'];
 const s = (description, more) => ({ type: 'string', description, ...more }), n = (description) => ({ type: 'number', description }), b = (description) => ({ type: 'boolean', description });
 const arr = (items, description) => ({ type: 'array', items, description }), obj = (properties, required = [], description) => ({ type: 'object', properties, required, ...(description ? { description } : {}) });
@@ -29,13 +31,14 @@ export const TOOLS = [
   { name: 'read_file', description: 'Lee un archivo de texto del proyecto. Para modelos usa model_info, que resume.', input: obj({ pack: PACK, path: PATH, from_line: n('Primera línea, si es largo'), lines: n('Cuántas líneas') }, ['pack', 'path']) },
   { name: 'search', description: 'Busca un texto literal en los archivos del proyecto.', input: obj({ query: s('Texto que se busca'), pack: PACK }, ['query']) },
   { name: 'validate_file', description: 'Valida un JSON con los esquemas de Bedrock, sus referencias y su Molang. Con content valida ese texto sin guardarlo.', input: obj({ pack: PACK, path: PATH, content: s('Contenido opcional') }, ['pack', 'path']) },
-  { name: 'check_project', description: 'Valida todos los JSON del proyecto (o los que contengan filter) y devuelve solo los que tienen problemas.', input: obj({ filter: s('Texto que debe contener la ruta') }) },
+  { name: 'check_project', description: 'Valida todos los JSON del proyecto (o los que contengan filter). Agrupa los avisos iguales con su número y los separa por gravedad. Si el addon es muy grande responde por partes y dice cómo seguir.', input: obj({ filter: s('Texto que debe contener la ruta'), severity: s('Hasta qué gravedad se detalla: error, warning (por defecto) o info', { enum: LEVELS }), ignore: arr(s('Texto del aviso'), 'Avisos que no quieres ver esta vez'), from: n('Archivo por el que seguir, si la respuesta anterior quedó a medias') }) },
+  { name: 'ignore_problem', write: true, description: 'Deja de mostrar un aviso concreto en check_project para este proyecto, o vuelve a mostrarlo con remove. Úsala solo si el usuario confirma que el aviso no aplica. Sin message dice cuáles están ignorados.', input: obj({ message: s('Texto del aviso, o una parte'), file: s('Solo en las rutas que contengan este texto'), remove: b('Volver a mostrarlo') }) },
   { name: 'open_file', description: 'Muestra un archivo en el editor del usuario.', input: obj({ pack: PACK, path: PATH }, ['pack', 'path']) },
   { name: 'get_guide', description: 'Lee una guía de trabajo antes de empezar. Temas: ' + Object.entries(GUIDES).map(([k, g]) => `${k} (${g.title})`).join(', '), input: obj({ topic: s('Tema', { enum: Object.keys(GUIDES) }) }, ['topic']) },
-  { name: 'search_docs', description: 'Busca en la documentación oficial instalada: componentes, API de scripts, Molang y comandos. Úsala en vez de fiarte de la memoria.', input: obj({ query: s('Componente, clase, consulta o comando') }, ['query']) },
+  { name: 'search_docs', description: 'Busca en la documentación oficial instalada: componentes, API de scripts, Molang y comandos. La API de scripts se responde según la versión que pide el manifest y se marca lo que es más nuevo. Úsala en vez de fiarte de la memoria.', input: obj({ query: s('Componente, clase, consulta o comando') }, ['query']) },
   { name: 'list_vanilla', description: 'Lista archivos originales de Minecraft para tomarlos como ejemplo.', input: obj({ filter: s('Texto que debe contener la ruta. Ejemplo: entities/wolf') }, ['filter']) },
   { name: 'read_vanilla', description: 'Lee un archivo de texto original de Minecraft.', input: obj({ path: s('Ruta tal como la da list_vanilla') }, ['path']) },
-  { name: 'list_presets', description: 'Preajustes para crear entidades, ítems, bloques y archivos completos, con sus opciones.', input: obj({}) },
+  { name: 'list_presets', description: 'Preajustes para crear entidades, ítems, bloques y archivos completos. Sin id da la lista corta; con id, el detalle y las opciones de ese.', input: obj({ id: s('Identificador del preajuste') }) },
   { name: 'create_from_preset', write: true, description: 'Crea de una vez todos los archivos de una entidad, ítem o bloque (comportamiento, recursos, textos, texturas y animaciones enlazadas). Es el mejor punto de partida: después se retoca. Bases de modelo: ' + Object.entries(BASES).map(([k, v]) => `${k} (${v.kind})`).join(', '), input: obj({ preset: s('Identificador que da list_presets, como e_blank, i_model o b_geometry'), id: s('Identificador en minúsculas, sin prefijo'), name: s('Nombre visible en el juego'), namespace: s('Prefijo; si falta se usa el del proyecto'), folder: s('Subcarpeta opcional'), options: { type: 'object', description: 'Opciones del preajuste: base, behavior, colors (lista de #RRGGBB), damage…', additionalProperties: true } }, ['preset', 'id']) },
   { name: 'write_file', write: true, description: 'Crea o reemplaza un archivo de texto. Se guarda copia del original. Devuelve los problemas que encuentre.', input: obj({ pack: PACK, path: PATH, content: s('Contenido completo') }, ['pack', 'path', 'content']) },
   { name: 'edit_file', write: true, description: 'Cambia partes de un archivo de texto. Cada «old» debe aparecer exactamente una vez.', input: obj({ pack: PACK, path: PATH, edits: arr(obj({ old: s('Texto actual exacto'), new: s('Texto nuevo') }, ['old', 'new']), 'Cambios en orden') }, ['pack', 'path', 'edits']) },
@@ -76,7 +79,7 @@ export const labelOf = (name, a) => `${name} ${[a?.path, a?.model, a?.query, a?.
  * @param {object} d
  *  project() → { bp, rp, ids } abierto o null; files(id) → rutas; search(texto, ids); askUi(tipo, datos, ms); libs() → { dir, versions }
  */
-export function createTools({ project, files, search, askUi, libs }) {
+export function createTools({ project, files, search, askUi, libs, ignored = { get: () => [], set() {} }, budget = 40000 }) {
   const need = () => project() ?? (() => { throw new Error('No hay ningún proyecto abierto en Funis Addon Creator'); })();
   const idOf = (pack) => need()[pack.toLowerCase()] ?? (() => { throw new Error(`El proyecto abierto no tiene ${pack}`); })();
   const real = (id, rel) => files(id).find((f) => f.toLowerCase() === rel.toLowerCase()) ?? rel;
@@ -165,16 +168,41 @@ export function createTools({ project, files, search, askUi, libs }) {
     async search(a) { const c = need(), r = await search(a.query, a.pack ? [idOf(a.pack)] : [c.bp, c.rp].filter(Boolean)); return r.slice(0, 200).map((x) => `${x.id === c.bp ? 'BP' : 'RP'}/${x.rel}:${x.line}: ${x.text}`).join('\n') || 'Sin resultados'; },
     async validate_file(a) { const id = idOf(a.pack); return askUi('validate', { id, rel: P.checkRel(a.path), text: a.content ?? Buffer.from((await load(id, a.path)).data).toString('utf8') }); },
     async check_project(a) {
-      const c = need(), out = [], q = a.filter?.toLowerCase(), all = [c.bp, c.rp].filter(Boolean).flatMap((id) => files(id).filter((f) => /\.json$/i.test(f) && (!q || f.toLowerCase().includes(q))).map((rel) => ({ id, rel })));
-      for (const { id, rel } of all.slice(0, 1200)) { const d = await load(id, rel, 4 * 1024 * 1024).catch(() => null); if (!d) continue; const l = await problems(id, rel, Buffer.from(d.data).toString('utf8')); if (l?.length) out.push(`${id === c.bp ? 'BP' : 'RP'}/${rel}\n${l.slice(0, 6).map((x) => `  línea ${x.line}: ${x.message}`).join('\n')}`); if (out.length >= 60) break; }
-      return `${Math.min(all.length, 1200)} archivos revisados. ${out.length ? `${out.length} con problemas o avisos:\n${out.join('\n')}` : 'Ninguno tiene problemas.'}`;
+      const c = need(), found = [], q = a.filter?.toLowerCase(), level = a.severity ?? 'warning', end = Date.now() + budget, all = [c.bp, c.rp].filter(Boolean).flatMap((id) => files(id).filter((f) => /\.json$/i.test(f) && (!q || f.toLowerCase().includes(q))).map((rel) => ({ id, rel })));
+      const first = Math.max(0, Math.round(a.from ?? 0)), unread = [];
+      let i = first;
+      for (; i < all.length && (i === first || Date.now() < end); i += BATCH) {
+        const some = (await Promise.all(all.slice(i, i + BATCH).map(async (f) => { const d = await load(f.id, f.rel, 4 * 1024 * 1024).catch(() => null); if (!d) unread.push(f.rel); return d && { ...f, text: Buffer.from(d.data).toString('utf8') }; }))).filter(Boolean);
+        const res = await askUi('validateMany', { files: some }, 60000);
+        some.forEach((f, k) => { const file = `${f.id === c.bp ? 'BP' : 'RP'}/${f.rel}`; for (const x of res[k] ?? []) found.push({ file, line: x.line, severity: x.severity, message: x.message }); });
+      }
+      const done = Math.min(all.length, i), r = groupProblems(found, { level, ignore: [...ignored.get(), ...(a.ignore ?? []).map((message) => ({ message }))] });
+      return [`${done - first} archivos revisados${first || done < all.length ? ` (del ${first + 1} al ${done}, de ${all.length})` : ''}. ${printGroups(r, { level })}`,
+        unread.length && `No se pudieron leer ${unread.length}: ${unread.slice(0, 5).join(', ')}`,
+        done < all.length && `Falta el resto: vuelve a llamar con from = ${done}.`].filter(Boolean).join('\n');
+    },
+    ignore_problem(a) {
+      need();
+      const list = ignored.get(), same = (r) => r.message === a.message && (r.file ?? '') === (a.file ?? ''), show = (l) => l.map((r) => `- ${r.message}${r.file ? ` (en ${r.file})` : ''}`).join('\n') || 'Ninguno';
+      if (!a.message) return `Avisos ignorados en este proyecto:\n${show(list)}`;
+      if (a.message.trim().length < 8) throw new Error('El texto es demasiado corto y ocultaría avisos que no quieres ocultar. Copia el aviso entero.');
+      if (a.remove && !list.some(same)) throw new Error(`Ese aviso no está ignorado. Ignorados:\n${show(list)}`);
+      if (!a.remove && list.length >= 200) throw new Error('Hay demasiados avisos ignorados; quita alguno antes');
+      const next = list.filter((r) => !same(r));
+      if (!a.remove) next.push({ message: a.message, ...(a.file ? { file: a.file } : {}) });
+      ignored.set(next);
+      return `Avisos ignorados en este proyecto:\n${show(next)}`;
     },
     async open_file(a) { const id = idOf(a.pack); await load(id, a.path); return askUi('open', { id, rel: real(id, a.path) }); },
     get_guide: (a) => GUIDES[a.topic].text,
     search_docs: (a) => askUi('docs', { query: a.query }, 60000),
     async list_vanilla(a) { const l = (tryJsonc(await fsp.readFile(path.join((await libs()).dir, 'vanilla/index.json'), 'utf8')) ?? []).filter((f) => f.toLowerCase().includes(a.filter.toLowerCase())); return l.slice(0, 300).join('\n') + (l.length > 300 ? `\n… ${l.length - 300} más` : '') || 'Ninguno'; },
     async read_vanilla(a) { const rel = P.checkRel(a.path); if (!TEXT.test(rel)) throw new Error('Solo se pueden leer archivos de texto'); const t = await fsp.readFile(path.join((await libs()).dir, 'vanilla', rel), 'utf8').catch(() => { throw new Error('Ese archivo no está entre los de Minecraft instalados; usa list_vanilla'); }); return t.length > 60000 ? t.slice(0, 60000) + '\n… cortado' : t; },
-    list_presets: () => askUi('presets', {}),
+    async list_presets(a) {
+      const all = await askUi('presets', {});
+      if (!a.id) return 'Pide el detalle de uno con id.\n' + Object.entries(Object.groupBy(all, (p) => p.group)).map(([g, l]) => `${g}: ${l.map((p) => `${p.id} (${p.label})`).join(', ')}`).join('\n');
+      return all.find((p) => p.id === a.id) ?? (() => { throw new Error(`No existe el preajuste «${a.id}». Hay: ${all.map((p) => p.id).join(', ')}`); })();
+    },
     async create_from_preset(a, ctx) { need(); const r = await askUi('create', a, 60000); for (const w of r.written) ctx.onWrite?.({ ...w, before: w.before ?? null }); return `Creado:\n${r.written.map((w) => `${w.id === need().bp ? 'BP' : 'RP'}/${w.rel}`).join('\n')}`; },
     async write_file(a, ctx) {
       if (!TEXT.test(a.path)) throw new Error('Solo se pueden escribir archivos de texto');

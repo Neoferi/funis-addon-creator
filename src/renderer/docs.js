@@ -1,9 +1,12 @@
 /** Documentación sin conexión: API de scripts, componentes, Molang, comandos y ejemplos vanilla. */
 import { h, button, lib, emit, api, debounce } from './core.js';
-import { libData } from './lang.js';
+import { libData, pickVersion, projectModules } from './lang.js';
+import { trimLists } from '../shared/report.js';
 
-let entries = null, building = null;
+let entries = null, building = null, builtFor = '', gaps = [];
 export function clearDocs() { entries = null; building = null; }
+/** Versión de cada módulo de scripts que pide el manifest del proyecto abierto. */
+const wanted = () => new Map([].concat(projectModules.manifest?.dependencies ?? []).filter((d) => /^@minecraft\//.test(d?.module_name ?? '')).map((d) => [d.module_name.slice(11), [].concat(d.version ?? '').join('.')]));
 
 const AREA = { 'addons.json': 'Referencia', 'animations.json': 'Animaciones', 'atmospherics.json': 'Atmósfera', 'biomes.json': 'Biomas', 'blocks.json': 'Bloques', 'client-biomes.json': 'Biomas (cliente)', 'color-grading-and-tonemapping.json': 'Color', 'entities.json': 'Entidades', 'entity-events.json': 'Eventos de entidad', 'entity-timeline-events.json': 'Línea de tiempo', 'features.json': 'Features', 'fogs.json': 'Niebla', 'item.json': 'Ítems', 'lighting.json': 'Iluminación', 'molang.json': 'Molang', 'particles.json': 'Partículas', 'recipes.json': 'Recetas', 'texture-sets.json': 'Texturas PBR', 'water.json': 'Agua' };
 
@@ -65,20 +68,24 @@ async function build() {
     };
     walk(j);
   }
-  const types = await lib('types/index.json').catch(() => null);
+  const types = await lib('types/index.json').catch(() => null), want = wanted();
+  gaps = [];
   if (types) await Promise.all(Object.entries(types.files).map(async ([m, versions]) => {
-    const tag = types.tags[m] ?? {}, v = versions[tag.latest] ? tag.latest : versions[tag.beta] ? tag.beta : Object.keys(versions).pop();
-    for (const f of versions[v] ?? []) {
+    const tag = types.tags[m] ?? {}, latest = versions[tag.latest] ? tag.latest : versions[tag.beta] ? tag.beta : Object.keys(versions).pop(), ask = want.get(m), mine = (ask && pickVersion(types, m, ask)) || latest, have = new Set();
+    if (ask && /^\d+\.\d+\.\d+/.test(ask) && !mine.startsWith(ask)) gaps.push([m, ask, mine]);
+    // Primero la versión del addon; de la última solo se añade lo que el addon todavía no puede usar
+    for (const v of versions[mine] ? [...new Set([mine, latest])] : [latest]) for (const f of versions[v] ?? []) {
       if (!f.endsWith('.d.ts')) continue;
       const text = await lib(`types/${m}/${v}/${f}`, 'text').catch(() => '');
       const lines = text.split('\n');
       let owner = '';
       lines.forEach((l, i) => {
         const top = /^export (?:declare )?(?:abstract )?(class|interface|enum|type|const|function) (\w+)/.exec(l);
-        const uri = `file:///node_modules/@minecraft/${m}/${f}`;
-        if (top) { owner = /class|interface/.test(top[1]) ? top[2] : ''; add('Script API', top[2], { text: comment(lines, i), sig: l.trim(), uri, line: i + 1, mod: '@minecraft/' + m + ' ' + v, top: true }); return; }
+        const uri = `file:///node_modules/@minecraft/${m}/${f}`, newer = v !== mine && ask ? ask : undefined;
+        const put = (name, extra) => { if (v === mine) have.add(name); else if (have.has(name)) return; add('Script API', name, { text: comment(lines, i), sig: l.trim(), uri, line: i + 1, mod: '@minecraft/' + m + ' ' + v, newer, ...extra }); };
+        if (top) { owner = /class|interface/.test(top[1]) ? top[2] : ''; put(top[2], { top: true }); return; }
         const mem = owner && /^ {4}(?:static |readonly )*(\w+)[(?:<]/.exec(l);
-        if (mem && mem[1] !== 'constructor' && mem[1] !== 'private') add('Script API', owner + '.' + mem[1], { text: comment(lines, i), sig: l.trim(), uri, line: i + 1, mod: '@minecraft/' + m + ' ' + v });
+        if (mem && mem[1] !== 'constructor' && mem[1] !== 'private') put(owner + '.' + mem[1]);
         if (/^}/.test(l)) owner = '';
       });
     }
@@ -100,9 +107,13 @@ const KINDS = ['Todo', 'Script API', 'Entidades', 'Bloques', 'Ítems', 'Molang',
 const EXTRA = [['Documentación de Microsoft', 'https://learn.microsoft.com/minecraft/creator/'], ['Bedrock Wiki', 'https://wiki.bedrock.dev/']];
 
 async function ensure() {
-  if (entries) return;
-  building ??= build();
-  try { entries = await building; } catch (e) { building = null; throw e; }
+  const now = JSON.stringify([...wanted()]);
+  if (now !== builtFor) { clearDocs(); builtFor = now; }
+  while (!entries) {
+    const job = (building ??= build());
+    // Si mientras tanto cambió el proyecto, lo que se preparaba ya no vale
+    try { const r = await job; if (job === building) entries = r; } catch (e) { if (job === building) building = null; throw e; }
+  }
 }
 /** Mejor coincidencia primero. Sin texto devuelve los temas principales de la sección. */
 function find(query, kind = 'Todo') {
@@ -127,11 +138,14 @@ export async function searchDocs(query) {
     const e = hits[i];
     if (e.vanilla) { out.push(`[Ejemplo vanilla] ${e.pack === 'BP' ? 'behavior_pack' : 'resource_pack'}/${e.name}`); continue; }
     if (e.schema && !e.node) e.node = await schemaNode(e.schema, e.file).catch(() => ({ description: e.schema.description }));
-    const t = [`[${e.mod ?? e.kind}] ${e.name}`, e.sig, e.usage, e.data?.return_type && 'Devuelve ' + e.data.return_type, e.text, e.node && flat(e.node)].filter(Boolean).join('\n').slice(0, 6000);
+    const raw = [`[${e.mod ?? e.kind}] ${e.name}${e.newer ? ` · MÁS NUEVO que tu addon (${e.newer}): no lo uses sin subir la versión en el manifest` : ''}`, e.sig, e.usage, e.data?.return_type && 'Devuelve ' + e.data.return_type, e.text, e.node && flat(e.node)].filter(Boolean).join('\n');
+    const t = trimLists(raw).slice(0, 4000);
     out.push(t); size += t.length;
   }
   if (hits.length > i) out.push(`Más resultados (${hits.length - i}): ${hits.slice(i, i + 40).map((e) => e.name).join(', ')}`);
-  return out.join('\n\n');
+  const shown = hits.slice(0, i).map((e) => e.mod ?? '');
+  const old = gaps.filter(([m]) => shown.some((x) => x.startsWith(`@minecraft/${m} `))).map(([m, a, b]) => `Tu addon pide @minecraft/${m} ${a}, pero solo están los datos de la ${b}: puede haber funciones que tu versión no tenga. Actualiza las librerías del programa para comprobarlo.`);
+  return [...old, ...out].join('\n\n');
 }
 
 export function docsPanel(host) {
@@ -139,7 +153,8 @@ export function docsPanel(host) {
   const list = h('div.scroll'), input = h('input', { type: 'search', placeholder: 'Buscar componente, consulta, clase…', spellcheck: false, 'aria-label': 'Buscar en la documentación' });
   const select = h('select', { 'aria-label': 'Sección', onchange: (e) => { kind = e.target.value; show(); } }, KINDS.map((k) => h('option', {}, k)));
   async function show() {
-    if (!entries) { list.replaceChildren(h('p.empty', {}, 'Cargando documentación…')); try { await ensure(); } catch (e) { list.replaceChildren(h('p.empty', {}, e.message)); return; } }
+    if (!entries) list.replaceChildren(h('p.empty', {}, 'Cargando documentación…'));
+    try { await ensure(); } catch (e) { list.replaceChildren(h('p.empty', {}, e.message)); return; }
     const hits = find(query, kind);
     if (!hits.length) {
       list.replaceChildren(query.trim() ? h('p.empty', {}, 'Sin resultados.') : h('div.empty', {}, h('p', {}, `${entries.length.toLocaleString()} temas disponibles sin conexión. Escribe para buscar o elige una sección.`), EXTRA.map(([t, u]) => button(t, () => api('external', u), { ic: 'link' }))));
@@ -150,9 +165,9 @@ export function docsPanel(host) {
   async function open(e) {
     if (e.schema && !e.node) e.node = await schemaNode(e.schema, e.file).catch(() => ({ description: e.schema.description }));
     if (e.vanilla) { emit('open', { id: e.vanilla, rel: e.name }); return; }
-    list.replaceChildren(h('article.article', {}, button('Volver', show, { ic: 'back', cls: 'ghost' }), h('h2', {}, e.name), h('p.dim', {}, e.mod ?? e.kind),
+    list.replaceChildren(h('article.article', {}, button('Volver', show, { ic: 'back', cls: 'ghost' }), h('h2', {}, e.name), h('p.dim', {}, e.mod ?? e.kind), e.newer && h('p.hint', {}, `Más nuevo que la versión de tu addon (${e.newer}).`),
       e.sig && h('pre', {}, e.sig), e.usage && h('pre', {}, e.usage), e.data && h('p', {}, [e.data.return_type && `Devuelve ${e.data.return_type}. `, (e.data.min_args || e.data.max_args) && `Argumentos: ${e.data.min_args ?? 0}${e.data.max_args !== e.data.min_args ? ' o más' : ''}.`]),
-      e.text && prose(e.text), e.node && nodeView(e.node, 0), e.uri && button('Ver en la definición', () => emit('openTypes', { uri: e.uri, line: e.line }), { ic: 'file' })));
+      e.text && prose(e.text), e.node && nodeView(e.node, 0), e.uri && !e.newer && button('Ver en la definición', () => emit('openTypes', { uri: e.uri, line: e.line }), { ic: 'file' })));
     list.scrollTop = 0;
   }
   input.addEventListener('input', debounce(() => { query = input.value.trim(); show(); }, 120));
