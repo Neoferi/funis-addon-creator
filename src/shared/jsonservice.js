@@ -140,7 +140,7 @@ export function createJsonService({ load, base }) {
     for (const c of lists) for (const [k, at] of names(c)) {
       if (!k.startsWith('minecraft:') || own.has(k) || ['?', ...Object.values(KIND_NAME)].some((t) => set.has(`components>${k}:${t}`))) continue;
       const like = [...own].find((o) => near(o, k));
-      out.push({ message: `El componente «${k}» no existe en la versión instalada de las librerías.${like ? ` ¿Querías escribir «${like}»?` : ''}`, severity: 'warning', range: range(d, at, at + k.length + 2) });
+      out.push({ message: like ? `El componente «${k}» no existe. ¿Querías escribir «${like}»?` : `El componente «${k}» no existe en la versión instalada de las librerías.`, severity: 'warning', range: range(d, at, at + k.length + 2) });
     }
     return out;
   }

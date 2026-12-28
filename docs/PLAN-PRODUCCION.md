@@ -22,7 +22,7 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | JSON roto, PNG cortado, NBT truncado | ✅ | `shared/image.js`, `shared/nbt.js`: error claro en menos de 20 ms |
 | Límites de tamaño | ✅ | 10 MB por JSON y 10.000 cubos por modelo. `test/ui/enormes.mjs` |
 | Referencia de 10.000 archivos y modelos de 300 a 1.000 cubos | ✅ | Medido antes y después de la fase A. Números en `PLAN-TECNICO.md` |
-| Sesión de 2 horas | 🟡 | `test/ui/sesion.mjs` está hecha y probada un minuto. Las 2 horas se dejan para el final, a petición del usuario |
+| Sesión de 2 horas | 🟡 | `test/ui/sesion.mjs` está hecha y probada un minuto. Las 2 horas se harán al acabar todas las fases, a petición del usuario |
 | Seguridad de Electron | ✅ | `test/security.test.js` y `test/ui/seguridad.mjs`: los 20 puntos de la lista oficial |
 | Seguridad de la conexión con Claude | ✅ | `main/claude.js`: solo este equipo, clave, Host, Origin, versión y máximo de llamadas. `test/security.test.js` |
 | Falsas alarmas | ✅ | `test/validator.test.js`: 4.051 archivos oficiales sin avisos y 48 casos malos detectados |
@@ -235,4 +235,4 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | A11 | Comprobado con rutas, nombres y claves puestos a propósito |
 | A12 | Los 20 puntos de Electron y los de MCP, con prueba |
 | A13 | 4.051 archivos oficiales sin avisos y 48 de 48 casos malos detectados |
-| A14 | **Pendiente**: se pasa al final |
+| A14 | **Pendiente**: se hará al acabar todas las fases, a petición del usuario |

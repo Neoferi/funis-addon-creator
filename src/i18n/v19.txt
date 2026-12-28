@@ -291,3 +291,45 @@ Svuota
 清空
 消去
 Esvaziar
+
+El componente «{0}» no existe. ¿Querías escribir «{1}»?
+The component "{0}" does not exist. Did you mean "{1}"?
+Il componente «{0}» non esiste. Volevi scrivere «{1}»?
+组件“{0}”不存在。你是想写“{1}”吗？
+コンポーネント「{0}」は存在しません。「{1}」のことですか？
+O componente «{0}» não existe. Você quis dizer «{1}»?
+
+El componente «{0}» no existe en la versión instalada de las librerías.
+The component "{0}" does not exist in the installed version of the libraries.
+Il componente «{0}» non esiste nella versione installata delle librerie.
+组件“{0}”在已安装的库版本中不存在。
+コンポーネント「{0}」は、インストール済みのライブラリのバージョンに存在しません。
+O componente «{0}» não existe na versão instalada das bibliotecas.
+
+Desde el formato $1, «$2» se llama «$3».
+From format $1 on, "$2" is called "$3".
+Dal formato $1, «$2» si chiama «$3».
+从格式 $1 起，“$2”改名为“$3”。
+フォーマット $1 以降、「$2」は「$3」という名前です。
+A partir do formato $1, «$2» se chama «$3».
+
+«$1» necesita el formato $2 o posterior; antes se llamaba «$3».
+"$1" needs format $2 or later; it used to be called "$3".
+«$1» richiede il formato $2 o successivo; prima si chiamava «$3».
+“$1”需要格式 $2 或更高版本；以前叫“$3”。
+「$1」にはフォーマット $2 以降が必要です。以前の名前は「$3」でした。
+«$1» precisa do formato $2 ou posterior; antes se chamava «$3».
+
+JSON o código no válido
+Invalid JSON or code
+JSON o codice non valido
+无效的 JSON 或代码
+無効な JSON またはコード
+JSON ou código inválido
+
+Sin errores registrados
+No errors logged
+Nessun errore registrato
+没有错误记录
+記録されたエラーはありません
+Nenhum erro registrado
