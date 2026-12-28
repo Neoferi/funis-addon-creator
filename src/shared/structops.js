@@ -20,7 +20,7 @@ const cmpd = (o) => new Map(o);
 
 /** Parte de una estructura, con todo lo que contiene, para pegarla en otro sitio. */
 export class Clip {
-  static from(s, lo, hi, { entities = true } = {}) {
+  static from(s, lo, hi, { entities = true, all = false } = {}) {
     const c = new Clip(), size = (c.size = hi.map((x, i) => x - lo[i] + 1)), n = size[0] * size[1] * size[2];
     c.layers = [new Int32Array(n), new Int32Array(n).fill(-1)]; c.data = new Map(); c.entities = [];
     const pal = get(s.paletteNbt, 'block_palette')?.items ?? [];
@@ -28,26 +28,29 @@ export class Clip {
     let k = 0;
     for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++, k++) {
       const i = s.index(x, y, z); c.layers[0][k] = s.layers[0][i]; if (s.layers[1]) c.layers[1][k] = s.layers[1][i];
-      const d = s.blockData?.get(String(i)); if (d) c.data.set(k, { t: d.t, v: cloneNbt(d.t, d.v) });
+      const d = s.blockData?.get(String(i)); if (d) c.data.set(k, { t: d.t, v: cloneNbt(d.t, d.v), off: shift(d.v, originOf(s), [x, y, z]) });
     }
-    if (entities) for (const e of s.entities) { const p = localPos(s, e); if (p && p.every((v, i) => v >= lo[i] && v < hi[i] + 1)) c.entities.push({ pos: p.map((v, i) => v - lo[i]), nbt: cloneNbt(T.Compound, e) }); }
+    if (entities) for (const e of s.entities) { const p = localPos(s, e); if (p && (all || p.every((v, i) => v >= lo[i] && v < hi[i] + 1))) c.entities.push({ pos: p.map((v, i) => v - lo[i]), nbt: cloneNbt(T.Compound, e) }); }
     return c;
   }
   turn(t) {
     if (t.none) return this;
     const c = new Clip(), [sx, sy, sz] = this.size, size = (c.size = t.size(this.size)), n = this.layers[0].length;
+    c.all = this.all;
     c.layers = [new Int32Array(n), new Int32Array(n)]; c.data = new Map();
     let k = 0;
     for (let x = 0; x < sx; x++) for (let y = 0; y < sy; y++) for (let z = 0; z < sz; z++, k++) {
       const p = t.pos([x, y, z], this.size), m = (p[0] * size[1] + p[1]) * size[2] + p[2];
       c.layers[0][m] = this.layers[0][k]; c.layers[1][m] = this.layers[1][k];
-      const d = this.data.get(k); if (d) { const v = cloneNbt(d.t, d.v), be = get(v, 'block_entity_data'); if (be) { turnData(be, t); const px = be.get('pairx'), pz = be.get('pairz'); if (px && pz && be.get('x') && be.get('z')) { const w = t.pos([px.v - be.get('x').v, 0, pz.v - be.get('z').v], [1, 1, 1]); px.v = be.get('x').v + w[0]; pz.v = be.get('z').v + w[2]; } } c.data.set(m, { t: d.t, v }); }
+      const d = this.data.get(k); if (d) { const v = cloneNbt(d.t, d.v), be = get(v, 'block_entity_data'); if (be) { turnData(be, t); const px = be.get('pairx'), pz = be.get('pairz'); if (px && pz && be.get('x') && be.get('z')) { const w = t.pos([px.v - be.get('x').v, 0, pz.v - be.get('z').v], [1, 1, 1]); px.v = be.get('x').v + w[0]; pz.v = be.get('z').v + w[2]; } } c.data.set(m, { t: d.t, v, off: d.off }); }
     }
     c.blocks = this.blocks.map((b) => { const states = turnStates(b.name, b.states, t), nbt = cloneNbt(T.Compound, b.nbt), st = nbt.get('states'); if (st) { const old = st.v; st.v = new Map(Object.entries(states).map(([key, v]) => { const was = old.get(key) ?? [...old.values()].find((x) => x.t === (typeof v === 'string' ? T.String : x.t)); return [key, { t: typeof v === 'string' ? T.String : typeof v === 'boolean' ? T.Byte : was?.t ?? T.Int, v: typeof v === 'boolean' ? +v : v }]; })); } return { name: b.name, states, nbt }; });
     c.entities = this.entities.map((e) => { const nbt = cloneNbt(T.Compound, e.nbt), r = get(nbt, 'Rotation')?.items; if (r?.length) r[0] = t.yaw(r[0]); const m = get(nbt, 'Motion')?.items; if (m?.length === 3) { const w = t.pos([m[0], 0, m[2]], [0, 0, 0], false); m[0] = w[0] || 0; m[2] = w[2] || 0; } return { pos: t.pos(e.pos, this.size, false), nbt }; });
     return c;
   }
 }
+/** Lo que se aparta la posición guardada en un bloque de la que le toca. Se conserva: el juego la escribe a su manera según cómo se guardó. */
+function shift(v, origin, p) { const be = get(v, 'block_entity_data'), l = ['x', 'y', 'z'].map((k, i) => (get(be, k) ?? NaN) - origin[i] - p[i]); return l.every(Number.isFinite) ? l : [0, 0, 0]; }
 const originOf = (s) => { const o = get(s.nbt.root, 'structure_world_origin')?.items; return o?.length === 3 ? [...o] : [0, 0, 0]; };
 /** Posición de una entidad dentro de la estructura. */
 export function localPos(s, e) { const p = get(e, 'Pos')?.items; return p?.length === 3 ? [...p].map((v, i) => v - originOf(s)[i]) : null; }
@@ -134,11 +137,11 @@ export class StructEditor {
     try { this.setMask(o.mask); const r = f(this, o) ?? {}; this.mask = null; const t = [r.text ?? `${this.count} bloques`, this.out && `${this.out} casillas quedaban fuera`].filter(Boolean).join(', '); this.log.push(`${o.op}: ${t}`); return r; } catch (e) { throw new Error(`Operación ${i + 1} (${o.op}): ${e.message}. No se ha guardado nada.`, { cause: e }); }
   }
   /** Pega un trozo. skip: qué casillas del trozo no se copian. */
-  paste(c, at, { air = true, empty = false, entities = true } = {}) {
+  paste(c, at, { air = true, empty = false, entities = true, all = false } = {}) {
     const s = this.s, [ox, oy, oz] = this.origin, map = c.blocks.map(() => -2), pal = get(s.paletteNbt, 'block_palette');
     const to = (p) => {
       if (p < 0) return -1;
-      if (map[p] === -2) { const b = c.blocks[p], key = blockKey(b.name, b.states); let i = s.palette.findIndex((x) => x.key === key); if (i < 0) { pal.t = T.Compound; pal.items.push(b.nbt); i = s.palette.push({ name: b.name, states: b.states, version: get(b.nbt, 'version') ?? 0, key }) - 1; } map[p] = i; }
+      if (map[p] === -2) { const b = c.blocks[p], key = blockKey(b.name, b.states), ver = get(b.nbt, 'version') ?? 0; let i = s.palette.findIndex((x) => x.key === key && (x.version ?? 0) === ver); if (i < 0) { pal.t = T.Compound; pal.items.push(b.nbt); i = s.palette.push({ name: b.name, states: b.states, version: get(b.nbt, 'version') ?? 0, key }) - 1; } map[p] = i; }
       return map[p];
     };
     const [sx, sy, sz] = c.size;
@@ -150,15 +153,16 @@ export class StructEditor {
       if (!this.put(X, Y, Z, to(p), to(c.layers[1][k]))) continue;
       const key = String(s.index(X, Y, Z)), d = c.data.get(k);
       s.blockData?.delete(key);
-      if (d && s.blockData) { const v = cloneNbt(d.t, d.v), be = get(v, 'block_entity_data'); if (be) place(be, [ox + X, oy + Y, oz + Z]); s.blockData.set(key, { t: d.t, v }); }
+      if (d && s.blockData) { const v = cloneNbt(d.t, d.v), be = get(v, 'block_entity_data'); const [a1, a2, a3] = d.off ?? [0, 0, 0]; if (be) place(be, [ox + X + a1, oy + Y + a2, oz + Z + a3]); s.blockData.set(key, { t: d.t, v }); }
     }
-    if (entities) for (const e of c.entities) { const p = e.pos.map((v, i) => v + at[i]); if (p.every((v, i) => v >= 0 && v < s.size[i])) this.addEntity(cloneNbt(T.Compound, e.nbt), p); }
+    if (entities) for (const e of c.entities) { const p = e.pos.map((v, i) => v + at[i]); if (all || p.every((v, i) => v >= 0 && v < s.size[i])) this.addEntity(cloneNbt(T.Compound, e.nbt), p, false); }
   }
-  addEntity(nbt, p) {
+  addEntity(nbt, p, fresh = true) {
     const o = this.origin, l = get(get(this.s.nbt.root, 'structure'), 'entities');
     l.t = T.Compound;
     if (l.items !== this.s.entities) this.s.entities = l.items;
     nbt.set('Pos', { t: T.List, v: { t: T.Float, items: p.map((v, i) => v + o[i]) } });
+    if (!fresh && get(nbt, 'UniqueID') === undefined) { l.items.push(nbt); return; } // no lo tenía: así lo guardó el juego
     const ids = new Set(l.items.map((e) => get(e, 'UniqueID')));
     let id = get(nbt, 'UniqueID') ?? -4294967295n;
     while (ids.has(id)) id--;
@@ -172,9 +176,10 @@ export class StructEditor {
     s.size = [...size]; s.layers = [new Int32Array(n).fill(f), new Int32Array(n).fill(-1)];
     const idx = get(get(s.nbt.root, 'structure'), 'block_indices'); while (idx.items.length < 2) idx.items.push({ t: T.Int, items: null });
     s.syncLayers(); get(s.nbt.root, 'size').items = Int32Array.from(size); s.blockData?.clear(); l.items = []; s.entities = l.items;
-    this.paste(c, at, { empty: true });
+    this.paste(c, at, { empty: true, all: c.all && at.every((v) => !v) && size.every((v, i) => v === c.size[i]) });
   }
-  whole() { return Clip.from(this.s, [0, 0, 0], this.s.size.map((v) => v - 1)); }
+  /** La estructura entera, también con las entidades que se quedaron un poco fuera del borde. */
+  whole() { const c = Clip.from(this.s, [0, 0, 0], this.s.size.map((v) => v - 1), { all: true }); c.all = true; return c; }
   /** Casillas unidas a una, sin salir de «ok». */
   flood(starts, ok) {
     const s = this.s, seen = new Uint8Array(s.layers[0].length), q = [];

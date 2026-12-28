@@ -47,6 +47,15 @@ test('cuatro giros y dos reflejos devuelven la misma estructura', () => {
   const be = get([...once.blockData.values()][0].v, 'block_entity_data'); assert.deepEqual([get(be, 'x'), get(be, 'y'), get(be, 'z')], [1, 1, 3]); assert.equal(name(once, 1, 1, 3), 'chest');
 });
 
+test('cuatro giros conservan lo que el juego guarda a su manera', () => {
+  const a = make([5, 4, 3], [{ op: 'fill', from: [0, 0, 0], to: [4, 0, 2], block: 'stone' }, { op: 'set', at: [3, 1, 1], block: 'chest' }, { op: 'set_block_data', at: [3, 1, 1], items: ['stone'] }, { op: 'add_entity', id: 'pig', at: [1, 1, 1] }, { op: 'add_entity', id: 'pig', at: [2, 1, 1] }]);
+  // Dos versiones del mismo bloque, un cofre con la posición del mundo, una criatura sin identificador y otra algo fuera del borde
+  const r = readNbt(a.bytes), s = new Structure(r), pal = get(s.paletteNbt, 'block_palette').items, stone = pal.findIndex((b) => get(b, 'name') === 'minecraft:stone'), old = new Map(pal[stone]); old.set('version', { t: T.Int, v: 17694723 }); pal.push(old); s.layers[0][s.index(0, 0, 0)] = pal.length - 1;
+  const be = get([...s.blockData.values()][0].v, 'block_entity_data'); be.get('x').v += 100; be.get('y').v -= 60; s.entities[0].delete('UniqueID'); get(s.entities[1], 'Pos').items[0] = -0.25;
+  const b = writeNbt(r), full = (q) => { const l = get(q.paletteNbt, 'block_palette').items; return { cells: Array.from(q.layers[0], (p) => (p < 0 ? null : toPlain(T.Compound, l[p]))), data: [...q.blockData].map(([k, v]) => [k, toPlain(v.t, v.v)]), ent: q.entities.map((e) => toPlain(T.Compound, e)) }; };
+  assert.deepEqual(full(edit(b, [90, 90, 90, 90].map((degrees) => ({ op: 'rotate', degrees }))).structure), full(new Structure(readNbt(b))));
+});
+
 test('los estados giran como en el juego', () => {
   const t = makeTurn(90), m = makeTurn(0, 'x'), f = (b, s, q = t) => turnStates('minecraft:' + b, s, q);
   assert.deepEqual([0, 2, 1, 3].map((v) => f('oak_stairs', { weirdo_direction: v }).weirdo_direction), [2, 1, 3, 0]);

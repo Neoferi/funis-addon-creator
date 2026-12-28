@@ -10,7 +10,8 @@ import * as A from '../shared/anim.js';
 import { paintOps, newImage, palette, silhouette, overlap, remap, resizeImage, blendPx, getPx, PAINT_OPS, MATERIALS } from '../shared/paint.js';
 import { decodeImage, decodePng, encodePng } from '../shared/image.js';
 import { linkAnimation, BASES } from '../shared/bases.js';
-import { tryJsonc, parseJsonc, stripJsonc } from '../shared/jsonc.js';
+import { tryJsonc, parseJsonc } from '../shared/jsonc.js';
+import { rewriteJson } from '../shared/jsonpatch.js';
 import { GUIDES } from '../shared/guides.js';
 import * as U from '../shared/ui.js';
 import { groupProblems, printGroups, LEVELS } from '../shared/report.js';
@@ -88,6 +89,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   const need = () => project() ?? (() => { throw new Error('No hay ningún proyecto abierto en Funis Addon Creator'); })();
   const idOf = (pack) => need()[pack.toLowerCase()] ?? (() => { throw new Error(`El proyecto abierto no tiene ${pack}`); })();
   const real = (id, rel) => files(id).find((f) => f.toLowerCase() === rel.toLowerCase()) ?? rel;
+  const rawOf = (d) => (d ? Buffer.from(d.data).toString('utf8') : null);
   const absent = (e) => { if (e.code === 'ENOENT') return null; throw e; };
   const load = (id, rel, max = 32 * 1024 * 1024) => P.readFile(id, real(id, P.checkRel(rel)), max);
   const ext = (rel, re, what) => { if (!re.test(rel)) throw new Error(`La ruta debe terminar en ${what}`); return rel; };
@@ -240,7 +242,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
         const t = await imageFile(a.texture).catch(absent);
         if (t && JSON.stringify(before.bones.map((x) => x.cubes?.map((c) => c.uv))) !== JSON.stringify(f.g.bones.map((x) => x.cubes?.map((c) => c.uv)))) { await save(ctx, id, a.texture, await encodePng(remap(before, t.img, f.g)), t.old); extra = ' La textura se ha recolocado con el modelo; las piezas nuevas están sin pintar.'; }
       }
-      const rel = await save(ctx, id, a.path, G.pretty(f.json), f.old), q = G.describe(f.g, false);
+      const rel = await save(ctx, id, a.path, rewriteJson(rawOf(f.old), f.json), f.old), q = G.describe(f.g, false);
       return `Guardado: ${rel}. ${log.length ? log.join('; ') + '. ' : ''}${q.cubes} cubos, ${q.bones.length} huesos, medidas ${q.bounds ? q.bounds.size.join(' × ') : 'vacío'}, textura ${q.texture.join(' × ')}. ${guard(f.g)}${extra}`;
     },
     async edit_texture(a, ctx) {
@@ -258,14 +260,13 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       const have = rig && new Set(rig.map((x) => x.name.toLowerCase()));
       for (const o of a.ops) if (have && o.bone !== undefined && !have.has(String(o.bone).toLowerCase())) throw new Error(`El modelo no tiene el hueso «${o.bone}». Huesos: ${rig.map((x) => x.name).join(', ')}`);
       const log = a.ops.length ? A.animOps(json, a.ops.map((o) => (o.op === 'preset' ? { ...o, rig: rig ?? (() => { throw new Error('«preset» necesita model para conocer los huesos'); })() } : o.op === 'ik' ? { ...o, geo: geo ?? (() => { throw new Error('«ik» necesita model para conocer los huesos'); })() } : o))) : [];
-      const text = G.pretty(json), rel = await save(ctx, id, a.path, text, f?.old);
+      const text = rewriteJson(rawOf(f?.old), json), rel = await save(ctx, id, a.path, text, f?.old);
       let linked = '';
       if (a.link) {
         if (!json.animations[a.link.id]) throw new Error(`Animación guardada, pero no enlazada: no existe «${a.link.id}» en el archivo`);
         const e = await load(id, a.link.entity), t = Buffer.from(e.data).toString('utf8').replace(/^\uFEFF/, '');
-        if (stripJsonc(t) !== t) throw new Error(`Animación guardada, pero no enlazada: «${a.link.entity}» tiene comentarios que se perderían. Enlázala con edit_file en «animations» y «scripts.animate».`);
-        const j = JSON.parse(t), key = linkAnimation(j, a.link.id, a.link.when);
-        await save(ctx, id, a.link.entity, JSON.stringify(j, null, /^\t/m.test(t) ? '\t' : /^( +)\S/m.exec(t)?.[1] ?? '\t') + '\n', e); linked = ` Enlazada en ${a.link.entity} como «${key}».`;
+        const j = parseJsonc(t), key = linkAnimation(j, a.link.id, a.link.when);
+        await save(ctx, id, a.link.entity, rewriteJson(rawOf(e), j), e); linked = ` Enlazada en ${a.link.entity} como «${key}».`;
       }
       return `Guardado: ${rel}. ${log.join('; ')} ${report(await problems(id, rel, text))}${linked}`;
     },

@@ -131,18 +131,18 @@ export class Timeline {
     }
     const [channel, value] = this.value(), bone = this.m.main.bone, t = this.snap(this.t), ease = A.keysOf(this.track(bone)?.[channel]).findLast((k) => k.t <= t && !k.fixed)?.ease ?? 'smooth';
     this.t = t; this.channel = channel;
-    this.edit([{ op: 'keys', id: this.id, bone, channel, keys: [[t, value, ease]] }], [{ bone, channel, t }]);
+    this.edit([{ op: 'keys', keep: true, id: this.id, bone, channel, keys: [[t, value, ease]] }], [{ bone, channel, t }]);
   }
 
   // ---------- Claves ----------
   addKey(bone, channel, t = this.snap(this.t)) { const l = A.keysOf(this.track(bone)?.[channel]), v = l.length ? A.sample(l, t) : channel === 'scale' ? [1, 1, 1] : [0, 0, 0]; this.edit([{ op: 'keys', id: this.id, bone, channel, keys: [[t, v, 'smooth']] }], [{ bone, channel, t }]); }
   remove() { if (this.keys.length) this.edit(this.keys.map((k) => ({ op: 'remove_key', id: this.id, bone: k.bone, channel: k.channel, time: k.t })), []); }
   full(k) { return A.keysOf(this.track(k.bone)?.[k.channel]).find((x) => Math.abs(x.t - k.t) < 0.0005); }
-  copy() { if (!this.keys.length) return; const t = Math.min(...this.keys.map((k) => k.t)); state.clipKeys = this.keys.map((k) => { const f = this.full(k); return { bone: k.bone, channel: k.channel, dt: k.t - t, value: f.post, ease: f.ease }; }); }
+  copy() { if (!this.keys.length) return; const t = Math.min(...this.keys.map((k) => k.t)); state.clipKeys = this.keys.map((k) => { const f = this.full(k), prev = A.keysOf(this.track(k.bone)?.[k.channel]).findLast((x) => x.t < f.t); return { bone: k.bone, channel: k.channel, dt: k.t - t, value: f.post, ease: f.ease, ...(prev?.ease !== 'step' && JSON.stringify(f.pre) !== JSON.stringify(f.post) ? { pre: f.pre } : {}) }; }); }
   paste() {
     if (!state.clipKeys || !this.can) return;
     const one = new Set(state.clipKeys.map((k) => k.bone)).size === 1, to = this.m.main?.bone, l = state.clipKeys.map((k) => ({ ...k, bone: one && to ? to : k.bone, t: G.round(this.snap(this.t) + k.dt) })).filter((k) => G.boneOf(this.m.g, k.bone));
-    if (l.length) this.edit(l.map((k) => ({ op: 'keys', id: this.id, bone: k.bone, channel: k.channel, keys: [[k.t, k.value, k.ease]] })), l.map(({ bone, channel, t }) => ({ bone, channel, t })));
+    if (l.length) this.edit(l.map((k) => ({ op: 'keys', id: this.id, bone: k.bone, channel: k.channel, keys: [[k.t, k.value, k.ease, k.pre]] })), l.map(({ bone, channel, t }) => ({ bone, channel, t })));
   }
   jump(d) { const l = [...new Set(this.rows().filter((r) => r.channel).flatMap((r) => r.keys.map((k) => k.t)))].sort((a, b) => a - b), t = d > 0 ? l.find((x) => x > this.t + 0.001) : l.findLast((x) => x < this.t - 0.001); if (t !== undefined) this.seek(t); }
 
@@ -280,10 +280,9 @@ export class Timeline {
     this.drag = null; this.canvas.style.cursor = ''; this.hold = null;
     if (!d) return;
     if (d.kind === 'box') { const b = this.box; this.box = null; if (b) { (this.list ?? []).forEach((r, i) => { const y = HEAD + i * ROW + ROW / 2; if (!r.channel || y < b[1] || y > b[3]) return; for (const k of r.keys) if (this.x(k.t) >= b[0] && this.x(k.t) <= b[2] && !this.keys.some((s) => s.bone === r.bone && s.channel === r.channel && Math.abs(s.t - k.t) < 0.0005)) this.keys.push({ bone: r.bone, channel: r.channel, t: k.t }); }); this.m.panels(true); } this.draw(); } else if (d.kind === 'keys' && Math.abs(d.by) > 0.0005) {
-      const full = this.keys.map((k) => ({ ...k, f: this.full(k) })), ops = full.map((k) => ({ op: 'remove_key', id: this.id, bone: k.bone, channel: k.channel, time: k.t }));
-      for (const k of full) ops.push({ op: 'keys', id: this.id, bone: k.bone, channel: k.channel, keys: [[k.t + d.by, k.f.post, k.f.ease]] });
-      this.edit(ops, full.map((k) => ({ bone: k.bone, channel: k.channel, t: G.round(k.t + d.by) })));
-    } else if (d.kind === 'point' && d.value !== undefined) { const v = [...d.key.post]; v[d.q.axis] = d.value; this.edit([{ op: 'keys', id: this.id, bone: this.keys[0].bone, channel: this.channel, keys: [[d.q.t, v, d.key.ease]] }], this.keys); }
+      const full = [...this.keys];
+      this.edit([{ op: 'move_keys', id: this.id, by: d.by, keys: full.map((k) => ({ bone: k.bone, channel: k.channel, time: k.t })) }], full.map((k) => ({ bone: k.bone, channel: k.channel, t: G.round(k.t + d.by) })));
+    } else if (d.kind === 'point' && d.value !== undefined) { const v = [...d.key.post]; v[d.q.axis] = d.value; this.edit([{ op: 'keys', keep: true, id: this.id, bone: this.keys[0].bone, channel: this.channel, keys: [[d.q.t, v, d.key.ease]] }], this.keys); }
     if (this.clock) this.clock.textContent = this.t.toFixed(2) + ' s';
   }
 
@@ -310,7 +309,7 @@ export class Timeline {
     if (!b) { side.append(h('p.hint', {}, 'Elige un hueso en la lista o en el modelo y muévelo o gíralo: se crea una clave en el momento actual.')); } else {
       const box = h('div.pp', {}), fill = () => {
         const here = { bone: this.name(b), channel: this.channel, t: G.round(this.t, 4) }, sel = this.keys.length ? this.keys : this.full(here) ? [here] : null, k = sel?.at(-1), f = k && this.full(k), ch = k?.channel ?? this.channel, v = f?.post ?? this.now(ch), bone = k?.bone ?? this.name(b), off = !this.can;
-        const set = (val, ease) => this.edit((sel ?? [{ bone, channel: ch, t: this.snap(this.t) }]).filter((x) => x === k || ease || !sel).map((x) => ({ op: 'keys', id: this.id, bone: x.bone, channel: x.channel, keys: [[x.t, x === k || !sel ? val : this.full(x).post, ease ?? this.full(x)?.ease ?? 'smooth']] })), sel ?? [{ bone, channel: ch, t: this.snap(this.t) }]);
+        const set = (val, ease) => this.edit((sel ?? [{ bone, channel: ch, t: this.snap(this.t) }]).filter((x) => x === k || ease || !sel).map((x) => ({ op: 'keys', keep: true, id: this.id, bone: x.bone, channel: x.channel, keys: [[x.t, x === k || !sel ? val : this.full(x).post, ease ?? this.full(x)?.ease ?? 'smooth']] })), sel ?? [{ bone, channel: ch, t: this.snap(this.t) }]);
         const l = [0, 1, 2].map((i) => h('input.mol', { value: v[i], disabled: off, spellcheck: false, 'aria-label': 'XYZ'[i], title: 'Admite Molang, por ejemplo math.sin(q.anim_time * 180) * 10', onchange: () => set(l.map((x) => (Number.isFinite(+x.value) && x.value.trim() ? +x.value : x.value.trim() || 0))) }));
         fillWith(box, h('strong', {}, bone), h('div.seg', {}, A.CHANNELS.map((c) => h('button.tool', { 'aria-pressed': String(c === ch), onclick: () => { this.channel = c; this.keys = []; fill(); this.draw(); } }, CH[c]))),
           h('div.hint', {}, f ? `Clave en ${G.round(k.t, 3)} s${sel.length > 1 ? ` (+${sel.length - 1})` : ''}` : 'Sin clave aquí: al escribir un valor se crea una.'), h('div.vec', {}, l),

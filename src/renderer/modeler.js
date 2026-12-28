@@ -3,15 +3,15 @@
  * Todo se guarda en los archivos normales del addon y cada cambio pasa por el editor, así que se puede deshacer.
  */
 import { pluginCommands } from './plugins.js';
-import { parseTree, findNodeAtLocation } from 'jsonc-parser';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { h, api, button, icon, state, add, dialog, menu, prompt, toast, fail, listen, idx } from './core.js';
+import { h, api, button, icon, state, add, dialog, menu, prompt, confirmBox, toast, fail, listen, idx } from './core.js';
 import { Scene3D, THREE, makeTexture } from './scene.js';
 import { buildModel, resetPose } from './model.js';
 import { jsonOf, textureFile, terrain } from './assets.js';
 import { refresh } from './explorer.js';
 import { hasPartialAlpha } from './preview.js';
 import { tryJsonc } from '../shared/jsonc.js';
+import { patchJson } from '../shared/jsonpatch.js';
 import { encodePng } from '../shared/image.js';
 import * as G from '../shared/geo.js';
 import * as Paint from '../shared/paint.js';
@@ -32,13 +32,8 @@ const SLOTS = { gui: 'Inventario', firstperson_righthand: 'Primera persona, mano
 const ROUND = ['cylinder', 'cone', 'tube', 'ring', 'arch', 'gear', 'crystal', 'spiral'];
 const DISPLAY_DEFAULT = { gui: { rotation: [30, 225, 0], translation: [0, 0, 0], scale: [0.625, 0.625, 0.625] }, ground: { rotation: [0, 0, 0], translation: [0, 3, 0], scale: [0.25, 0.25, 0.25] }, fixed: { rotation: [0, 0, 0], translation: [0, 0, 0], scale: [0.5, 0.5, 0.5] }, head: { rotation: [0, 0, 0], translation: [0, 0, 0], scale: [1, 1, 1] }, thirdperson_righthand: { rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.375, 0.375, 0.375] }, thirdperson_lefthand: { rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.375, 0.375, 0.375] }, firstperson_righthand: { rotation: [0, 45, 0], translation: [0, 0, 0], scale: [0.4, 0.4, 0.4] }, firstperson_lefthand: { rotation: [0, 225, 0], translation: [0, 0, 0], scale: [0.4, 0.4, 0.4] } };
 
-/** Sustituye un valor dentro de un JSON sin tocar el resto del archivo. */
-export function putNode(text, path, value, unit = '\t', eol = '\n') {
-  const n = findNodeAtLocation(parseTree(text), path);
-  if (!n) throw new Error('El archivo cambió de forma inesperada');
-  const ind = /^[ \t]*/.exec(text.slice(text.lastIndexOf('\n', n.offset) + 1))[0];
-  return text.slice(0, n.offset) + G.pretty(value, unit).trimEnd().replace(/\n/g, eol + ind) + text.slice(n.offset + n.length);
-}
+/** Sustituye un valor dentro de un JSON escribiendo solo lo que cambia. */
+export const putNode = patchJson;
 export const unitOf = (t) => { const o = t.model.getOptions(); return o.insertSpaces ? ' '.repeat(o.indentSize) : '\t'; };
 /** Guarda un archivo generado (OBJ, GLB, PNG…) donde elija la persona. */
 export function download(name, data, type = 'application/octet-stream') {
@@ -687,7 +682,10 @@ export class Modeler {
   async exportAs(kind) {
     const name = this.geoId.replace(/^geometry\./, '');
     if (kind === 'png') { const { snapshot } = await import('./snapshot.js'); download(name + '.png', await snapshot({ g: this.g, img: this.img, size: 1024 }), 'image/png'); return; }
-    if (kind === 'bbmodel') { const { toBbmodel } = await import('../shared/bbmodel.js'); download(name + '.bbmodel', JSON.stringify(toBbmodel(this.g, this.img ? await encodePng(this.img) : null, this.tex?.path)), 'application/json'); return; }
+    if (kind === 'bbmodel') {
+      const { toBbmodel, bbLosses } = await import('../shared/bbmodel.js'), lost = [...bbLosses(this.g), 'Las animaciones, que siguen en sus archivos'];
+      if (lost.length > 1 && !await confirmBox('Exportar .bbmodel', `Esto no se puede guardar en un .bbmodel: ${lost.join('. ')}.`, 'Exportar')) return;
+      download(name + '.bbmodel', JSON.stringify(toBbmodel(this.g, this.img ? await encodePng(this.img) : null, this.tex?.path)), 'application/json'); return; }
     resetPose(this.model); this.root.updateMatrixWorld(true);
     const o = this.model.group.clone(), drop = [];
     o.traverse((x) => { if (x.isLine) drop.push(x); else if (x.isMesh) { x.geometry = x.geometry.clone(); x.geometry.deleteAttribute('color'); x.visible = true; x.userData = {}; } });
