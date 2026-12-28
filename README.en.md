@@ -29,7 +29,7 @@ Pick a template, move the elements around and choose what each button does. The 
 
 ![Particle editor showing a campfire](docs/img/particulas.png)
 
-You can [draw each particle's texture or use your own image](docs/FEATURES.en.md#draw-a-particles-texture-new).
+You can [draw each particle's texture or use your own image](docs/FEATURES.en.md#draw-a-particles-texture).
 
 ## Code with help
 

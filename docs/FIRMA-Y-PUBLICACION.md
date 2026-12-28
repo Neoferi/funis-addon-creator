@@ -63,13 +63,13 @@ Si están las dos opciones, se usa el `.pfx`.
 3. Descarga del borrador el instalador y compruébalo en tu equipo:
 
 ```powershell
-& (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Select-Object -Last 1).FullName verify /pa /v '.\Funis-Addon-Creator-1.6.0-instalar.exe'
+& (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Select-Object -Last 1).FullName verify /pa /v '.\Funis-Addon-Creator-1.7.0-instalar.exe'
 ```
 
 Tiene que decir `Successfully verified` y `The signature is timestamped`. La marca de tiempo es lo que mantiene válida la firma cuando el certificado caduca. Sin instalar nada:
 
 ```powershell
-Get-AuthenticodeSignature '.\Funis-Addon-Creator-1.6.0-instalar.exe' | Format-List Status, SignerCertificate, TimeStamperCertificate
+Get-AuthenticodeSignature '.\Funis-Addon-Creator-1.7.0-instalar.exe' | Format-List Status, SignerCertificate, TimeStamperCertificate
 ```
 
 4. Borra el borrador de prueba.

@@ -27,7 +27,7 @@ Elige una plantilla, mueve los elementos y di qué hace cada botón. El programa
 
 ![Editor de partículas con una fogata](docs/img/particulas.png)
 
-Puedes [dibujar la textura de cada partícula o usar tu propia imagen](docs/FUNCIONES.md#dibujar-la-textura-de-una-partícula-nuevo).
+Puedes [dibujar la textura de cada partícula o usar tu propia imagen](docs/FUNCIONES.md#dibujar-la-textura-de-una-partícula).
 
 ## Código con ayuda
 

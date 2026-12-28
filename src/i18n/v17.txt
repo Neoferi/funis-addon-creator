@@ -424,3 +424,24 @@ Molang: o jogo não fornece “{0}” às features. Você quis dizer “{1}”?
  需要的“盒式 UV”部件会改为“逐面 UV”。
  必要に応じて「ボックス UV」のパーツは「面ごとの UV」に変わります。
  As peças com “UV de caixa” que precisarem passam para “UV por face”.
+
+Este modelo usa «texture_meshes», un dibujo con grosor que la vista previa no enseña. En el juego sí se ve.
+This model uses “texture_meshes”, a drawing with thickness that the preview does not show. It does show in the game.
+Questo modello usa «texture_meshes», un disegno con spessore che l'anteprima non mostra. Nel gioco si vede.
+此模型使用“texture_meshes”（带厚度的图案），预览无法显示。在游戏中可以看到。
+このモデルは厚みのある絵「texture_meshes」を使っています。プレビューには表示されませんが、ゲームでは表示されます。
+Este modelo usa “texture_meshes”, um desenho com espessura que a prévia não mostra. No jogo ele aparece.
+
+El juego no une este modelo a la mano: su «format_version» debe ser 1.16.0 o superior.
+The game does not attach this model to the hand: its “format_version” must be 1.16.0 or higher.
+Il gioco non unisce questo modello alla mano: il suo «format_version» deve essere 1.16.0 o superiore.
+游戏不会将此模型附着到手上：其“format_version”必须为 1.16.0 或更高。
+ゲームではこのモデルは手に固定されません。「format_version」は 1.16.0 以上にしてください。
+O jogo não prende este modelo à mão: o “format_version” deve ser 1.16.0 ou superior.
+
+El juego ignora «binding» en este archivo y el modelo no se une a la mano: cambia «format_version» a 1.16.0.
+The game ignores “binding” in this file and the model is not attached to the hand: change “format_version” to 1.16.0.
+Il gioco ignora «binding» in questo file e il modello non si unisce alla mano: cambia «format_version» in 1.16.0.
+游戏会忽略此文件中的“binding”，模型不会附着到手上：请将“format_version”改为 1.16.0。
+このファイルの「binding」はゲームで無視され、モデルは手に固定されません。「format_version」を 1.16.0 に変更してください。
+O jogo ignora “binding” neste arquivo e o modelo não se prende à mão: mude “format_version” para 1.16.0.

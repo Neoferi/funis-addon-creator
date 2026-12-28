@@ -35,8 +35,13 @@ export function pickGeo(json, id) {
   if (!Array.isArray(g.bones)) g.bones = [];
   return g;
 }
+/** El juego solo une un hueso a la mano («binding») desde este formato. En los anteriores lo ignora sin avisar. */
+export const BIND_FORMAT = '1.16.0';
+export const bindsFrom = (version) => { const [a, b] = String(version ?? '').split('.').map(Number); return a > 1 || (a === 1 && b >= 16); };
+export const needsBindFormat = (json) => Array.isArray(json?.['minecraft:geometry']) && !bindsFrom(json.format_version) && json['minecraft:geometry'].some((g) => Array.isArray(g?.bones) && g.bones.some((b) => b?.binding));
 /** JSON con las listas de números en una sola línea, como los guarda Blockbench. */
 export function pretty(json, tab = '\t') {
+  if (needsBindFormat(json)) json = { ...json, format_version: BIND_FORMAT };
   return JSON.stringify(json, null, tab).replace(/\[\s+((?:-?[\d.eE+-]+|"(?:[^"\\]|\\.)*")(?:,\s+(?:-?[\d.eE+-]+|"(?:[^"\\]|\\.)*"))*)\s+\]/g, (m, s) => (s.length < 400 ? '[' + s.replace(/,\s+/g, ', ') + ']' : m)) + '\n';
 }
 

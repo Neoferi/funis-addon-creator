@@ -375,7 +375,8 @@ export class Modeler {
   geoValue() { const { bones, ...rest } = this.g; return { ...rest, bones }; }
   commit(more = []) {
     const t = this.geoTab, l = this.json['minecraft:geometry'], i = l.indexOf(this.g), eol = t.model.getEOL();
-    const text = this.old ? G.pretty(this.json, unitOf(t)).replace(/\n/g, eol) : putNode(t.model.getValue(), ['minecraft:geometry', i], this.g, unitOf(t), eol);
+    const lift = !this.old && G.needsBindFormat(this.json); if (lift) this.json.format_version = G.BIND_FORMAT; // sin este formato el juego no lo une a la mano
+    const text = this.old ? G.pretty(this.json, unitOf(t)).replace(/\n/g, eol) : putNode(lift ? putNode(t.model.getValue(), ['format_version'], G.BIND_FORMAT, unitOf(t), eol) : t.model.getValue(), ['minecraft:geometry', i], this.g, unitOf(t), eol);
     this.old = false;
     this.geoText = text;
     const same = t.model.getValue() === text;

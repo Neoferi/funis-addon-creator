@@ -21,6 +21,8 @@ class RenderContext extends MolangContext {
   }
 }
 const arr = (v) => (Array.isArray(v) ? v : []);
+/** Tinte del juego para lo que arde si el controlador no indica otro (medido en Minecraft 26.71). */
+const FIRE_TINT = [0.82, 0.2, 0, 0.75];
 /** Como lowerMap, solo con los valores de texto: el resto está mal escrito y lo marca el editor. */
 const textMap = (o) => new Map(Object.entries(o ?? {}).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.toLowerCase(), v]));
 const lowerMap = (o) => new Map(Object.entries(o ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
@@ -61,7 +63,7 @@ export class Preview {
     this.log = h('ul.simlog');
     this.fx = new Effects(this.view, { onLog: (kind, name) => { this.log.prepend(h('li', {}, (kind === 'sound' ? '♪ ' : '✦ ') + name)); while (this.log.childElementCount > 6) this.log.lastChild.remove(); } });
     this.fx.mute(!scene.sound);
-    this.view.before = () => { this.fx.draw(); if (this.flames) { const c = this.view.camera.position, p = this.flames.position; this.flames.rotation.y = Math.atan2(c.x - p.x, c.z - p.z); } };
+    this.view.before = () => { this.fx.draw(); if (this.flames) { const c = this.view.camera.position, p = this.flames.position; this.flames.rotation.y = Math.atan2(c.x - p.x, c.z - p.z); this.flames.scale.z = Math.min(1, Math.hypot(c.x - p.x, c.z - p.z) / (this.flameDepth * 4)); } };
     this.helpers = new THREE.Group(); this.view.scene.add(this.helpers);
     this.queries = { life_time: 0, is_on_ground: 1, is_alive: 1, health: 20, max_health: 20, delta_time: 0.016, modified_move_speed: 0, modified_distance_moved: 0, ground_speed: 0, scale: 1, item_slot_to_bone_name: (s) => ({ main_hand: 'rightitem', off_hand: 'leftitem', head: 'head', chest: 'body', legs: 'waist', feet: 'waist' })[s] ?? '' };
     this.extra = {};
@@ -127,7 +129,9 @@ export class Preview {
     for (const l of layers) {
       const g = await geometry(l.geo);
       if (!g) { if (l.active !== false) notes.push(`No se encontró el modelo «${l.geo ?? '?'}».`); continue; }
-      const imgs = (await Promise.all(l.tex.map(texture))).filter(Boolean);
+      if (l.active !== false && g.loose && g.bones?.some((b) => b.binding)) notes.push('El juego no une este modelo a la mano: su «format_version» debe ser 1.16.0 o superior.');
+      if (l.active !== false && g.bones?.some((b) => b.texture_meshes?.length)) notes.push('Este modelo usa «texture_meshes», un dibujo con grosor que la vista previa no enseña. En el juego sí se ve.');
+      const all = await Promise.all(l.tex.map(texture)), imgs = all[0] ? all.filter(Boolean) : []; // sin la principal, las que van encima (brillos, adornos) no valen por sí solas
       if (!imgs.length && l.active !== false) notes.push(l.tex.length ? `No se encontró la textura «${l.tex[0]}».` : 'No hay textura definida.');
       parts.push({ geo: g, img: imgs.length ? layered(imgs) : null, vis: l.vis, ctx: l.ctx, kinds: l.kinds, rc: l.rc, when: l.when, look: l.look, seen: l.look?.().join('|') });
     }
@@ -300,9 +304,8 @@ export class Preview {
   /** Une el objeto a la mano del jugador, como hace el juego con «binding». El agarre del objeto está en (0, 24, 0). */
   hold(player) {
     const arm = player.bones.get(scene.hand === 'off_hand' ? 'leftarm' : 'rightarm');
-    if (arm) arm.node.rotation.x = (18 * Math.PI) / 180; // postura de llevar algo
     this.held = [];
-    for (const m of this.models) for (const g of m.geo.bones) {
+    for (const m of this.models) if (!m.geo.loose) for (const g of m.geo.bones) {
       const b = typeof g.binding === 'string' && g.binding && m.bones.get(g.name.toLowerCase());
       if (!b) continue;
       let to; try { to = player.bones.get(String(compileMolang(g.binding)(this.ctx)).toLowerCase()); } catch { continue; }
@@ -311,27 +314,33 @@ export class Preview {
       b.base = [b.pivot[0], b.pivot[1] - 24, b.pivot[2]];
       to.node.add(b.node);
     }
+    if (arm && this.held.length) arm.node.rotation.x = (18 * Math.PI) / 180; // postura de llevar algo; con una armadura se queda recto
   }
   /** Devuelve a su modelo lo que se unió al jugador. */
   release() {
     for (const { b, parent, base } of this.held ?? []) { b.base = base; b.node.visible = true; parent.add(b.node); }
     this.held = null;
   }
-  /** Llamas de Minecraft alrededor de la entidad: láminas que miran a la cámara, más estrechas hacia arriba. */
+  /**
+   * Llamas de Minecraft: láminas que miran a la cámara, cada una un 10 % más estrecha. Medidas en el juego (26.71):
+   * el tamaño sale del ancho de la criatura y nunca hay más de tres, así que en las altas solo cubren la parte de abajo.
+   */
   async burn(job, r) {
     const imgs = (await Promise.all(['fire_0', 'fire_1'].map((n) => texture('textures/blocks/' + n)))).filter(Boolean);
     if (this.dressing !== job || this.dead || !imgs.length) return;
-    const box = new THREE.Box3().setFromObject(this.root), w = (r.hit?.w ?? Math.min(box.max.x - box.min.x, box.max.z - box.min.z)) * 1.4 || 1, tall = r.hit?.h ?? (box.max.y - box.min.y || 1), g = new THREE.Group();
+    const box = new THREE.Box3().setFromObject(this.root), thin = Math.min(box.max.x - box.min.x, box.max.z - box.min.z), high = box.max.y - box.min.y;
+    // Manda la caja de colisión, salvo que el modelo se esté viendo mucho más pequeño que ella
+    const w = Math.min(r.hit?.w ?? thin, thin * 1.5)  || 1, tall = Math.min(r.hit?.h ?? high, high * 1.5) || 1, g = new THREE.Group();
     this.flameMaps = imgs.map((img) => { const map = makeTexture(img), n = Math.max(1, Math.floor(img.height / img.width)); map.repeat.y = 1 / n; return { map, n }; });
     const mats = this.flameMaps.map(({ map }) => new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide, depthWrite: false, fog: false }));
-    const step = w * 0.45, count = Math.min(40, Math.max(1, Math.ceil(tall / step)));
+    const step = w * 0.45, count = Math.min(3, Math.max(1, Math.ceil(tall / step)));
     for (let i = 0; i < count; i++) {
-      const k = w * 0.92 ** i, plane = new THREE.PlaneGeometry(k, w), uv = plane.attributes.uv, mirror = (i >> 1) & 1;
+      const plane = new THREE.PlaneGeometry(w * 0.9 ** i, w * 1.4), uv = plane.attributes.uv, mirror = (i >> 1) & 1;
       for (let j = 0; j < uv.count; j++) uv.setXY(j, mirror ? 1 - uv.getX(j) : uv.getX(j), 1 - uv.getY(j)); // la imagen empieza por arriba
-      const mesh = new THREE.Mesh(plane, mats[i % mats.length]);
-      mesh.position.set(0, i * step + w / 2, w * 0.5 - i * 0.02); mesh.renderOrder = 3; g.add(mesh);
+      const mesh = new THREE.Mesh(plane, mats[(i + 1) % mats.length]);
+      mesh.position.set(0, 0.08 + i * step + w * 0.7, w / 2 - i * 0.03 * w); mesh.renderOrder = 6 - i; g.add(mesh);
     }
-    this.flames = g; this.helpers.add(g); this.flicker();
+    this.flameDepth = w / 2; this.flames = g; this.helpers.add(g); this.flicker();
   }
   /** Fotograma de las llamas: 20 por segundo. */
   flicker() { for (const { map, n } of this.flameMaps ?? []) map.offset.y = (Math.floor((this.queries.life_time ?? 0) * 20) % n) / n; }
@@ -400,7 +409,7 @@ export class Preview {
     }
     const run = (x, self) => { ctx.self = self; return compileMolang(x)(ctx); };
     let c = colorOf(rc.overlay_color, run);
-    if (this.fire && rc.on_fire_color) c = colorOf(rc.on_fire_color, run, c);
+    if (this.fire) c = colorOf(rc.on_fire_color, run, FIRE_TINT);
     if (this.hurt) c = colorOf(rc.is_hurt_color, run, [1, 0, 0, 0.5]);
     const tint = rc.color ? colorOf(rc.color, run, [1, 1, 1, 1]) : null, boost = rc.light_color_multiplier != null ? Math.max(0, +run(rc.light_color_multiplier, 1) || 0) : 1, uv = rc.uv_anim, at = (l, i, d) => (Array.isArray(l) && l[i] != null ? +run(l[i], d) || 0 : d);
     for (const x of m.mats) {
@@ -420,12 +429,12 @@ export class Preview {
     return h('details.card.fold', { open: this.open ?? true, ontoggle: (e) => { this.open = e.target.open; } }, h('summary', {}, 'Escena'), h('div.foldbody', {},
       h('label.field', {}, 'Ambiente', h('select', { onchange: set('env') }, Object.entries(ENVS).map(([k, v]) => h('option', { value: k, selected: k === scene.env }, v.label)))),
       check('Jugador para comparar', scene.player, set('player')),
-      r.worn && scene.player && h('label.field', {}, 'Mano', h('select', { onchange: set('hand', true) }, [['main_hand', 'Mano principal'], ['off_hand', 'Mano secundaria']].map(([k, l]) => h('option', { value: k, selected: k === scene.hand }, l)))),
+      r.worn && scene.player && this.models.some((m) => !m.geo.loose && m.geo.bones.some((b) => b.binding)) && h('label.field', {}, 'Mano', h('select', { onchange: set('hand', true) }, [['main_hand', 'Mano principal'], ['off_hand', 'Mano secundaria']].map(([k, l]) => h('option', { value: k, selected: k === scene.hand }, l)))),
       r.group && check('Colocar varios juntos', scene.around, set('around', true)),
       (r.hit || r.seats?.length > 0) && check(r.seats?.length ? 'Caja de colisión y asientos' : 'Caja de colisión', scene.box, set('box')),
       this.models.some((m) => m.mats.some((x) => x.kind.tint)) && h('label.field.inline', {}, 'Color de tinte', h('input', { type: 'color', value: scene.tint, oninput: set('tint') })),
       rc.length > 0 && !r.worn && check('Recibiendo daño', !!this.hurt, (e) => { this.hurt = e.target.checked; }),
-      rc.length > 0 && !r.worn && check('En llamas', !!this.fire, (e) => { this.fire = e.target.checked; this.extra.is_on_fire = +this.fire; this.dress().catch(fail); }),
+      rc.length > 0 && !r.worn && check('En llamas', !!this.fire, (e) => { this.fire = e.target.checked; this.extra.is_on_fire = +this.fire; this.dress().then(() => { if (!this.dead) this.frameAll(); }).catch(fail); }),
       r.sounds?.size > 0 && check('Sonidos del addon', scene.sound, (e) => { scene.sound = e.target.checked; keep(); this.fx.mute(!scene.sound); })));
   }
 

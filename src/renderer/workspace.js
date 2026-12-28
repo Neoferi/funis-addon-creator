@@ -371,7 +371,7 @@ export class Workspace {
         if (r.conflict || r.exists) throw new Error('El archivo sigue cambiando; inténtalo de nuevo.');
       }
       t.mtime = r.mtime;
-      if (t.model) { t.savedVersion = version; this.setDirty(t, t.model.getAlternativeVersionId() !== version); } else { t.obj.saved = version; t.obj.changed(); }
+      if (t.model) { t.savedVersion = version; this.setDirty(t, t.model.getAlternativeVersionId() !== version); } else { t.obj.saved = version; t.obj.changed(); await t.obj.onSaved?.().catch(() => {}); }
       t.external = false;
       if (!state.files.get(t.id)?.files.includes(t.rel)) if (this.batch) this.batch.lists.add(t.id); else { state.files.set(t.id, await api('list', t.id)); emit('files', t.id); }
       this.render();

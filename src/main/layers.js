@@ -14,6 +14,7 @@ export function createLayers(dir, limit = 500 * 1024 * 1024) {
   return {
     async save(key, data) {
       const p = fileOf(key);
+      if (!data.length) { await fsp.rm(p, { force: true }); return true; } // sin datos se quita
       if (data.length > MAX) return false;
       await fsp.mkdir(dir, { recursive: true });
       const tmp = `${p}.${process.pid}.${Date.now()}.tmp`;

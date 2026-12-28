@@ -16,6 +16,8 @@ async function printOf({ width, height, data }) {
   return [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(hex).join('');
 }
 const hex = (n) => n.toString(16).padStart(2, '0');
+/** Marca de «esta textura se dejó en una sola capa». El dibujo es el mismo, así que sin ella volverían las capas viejas. */
+const flatMark = async (rel, print) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(print + rel.toLowerCase())))].map(hex).join('');
 
 export class ImageEditor {
   constructor(host, { id = null, rel, bytes, onDirty, readOnly = false }) {
@@ -39,9 +41,9 @@ export class ImageEditor {
   /** Capas que se guardaron con esta misma imagen. */
   async findLayers(img) {
     try {
-      const b = await api('layersRead', await printOf(img)), s = b && unpackLayers(b);
-      if (!s || s.width !== img.width || s.height !== img.height) return;
-      this.layers = s.layers; this.active = s.active; this.nextId = s.layers.length + 1;
+      const print = await printOf(img), b = await api('layersRead', print), s = b && unpackLayers(b);
+      if (!s || await api('layersRead', await flatMark(this.rel, print)) || s.width !== img.width || s.height !== img.height) return;
+      this.layers = s.layers; this.active = s.active; this.nextId = s.layers.length + 1; this.layered = true;
     } catch { /* se abre como imagen normal */ }
   }
   get layer() { return this.layers?.[this.active] ?? null; }
@@ -53,6 +55,7 @@ export class ImageEditor {
   mix(box) { if (this.layers) compose(this.layers, this.img.width, this.img.height, this.img.data, box); }
   shot() { return { width: this.img.width, height: this.img.height, data: this.layers ? null : this.img.data, layers: this.layers?.map((l) => ({ ...l })) ?? null, active: this.active }; }
   restore(s) {
+    if (s.layers) this.layered = true;
     const same = this.img.width === s.width && this.img.height === s.height, own = !!this.layers && same;
     this.layers = s.layers?.map((l) => ({ ...l })) ?? null; this.active = s.active;
     if (!s.layers) this.img = { width: s.width, height: s.height, data: s.data };
@@ -243,6 +246,12 @@ export class ImageEditor {
     this.change((s) => { if (s.layers && s.width === img.width && s.height === img.height) s.layers[s.active].data = data; else Object.assign(s, { width: img.width, height: img.height, data, layers: null, active: 0 }); });
   }
   markSaved() { this.saved = this.undoStack.length; this.changed(); }
+  /** Después de guardar: recuerda si la textura se quedó con capas o sin ellas. */
+  async onSaved() {
+    if (!this.layered) return;
+    const flat = !this.layers, print = await printOf({ ...this.img, data: this.img.data.slice() });
+    await api('layersSave', await flatMark(this.rel, print), new Uint8Array(flat ? 1 : 0));
+  }
   async bytes() {
     // Las capas se guardan aparte, con la huella de lo que se escribe en el archivo
     if (this.layers) {

@@ -2,6 +2,7 @@
 import { api, state, lib, listen, readText } from './core.js';
 import { decodeImage } from '../shared/image.js';
 import { parseJsonc, tryJsonc } from '../shared/jsonc.js';
+import { bindsFrom } from '../shared/geo.js';
 
 const images = new Map(), jsons = new Map();
 listen('fsChange', ({ id, rels }) => { for (const r of rels) { images.delete(id + '/' + r); jsons.delete(id + '/' + r); } });
@@ -45,12 +46,12 @@ export function geometriesIn(j) {
   const out = new Map();
   if (Array.isArray(j?.['minecraft:geometry'])) for (const g of j['minecraft:geometry']) {
     const d = g?.description ?? {};
-    if (typeof d.identifier === 'string') out.set(d.identifier, { id: d.identifier, tw: +d.texture_width || 64, th: +d.texture_height || 64, bones: bonesOf(g.bones), parent: null });
+    if (typeof d.identifier === 'string') out.set(d.identifier, { id: d.identifier, tw: +d.texture_width || 64, th: +d.texture_height || 64, bones: bonesOf(g.bones), parent: null, loose: !bindsFrom(j.format_version) });
   }
   for (const [k, g] of Object.entries(j ?? {})) {
     if (!k.startsWith('geometry.') || !g || typeof g !== 'object') continue;
     const [id, parent] = k.split(':');
-    out.set(id, { id, tw: +g.texturewidth || (parent ? 0 : 64), th: +g.textureheight || (parent ? 0 : 64), bones: bonesOf(g.bones), parent: parent ?? null });
+    out.set(id, { id, tw: +g.texturewidth || (parent ? 0 : 64), th: +g.textureheight || (parent ? 0 : 64), bones: bonesOf(g.bones), parent: parent ?? null, loose: true });
   }
   return out;
 }
@@ -70,7 +71,7 @@ export async function inherit(g, depth = 0) {
     const o = bones.get(b.name);
     bones.set(b.name, o ? { ...o, ...b, cubes: b.reset ? b.cubes : b.cubes ?? o.cubes } : b);
   }
-  return { id: g.id, tw: g.tw || p.tw, th: g.th || p.th, bones: [...bones.values()], parent: null };
+  return { id: g.id, tw: g.tw || p.tw, th: g.th || p.th, bones: [...bones.values()], parent: null, loose: g.loose };
 }
 
 /** Mapas de texturas de bloques: addon sobre vanilla. */

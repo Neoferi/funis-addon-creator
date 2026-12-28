@@ -1,6 +1,6 @@
 # Funis Addon Creator: manual
 
-Editor de addons para Minecraft Bedrock en Windows. Versión 1.6.0. La lista completa está en [Todo lo que puedes hacer](https://github.com/Neoferi/funis-addon-creator/blob/main/docs/FUNCIONES.md).
+Editor de addons para Minecraft Bedrock en Windows. Versión 1.7.0. La lista completa está en [Todo lo que puedes hacer](https://github.com/Neoferi/funis-addon-creator/blob/main/docs/FUNCIONES.md).
 
 ¿Prefieres aprender con algo hecho? Abre el addon de ejemplo [Luciérnagas](https://github.com/Neoferi/funis-addon-creator/tree/main/ejemplos/luciernagas).
 
