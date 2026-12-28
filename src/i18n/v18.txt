@@ -1,0 +1,405 @@
+Permitir enviar archivos a la papelera de Windows
+Allow sending files to the Windows Recycle Bin
+Permetti di inviare file al Cestino di Windows
+允许将文件移到 Windows 回收站
+ファイルを Windows のごみ箱に移すことを許可する
+Permitir enviar arquivos para a Lixeira do Windows
+
+Servidor de pruebas
+Test server
+Server di prova
+测试服务器
+テスト用サーバー
+Servidor de testes
+
+Usa una copia de: {0}. Tus mundos no se tocan.
+It uses a copy of: {0}. Your worlds are not touched.
+Usa una copia di: {0}. I tuoi mondi non vengono toccati.
+使用此文件夹的副本：{0}。不会改动你的世界。
+{0} のコピーを使います。あなたのワールドには触れません。
+Usa uma cópia de: {0}. Seus mundos não são alterados.
+
+Para probar el addon en un servidor dedicado de Minecraft. Descárgalo tú de minecraft.net y elige su carpeta. Se trabaja en una copia y con un mundo desechable.
+To test the addon on a Minecraft dedicated server. Download it yourself from minecraft.net and choose its folder. The program works on a copy with a throwaway world.
+Per provare l'addon su un server dedicato di Minecraft. Scaricalo tu da minecraft.net e scegli la sua cartella. Si lavora su una copia e con un mondo usa e getta.
+用于在 Minecraft 专用服务器上测试附加包。请自行从 minecraft.net 下载并选择其文件夹。程序只在副本和一次性世界中运行。
+Minecraft 専用サーバーでアドオンを試すためのものです。minecraft.net からご自身でダウンロードし、そのフォルダーを選んでください。コピーと使い捨てのワールドで動かします。
+Para testar o addon em um servidor dedicado do Minecraft. Baixe-o você mesmo em minecraft.net e escolha a pasta. O programa trabalha em uma cópia e com um mundo descartável.
+
+Elegir servidor
+Choose server
+Scegli server
+选择服务器
+サーバーを選ぶ
+Escolher servidor
+
+Quitar servidor
+Remove server
+Rimuovi server
+移除服务器
+サーバーを外す
+Remover servidor
+
+Leer la EULA
+Read the EULA
+Leggi l'EULA
+阅读 EULA
+EULA を読む
+Ler a EULA
+
+He leído y acepto la EULA de Minecraft
+I have read and accept the Minecraft EULA
+Ho letto e accetto l'EULA di Minecraft
+我已阅读并接受 Minecraft EULA
+Minecraft の EULA を読み、同意します
+Li e aceito a EULA do Minecraft
+
+Permitir que Claude abra el servidor de pruebas
+Allow Claude to open the test server
+Permetti a Claude di aprire il server di prova
+允许 Claude 打开测试服务器
+Claude がテスト用サーバーを開くことを許可する
+Permitir que o Claude abra o servidor de testes
+
+Primero elige la carpeta del servidor y acepta la EULA
+First choose the server folder and accept the EULA
+Prima scegli la cartella del server e accetta l'EULA
+请先选择服务器文件夹并接受 EULA
+先にサーバーのフォルダーを選び、EULA に同意してください
+Primeiro escolha a pasta do servidor e aceite a EULA
+
+Esa carpeta no es un servidor dedicado de Minecraft para Windows: falta «{0}»
+That folder is not a Minecraft dedicated server for Windows: “{0}” is missing
+Quella cartella non è un server dedicato di Minecraft per Windows: manca «{0}»
+该文件夹不是 Windows 版 Minecraft 专用服务器：缺少“{0}”
+そのフォルダーは Windows 用の Minecraft 専用サーバーではありません。「{0}」がありません
+Essa pasta não é um servidor dedicado do Minecraft para Windows: falta “{0}”
+
+Imágenes de referencia
+Reference images
+Immagini di riferimento
+参考图片
+参考画像
+Imagens de referência
+
+Carpeta de imágenes de referencia
+Reference image folder
+Cartella delle immagini di riferimento
+参考图片文件夹
+参考画像のフォルダー
+Pasta de imagens de referência
+
+Claude y el asistente pueden cargar imágenes de: {0}
+Claude and the assistant can load images from: {0}
+Claude e l'assistente possono caricare immagini da: {0}
+Claude 和助手可以从此处加载图片：{0}
+Claude とアシスタントは次の場所の画像を読み込めます: {0}
+O Claude e o assistente podem carregar imagens de: {0}
+
+Elige una carpeta si quieres que Claude y el asistente carguen imágenes de ella. Solo podrán ver las imágenes de esa carpeta.
+Choose a folder if you want Claude and the assistant to load images from it. They will only see the images in that folder.
+Scegli una cartella se vuoi che Claude e l'assistente ne carichino le immagini. Vedranno solo le immagini di quella cartella.
+如果希望 Claude 和助手加载图片，请选择一个文件夹。它们只能看到该文件夹中的图片。
+Claude とアシスタントに画像を読み込ませたいときは、フォルダーを選んでください。見えるのはそのフォルダーの画像だけです。
+Escolha uma pasta se quiser que o Claude e o assistente carreguem imagens dela. Eles só verão as imagens dessa pasta.
+
+Elegir carpeta
+Choose folder
+Scegli cartella
+选择文件夹
+フォルダーを選ぶ
+Escolher pasta
+
+Quitar permiso
+Remove permission
+Revoca permesso
+取消权限
+許可を取り消す
+Remover permissão
+
+Copia completa
+Full backup
+Copia completa
+完整备份
+全体のバックアップ
+Cópia completa
+
+Hacer copia completa del proyecto
+Back up the whole project
+Fai una copia completa del progetto
+备份整个项目
+プロジェクト全体をバックアップ
+Fazer cópia completa do projeto
+
+Copia hecha: {0} archivos
+Backup done: {0} files
+Copia completata: {0} file
+备份完成：{0} 个文件
+バックアップしました: {0} 個のファイル
+Cópia feita: {0} arquivos
+
+Ver copias
+Show backups
+Mostra copie
+查看备份
+バックアップを見る
+Ver cópias
+
+Todavía no hay ninguna copia
+There are no backups yet
+Non c'è ancora nessuna copia
+还没有备份
+まだバックアップがありません
+Ainda não há nenhuma cópia
+
+La copia no salió completa
+The backup is not complete
+La copia non è completa
+备份不完整
+バックアップが完全ではありません
+A cópia não ficou completa
+
+Volver a una versión
+Go back to a version
+Torna a una versione
+恢复到某个版本
+以前のバージョンに戻す
+Voltar a uma versão
+
+Claude o el asistente pide dejar el pack {0} como estaba en «{1}» ({2}). Lo de ahora queda en el historial de cada archivo.
+Claude or the assistant asks to return the {0} pack to how it was in “{1}” ({2}). The current state stays in each file's history.
+Claude o l'assistente chiede di riportare il pack {0} a com'era in «{1}» ({2}). Lo stato attuale resta nella cronologia di ogni file.
+Claude 或助手请求将 {0} 包恢复到“{1}”（{2}）时的状态。当前内容会保留在每个文件的历史记录中。
+Claude またはアシスタントが、{0} パックを「{1}」({2}) の状態に戻すことを求めています。今の内容は各ファイルの履歴に残ります。
+O Claude ou o assistente pede para deixar o pack {0} como estava em “{1}” ({2}). O estado atual fica no histórico de cada arquivo.
+
+Volver a esa versión
+Go back to that version
+Torna a quella versione
+恢复到该版本
+そのバージョンに戻す
+Voltar a essa versão
+
+Mira tus proyectos
+Looking at your projects
+Guarda i tuoi progetti
+查看你的项目
+プロジェクトを確認
+Vê seus projetos
+
+Abre un proyecto
+Opening a project
+Apre un progetto
+打开项目
+プロジェクトを開く
+Abre um projeto
+
+Mueve
+Moving
+Sposta
+移动
+移動
+Move
+
+Copia
+Copying
+Copia
+复制
+コピー
+Copia
+
+Envía a la papelera
+Sending to the Recycle Bin
+Invia al Cestino
+移到回收站
+ごみ箱に移す
+Envia para a Lixeira
+
+Busca dónde se usa
+Looking for where it is used
+Cerca dove è usato
+查找使用位置
+使われている場所を探す
+Busca onde é usado
+
+Cambia el identificador
+Changing the identifier
+Cambia l'identificatore
+更改标识符
+識別子を変更
+Muda o identificador
+
+Cambia varios archivos
+Changing several files
+Modifica più file
+更改多个文件
+複数のファイルを変更
+Muda vários arquivos
+
+Mira el historial
+Looking at the history
+Guarda la cronologia
+查看历史记录
+履歴を確認
+Vê o histórico
+
+Recupera una versión
+Restoring a version
+Recupera una versione
+还原版本
+バージョンを復元
+Recupera uma versão
+
+Mira los cambios
+Looking at the changes
+Guarda le modifiche
+查看更改
+変更を確認
+Vê as mudanças
+
+Compara versiones
+Comparing versions
+Confronta versioni
+比较版本
+バージョンを比較
+Compara versões
+
+Guarda una versión
+Saving a version
+Salva una versione
+保存版本
+バージョンを保存
+Salva uma versão
+
+Vuelve a una versión
+Going back to a version
+Torna a una versione precedente
+返回某个版本
+バージョンに戻る
+Volta a uma versão
+
+Hace una copia completa
+Making a full backup
+Fa una copia completa
+进行完整备份
+全体をバックアップ
+Faz uma cópia completa
+
+Prueba en el servidor
+Testing on the server
+Prova sul server
+在服务器上测试
+サーバーで試す
+Testa no servidor
+
+Fotografía el objeto
+Taking a picture of the item
+Fotografa l'oggetto
+拍摄物品
+アイテムを撮影
+Fotografa o item
+
+Fotografía la criatura
+Taking a picture of the creature
+Fotografa la creatura
+拍摄生物
+生き物を撮影
+Fotografa a criatura
+
+Fotografía la partícula
+Taking a picture of the particle
+Fotografa la particella
+拍摄粒子
+パーティクルを撮影
+Fotografa a partícula
+
+Cambia la partícula
+Changing the particle
+Modifica la particella
+更改粒子
+パーティクルを変更
+Muda a partícula
+
+Revisa la criatura
+Checking the creature
+Controlla la creatura
+检查生物
+生き物を点検
+Revisa a criatura
+
+Revisa los scripts
+Checking the scripts
+Controlla gli script
+检查脚本
+スクリプトを点検
+Revisa os scripts
+
+Revisa la generación de mundo
+Checking the world generation
+Controlla la generazione del mondo
+检查世界生成
+ワールド生成を点検
+Revisa a geração de mundo
+
+Simula el botín
+Simulating the loot
+Simula il bottino
+模拟战利品
+戦利品をシミュレート
+Simula o saque
+
+Lee el registro del juego
+Reading the game log
+Legge il registro del gioco
+读取游戏日志
+ゲームのログを読む
+Lê o registro do jogo
+
+Carga una referencia
+Loading a reference
+Carica un riferimento
+加载参考图
+参考画像を読み込む
+Carrega uma referência
+
+Estudia la estructura
+Studying the structure
+Studia la struttura
+分析结构
+構造物を調べる
+Estuda a estrutura
+
+Lee la estructura
+Reading the structure
+Legge la struttura
+读取结构
+構造物を読む
+Lê a estrutura
+
+Construye
+Building
+Costruisce
+建造
+建築
+Constrói
+
+Fotografía la estructura
+Taking a picture of the structure
+Fotografa la struttura
+拍摄结构
+構造物を撮影
+Fotografa a estrutura
+
+Revisa la estructura
+Checking the structure
+Controlla la struttura
+检查结构
+構造物を点検
+Revisa a estrutura
+
+Mide el espacio para la criatura
+Measuring the space for the creature
+Misura lo spazio per la creatura
+测量生物所需空间
+生き物が入れる広さを測る
+Mede o espaço para a criatura

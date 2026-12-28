@@ -151,6 +151,12 @@ Es opcional y está apagada hasta que la configuras.
 - Usar una IA gratis en tu equipo (Ollama, LM Studio) o la tuya con su clave.
 - Ver el plan, dar permiso antes de cada cambio y deshacer el encargo entero.
 - Conectar Claude Code al proyecto abierto.
+- Leer, construir y revisar estructuras `.mcstructure`.
+- Cambiar un identificador en todo el addon, editar muchos archivos a la vez y volver a versiones anteriores.
+- Ver objetos en la mano, criaturas y partículas como en el juego.
+- Revisar criaturas, scripts, generación de mundo y botín.
+- Probar el addon en un servidor dedicado, si lo permites.
+- Hacer una copia completa del proyecto.
 
 ## Extras y actualizaciones
 

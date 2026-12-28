@@ -7,6 +7,8 @@ export const IPC = {
   scan: '',
   claudeAllow: 'sb',
   claudeRefDir: 'b',
+  claudeServerDir: 'b',
+  claudeEula: 'b',
   backupNow: '',
   backupList: '',
   backupReveal: '',

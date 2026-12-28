@@ -151,6 +151,12 @@ It is optional, and off until you set it up.
 - Use a free AI on your computer (Ollama, LM Studio) or your own with its key.
 - See the plan, allow each change, and undo the whole task.
 - Connect Claude Code to the open project.
+- Read, build and check `.mcstructure` structures.
+- Rename an identifier across the whole addon, edit many files at once and go back to earlier versions.
+- See held items, creatures and particles as in the game.
+- Check creatures, scripts, world generation and loot.
+- Test the addon on a dedicated server, if you allow it.
+- Back up the whole project.
 
 ## Plugins and updates
 

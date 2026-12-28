@@ -17,6 +17,7 @@ import { groupProblems, printGroups, LEVELS } from '../shared/report.js';
 import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, OPSLIST } from './toolkit.js';
 import { STRUCT_TOOLS, structRun } from './toolstruct.js';
 import { FILE_TOOLS, fileRun } from './toolfiles.js';
+import { SERVER_TOOLS, serverRun } from './toolserver.js';
 import { LOOK_TOOLS, lookRun } from './toollook.js';
 import { FORM_TEMPLATES, FORM_KINDS, isOfficial } from '../shared/uiforms.js';
 
@@ -54,7 +55,7 @@ export const TOOLS = [
   { name: 'ui_info', description: 'Interfaces diseñadas en el proyecto (menús, tiendas, formularios, HUD). Con id devuelve su diseño completo.', input: obj({ id: s('Identificador de la interfaz') }) },
   { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template. Con los formularios oficiales de Minecraft, lo recomendado para menús, tiendas y formularios: ${Object.entries(FORM_TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. De diseño libre, con JSON UI, para HUD o un aspecto propio: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: [...Object.keys(FORM_TEMPLATES), ...Object.keys(U.TEMPLATES)] }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
   { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1') }, ['id']) },
-  ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS,
+  ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS, ...SERVER_TOOLS,
 ];
 /** Permisos aparte: apagados hasta que el usuario los enciende. */
 export const DENIED = { trash: 'El usuario no ha permitido enviar archivos a la papelera. Puede activarlo en el botón Claude de la aplicación.', server: 'El usuario no ha permitido usar el servidor de pruebas. Puede activarlo en el botón Claude de la aplicación.' };
@@ -295,7 +296,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   };
 
   const kit = { need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
-  Object.assign(RUN, structRun(kit), fileRun(kit, host), lookRun(kit, host));
+  Object.assign(RUN, structRun(kit), fileRun(kit, host), lookRun(kit, host), serverRun(kit, host));
 
   return {
     /** @returns {Promise<{text:string, images:Uint8Array[]}>} */

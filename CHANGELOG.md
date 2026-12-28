@@ -6,7 +6,23 @@
 - Herramientas nuevas para archivos `.mcstructure`: `structure_info`, `read_structure`, `edit_structure`, `render_structure`, `check_structure` y `check_mob_space`.
 - `edit_structure` construye con más de 30 operaciones (formas, túneles, cuevas, agrandar salas, copiar, girar, unir, repartir adornos, cambiar cofres, vaults y generadores, entidades). Si una falla no se guarda nada, y `dry_run` enseña el resultado sin guardar.
 - `render_structure` fotografía por fuera, por dentro, cortada o comparada con la versión anterior.
-- Guía nueva «estructura» para la IA.
+- Guías nuevas «estructura» y «generacion» para la IA.
+
+**Proyecto y archivos para Claude y el asistente**
+- `list_projects` y `open_project`; `move_file`, `copy_file` y `trash_file` (papelera de Windows, con su propio permiso); `find_usages`; `rename_id` en todo el addon; `edit_files` para muchos archivos a la vez, o todos o ninguno.
+- `search` admite expresiones regulares, carpeta, líneas de alrededor y límite.
+- `history_list`, `history_restore`, `git_status`, `git_diff` y `git_checkpoint`. Volver a una versión pregunta siempre en la ventana.
+- Copia completa del proyecto en un .zip fuera de la carpeta de Minecraft, desde el botón Claude o con `backup_project`.
+
+**Ver y revisar**
+- `render_item`, `render_entity` y `render_particle`: fotos con el attachable, el controlador de renderizado, las capas, las animaciones activas y las posturas del jugador.
+- `edit_particle` cambia una partícula por operaciones y conserva lo demás.
+- `check_entity`, `check_scripts`, `check_worldgen`, `simulate_loot` y `read_game_log`.
+- `add_reference` carga imágenes de una carpeta elegida por el usuario.
+- La vista previa dibuja `texture_meshes`: el arco y la ballesta ya se ven.
+
+**Servidor de pruebas**
+- `server_test` prueba el addon en un servidor dedicado, en una copia y con un mundo desechable. Está apagado hasta que el usuario elige la carpeta, acepta la EULA de Minecraft y da permiso. No se ha probado todavía con un servidor real.
 
 **Claude y el asistente**
 - `check_project` revisa el addon entero, agrupa los avisos iguales con su número, separa errores, advertencias y avisos leves, y deja filtrar por gravedad. Con `ignore_problem` se aparta un aviso concreto en ese proyecto.

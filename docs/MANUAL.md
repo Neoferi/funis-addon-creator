@@ -228,6 +228,22 @@ El botón **Claude** enciende o apaga la conexión. Está apagada de fábrica.
 
 Encendida, Claude puede leer, buscar, validar y abrir archivos del proyecto abierto. Para que también pueda modificarlos hay que marcar **Permitir que Claude edite archivos**. Dispone de las mismas herramientas que el asistente, incluidos modelos, texturas, animaciones y comparación con referencias. Si además lo permites en los ajustes del asistente, puede encargarle tareas. El comando incluye tu clave: no lo compartas. **Cambiar clave** invalida la anterior.
 
+Qué puede hacer, además de modelos, texturas y animaciones:
+
+- **Estructuras:** leer, construir, girar, unir y fotografiar archivos `.mcstructure`, y comprobar que una criatura cabe.
+- **Archivos:** mover, copiar, buscar dónde se usa algo, cambiar un identificador en todo el addon y editar muchos archivos a la vez. Si algo falla, no se guarda nada.
+- **Volver atrás:** historial de cada archivo y versiones de Git. Volver a una versión de Git siempre te pregunta en la ventana.
+- **Ver:** objetos en primera y tercera persona, criaturas con sus capas y animaciones activas, y partículas en varios momentos.
+- **Revisar:** criaturas completas, scripts, generación de mundo, probabilidades del botín y registro del juego.
+
+Permisos aparte, apagados al principio:
+
+- **Permitir enviar archivos a la papelera de Windows.** Nunca se borra nada del todo.
+- **Imágenes de referencia.** Elige una carpeta; solo se ven las imágenes de esa carpeta.
+- **Servidor de pruebas.** Descarga tú el servidor dedicado de minecraft.net, elige su carpeta y acepta la EULA. El programa trabaja en una copia, con un mundo nuevo que borra al terminar, y solo cierra el servidor que él abrió. Mide si una criatura aparece, si llega a un jugador simulado, el daño y los errores de carga. Windows puede preguntar si permites que el servidor use la red: para las pruebas no hace falta.
+
+**Hacer copia completa del proyecto** guarda un .zip con todo el addon en `data/copias`, fuera de la carpeta de Minecraft. Se conservan las 10 últimas.
+
 ## Seguridad
 
 - La interfaz está aislada: no tiene acceso a Node ni a internet, y solo puede pedir una lista cerrada de operaciones.

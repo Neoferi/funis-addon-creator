@@ -20,6 +20,7 @@ import { targets, checkProject } from '../shared/project.js';
 import { IPC } from '../shared/ipc.js';
 import { createGit } from './git.js';
 import { createExporter } from './export.js';
+import { createServerTester } from './bds.js';
 import { writeZip, readZipDirectory } from './archive.js';
 import { createDrafts, readSafe, writeSafe } from './drafts.js';
 import { createLayers } from './layers.js';
@@ -140,7 +141,7 @@ async function serve(req) {
   try { return new Response(await fsp.readFile(file), { headers: { ...headers, 'Content-Type': type } }); } catch { return new Response('', { status: 404, headers }); }
 }
 
-const EXTERNAL = new Set(['learn.microsoft.com', 'wiki.bedrock.dev', 'bedrock.dev', 'www.npmjs.com', 'github.com', 'jaylydev.github.io', 'ollama.com', 'lmstudio.ai', 'platform.claude.com', 'platform.openai.com', 'aistudio.google.com', 'openrouter.ai', 'git-scm.com']);
+const EXTERNAL = new Set(['www.minecraft.net', 'learn.microsoft.com', 'wiki.bedrock.dev', 'bedrock.dev', 'www.npmjs.com', 'github.com', 'jaylydev.github.io', 'ollama.com', 'lmstudio.ai', 'platform.claude.com', 'platform.openai.com', 'aistudio.google.com', 'openrouter.ai', 'git-scm.com']);
 function openExternal(u) {
   try { const x = new URL(u); if (x.protocol === 'https:' && EXTERNAL.has(x.hostname)) shell.openExternal(x.href); } catch { /* enlace no válido */ }
 }
@@ -287,7 +288,8 @@ const tools = createTools({
   allowed: (k) => settings.allow?.[k] === true,
   host: {
     projects: async () => (await P.scanPacks()).projects, trash: (id, rel) => trashIn(id, rel), git: { available: () => git.available(), status: (id) => git.status(id), log: (id) => git.log(id), changes: (id, h) => git.changes(id, h), file: (...a) => git.file(...a), commit: (...a) => git.commit(...a), restore: (id, h) => git.restore(id, h) },
-    touch: (id, rel) => fresh.set(id + '/' + rel, Date.now()), log: () => gamelog.recent(), refDir: () => settings.refDir || null, addRef: (png, label) => assistant.addRef(png, label),
+    touch: (id, rel) => fresh.set(id + '/' + rel, Date.now()), log: () => gamelog.recent(),
+    serverTest: async (plan, o) => { if (!settings.mcEula) throw new Error('El usuario no ha aceptado la EULA de Minecraft. Puede hacerlo en el botón Claude de la aplicación.'); return bds.run(settings.testServer, await packList(), plan, o); }, refDir: () => settings.refDir || null, addRef: (png, label) => assistant.addRef(png, label),
     ignored: () => (current && Array.isArray(settings.ignored[current.ids[0]]) ? settings.ignored[current.ids[0]] : []),
     defs: async (id, rels) => { await settle(); return work('defs', { id, rels }); }, whereDefined: async (name) => { await settle(); return work('defined', { name }); }, usages: (names, own, max) => work('usages', { names, own, max, packs: searchArgs('', current?.ids ?? []).packs }),
     find: async (o, ids) => (await work('find', { ...o, packs: searchArgs('', ids).packs })).list, replace: (text, list) => work('replace', { text, list }), backup: () => backupProject(), lastBackup: async () => { const l = await backupList(); return l.length ? new Date(l[0].time).toLocaleString('es') : null; },
@@ -401,6 +403,9 @@ const git = createGit({ dir: path.join(dataDir, 'git'), root: (id) => P.packById
 
 // Dentro del paquete, los .exe quedan fuera del archivo .asar para que Windows pueda abrirlos
 const exporter = createExporter({ exe: path.join(DIST.replace(/app\.asar(?=[\\/]|$)/, 'app.asar.unpacked'), 'esbuild.exe'), sha: __ESBUILD_SHA__, temp: path.join(dataDir, 'temp'), copies: path.join(dataDir, 'mundos') });
+const bds = createServerTester({ root: path.join(dataDir, 'temp'), exporter, ...(dev && process.env.FAC_FAKE_SERVER ? { launch: (_exe, cwd) => spawn(process.execPath, [process.env.FAC_FAKE_SERVER], { cwd, windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }) } : {}) });
+/** Packs del proyecto abierto, como los pide el exportador. */
+const packList = () => Promise.all(current.ids.map((id) => P.packById(id)).filter((p) => p.kind !== 'WT').map(async (p) => ({ name: path.basename(p.path), kind: p.kind, path: p.path, files: (await P.listFiles(p.id)).files })));
 let lastExport = '', exporting = false;
 async function exportAddon({ profile, to, world }) {
   if (!Object.hasOwn(PROFILES, profile) || !['mcaddon', 'mcpack', 'world', 'bds'].includes(to)) throw new Error('Argumentos no válidos');
@@ -411,7 +416,7 @@ async function exportAddon({ profile, to, world }) {
     const target = to === 'world' ? P.worldDir(String(world)) : null;
     if (to === 'world' && !target) throw new Error('El mundo elegido ya no existe');
     // La plantilla de mundo no va dentro de un .mcaddon
-    const list = await Promise.all(current.ids.map((id) => P.packById(id)).filter((p) => p.kind !== 'WT').map(async (p) => ({ name: path.basename(p.path), kind: p.kind, path: p.path, files: (await P.listFiles(p.id)).files })));
+    const list = await packList();
     const b = await exporter.build(list, profile), res = { problems: b.problems, bad: b.bad, files: b.files, skipped: b.skipped };
     if (b.bad) return res;
     const start = settings.exportDir && fs.existsSync(settings.exportDir) ? settings.exportDir : app.getPath('documents'), auto = dev && process.env.FAC_EXPORT_DIR, name = path.basename(list[0].path).replace(/[\s_-]*(BP|RP)$/i, '') || 'addon';
@@ -453,7 +458,7 @@ const debug = createDebugger({ emit: (e) => send('debug', e) });
 const gamelog = createGameLog({ emit: (e) => send('gamelog', e), dirs: () => [...new Set([P.getUsersDir(), ...(dev && process.env.FAC_USERS_DIR ? [] : [defaultUsers])].map((d) => path.join(path.dirname(d), 'logs')))] });
 
 const claudeState = () => ({
-  on: claude.running, write: settings.claudeWrite, allow: { trash: settings.allow?.trash === true, server: settings.allow?.server === true }, refDir: settings.refDir || null, port: claude.port || settings.claudePort,
+  on: claude.running, write: settings.claudeWrite, allow: { trash: settings.allow?.trash === true, server: settings.allow?.server === true }, refDir: settings.refDir || null, server: settings.testServer || null, eula: settings.mcEula === true, port: claude.port || settings.claudePort,
   command: claude.running ? `claude mcp add --transport http --scope user funis-addon-creator http://127.0.0.1:${claude.port}/mcp --header "Authorization: Bearer ${secrets.token}"` : '',
 });
 
@@ -582,7 +587,12 @@ function registerIpc() {
     return claudeState();
   });
   handle('claudeWrite', (v) => { settings.claudeWrite = v; saveSettings(); return claudeState(); });
-  handle('claudeAllow', (k, v) => { if (!['trash', 'server'].includes(k)) throw new Error('Argumentos no válidos'); settings.allow = { ...settings.allow, [k]: v }; saveSettings(); return claudeState(); });
+  handle('claudeAllow', (k, v) => { if (!['trash', 'server'].includes(k)) throw new Error('Argumentos no válidos'); if (k === 'server' && v && !(settings.testServer && settings.mcEula)) throw new Error('Primero elige la carpeta del servidor y acepta la EULA'); settings.allow = { ...settings.allow, [k]: v }; saveSettings(); return claudeState(); });
+  handle('claudeServerDir', async (on) => {
+    if (!on) { delete settings.testServer; settings.allow = { ...settings.allow, server: false }; } else { const r = await dialog.showOpenDialog(win, { title: 'Carpeta del servidor dedicado', defaultPath: settings.testServer || settings.bdsDir || undefined, properties: ['openDirectory'] }); if (r.canceled) return claudeState(); await bds.check(r.filePaths[0]); settings.testServer = r.filePaths[0]; }
+    saveSettings(); return claudeState();
+  });
+  handle('claudeEula', (v) => { settings.mcEula = v; if (!v) settings.allow = { ...settings.allow, server: false }; saveSettings(); return claudeState(); });
   handle('claudeRefDir', async (on) => { if (!on) delete settings.refDir; else { const r = await dialog.showOpenDialog(win, { title: 'Carpeta de imágenes de referencia', properties: ['openDirectory'] }); if (r.canceled) return claudeState(); settings.refDir = r.filePaths[0]; } saveSettings(); return claudeState(); });
   handle('backupNow', () => backupProject());
   handle('backupList', async () => (await backupList()).map(({ time, size }) => ({ time, size })));
@@ -620,7 +630,7 @@ function registerIpc() {
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());
-app.on('before-quit', () => { closeWatchers(); claude.stop(); debug.stop().catch(() => {}); gamelog.stop(); });
+app.on('before-quit', () => { closeWatchers(); bds.stop(); claude.stop(); debug.stop().catch(() => {}); gamelog.stop(); });
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
