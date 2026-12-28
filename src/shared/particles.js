@@ -11,6 +11,7 @@ import { MolangContext, compileMolang, parse } from './molang.js';
 export const MAX_PER_EMITTER = 1000;
 const MAX_EMITTERS = 80;
 const D = Math.PI / 180;
+const FLOOR = { min: [-1e6, -1e6, -1e6], max: [1e6, 0, 1e6], id: 'grass_block' };
 const num = (v) => (typeof v === 'number' ? (Number.isFinite(v) ? v : 0) : v ? 1 : 0);
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -170,8 +171,8 @@ class Ctx extends MolangContext {
 }
 
 class Emitter {
-  constructor(sys, fx, { pos = [0, 0, 0], parent = null, pre = null, single = null } = {}) {
-    this.sys = sys; this.fx = fx; this.parent = parent; this.pos = [...pos]; this.particles = []; this.age = 0; this.travel = 0; this.dead = false; this.stopped = false; this.wait = 0; this.loops = 0; this.single = single;
+  constructor(sys, fx, { pos = [0, 0, 0], parent = null, pre = null, single = null, rot = null } = {}) {
+    this.sys = sys; this.fx = fx; this.parent = parent; this.pos = [...pos]; this.particles = []; this.age = 0; this.travel = 0; this.dead = false; this.stopped = false; this.wait = 0; this.loops = 0; this.single = single; this.rot = rot ?? parent?.rot ?? null;
     this.ctx = new Ctx(sys, this);
     // Valores que en el juego entrega un script o una animación al efecto principal
     if (!parent && !pre && fx === sys.fx) for (const [k, v] of sys.given) this.ctx.vars.set(k, v);
@@ -189,7 +190,7 @@ class Emitter {
     const v = this.ctx.vars;
     this.age = 0; this.wait = 0; this.next = 0; this.asleep = false; this.loops++;
     v.set('variable.emitter_age', 0); v.set('variable.entity_scale', 1);
-    for (let i = 1; i < 5; i++) v.set('variable.emitter_random_' + i, Math.random());
+    for (let i = 1; i < 5; i++) v.set('variable.emitter_random_' + i, this.sys.random());
   }
   measure() { const l = this.fx.life; this.active = l.active ? Math.max(0, l.active(this.ctx)) : 0; this.sleep = l.sleep ? Math.max(0, l.sleep(this.ctx)) : 0; this.ctx.vars.set('variable.emitter_lifetime', this.active); this.max = this.fx.rate.max ? this.fx.rate.max(this.ctx) : Infinity; }
   burst() { const r = this.fx.rate; if (r.type === 'instant') { const n = Math.min(MAX_PER_EMITTER, Math.floor(r.count(this.ctx) + 1e-6)); for (let i = 0; i < n; i++) this.spawn(); } }
@@ -200,29 +201,32 @@ class Emitter {
   }
   spawn(inherit) {
     if (this.particles.length >= MAX_PER_EMITTER) return;
-    const { fx, ctx } = this, s = fx.shape;
-    const p = { age: 0, life: Infinity, rnd: [Math.random(), Math.random(), Math.random(), Math.random()], pos: null, vel: null, rot: 0, spin: 0, next: 0, size: [0, 0], color: [1, 1, 1, 1], uv: [0, 0, 1, 1], dir: [0, 0, 0], origin: [...this.pos], seq: this.sys.seq++ };
+    const { fx, ctx } = this, s = fx.shape, rnd = this.sys.random, turned = this.rot && !(fx.local.position && fx.local.rotation) ? this.rot : null;
+    const p = { age: 0, life: Infinity, rnd: [rnd(), rnd(), rnd(), rnd()], pos: null, vel: null, rot: 0, spin: 0, next: 0, size: [0, 0], color: [1, 1, 1, 1], uv: [0, 0, 1, 1], dir: [0, 0, 0], origin: [...this.pos], frame: turned, seq: this.sys.seq++ };
     this.bind(p);
     const r = fx.plife ? (fx.plife.max ? fx.plife.max(ctx) : Infinity) : 0;
     p.life = r;
     ctx.vars.set('variable.particle_lifetime', r === Infinity ? 0 : r);
     let at = [0, 0, 0], out = [0, 0, 0];
-    if (s.type === 'sphere') { const d = randomDir(), k = s.radius(ctx) * (s.surface ? 1 : Math.random()); at = d.map((x) => x * k); out = d; }
+    if (s.type === 'sphere') { const d = randomDir(rnd), k = s.radius(ctx) * (s.surface ? 1 : rnd()); at = d.map((x) => x * k); out = d; }
     else if (s.type === 'box' || s.type === 'entity_aabb') {
       const half = s.type === 'box' ? s.half(ctx) : this.sys.aabb;
-      at = half.map((h) => (Math.random() * 2 - 1) * h);
-      if (s.surface) { const [x, y, z] = half.map(Math.abs), f = Math.random() * (y * z + x * z + x * y), i = f < y * z ? 0 : f < y * z + x * z ? 1 : 2; at[i] = Math.random() < 0.5 ? -half[i] : half[i]; }
+      at = half.map((h) => (rnd() * 2 - 1) * h);
+      if (s.surface) { const [x, y, z] = half.map(Math.abs), f = rnd() * (y * z + x * z + x * y), i = f < y * z ? 0 : f < y * z + x * z ? 1 : 2; at[i] = rnd() < 0.5 ? -half[i] : half[i]; }
       out = norm(at);
       if (s.type === 'entity_aabb') at[1] += half[1];
     } else if (s.type === 'disc') {
-      const n = norm(s.normal(ctx)), a = norm(Math.abs(n[1]) < 0.99 ? [n[2], 0, -n[0]] : [1, 0, 0]), b = cross(n, a), t = Math.random() * Math.PI * 2, k = s.radius(ctx) * (s.surface ? 1 : Math.random());
+      const n = norm(s.normal(ctx)), a = norm(Math.abs(n[1]) < 0.99 ? [n[2], 0, -n[0]] : [1, 0, 0]), b = cross(n, a), t = rnd() * Math.PI * 2, k = s.radius(ctx) * (s.surface ? 1 : rnd());
       out = a.map((x, i) => x * Math.cos(t) + b[i] * Math.sin(t)); at = out.map((x) => x * k);
     }
     const off = s.offset(ctx);
     const custom = s.type === 'point' || s.type === 'custom' || s.dir;
-    const d = custom ? norm(s.dir ? s.dir(ctx) : [0, 0, 0]) : s.inwards ? out.map((x) => -x) : out;
-    p.pos = at.map((x, i) => x + off[i] + (fx.local.position ? 0 : this.pos[i]));
-    if (fx.speed.vec) p.vel = fx.speed.vec(ctx); else { const v = fx.speed.num(ctx); p.vel = d.map((x) => x * v); }
+    let d = custom ? norm(s.dir ? s.dir(ctx) : [0, 0, 0]) : s.inwards ? out.map((x) => -x) : out;
+    // Sale con el giro del emisor; después solo lo sigue si «emitter_local_space» lo pide
+    const spot = turn(turned, at.map((x, i) => x + off[i]));
+    d = turn(turned, d);
+    p.pos = spot.map((x, i) => x + (fx.local.position ? 0 : this.pos[i]));
+    if (fx.speed.vec) p.vel = turn(turned, fx.speed.vec(ctx)); else { const v = fx.speed.num(ctx); p.vel = d.map((x) => x * v); }
     if (inherit) p.vel = p.vel.map((x, i) => x + inherit[i]);
     if (fx.local.velocity && !fx.local.position) p.vel = p.vel.map((x, i) => x + this.vel(i));
     p.dir = Math.hypot(...p.vel) > 1e-6 ? norm(p.vel) : d;
@@ -234,15 +238,18 @@ class Emitter {
   vel(i) { return this.velocity?.[i] ?? 0; }
   parametric(p) {
     const q = this.fx.parametric, { ctx } = this;
-    if (q.pos) { const r = q.pos(ctx), base = this.fx.local.position ? [0, 0, 0] : p.origin; p.pos = r.map((x, i) => x + base[i]); }
-    if (q.dir) { const d = q.dir(ctx); if (Math.hypot(...d) > 1e-6) p.dir = norm(d); }
+    if (q.pos) { const r = turn(p.frame, q.pos(ctx)), base = this.fx.local.position ? [0, 0, 0] : p.origin; p.pos = r.map((x, i) => x + base[i]); }
+    if (q.dir) { const d = turn(p.frame, q.dir(ctx)); if (Math.hypot(...d) > 1e-6) p.dir = norm(d); }
     if (q.rot) p.rot = q.rot(ctx);
   }
-  world(p) { return this.fx.local.position ? p.pos.map((x, i) => x + this.pos[i]) : p.pos; }
+  /** Giro que llevan ahora las partículas que van pegadas al emisor. */
+  get spin() { return this.rot && this.fx.local.position && this.fx.local.rotation ? this.rot : null; }
+  world(p) { return this.fx.local.position ? turn(this.spin, p.pos).map((x, i) => x + this.pos[i]) : p.pos; }
+  facing(p) { return turn(this.spin, p.dir); }
 
   step(dt) {
     const { fx, ctx, sys } = this, v = ctx.vars;
-    if (this.parent && !this.parent.gone) this.pos = [...this.parent.pos];
+    if (this.parent && !this.parent.gone) { this.pos = [...this.parent.pos]; this.rot = this.parent.rot; }
     if (!this.stopped) {
       const l = fx.life;
       this.age += dt;
@@ -274,8 +281,8 @@ class Emitter {
       p.age += dt;
       this.bind(p);
       if (fx.perUpdate) fx.perUpdate(ctx);
-      const before = p.pos;
-      this.move(p, dt);
+      const before = p.pos, from = fx.collision ? this.world(p) : null;
+      this.move(p, dt, from);
       this.fireTimeline(fx.particleEvents.timeline, p, p.age, p);
       if (!p.dead && (p.age >= p.life || (fx.plife?.end(ctx)))) p.dead = true;
       if (!p.dead && fx.killPlane) { const [a, b, c, d] = fx.killPlane, o = fx.local.position ? [0, 0, 0] : p.origin, f = (q) => a * (q[0] - o[0]) + b * (q[1] - o[1]) + c * (q[2] - o[2]) + d; if (f(before) * f(p.pos) < 0) p.dead = true; }
@@ -287,7 +294,7 @@ class Emitter {
   }
   stop() { if (this.stopped) return; this.stopped = true; this.fire(this.fx.emitterEvents.expiration); }
 
-  move(p, dt) {
+  move(p, dt, from) {
     const { fx, ctx } = this;
     if (fx.parametric && (fx.parametric.pos || !fx.dynamic)) {
       this.parametric(p);
@@ -304,21 +311,36 @@ class Emitter {
     if (fx.parametric) this.parametric(p); else p.rot += p.spin * dt;
     p.pos = p.pos.map((x, i) => x + p.vel[i] * dt);
     const c = fx.collision;
-    if (c && this.sys.ground && c.on(ctx)) {
-      const floor = c.radius - (fx.local.position ? this.pos[1] : 0);
-      if (p.pos[1] <= floor && p.vel[1] <= 0) {
-        const hit = Math.hypot(...p.vel);
-        p.pos[1] = floor;
-        for (const [e, min] of c.events) if (hit >= min) this.fire(e, p);
-        if (c.expire) { p.dead = true; return; }
-        p.vel[1] = -p.vel[1] * c.bounce;
-        if (Math.abs(p.vel[1]) < 0.02) p.vel[1] = 0;
-        const s = Math.hypot(p.vel[0], p.vel[2]);
-        if (s && c.drag) { const n = Math.max(0, s - c.drag * dt) / s; p.vel[0] *= n; p.vel[2] *= n; }
-      }
-    }
+    if (c && this.sys.solids.length && c.on(ctx) && this.collide(p, dt, from ?? this.world(p))) return;
     if (!fx.parametric?.dir && Math.hypot(...p.vel) > (fx.billboard?.minSpeed ?? 0.01)) p.dir = norm(p.vel);
   }
+  /** Choque con los bloques de la escena, en el mundo. Devuelve true si la partícula acaba ahí. */
+  collide(p, dt, from) {
+    const { fx } = this, c = fx.collision, r = c.radius, at = this.world(p), v = turn(this.spin, p.vel);
+    let hit = false;
+    for (const b of this.sys.solids) {
+      const lo = b.min.map((x) => x - r), hi = b.max.map((x) => x + r);
+      if (at.some((x, i) => x < lo[i] || x > hi[i])) continue;
+      // La cara por la que entró; si ya estaba dentro, la más cercana
+      let k = -1, side = 1, best = -Infinity;
+      for (let i = 0; i < 3; i++) for (const s of [1, -1]) { const wall = s > 0 ? hi[i] : lo[i]; if (s * (from[i] - wall) < 0) continue; const d = from[i] - at[i], when = d ? (from[i] - wall) / d : 0; if (when > best) { best = when; k = i; side = s; } }
+      if (k < 0) { best = Infinity; for (let i = 0; i < 3; i++) for (const s of [1, -1]) { const d = Math.abs((s > 0 ? hi[i] : lo[i]) - at[i]); if (d < best) { best = d; k = i; side = s; } } }
+      if (v[k] * side > 0) continue; // se está yendo
+      const speed = Math.hypot(...v);
+      at[k] = side > 0 ? hi[k] : lo[k]; hit = true;
+      this.place(p, at);
+      for (const [e, min] of c.events) if (speed >= min) this.fire(e, p);
+      if (c.expire) { p.dead = true; return true; }
+      v[k] = -v[k] * c.bounce;
+      if (Math.abs(v[k]) < 0.02) v[k] = 0;
+      const o = [0, 1, 2].filter((i) => i !== k), s = Math.hypot(v[o[0]], v[o[1]]);
+      if (s && c.drag) { const n = Math.max(0, s - c.drag * dt) / s; for (const i of o) v[i] *= n; }
+    }
+    if (hit) p.vel = back(this.spin, v);
+    return false;
+  }
+  /** Pone una partícula en un punto del mundo. */
+  place(p, at) { p.pos = this.fx.local.position ? back(this.spin, at.map((x, i) => x - this.pos[i])) : [...at]; }
 
   /** Calcula tamaño, textura y color de cada partícula, después de moverlas todas. */
   prepare() {
@@ -343,14 +365,14 @@ class Emitter {
   }
 
   fireTimeline(list, o, t, p) { while (o.next < list.length && list[o.next][0] <= t) this.fire(list[o.next++][1], p); }
-  fire(list, p) { for (const n of list) if (Object.hasOwn(this.fx.events, n)) this.node(this.fx.events[n], p, 0); }
+  fire(list, p) { for (const n of list) if (Object.hasOwn(this.fx.events, n)) { this.sys.onEvent?.(n, this, p); this.node(this.fx.events[n], p, 0); } }
   node(n, p, depth) {
     if (!obj(n) || depth > 12) return;
     // Un nodo con pasos o azar ejecuta solo eso
     if (Array.isArray(n.sequence)) { for (const x of n.sequence) this.node(x, p, depth + 1); return; }
     if (Array.isArray(n.randomize)) {
       const w = n.randomize.map((x) => Math.max(0, num(x?.weight ?? 1))), sum = w.reduce((a, b) => a + b, 0);
-      let r = Math.random() * sum;
+      let r = this.sys.random() * sum;
       const i = w.findIndex((x) => x > 0 && (r -= x) < 0);
       if (i >= 0) this.node(n.randomize[i], p, depth + 1);
       return;
@@ -359,21 +381,27 @@ class Emitter {
     if (e && typeof e.effect === 'string') this.sys.launch(e, this, p);
     if (typeof n.sound_effect?.event_name === 'string') this.sys.onSound?.(n.sound_effect.event_name);
     if (n.expression !== undefined) expr(n.expression)(this.ctx);
+    if (typeof n.log === 'string') this.sys.onLog?.(n.log, this);
   }
 }
 
+/** Lleva un vector del emisor al mundo, y al revés. R son sus tres ejes. */
+const turn = (R, v) => (R ? [0, 1, 2].map((i) => R[0][i] * v[0] + R[1][i] * v[1] + R[2][i] * v[2]) : v);
+const back = (R, v) => (R ? R.map((a) => a[0] * v[0] + a[1] * v[1] + a[2] * v[2]) : v);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-function randomDir() { const z = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z); return [r * Math.cos(t), z, r * Math.sin(t)]; }
+function randomDir(rnd) { const z = rnd() * 2 - 1, t = rnd() * Math.PI * 2, r = Math.sqrt(1 - z * z); return [r * Math.cos(t), z, r * Math.sin(t)]; }
 
 /** Un efecto en marcha con todos los que lanza por eventos. */
 export class ParticleSystem {
   /** @param {(id:string)=>object|null} resolve efecto compilado a partir de su identificador */
   constructor(resolve = () => null) {
     this.resolve = resolve; this.temps = new Map(); this.emitters = []; this.seq = 0; this.fx = null; this.depth = 0; this.given = new Map();
-    this.ground = true; this.aabb = [0.3, 0.9, 0.3]; this.block = null; this.repeat = true; this.origin = [0, 0, 0]; this.path = 'still'; this.pathSpeed = 1; this.time = 0; this.pause = 0;
+    this.ground = true; this.random = () => Math.random(); this.blocks = []; this.rot = null; this.aabb = [0.3, 0.9, 0.3]; this.block = null; this.repeat = true; this.origin = [0, 0, 0]; this.path = 'still'; this.pathSpeed = 1; this.time = 0; this.pause = 0;
     this.queries = { life_time: 0, delta_time: 0, frame_alpha: 1, is_alive: 1, ground_speed: 0 };
   }
   get count() { return this.emitters.reduce((a, e) => a + e.particles.length, 0); }
+  /** Cajas contra las que se choca: los bloques de la escena y el suelo. */
+  get solids() { if (this._for !== this.blocks || this._ground !== this.ground) { this._for = this.blocks; this._ground = this.ground; this._solids = [...this.blocks.filter((b) => !b.liquid), ...(this.ground ? [FLOOR] : [])]; } return this._solids; }
   get main() { return this.emitters.find((e) => e.isMain) ?? null; }
   /** Cambia el efecto sin reiniciar: los emisores vivos siguen con los valores nuevos. */
   setEffect(fx) {
@@ -384,7 +412,7 @@ export class ParticleSystem {
     if (!old) this.restart();
   }
   restart() { this.emitters = []; this.temps.clear(); this.time = 0; this.pause = 0; if (this.fx) this.start(); }
-  start() { const e = new Emitter(this, this.fx, { pos: this.at(this.time) }); e.isMain = true; this.emitters.push(e); }
+  start() { const e = new Emitter(this, this.fx, { pos: this.at(this.time), rot: this.rot }); e.isMain = true; this.emitters.push(e); }
   at(t) {
     const [x, y, z] = this.origin, s = t * this.pathSpeed;
     if (this.path === 'circle') return [x + Math.cos(s * 1.5) * 1.5, y, z + Math.sin(s * 1.5) * 1.5];
@@ -392,7 +420,7 @@ export class ParticleSystem {
     if (this.path === 'jump') return [x, y + Math.abs(Math.sin(s * 2)) * 1.5, z];
     return [x, y, z];
   }
-  blockAt(p, fx) { return p[1] < 0 && this.ground ? 'grass_block' : this.block ?? (fx.notInBlocks?.length && !fx.notInBlocks.includes('air') ? fx.notInBlocks[0] : 'air'); }
+  blockAt(p, fx) { const b = this.blocks.find((q) => p.every((x, i) => x >= q.min[i] && x <= q.max[i])); if (b) return b.id; if (this.blocks.some((q) => q.liquid)) return p[1] < 0 && this.ground ? 'grass_block' : 'air'; return p[1] < 0 && this.ground ? 'grass_block' : this.block ?? (fx.notInBlocks?.length && !fx.notInBlocks.includes('air') ? fx.notInBlocks[0] : 'air'); }
   launch(e, from, p) {
     // Un efecto puede lanzarse a sí mismo: se limita la cadena y el total
     if (this.emitters.length >= MAX_EMITTERS || this.depth > 8) return;
@@ -406,7 +434,7 @@ export class ParticleSystem {
     if (!this.fx || dt <= 0) return;
     this.time += dt;
     const m = this.main;
-    if (m) { const to = this.at(this.time), d = to.map((x, i) => x - m.pos[i]); m.moved = Math.hypot(...d); m.travel += m.moved; m.velocity = d.map((x) => x / dt); m.pos = to; }
+    if (m) { const to = this.at(this.time), d = to.map((x, i) => x - m.pos[i]); m.moved = Math.hypot(...d); m.travel += m.moved; m.velocity = d.map((x) => x / dt); m.pos = to; m.rot = this.rot; }
     for (const e of [...this.emitters]) e.step(dt);
     for (const e of this.emitters) if (e.dead) e.gone = true;
     this.emitters = this.emitters.filter((e) => !e.dead);
@@ -419,10 +447,10 @@ export class ParticleSystem {
 
 // ---------- Orientación ----------
 /**
- * Ejes X e Y del cartel en el mundo según facing_camera_mode.
+ * Ejes X e Y del cartel en el mundo según facing_camera_mode. axes: giro del emisor.
  * @param {{right:number[],up:number[],back:number[],pos:number[]}} cam ejes de la cámara (back apunta hacia quien mira)
  */
-export function billboardAxes(mode, pos, dir, rot, cam) {
+export function billboardAxes(mode, pos, dir, rot, cam, axes = null) {
   let x, y;
   const to = norm(cam.pos.map((c, i) => c - pos[i])), flat = (v) => { const f = norm([v[0], 0, v[2]]); return f[0] || f[2] ? f : [0, 0, 1]; }, up = [0, 1, 0];
   const upright = (n) => { const a = cross(up, n), l = Math.hypot(...a); return l > 1e-5 ? a.map((v) => v / l) : [1, 0, 0]; };
@@ -435,9 +463,9 @@ export function billboardAxes(mode, pos, dir, rot, cam) {
     case 'direction_x': { x = d; const z = upright(d); y = cross(z, d).map((v) => -v); if (y[1] < 0) y = y.map((v) => -v); break; }
     case 'direction_y': { y = d; x = upright(d); break; }
     case 'direction_z': { x = upright(d); y = cross(d, x); break; }
-    case 'emitter_transform_xy': x = [1, 0, 0]; y = [0, 1, 0]; break;
-    case 'emitter_transform_xz': x = [1, 0, 0]; y = [0, 0, -1]; break;
-    case 'emitter_transform_yz': x = [0, 0, 1]; y = [0, 1, 0]; break;
+    case 'emitter_transform_xy': x = turn(axes, [1, 0, 0]); y = turn(axes, [0, 1, 0]); break;
+    case 'emitter_transform_xz': x = turn(axes, [1, 0, 0]); y = turn(axes, [0, 0, -1]); break;
+    case 'emitter_transform_yz': x = turn(axes, [0, 0, 1]); y = turn(axes, [0, 1, 0]); break;
     default: x = cam.right; y = cam.up;
   }
   if (rot) { const c = Math.cos(rot * D), s = Math.sin(rot * D); return [x.map((v, i) => v * c + y[i] * s), y.map((v, i) => v * c - x[i] * s)]; }

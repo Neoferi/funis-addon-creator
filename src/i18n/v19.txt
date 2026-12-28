@@ -5317,3 +5317,1592 @@ Usa normali o altezze, non entrambe
 使用法线或高度，不能同时使用
 法線か高さのどちらか一方を使ってください
 Use normais ou alturas, não as duas ao mesmo tempo
+
+Sugerencias
+Suggestions
+Suggerimenti
+建议
+候補
+Sugestões
+
+«{0}» no existe
+"{0}" does not exist
+«{0}» non esiste
+“{0}”不存在
+「{0}」は存在しません
+«{0}» não existe
+
+Arrastra los puntos. Doble clic: punto nuevo
+Drag the points. Double-click: new point
+Trascina i punti. Doppio clic: nuovo punto
+拖动各点。双击:新建点
+点をドラッグ。ダブルクリックで点を追加
+Arraste os pontos. Duplo clique: novo ponto
+
+Esta curva necesita esos puntos
+This curve needs those points
+Questa curva ha bisogno di quei punti
+此曲线需要这些点
+この曲線にはその点が必要です
+Esta curva precisa desses pontos
+
+Quitar el punto
+Remove the point
+Rimuovi il punto
+删除该点
+点を削除
+Remover o ponto
+
+Posición {0}. Arrastra para moverlo; hacia abajo, quitarlo.
+Position {0}. Drag to move it; drag down to remove it.
+Posizione {0}. Trascina per spostarlo; verso il basso per rimuoverlo.
+位置 {0}。拖动可移动;向下拖出可删除。
+位置 {0}。ドラッグで移動、下に出すと削除。
+Posição {0}. Arraste para mover; para baixo, remover.
+
+Color en {0}
+Color at {0}
+Colore in {0}
+{0} 处的颜色
+{0} の色
+Cor em {0}
+
+Ese evento no existe
+That event does not exist
+Quell'evento non esiste
+该事件不存在
+そのイベントは存在しません
+Esse evento não existe
+
+Deja un solo paso antes de cambiarlo
+Leave a single step before changing it
+Lascia un solo passo prima di cambiarlo
+更改前请只保留一个步骤
+変更する前にステップを 1 つだけにしてください
+Deixe um só passo antes de mudar
+
+Hace esto
+Does this
+Fa questo
+执行此操作
+これを行う
+Faz isto
+
+Todos los pasos
+All the steps
+Tutti i passi
+所有步骤
+すべてのステップ
+Todos os passos
+
+Uno al azar
+One at random
+Uno a caso
+随机一个
+ランダムに 1 つ
+Um ao acaso
+
+Antes de empezar
+Before starting
+Prima di iniziare
+开始之前
+開始前
+Antes de começar
+
+Mensaje para el registro
+Message for the log
+Messaggio per il registro
+日志消息
+ログへのメッセージ
+Mensagem para o registro
+
+Cuanto más peso, más veces sale
+The higher the weight, the more often it comes up
+Più peso, più spesso esce
+权重越大,出现越多
+重みが大きいほど出やすい
+Quanto maior o peso, mais vezes sai
+
+Quitar paso
+Remove step
+Rimuovi passo
+删除步骤
+ステップを削除
+Remover passo
+
+Añadir paso
+Add step
+Aggiungi passo
+添加步骤
+ステップを追加
+Adicionar passo
+
+Probar ahora
+Try it now
+Prova ora
+立即试用
+今すぐ試す
+Testar agora
+
+Cambiar el nombre
+Rename
+Rinomina
+重命名
+名前を変更
+Renomear
+
+Cuándo se lanzan. Los de un segundo concreto se ponen en la línea de tiempo, debajo de la vista.
+When they fire. Those at a set second go on the timeline, below the view.
+Quando partono. Quelli a un secondo preciso si mettono nella linea del tempo, sotto la vista.
+触发时机。固定秒数的事件放在视图下方的时间线上。
+発生するタイミング。決まった秒のものは、ビューの下のタイムラインに置きます。
+Quando são lançados. Os de um segundo exato vão na linha do tempo, abaixo da vista.
+
+bloques recorridos
+blocks traveled
+blocchi percorsi
+已移动方块数
+移動したブロック数
+blocos percorridos
+
+Cada
+Every
+Ogni
+每
+毎
+A cada
+
+Cada cuántos bloques
+Every how many blocks
+Ogni quanti blocchi
+每隔多少方块
+何ブロックごと
+A cada quantos blocos
+
+Añadir evento por distancia
+Add event by distance
+Aggiungi evento per distanza
+按距离添加事件
+距離でイベントを追加
+Adicionar evento por distância
+
+Cada cierta distancia…
+Every so many blocks…
+Ogni certa distanza…
+每隔一段距离……
+一定距離ごと…
+A cada certa distância…
+
+Usa letras, números, _ . : y -
+Use letters, numbers, _ . : and -
+Usa lettere, numeri, _ . : e -
+请使用字母、数字、_ . : 和 -
+英数字、_ . : - を使ってください
+Use letras, números, _ . : e -
+
+Línea de tiempo de los eventos
+Event timeline
+Linea del tempo degli eventi
+事件时间线
+イベントのタイムライン
+Linha do tempo dos eventos
+
+Pulsa en un hueco para poner un evento
+Click an empty spot to place an event
+Fai clic in uno spazio vuoto per mettere un evento
+点击空白处放置事件
+空いている場所をクリックしてイベントを置く
+Clique num espaço vazio para pôr um evento
+
+Quitar de aquí
+Remove from here
+Rimuovi da qui
+从此处移除
+ここから削除
+Remover daqui
+
+Emisor
+Emitter
+Emettitore
+发射器
+エミッター
+Emissor
+
+al nacer el emisor
+when the emitter starts
+quando nasce l'emettitore
+发射器出现时
+エミッター開始時
+ao nascer o emissor
+
+al terminar el emisor
+when the emitter ends
+quando finisce l'emettitore
+发射器结束时
+エミッター終了時
+ao terminar o emissor
+
+al nacer la partícula
+when the particle is born
+quando nasce la particella
+粒子出现时
+パーティクル発生時
+ao nascer a partícula
+
+al morir la partícula
+when the particle dies
+quando muore la particella
+粒子消失时
+パーティクル消滅時
+ao morrer a partícula
+
+Mover la salida
+Move the spawn point
+Sposta l'uscita
+移动发射位置
+発生位置を動かす
+Mover a saída
+
+Girar la dirección
+Turn the direction
+Ruota la direzione
+旋转方向
+向きを回す
+Girar a direção
+
+Cambiar el tamaño de la forma
+Resize the shape
+Cambia la dimensione della forma
+调整形状大小
+形の大きさを変える
+Mudar o tamanho da forma
+
+Elige antes una forma en «Forma y dirección»
+First choose a shape in "Shape and direction"
+Scegli prima una forma in «Forma e direzione»
+请先在“形状和方向”中选择形状
+先に「形と向き」で形を選んでください
+Escolha antes uma forma em «Forma e direção»
+
+La forma del cuerpo de la criatura no se puede mover
+The creature body shape cannot be moved
+La forma del corpo della creatura non si può spostare
+生物身体形状无法移动
+生き物の体の形は動かせません
+A forma do corpo da criatura não pode ser movida
+
+El desplazamiento usa una fórmula: cámbialo en el panel
+The offset uses a formula: change it in the panel
+Lo spostamento usa una formula: cambialo nel pannello
+偏移使用了公式:请在面板中修改
+オフセットは式です。パネルで変更してください
+O deslocamento usa uma fórmula: mude no painel
+
+Pon una dirección fija para poder girarla
+Set a fixed direction to be able to turn it
+Metti una direzione fissa per poterla ruotare
+请设置固定方向后再旋转
+回すには固定の向きにしてください
+Ponha uma direção fixa para poder girá-la
+
+La dirección usa una fórmula: cámbiala en el panel
+The direction uses a formula: change it in the panel
+La direzione usa una formula: cambiala nel pannello
+方向使用了公式:请在面板中修改
+向きは式です。パネルで変更してください
+A direção usa uma fórmula: mude no painel
+
+Esta forma no tiene tamaño
+This shape has no size
+Questa forma non ha dimensione
+此形状没有大小
+この形には大きさがありません
+Esta forma não tem tamanho
+
+El tamaño usa una fórmula: cámbialo en el panel
+The size uses a formula: change it in the panel
+La dimensione usa una formula: cambiala nel pannello
+大小使用了公式:请在面板中修改
+大きさは式です。パネルで変更してください
+O tamanho usa uma fórmula: mude no painel
+
+No se pudo mostrar «{0}»: falta su entidad de cliente o su modelo.
+Could not show "{0}": its client entity or model is missing.
+Impossibile mostrare «{0}»: manca la sua entità client o il modello.
+无法显示“{0}”:缺少客户端实体或模型。
+「{0}」を表示できません。クライアントエンティティかモデルがありません。
+Não foi possível mostrar «{0}»: falta a entidade de cliente ou o modelo.
+
+Unida a la criatura
+Attached to the creature
+Unita alla creatura
+附着在生物上
+くっつける生き物
+Unida à criatura
+
+otra partícula
+another particle
+un'altra particella
+另一个粒子
+別のパーティクル
+outra partícula
+
+Añadir otro efecto a la vista
+Add another effect to the view
+Aggiungi un altro effetto alla vista
+在视图中添加另一效果
+ビューに別の効果を追加
+Adicionar outro efeito à vista
+
+Nivel de luz
+Light level
+Livello di luce
+光照等级
+明るさレベル
+Nível de luz
+
+A esta partícula no le afecta la luz: brilla igual a oscuras. Se cambia en «Tamaño y textura».
+Light does not affect this particle: it looks as bright in the dark. Change it in "Size and texture".
+La luce non influisce su questa particella: brilla uguale al buio. Si cambia in «Dimensione e texture».
+此粒子不受光照影响:在黑暗中同样明亮。可在“大小和纹理”中更改。
+このパーティクルは明るさの影響を受けず、暗所でも同じ明るさです。「大きさとテクスチャ」で変更できます。
+A luz não afeta esta partícula: brilha igual no escuro. Muda-se em «Tamanho e textura».
+
+En el localizador
+At the locator
+Nel locator
+在定位点
+ロケーター
+No localizador
+
+Centro de la criatura
+Center of the creature
+Centro della creatura
+生物中心
+生き物の中心
+Centro da criatura
+
+Quieta
+Still
+Ferma
+静止
+静止
+Parada
+
+En un localizador el efecto sale girado, como mide Wintersky. Compruébalo en Minecraft.
+At a locator the effect comes out turned, as Wintersky measures it. Check it in Minecraft.
+In un locator l'effetto esce ruotato, come misura Wintersky. Controllalo in Minecraft.
+在定位点上效果会旋转(依据 Wintersky 的测量)。请在 Minecraft 中确认。
+ロケーターでは効果が回転して出ます(Wintersky の計測どおり)。Minecraft で確認してください。
+Num localizador o efeito sai girado, como mede o Wintersky. Confira no Minecraft.
+
+Su modelo no tiene localizadores. Se crean en el Taller 3D.
+Its model has no locators. Create them in the 3D Workshop.
+Il suo modello non ha locator. Si creano nell'Officina 3D.
+其模型没有定位点。可在 3D 工坊中创建。
+このモデルにはロケーターがありません。3D 工房で作れます。
+O modelo não tem localizadores. Criam-se na Oficina 3D.
+
+Otros efectos a la vez
+Other effects at once
+Altri effetti insieme
+同时显示其他效果
+同時に出す他の効果
+Outros efeitos ao mesmo tempo
+
+Quitar de la vista
+Remove from the view
+Togli dalla vista
+从视图移除
+ビューから外す
+Remover da vista
+
+Variaciones
+Variations
+Variazioni
+变体
+バリエーション
+Variações
+
+Variaciones: el mismo dibujo con otra semilla.
+Variations: the same drawing with another seed.
+Variazioni: lo stesso disegno con un altro seme.
+变体:同一图案,不同种子。
+バリエーション:同じ絵を別のシードで。
+Variações: o mesmo desenho com outra semente.
+
+Quitar capa
+Remove layer
+Rimuovi livello
+删除图层
+レイヤーを削除
+Remover camada
+
+Cómo se une
+How it combines
+Come si unisce
+混合方式
+重ね方
+Como se junta
+
+Detalle del ruido
+Noise detail
+Dettaglio del rumore
+噪点细节
+ノイズの細かさ
+Detalhe do ruído
+
+Estirar
+Stretch
+Allunga
+拉伸
+引き伸ばし
+Esticar
+
+A los lados
+Sideways
+Ai lati
+左右
+左右
+Para os lados
+
+Arriba o abajo
+Up or down
+Su o giù
+上下
+上下
+Para cima ou para baixo
+
+Adelanto
+Head start
+Anticipo
+提前量
+先行
+Adiantamento
+
+Tamaño del dibujo
+Drawing size
+Dimensione del disegno
+图案大小
+絵の大きさ
+Tamanho do desenho
+
+El último fotograma enlaza con el primero
+The last frame joins the first
+L'ultimo fotogramma si unisce al primo
+最后一帧与第一帧衔接
+最後のコマが最初につながる
+O último quadro liga com o primeiro
+
+En bucle, sin salto
+Loop, no jump
+In ciclo, senza salto
+循环,无跳动
+ループ(継ぎ目なし)
+Em loop, sem salto
+
+Variación {0}
+Variation {0}
+Variazione {0}
+变体 {0}
+バリエーション {0}
+Variação {0}
+
+Otras ocho variaciones
+Another eight variations
+Altre otto variazioni
+再来八个变体
+別の 8 種
+Outras oito variações
+
+Preajustes
+Presets
+Preimpostazioni
+预设
+プリセット
+Predefinições
+
+Por capas
+By layers
+A livelli
+分层
+レイヤー式
+Por camadas
+
+Por defecto:
+Default:
+Predefinito:
+默认:
+既定:
+Padrão:
+
+Se calcula:
+Evaluated:
+Si calcola:
+计算时机:
+計算:
+É calculado:
+
+Rendimiento
+Performance
+Prestazioni
+性能
+負荷
+Desempenho
+
+Desaparece dentro de
+Disappears inside
+Scompare dentro
+在其中消失
+この中で消える
+Desaparece dentro de
+
+Desaparece fuera de
+Disappears outside
+Scompare fuori da
+离开后消失
+この外で消える
+Desaparece fora de
+
+Choca si
+Collides if
+Urta se
+碰撞条件
+衝突する条件
+Colide se
+
+Desaparece al cruzar un plano
+Disappears when crossing a plane
+Scompare quando attraversa un piano
+穿过平面时消失
+平面を越えると消える
+Desaparece ao cruzar um plano
+
+Plano A, B, C, D
+Plane A, B, C, D
+Piano A, B, C, D
+平面 A、B、C、D
+平面 A, B, C, D
+Plano A, B, C, D
+
+Velocidad mínima
+Minimum speed
+Velocità minima
+最低速度
+最低速度
+Velocidade mínima
+
+Evento al chocar
+Event on collision
+Evento all'urto
+碰撞事件
+衝突時のイベント
+Evento ao colidir
+
+Al chocar: {0}
+On collision: {0}
+All'urto: {0}
+碰撞时:{0}
+衝突時: {0}
+Ao colidir: {0}
+
+Añadir…
+Add…
+Aggiungi…
+添加……
+追加…
+Adicionar…
+
+Dirección del cartel
+Billboard direction
+Direzione del cartello
+广告牌方向
+ビルボードの向き
+Direção do cartaz
+
+La de su movimiento
+Its movement direction
+Quella del suo movimento
+跟随其运动
+動きの向き
+A do seu movimento
+
+Una fija o con fórmula
+Fixed or by formula
+Fissa o con formula
+固定或公式
+固定または式
+Uma fixa ou com fórmula
+
+Puntos en números
+Points as numbers
+Punti in numeri
+以数字编辑点
+点を数値で
+Pontos em números
+
+Tiempo
+Time
+Tempo
+时间
+時間
+Tempo
+
+Valor
+Value
+Valore
+值
+値
+Valor
+
+Entra
+In
+Entra
+入
+入り
+Entra
+
+Sale
+Out
+Esce
+出
+出
+Sai
+
+Pendiente de entrada
+Slope in
+Pendenza in entrata
+入斜率
+入りの傾き
+Inclinação de entrada
+
+Pendiente de salida
+Slope out
+Pendenza in uscita
+出斜率
+出の傾き
+Inclinação de saída
+
+Otros componentes ({0})
+Other components ({0})
+Altri componenti ({0})
+其他组件({0})
+その他のコンポーネント({0})
+Outros componentes ({0})
+
+El panel no los conoce. Se guardan tal como están.
+The panel does not know them. They are kept as they are.
+Il pannello non li conosce. Si salvano così come sono.
+面板不认识它们,会原样保留。
+パネルが知らない項目です。そのまま保存されます。
+O painel não os conhece. São guardados como estão.
+
+Partículas a la vez
+Particles at once
+Particelle insieme
+同时存在的粒子
+同時に出る数
+Partículas ao mesmo tempo
+
+Pantalla cubierta de cerca
+Screen covered up close
+Schermo coperto da vicino
+近看覆盖屏幕
+近くで見た画面占有
+Tela coberta de perto
+
+Aviso: 
+Warning: 
+Avviso: 
+警告:
+警告: 
+Aviso: 
+
+Nota: 
+Note: 
+Nota: 
+提示:
+メモ: 
+Nota: 
+
+Ligero también para un móvil.
+Light on a phone too.
+Leggero anche per un telefono.
+在手机上也很轻量。
+スマホでも軽い効果です。
+Leve também para um celular.
+
+Cálculo orientativo: Minecraft no publica límites oficiales.
+A guide only: Minecraft publishes no official limits.
+Calcolo indicativo: Minecraft non pubblica limiti ufficiali.
+仅供参考:Minecraft 未公布官方限制。
+目安です。Minecraft は公式の上限を公開していません。
+Cálculo orientativo: o Minecraft não publica limites oficiais.
+
+Eventos
+Events
+Eventi
+事件
+イベント
+Eventos
+
+Eventos ({0})
+Events ({0})
+Eventi ({0})
+事件({0})
+イベント({0})
+Eventos ({0})
+
+Tajo
+Slash
+Fendente
+斩击
+斬撃
+Corte
+
+Círculo mágico
+Magic circle
+Cerchio magico
+魔法阵
+魔法陣
+Círculo mágico
+
+Onda
+Wave
+Onda
+波纹
+波紋
+Onda
+
+Rayos
+Rays
+Raggi
+光芒
+光線
+Raios de luz
+
+Relámpago
+Lightning
+Fulmine
+闪电
+稲妻
+Relâmpago
+
+Motas
+Specks
+Granelli
+微粒
+粒
+Partículas de poeira
+
+Todo el cuadro
+Whole square
+Tutto il quadro
+整个画面
+全面
+Quadro inteiro
+
+Encima
+On top
+Sopra
+叠加在上
+上に重ねる
+Por cima
+
+Máscara: deja ver solo aquí
+Mask: show only here
+Maschera: mostra solo qui
+蒙版:仅显示此处
+マスク: ここだけ見せる
+Máscara: mostra só aqui
+
+Recortar: borra aquí
+Cut out: erase here
+Ritaglia: cancella qui
+裁剪:擦除此处
+切り抜き: ここを消す
+Recortar: apaga aqui
+
+Late
+Pulses
+Pulsa
+脉动
+脈打つ
+Pulsa
+
+Sube por dentro
+Rises inside
+Sale all'interno
+内部上升
+中が上へ流れる
+Sobe por dentro
+
+Cambia de dibujo
+Changes drawing
+Cambia disegno
+切换图案
+絵が変わる
+Muda de desenho
+
+Polvo
+Dust
+Polvere
+灰尘
+ほこり
+Poeira
+
+Chispa
+Spark
+Scintilla
+火花
+火花
+Faísca
+
+Por tramos, con tiempo libre
+In sections, free timing
+A tratti, con tempo libero
+分段,时间自由
+区間ごと、時間は自由
+Por trechos, com tempo livre
+
+Solo el suelo
+Ground only
+Solo il suolo
+仅地面
+地面のみ
+Só o chão
+
+Junto a una pared
+Next to a wall
+Accanto a un muro
+靠墙
+壁のそば
+Junto a uma parede
+
+Escalones
+Steps
+Gradini
+台阶
+段差
+Degraus
+
+Dentro de un pasillo
+Inside a corridor
+Dentro un corridoio
+走廊内
+通路の中
+Dentro de um corredor
+
+Con columnas
+With columns
+Con colonne
+有柱子
+柱あり
+Com colunas
+
+Dentro del agua
+In water
+Nell'acqua
+水中
+水の中
+Dentro da água
+
+Sobre lava
+Above lava
+Sopra la lava
+熔岩之上
+溶岩の上
+Sobre lava
+
+Dibuja una textura de partícula
+Draws a particle texture
+Disegna una texture di particella
+绘制粒子纹理
+パーティクルのテクスチャを描く
+Desenha uma textura de partícula
+
+Llega al tope del juego: {0} partículas por emisor. Las demás no salen.
+It reaches the game's cap: {0} particles per emitter. The rest do not appear.
+Raggiunge il limite del gioco: {0} particelle per emettitore. Le altre non escono.
+达到游戏上限:每个发射器 {0} 个粒子,多余的不会出现。
+ゲームの上限(エミッターごとに {0} 個)に達します。残りは出ません。
+Chega ao limite do jogo: {0} partículas por emissor. As outras não saem.
+
+{0} partículas a la vez: en un móvil irá a tirones. Baja el ritmo o la vida, o usa menos partículas y más grandes.
+{0} particles at once: it will stutter on a phone. Lower the rate or lifetime, or use fewer, larger particles.
+{0} particelle insieme: su un telefono andrà a scatti. Riduci ritmo o durata, o usa meno particelle più grandi.
+同时 {0} 个粒子:手机上会卡顿。请降低速率或寿命,或使用更少更大的粒子。
+同時に {0} 個: スマホではカクつきます。頻度か寿命を下げるか、大きめの粒を少なく使いましょう。
+{0} partículas ao mesmo tempo: num celular vai travar. Reduza o ritmo ou a vida, ou use menos partículas e maiores.
+
+{0} partículas a la vez: bien para un momento suelto. Si van a salir varias copias a la vez, baja el ritmo.
+{0} particles at once: fine for a single moment. If several copies will run at once, lower the rate.
+{0} particelle insieme: va bene per un momento singolo. Se escono più copie insieme, riduci il ritmo.
+同时 {0} 个粒子:偶尔出现没问题。若会同时出现多份,请降低速率。
+同時に {0} 個: 一度きりなら問題ありません。複数同時に出すなら頻度を下げましょう。
+{0} partículas ao mesmo tempo: bom para um momento isolado. Se várias cópias saírem juntas, reduza o ritmo.
+
+Visto de cerca, lo transparente cubre la pantalla {0} veces. Es lo que más frena a los móviles: haz las partículas más pequeñas o usa «Recorte (alpha)».
+Up close, the transparent parts cover the screen {0} times. This slows phones the most: make the particles smaller or use "Cutout (alpha)".
+Da vicino, le parti trasparenti coprono lo schermo {0} volte. È ciò che rallenta di più i telefoni: riduci le particelle o usa «Ritaglio (alpha)».
+近看时,透明部分覆盖屏幕 {0} 次。这最拖慢手机:请缩小粒子或使用“裁切(alpha)”。
+近くで見ると透明部分が画面を {0} 回覆います。スマホには最も重い処理です。粒を小さくするか「切り抜き(alpha)」を使いましょう。
+De perto, o transparente cobre a tela {0} vezes. É o que mais freia os celulares: diminua as partículas ou use «Recorte (alpha)».
+
+Visto de cerca, lo transparente cubre la pantalla {0} veces. Pruébalo en un móvil.
+Up close, the transparent parts cover the screen {0} times. Try it on a phone.
+Da vicino, le parti trasparenti coprono lo schermo {0} volte. Provalo su un telefono.
+近看时,透明部分覆盖屏幕 {0} 次。请在手机上测试。
+近くで見ると透明部分が画面を {0} 回覆います。スマホで試してください。
+De perto, o transparente cobre a tela {0} vezes. Teste num celular.
+
+{0} emisores a la vez, contando los que lanzan los eventos.
+{0} emitters at once, counting those started by events.
+{0} emettitori insieme, contando quelli lanciati dagli eventi.
+同时 {0} 个发射器(包括事件触发的)。
+同時に {0} 個のエミッター(イベントで出るものを含む)。
+{0} emissores ao mesmo tempo, contando os lançados por eventos.
+
+«{0}» mide {1} × {2}: ocupa {3} KB de memoria. Redúcela.
+"{0}" is {1} × {2}: it takes {3} KB of memory. Make it smaller.
+«{0}» misura {1} × {2}: occupa {3} KB di memoria. Riducila.
+“{0}”为 {1} × {2}:占用 {3} KB 内存。请缩小。
+「{0}」は {1} × {2} で {3} KB のメモリを使います。小さくしてください。
+«{0}» mede {1} × {2}: ocupa {3} KB de memória. Reduza-a.
+
+«{0}» mide {1} × {2}. Una partícula rara vez necesita más de {3} píxeles.
+"{0}" is {1} × {2}. A particle rarely needs more than {3} pixels.
+«{0}» misura {1} × {2}. Una particella raramente richiede più di {3} pixel.
+“{0}”为 {1} × {2}。粒子很少需要超过 {3} 像素。
+「{0}」は {1} × {2} です。パーティクルに {3} ピクセル以上はめったに必要ありません。
+«{0}» mede {1} × {2}. Uma partícula raramente precisa de mais de {3} pixels.
+
+El {0} % de «{1}» está vacío y también cuesta dibujarlo: recorta los bordes.
+{0}% of "{1}" is empty and still costs to draw: trim the edges.
+Il {0} % di «{1}» è vuoto e costa comunque disegnarlo: ritaglia i bordi.
+“{1}”有 {0}% 是空白,绘制同样耗资源:请裁掉边缘。
+「{1}」の {0}% は空白で、描画の負荷はかかります。余白を切り取りましょう。
+{0} % de «{1}» está vazio e também custa desenhar: recorte as bordas.
+
+Número al azar entre 0 y 1 ({0} de 4). {1}
+Random number from 0 to 1 ({0} of 4). {1}
+Numero casuale tra 0 e 1 ({0} di 4). {1}
+0 到 1 的随机数(4 个中的第 {0} 个)。{1}
+0〜1 の乱数(4 個中 {0} 個目)。{1}
+Número ao acaso entre 0 e 1 ({0} de 4). {1}
+
+No cambia mientras dura la vuelta del emisor.
+It stays the same during the emitter loop.
+Non cambia durante il giro dell'emettitore.
+在发射器本轮内不变。
+エミッターの 1 周の間は変わりません。
+Não muda durante a volta do emissor.
+
+No cambia en toda la vida de la partícula.
+It stays the same for the particle's whole life.
+Non cambia per tutta la vita della particella.
+在粒子整个寿命内不变。
+パーティクルの寿命の間は変わりません。
+Não muda durante toda a vida da partícula.
+
+Segundos que lleva viva la partícula.
+Seconds the particle has been alive.
+Secondi da cui la particella è viva.
+粒子已存在的秒数。
+パーティクルが生きている秒数。
+Segundos que a partícula está viva.
+
+Segundos que va a vivir la partícula.
+Seconds the particle will live.
+Secondi che vivrà la particella.
+粒子的寿命(秒)。
+パーティクルの寿命(秒)。
+Segundos que a partícula vai viver.
+
+Segundos desde que empezó la vuelta del emisor.
+Seconds since the emitter loop started.
+Secondi da quando è iniziato il giro dell'emettitore.
+发射器本轮开始后的秒数。
+エミッターの周回開始からの秒数。
+Segundos desde que começou a volta do emissor.
+
+Segundos que dura la vuelta del emisor.
+Seconds the emitter loop lasts.
+Secondi che dura il giro dell'emettitore.
+发射器每轮的秒数。
+エミッターの 1 周の秒数。
+Segundos que dura a volta do emissor.
+
+Tamaño de la criatura a la que va unido el efecto.
+Size of the creature the effect is attached to.
+Dimensione della creatura a cui è unito l'effetto.
+效果所附着生物的大小。
+効果が付いている生き物の大きさ。
+Tamanho da criatura à qual o efeito está unido.
+
+Avance de la vida: 0 al nacer, 1 al morir.
+Life progress: 0 at birth, 1 at death.
+Avanzamento della vita: 0 alla nascita, 1 alla morte.
+寿命进度:出生为 0,消失为 1。
+寿命の進み: 発生時 0、消滅時 1。
+Avanço da vida: 0 ao nascer, 1 ao morrer.
+
+Lo que queda de vida: 1 al nacer, 0 al morir.
+Life left: 1 at birth, 0 at death.
+Vita rimasta: 1 alla nascita, 0 alla morte.
+剩余寿命:出生为 1,消失为 0。
+残りの寿命: 発生時 1、消滅時 0。
+O que resta de vida: 1 ao nascer, 0 ao morrer.
+
+Vaivén: una vuelta por segundo, entre -1 y 1.
+Back and forth: one cycle per second, from -1 to 1.
+Oscillazione: un giro al secondo, tra -1 e 1.
+往复:每秒一周,-1 到 1。
+往復: 1 秒に 1 周、-1〜1。
+Vaivém: uma volta por segundo, entre -1 e 1.
+
+Un número al azar en ese intervalo.
+A random number in that range.
+Un numero casuale in quell'intervallo.
+该范围内的随机数。
+その範囲の乱数。
+Um número ao acaso nesse intervalo.
+
+Distinto en cada partícula y fijo durante su vida.
+Different for each particle and fixed during its life.
+Diverso per ogni particella e fisso per tutta la vita.
+每个粒子不同,寿命内固定。
+パーティクルごとに違い、寿命の間は固定。
+Diferente em cada partícula e fixo durante a vida.
+
+Variable de este efecto.
+Variable of this effect.
+Variabile di questo effetto.
+此效果的变量。
+この効果の変数。
+Variável deste efeito.
+
+una vez
+once
+una volta
+一次
+1 回
+uma vez
+
+por partícula
+per particle
+per particella
+每个粒子
+パーティクルごと
+por partícula
+
+por vuelta
+per loop
+per giro
+每轮
+周回ごと
+por volta
+
+cada fotograma
+every frame
+ogni fotogramma
+每帧
+毎フレーム
+a cada quadro
+
+Cuánto se aparta la salida del emisor, en bloques.
+How far the spawn point is from the emitter, in blocks.
+Quanto l'uscita si scosta dall'emettitore, in blocchi.
+发射位置与发射器的偏移(方块)。
+エミッターからの発生位置のずれ(ブロック)。
+Quanto a saída se afasta do emissor, em blocos.
+
+Salen solo del borde de la forma.
+They come only from the edge of the shape.
+Escono solo dal bordo della forma.
+仅从形状边缘发出。
+形の縁からだけ出ます。
+Saem só da borda da forma.
+
+Hacia dónde salen: hacia fuera, hacia dentro o una dirección fija.
+Which way they go: outwards, inwards or a fixed direction.
+Verso dove escono: fuori, dentro o una direzione fissa.
+发射方向:向外、向内或固定方向。
+出る向き: 外、内、または固定の向き。
+Para onde saem: para fora, para dentro ou uma direção fixa.
+
+Se ejecuta al crearse el emisor.
+Runs when the emitter is created.
+Si esegue alla creazione dell'emettitore.
+发射器创建时执行。
+エミッター作成時に実行。
+É executado ao criar o emissor.
+
+Se ejecuta en cada fotograma del emisor.
+Runs on every emitter frame.
+Si esegue a ogni fotogramma dell'emettitore.
+发射器每帧执行。
+エミッターの毎フレームに実行。
+É executado em cada quadro do emissor.
+
+Las partículas ya creadas se mueven con la criatura.
+Particles already created move with the creature.
+Le particelle già create si muovono con la creatura.
+已生成的粒子随生物移动。
+発生済みのパーティクルが生き物と一緒に動きます。
+As partículas já criadas se movem com a criatura.
+
+También giran con ella. Necesita «position».
+They also turn with it. Needs "position".
+Ruotano anche con essa. Richiede «position».
+也随其旋转。需要“position”。
+一緒に回転もします。「position」が必要。
+Também giram com ela. Precisa de «position».
+
+Salen con la velocidad de la criatura sumada.
+They start with the creature's speed added.
+Escono con la velocità della creatura sommata.
+发射时叠加生物速度。
+生き物の速度を足して出ます。
+Saem com a velocidade da criatura somada.
+
+Segundos que está echando partículas en cada vuelta.
+Seconds it emits particles in each loop.
+Secondi in cui emette particelle a ogni giro.
+每轮发射粒子的秒数。
+1 周ごとに出し続ける秒数。
+Segundos que solta partículas em cada volta.
+
+Segundos de descanso entre vueltas.
+Seconds of rest between loops.
+Secondi di pausa tra i giri.
+每轮之间的休息秒数。
+周回の間の休み(秒)。
+Segundos de descanso entre voltas.
+
+Segundos que está echando partículas.
+Seconds it emits particles.
+Secondi in cui emette particelle.
+发射粒子的秒数。
+出し続ける秒数。
+Segundos que solta partículas.
+
+Echa partículas mientras no sea 0.
+Emits particles while it is not 0.
+Emette particelle finché non è 0.
+不为 0 时发射粒子。
+0 でない間は出します。
+Solta partículas enquanto não for 0.
+
+El emisor se acaba cuando no es 0.
+The emitter ends when it is not 0.
+L'emettitore finisce quando non è 0.
+不为 0 时发射器结束。
+0 でなくなるとエミッターが終わります。
+O emissor termina quando não é 0.
+
+Al crearse el emisor.
+When the emitter is created.
+Alla creazione dell'emettitore.
+发射器创建时。
+エミッター作成時。
+Ao criar o emissor.
+
+Al terminar el emisor. No espera a que mueran las partículas.
+When the emitter ends. It does not wait for the particles to die.
+Alla fine dell'emettitore. Non aspetta che le particelle muoiano.
+发射器结束时。不等待粒子消失。
+エミッター終了時。パーティクルの消滅は待ちません。
+Ao terminar o emissor. Não espera as partículas morrerem.
+
+En un segundo concreto de cada vuelta.
+At a set second of each loop.
+A un secondo preciso di ogni giro.
+每轮的指定秒数。
+各周の決まった秒に。
+Num segundo exato de cada volta.
+
+Cuando el emisor ha recorrido esos bloques.
+When the emitter has traveled those blocks.
+Quando l'emettitore ha percorso quei blocchi.
+发射器移动指定方块数后。
+エミッターがそのブロック数を動いたとき。
+Quando o emissor percorreu esses blocos.
+
+Cada vez que recorre esa distancia.
+Every time it travels that distance.
+Ogni volta che percorre quella distanza.
+每移动该距离时。
+その距離を動くたび。
+Cada vez que percorre essa distância.
+
+Cuántas salen.
+How many come out.
+Quante ne escono.
+发射数量。
+出る数。
+Quantas saem.
+
+Partículas por segundo.
+Particles per second.
+Particelle al secondo.
+每秒粒子数。
+1 秒あたりの数。
+Partículas por segundo.
+
+Cuántas puede haber vivas a la vez.
+How many can be alive at once.
+Quante possono essere vive insieme.
+可同时存在的数量。
+同時に存在できる数。
+Quantas podem estar vivas ao mesmo tempo.
+
+Hacia dónde salen.
+Which way they go.
+Verso dove escono.
+发射方向。
+出る向き。
+Para onde saem.
+
+Radio en bloques.
+Radius in blocks.
+Raggio in blocchi.
+半径(方块)。
+半径(ブロック)。
+Raio em blocos.
+
+La mitad del ancho, del alto y del fondo.
+Half the width, height and depth.
+Metà di larghezza, altezza e profondità.
+宽、高、深的一半。
+幅・高さ・奥行きの半分。
+Metade da largura, da altura e da profundidade.
+
+Hacia dónde mira la cara del disco.
+Which way the disc faces.
+Verso dove guarda la faccia del disco.
+圆盘面的朝向。
+円盤の面の向き。
+Para onde a face do disco olha.
+
+Antes de moverla.
+Before moving it.
+Prima di muoverla.
+移动之前。
+動かす前。
+Antes de movê-la.
+
+Antes de dibujarla.
+Before drawing it.
+Prima di disegnarla.
+绘制之前。
+描く前。
+Antes de desenhá-la.
+
+Segundos que vive.
+Seconds it lives.
+Secondi che vive.
+存在秒数。
+生きる秒数。
+Segundos que vive.
+
+Desaparece cuando no es 0.
+Disappears when it is not 0.
+Scompare quando non è 0.
+不为 0 时消失。
+0 でなくなると消えます。
+Desaparece quando não é 0.
+
+Al nacer.
+At birth.
+Alla nascita.
+出生时。
+発生時。
+Ao nascer.
+
+Al morir.
+At death.
+Alla morte.
+消失时。
+消滅時。
+Ao morrer.
+
+En un segundo de su vida.
+At a second of its life.
+A un secondo della sua vita.
+寿命中的某一秒。
+寿命の中のある秒に。
+Num segundo da sua vida.
+
+Identificadores, como minecraft:water.
+Identifiers, like minecraft:water.
+Identificatori, come minecraft:water.
+标识符,例如 minecraft:water。
+識別子(例: minecraft:water)。
+Identificadores, como minecraft:water.
+
+Plano a·x + b·y + c·z + d = 0.
+Plane a·x + b·y + c·z + d = 0.
+Piano a·x + b·y + c·z + d = 0.
+平面 a·x + b·y + c·z + d = 0。
+平面 a·x + b·y + c·z + d = 0。
+Plano a·x + b·y + c·z + d = 0.
+
+Un número usa la dirección de la forma; tres son la velocidad completa.
+One number uses the shape's direction; three are the full velocity.
+Un numero usa la direzione della forma; tre sono la velocità completa.
+一个数字使用形状方向;三个数字为完整速度。
+1 つなら形の向き、3 つなら速度そのもの。
+Um número usa a direção da forma; três são a velocidade completa.
+
+Grados al nacer.
+Degrees at birth.
+Gradi alla nascita.
+出生时的角度。
+発生時の角度。
+Graus ao nascer.
+
+Grados por segundo.
+Degrees per second.
+Gradi al secondo.
+每秒角度。
+1 秒あたりの角度。
+Graus por segundo.
+
+Bloques por segundo cada segundo. La gravedad es 0, -9.8, 0.
+Blocks per second every second. Gravity is 0, -9.8, 0.
+Blocchi al secondo ogni secondo. La gravità è 0, -9.8, 0.
+每秒增加的速度(方块/秒)。重力为 0, -9.8, 0。
+毎秒の速度変化(ブロック/秒)。重力は 0, -9.8, 0。
+Blocos por segundo a cada segundo. A gravidade é 0, -9.8, 0.
+
+Freno del aire. Más alto, más frena.
+Air drag. Higher slows more.
+Freno dell'aria. Più alto, più frena.
+空气阻力。越高减速越多。
+空気抵抗。大きいほど減速。
+Freio do ar. Quanto maior, mais freia.
+
+Cuánto acelera el giro.
+How much the spin speeds up.
+Quanto accelera la rotazione.
+旋转加速度。
+回転の加速。
+Quanto o giro acelera.
+
+Cuánto se frena el giro.
+How much the spin slows down.
+Quanto frena la rotazione.
+旋转阻力。
+回転の減速。
+Quanto o giro freia.
+
+Posición respecto al emisor.
+Position relative to the emitter.
+Posizione rispetto all'emettitore.
+相对于发射器的位置。
+エミッターからの位置。
+Posição em relação ao emissor.
+
+Hacia dónde apunta.
+Where it points.
+Dove punta.
+指向。
+向く方向。
+Para onde aponta.
+
+Giro en grados.
+Rotation in degrees.
+Rotazione in gradi.
+旋转角度。
+回転(度)。
+Giro em graus.
+
+Choca mientras no sea 0.
+Collides while it is not 0.
+Urta finché non è 0.
+不为 0 时碰撞。
+0 でない間は衝突します。
+Colide enquanto não for 0.
+
+Cuánto se frena al rozar, en bloques por segundo.
+How much it slows when sliding, in blocks per second.
+Quanto frena strisciando, in blocchi al secondo.
+摩擦减速(方块/秒)。
+こすれたときの減速(ブロック/秒)。
+Quanto freia ao roçar, em blocos por segundo.
+
+0 no rebota, 1 vuelve a la misma altura.
+0 does not bounce, 1 returns to the same height.
+0 non rimbalza, 1 torna alla stessa altezza.
+0 不反弹,1 回到原高度。
+0 は跳ねず、1 は同じ高さまで戻ります。
+0 não quica, 1 volta à mesma altura.
+
+Tamaño para chocar, hasta medio bloque.
+Collision size, up to half a block.
+Dimensione per l'urto, fino a mezzo blocco.
+碰撞大小,最大半个方块。
+衝突の大きさ(最大 0.5 ブロック)。
+Tamanho para colidir, até meio bloco.
+
+Desaparece al tocar algo.
+Disappears when it touches something.
+Scompare quando tocca qualcosa.
+碰到物体时消失。
+何かに触れると消えます。
+Desaparece ao tocar em algo.
+
+Eventos que lanza al chocar.
+Events it fires on collision.
+Eventi che lancia all'urto.
+碰撞时触发的事件。
+衝突時に出すイベント。
+Eventos que lança ao colidir.
+
+mínimo 2
+minimum 2
+minimo 2
+最低 2
+最低 2
+mínimo 2
+
+La mitad del ancho y del alto, en bloques.
+Half the width and height, in blocks.
+Metà di larghezza e altezza, in blocchi.
+宽和高的一半(方块)。
+幅と高さの半分(ブロック)。
+Metade da largura e da altura, em blocos.
+
+Hacia dónde mira el cartel.
+Which way the billboard faces.
+Verso dove guarda il cartello.
+广告牌的朝向。
+ビルボードの向き。
+Para onde o cartaz olha.
+
+De dónde sale la dirección en las orientaciones que la usan.
+Where the direction comes from in the orientations that use it.
+Da dove viene la direzione negli orientamenti che la usano.
+使用方向的朝向模式中,方向的来源。
+向きを使うモードでの、向きの決め方。
+De onde sai a direção nas orientações que a usam.
+
+Por debajo de esta velocidad no cambia de dirección.
+Below this speed the direction does not change.
+Sotto questa velocità non cambia direzione.
+低于此速度时方向不变。
+この速度より遅いと向きは変わりません。
+Abaixo desta velocidade não muda de direção.
+
+Dirección fija o por fórmula.
+Fixed direction or by formula.
+Direzione fissa o con formula.
+固定方向或公式。
+固定の向き、または式。
+Direção fixa ou por fórmula.
+
+Ancho en el que se miden las zonas de la textura.
+Width used to measure texture areas.
+Larghezza su cui si misurano le zone della texture.
+用于度量纹理区域的宽度。
+テクスチャ範囲を測る幅。
+Largura em que se medem as zonas da textura.
+
+Alto en el que se miden las zonas de la textura.
+Height used to measure texture areas.
+Altezza su cui si misurano le zone della texture.
+用于度量纹理区域的高度。
+テクスチャ範囲を測る高さ。
+Altura em que se medem as zonas da textura.
+
+Esquina de la zona que se ve.
+Corner of the visible area.
+Angolo della zona visibile.
+可见区域的角点。
+見える範囲の角。
+Canto da zona visível.
+
+Tamaño de la zona que se ve.
+Size of the visible area.
+Dimensione della zona visibile.
+可见区域的大小。
+見える範囲の大きさ。
+Tamanho da zona visível.
+
+Esquina del primer fotograma.
+Corner of the first frame.
+Angolo del primo fotogramma.
+第一帧的角点。
+最初のコマの角。
+Canto do primeiro quadro.
+
+Tamaño de un fotograma.
+Size of one frame.
+Dimensione di un fotogramma.
+单帧大小。
+1 コマの大きさ。
+Tamanho de um quadro.
+
+Cuánto hay de un fotograma al siguiente.
+Distance from one frame to the next.
+Distanza da un fotogramma al successivo.
+帧与帧的间距。
+次のコマまでの距離。
+Distância de um quadro ao seguinte.
+
+Fotogramas por segundo.
+Frames per second.
+Fotogrammi al secondo.
+每秒帧数。
+1 秒あたりのコマ数。
+Quadros por segundo.
+
+Cuántos fotogramas hay.
+How many frames there are.
+Quanti fotogrammi ci sono.
+帧数。
+コマの数。
+Quantos quadros há.
+
+Reparte los fotogramas en toda la vida.
+Spreads the frames over its whole life.
+Distribuisce i fotogrammi su tutta la vita.
+将各帧分布在整个寿命中。
+コマを寿命全体に割り振ります。
+Reparte os quadros por toda a vida.
+
+Vuelve a empezar al terminar.
+Starts again at the end.
+Ricomincia alla fine.
+结束后重新开始。
+終わると最初から。
+Recomeça ao terminar.
+
+"#RRGGBB", "#AARRGGBB" o cuatro valores de 0 a 1. El degradado avanza con «interpolant».
+"#RRGGBB", "#AARRGGBB" or four values from 0 to 1. The gradient follows "interpolant".
+"#RRGGBB", "#AARRGGBB" o quattro valori da 0 a 1. Il gradiente avanza con «interpolant».
+"#RRGGBB"、"#AARRGGBB" 或四个 0 到 1 的值。渐变随“interpolant”推进。
+"#RRGGBB"、"#AARRGGBB"、または 0〜1 の値 4 つ。グラデーションは「interpolant」で進みます。
+"#RRGGBB", "#AARRGGBB" ou quatro valores de 0 a 1. O gradiente avança com «interpolant».
+
+Sin este componente se ve siempre con toda la luz.
+Without this component it always looks fully lit.
+Senza questo componente si vede sempre in piena luce.
+没有此组件时始终以全亮显示。
+このコンポーネントがないと常に最大の明るさで見えます。
+Sem este componente vê-se sempre com toda a luz.
+
+Crea una variante
+Creates a variant
+Crea una variante
+创建变体
+バリアントを作る
+Cria uma variante
+
+Crea los mapas de brillo y relieve
+Creates the shine and relief maps
+Crea le mappe di brillo e rilievo
+创建光泽和凹凸贴图
+光沢と凹凸のマップを作る
+Cria os mapas de brilho e relevo

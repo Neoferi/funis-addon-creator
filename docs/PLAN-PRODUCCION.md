@@ -88,19 +88,19 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
-| Componentes | 🟡 | `shared/particles.js` entiende los 27 que usa vanilla. Falta la tabla frente a la referencia oficial |
-| No borrar lo desconocido | ✅ | `renderer/particlepanel.js` |
-| Tiradores 3D para el emisor | ❌ | |
-| Curvas y degradados | 🟡 | Degradado arrastrable; las curvas, con números |
-| Molang con sugerencias y errores en cada campo | 🟡 | Avisa de errores; sugerencias solo en el código |
-| Eventos con secuencia, azar, sonido y subefectos | 🟡 | Se editan y se simulan. Sin línea de tiempo |
-| Unida a una criatura | 🟡 | `renderer/effects.js`, en la vista de la entidad. No al editar la partícula |
-| Varios efectos a la vez | 🟡 | Solo los que lanza una animación |
-| Choque con bloques y luz del entorno | ❌ | Choca solo con el suelo |
-| Texturas por capas y máscaras | ❌ | `shared/particletex.js`: 17 formas sueltas, con semilla |
-| Bucle sin salto | 🟡 | Solo en algunas animaciones |
-| Coste y avisos para móviles | 🟡 | Hay contador, sin avisos |
-| Igualdad con Wintersky | ❌ | |
+| Componentes | ✅ | Los 29 de la referencia, con ayuda y valor por defecto: `docs/PARTICULAS.md` |
+| No borrar lo desconocido | ✅ | `renderer/particlepanel.js`, «Otros componentes» |
+| Tiradores 3D para el emisor | ✅ | `renderer/particlerig.js`; `test/ui/particulas.mjs` |
+| Curvas y degradados | ✅ | `renderer/particlecurve.js`, `shared/partcurve.js` |
+| Molang con sugerencias y errores en cada campo | ✅ | `renderer/molfield.js`, `shared/molanghints.js` |
+| Eventos con secuencia, azar, sonido y subefectos | ✅ | `renderer/particleevents.js`, con línea de tiempo |
+| Unida a una criatura | ✅ | `renderer/particlescene.js`. La orientación en el localizador, sin comprobar en el juego |
+| Varios efectos a la vez | ✅ | `renderer/particlescene.js` |
+| Choque con bloques y luz del entorno | ✅ | `shared/partscene.js`. La luz es aproximada |
+| Texturas por capas y máscaras | ✅ | `shared/fxtex.js`, `renderer/fxlayers.js`: 9 preajustes |
+| Bucle sin salto | ✅ | `seam` en `shared/fxtex.js`; probado en los 9 preajustes |
+| Coste y avisos para móviles | ✅ | `shared/particlecost.js`. Límites propios: no hay cifras oficiales |
+| Igualdad con Wintersky | ✅ | `scripts/wintersky.mjs`, `test/datos/wintersky.json`: 8 efectos propios en cada prueba, y 34 ejemplos de Microsoft comparados una vez. Faltan las capturas del juego |
 
 ### F · Estructuras
 
@@ -282,3 +282,16 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | Rendimiento con 5.000 archivos | Revisar todo 2.385 ms y 922 MB al final. La fase D, medida a la vez, da 2.387 ms: el PC iba más lento que cuando se midieron 1.873 ms |
 
 **Sin comprobar en el juego:** variantes al azar, capas que brillan o son transparentes, y los mapas PBR, sobre todo si el relieve sale hacia fuera. El fallo suelto de `estructuras` no tiene causa conocida: el resumen de pruebas ahora dice qué comprobación falla.
+
+## Fase E · Resultado (28/12/2026)
+
+| Qué | Resultado real |
+| --- | --- |
+| Pruebas | `npm test`: 268 de 268. Ventana nueva: `particulas`. Batería de ventanas: pasan las 29 |
+| Igualdad con Wintersky | Vida, tamaño y color iguales; posición igual con dirección fija. Con direcciones al azar no se puede comparar partícula a partícula |
+| Partículas del addon grande | Copia, en memoria: 197 efectos sin fallos, sin componentes desconocidos y sin perder nada al editarlos. Calcular su coste, 1,8 s en total |
+| Texturas por capas | Los 9 preajustes se dibujan en 3 a 57 ms y cierran el bucle sin salto |
+| Rendimiento con 5.000 archivos | Igual que en la fase C: revisar todo 2.391 ms, 922 MB al final |
+| Error corregido | Arrastrar un punto, un color o un evento justo después de guardar se cancelaba. Con prueba |
+
+**Sin comprobar en el juego:** la orientación de un efecto en un localizador, lo menos seguro; la luz, que es aproximada; y los avisos para móviles, cuyos límites son del programa.

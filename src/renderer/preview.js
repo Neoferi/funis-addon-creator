@@ -284,6 +284,7 @@ export class Preview {
     const [size, thin, side] = this.span ?? [2, 0.5, 0.5], shadow = r.group || (r.worn && !this.scene.player) ? 0 : r.hit ? r.hit.w / 2 + 0.1 : Math.min(3, Math.max(0.3, thin)), key = [this.scene.env, size.toFixed(1), shadow.toFixed(1)].join();
     if (this.dressed !== key) { this.dressed = key; this.ground = this.world.set(this.scene.env, size, shadow); }
     const light = this.world.light, tint = hex(this.scene.tint);
+    this.fx.light = light;
     for (const m of this.models) for (const x of m.mats) { x.uniforms.light.value.set(...light); x.uniforms.color.value.set(...(x.kind.tint ? tint : [1, 1, 1])); }
     r.blocks?.light(light);
     this.release();

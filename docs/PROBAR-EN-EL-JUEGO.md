@@ -25,6 +25,10 @@ Las pruebas automáticas comprueban los archivos. Lo que ocurre dentro del juego
 | Objeto en la mano | `/give @s tu:objeto`, en primera y tercera persona | Tamaño y postura correctos en las dos | Sin `attachable` |
 | Curva Bézier y pies clavados | Mira la animación de cerca y despacio | Se mueve como en el editor y el pie no patina | Sin `animation` |
 | Sonido y partículas de la animación | Míralos con la animación en marcha | Llegan en su momento y salen del localizador | Sin `sound` ni `particle` |
+| Partícula suelta | `/particle tu:efecto ~ ~1 ~`, de día y en una cueva | Igual que en el editor; con «Luz del mundo» se oscurece en la cueva | Sin `particle` |
+| Partícula en un localizador | Míralo mientras la criatura gira | Sale del sitio y hacia el lado del editor. Si sale al revés, anótalo: es lo menos seguro de la vista | Sin `locator` |
+| Eventos y choque | Lánzala junto a una pared | Rebota o desaparece, y salen sus otros efectos y sonidos | Sin `event` |
+| Partículas en un móvil | Diez copias a la vez, de cerca | No hay tirones | – |
 | Postura guardada en «Mostrar» | Coge el objeto en cada mano y cambia de vista con F5 | Igual que en el editor, en las dos manos y vistas | Sin `animation` |
 | Variantes | Invoca diez veces la criatura | Salen todas las texturas, sin rosa y negro | Sin `render controller` ni `texture` |
 | Textura que brilla o transparente | Mírala de noche y a través | Brilla o se ve a través como en «Como en el juego» | Sin `material` |

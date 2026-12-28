@@ -94,6 +94,11 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Crear fuego, humo, chispas, magia, explosiones, nieve o lluvia desde un preajuste.
 - Copiar una de Minecraft y cambiarla.
 - Ver el efecto en movimiento mientras cambias ritmo, forma, tamaño y colores.
+- Mover, girar y cambiar el tamaño del emisor con el ratón. **Nuevo**
+- Arrastrar los puntos de las curvas y los colores del degradado. **Nuevo**
+- Lanzar otros efectos y sonidos desde una línea de tiempo. **Nuevo**
+- Verlo unido a una criatura, chocando con bloques y con poca luz. **Nuevo**
+- Saber si irá bien en un móvil. **Nuevo**
 
 ### Dibujar la textura de una partícula
 
@@ -104,6 +109,14 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 3. Elige una de las 17 formas y sus dos colores.
 4. En **Animación** elige si crece, se encoge, gira, se desvanece, se deshace, parpadea o se mueve por dentro.
 5. Pulsa **Crear y usar**. Con **Crear y pintar a mano** se abre además en el editor.
+
+### Componer la textura por capas
+
+1. En la misma ventana, abre **Por capas** y elige un preajuste, como fuego, tajo o runa.
+2. Añade capas y elige cómo se une cada una: encima, sumando luz, como máscara o recortando.
+3. Arrastra sobre el dibujo para mover la capa elegida.
+4. Deja marcado **En bucle, sin salto** y elige una de las ocho variaciones.
+5. Pulsa **Crear y usar**.
 
 ### Usar tu propia imagen
 

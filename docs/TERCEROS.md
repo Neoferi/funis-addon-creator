@@ -48,6 +48,15 @@ No van en el instalador ni en el repositorio. El programa los baja de su fuente 
 | Modelos, texturas, animaciones, Molang y documentación del juego | GitHub, `Mojang/bedrock-samples` | © Mojang AB. Sujeto a la EULA de Minecraft: no se puede redistribuir |
 | Servidor dedicado de Bedrock | minecraft.net. Lo descarga el usuario y acepta él la EULA | EULA de Minecraft |
 
+## Usados para comparar
+
+No van en el programa. Solo se guardan los números de la comparación, en `test/datos/wintersky.json`.
+
+| Qué | Para qué | Licencia |
+|---|---|---|
+| `JannisX11/wintersky` | Comparar posición, tamaño, color y vida de las partículas (`scripts/wintersky.mjs`). Se ejecuta aparte y no se ha copiado su código | MIT |
+| `microsoft/minecraft-samples` | Sus 34 partículas se compararon una vez con Wintersky. No se incluyen | MIT |
+
 ## Solo observados
 
 De estos programas se ha mirado cómo se comportan. No se ha copiado ni traducido código, texto ni iconos.

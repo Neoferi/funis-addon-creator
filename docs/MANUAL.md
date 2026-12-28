@@ -247,7 +247,13 @@ El panel **Extras** instala complementos `.js` o crea uno de ejemplo para empeza
 
 El panel **Partículas** muestra las de tu addon y las de Minecraft. **Nueva** crea una a partir de un preajuste (fuego, humo, chispas, magia, explosión, nieve, lluvia…) con su propia textura. Las de Minecraft son de solo lectura: **Copiar a mi addon** crea una copia que puedes editar.
 
-Al abrir una partícula se reproduce en 3D junto a un panel para cambiar ritmo, forma, movimiento, tamaño, textura, flipbook, colores, curvas y eventos. Cada cambio se escribe en el JSON sin tocar el resto y se puede deshacer. **Código** muestra el JSON al lado.
+Al abrir una partícula se reproduce en 3D junto a un panel para cambiar ritmo, forma, movimiento, tamaño, textura, flipbook, colores, curvas y eventos. Cada cambio se escribe en el JSON sin tocar el resto y se puede deshacer. **Código** muestra el JSON al lado. Pasa el ratón por un campo para ver qué hace y su valor por defecto; al escribir salen sugerencias de Molang y se avisa si algo no existe.
+
+- **Emisor:** los botones sobre la vista mueven la salida, giran la dirección y cambian el tamaño de la forma. Si un valor es una fórmula, se cambia en el panel.
+- **Curvas:** arrastra los puntos; doble clic añade uno. En `bezier_chain` también se arrastra la pendiente.
+- **Color:** doble clic en la barra añade un color; arrastrarlo hacia abajo lo quita.
+- **Eventos:** cada uno hace todos sus pasos o uno al azar, según su peso. En la **línea de tiempo**, bajo la vista, se ponen en un segundo concreto, se arrastran y se prueban.
+- **Rendimiento:** cuántas hay a la vez y cuánta pantalla cubren, con avisos para móviles. Los límites son orientativos.
 
 ### La textura de la partícula
 
@@ -255,6 +261,7 @@ En **Tamaño y textura**, pulsa **Crear textura** (o **Crear otra textura**). Ta
 
 - **Dibujar:** 17 formas, dos colores, borde difuminado, irregularidad, giro y acabado suave o de píxeles. **Otra variación** cambia el dibujo sin tocar tus ajustes.
 - **Animación:** crece, se encoge, gira, se desvanece, se deshace, parpadea o se mueve por dentro. Se guarda como una tira de fotogramas y la partícula queda configurada para reproducirla.
+- **Por capas:** combina formas, ruido y máscaras, o parte de un preajuste. Arrastra el dibujo para mover la capa elegida, y elige una de las ocho variaciones. **En bucle, sin salto** enlaza el último fotograma con el primero.
 - **Mi imagen:** PNG, JPG, WebP o TGA de tu equipo. Si es una hoja con varios fotogramas, indica columnas y filas. Puedes reducirla y quitarle el fondo. El original no cambia.
 - **Crear y pintar a mano** la abre después en el editor de texturas, que enseña la animación mientras pintas.
 
@@ -263,9 +270,9 @@ Lo que dejes en blanco toma el color del apartado **Color** de la partícula.
 ### Vista previa
 
 - **Valores de prueba:** variables y consultas que en el juego da un script, una animación o la entidad.
-- **Vista:** velocidad, suelo, altura y movimiento del emisor. No cambian el archivo.
+- **Vista:** velocidad, suelo, bloques con los que choca, luz, altura y movimiento del emisor. También se une a una criatura animada, en su localizador, y se añaden otros efectos. No cambian el archivo.
 
-La vista es una aproximación. No simula la luz del mundo, los sonidos de los eventos ni choques con bloques que no sean el suelo, y los materiales propios se muestran como transparentes. Comprueba el resultado final en el juego.
+La vista es una aproximación: la luz se calcula con el nivel que elijas y los materiales propios se muestran como transparentes. La orientación en un localizador no se ha comprobado en el juego. Comprueba el resultado final en el juego.
 
 ## Librerías
 

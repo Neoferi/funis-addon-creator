@@ -1,14 +1,14 @@
 /** Texturas de partículas: hechas por fórmula (forma, dos colores y fotogramas) o a partir de una imagen propia. */
 
-const smooth = (a, b, x) => { if (a === b) return x < a ? 0 : 1; const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const hash = (x, y, s) => { let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+export const smooth = (a, b, x) => { if (a === b) return x < a ? 0 : 1; const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const hash = (x, y, s) => { let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 /** Ruido suave entre 0 y 1. */
 const noise = (x, y, s) => { const a = Math.floor(x), b = Math.floor(y), u = smooth(0, 1, x - a), v = smooth(0, 1, y - b), l = (p, q, t) => p + (q - p) * t; return l(l(hash(a, b, s), hash(a + 1, b, s), u), l(hash(a, b + 1, s), hash(a + 1, b + 1, s), u), v); };
-const seg = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t); };
+export const seg = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t); };
 const tear = (x, y, wide) => { const t = (1 - y) / 2; return t <= 0 || t >= 1 ? 9 : Math.abs(x) / (wide * Math.sin(Math.PI * t ** 0.55)); };
 
 /** Cada forma dice a qué distancia del borde está un punto entre -1 y 1: 0 en el centro, 1 en el borde. p es la fase de la animación y s la variación. */
-const DIST = {
+export const DIST = {
   punto: (x, y) => Math.hypot(x, y),
   cuadro: (x, y) => Math.max(Math.abs(x), Math.abs(y)) * 0.98,
   rombo: (x, y) => Math.abs(x) + Math.abs(y),
@@ -34,8 +34,8 @@ export const LOOPS = new Set(['girar', 'parpadear', 'ondular']);
 export const SIZES = [8, 16, 32, 64];
 export const DEFAULTS = { shape: 'punto', size: 16, inner: '#ffffff', outer: '#ffffff', soft: 0.6, noise: 0, levels: 0, turn: 0, seed: 1, anim: 'ninguna', frames: 8 };
 
-const num = (v, a, b, d) => (Number.isFinite(+v) && v !== '' && v !== null ? Math.min(b, Math.max(a, +v)) : d);
-const rgb = (s, d) => { const m = /^#?([0-9a-f]{6})$/i.exec(s ?? ''); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : rgb(d); };
+export const num = (v, a, b, d) => (Number.isFinite(+v) && v !== '' && v !== null ? Math.min(b, Math.max(a, +v)) : d);
+export const rgb = (s, d) => { const m = /^#?([0-9a-f]{6})$/i.exec(s ?? ''); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : rgb(d); };
 export function clean(o = {}) {
   const D = DEFAULTS, anim = ANIMS.some(([k]) => k === o.anim) ? o.anim : D.anim;
   return { shape: Object.hasOwn(DIST, o.shape) ? o.shape : D.shape, size: SIZES.includes(+o.size) ? +o.size : D.size, inner: rgb(o.inner, D.inner), outer: rgb(o.outer, D.outer), soft: num(o.soft, 0, 1, D.soft), noise: num(o.noise, 0, 1, D.noise), levels: Math.round(num(o.levels, 0, 8, D.levels)), turn: num(o.turn, -360, 360, D.turn), seed: Math.round(num(o.seed, 0, 1e6, D.seed)), anim, frames: anim === 'ninguna' ? 1 : Math.round(num(o.frames, 2, 32, D.frames)) };

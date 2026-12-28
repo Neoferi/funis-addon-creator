@@ -94,6 +94,11 @@ You see the list of files before anything is created. Your files are never overw
 - Create fire, smoke, sparks, magic, explosions, snow or rain from a preset.
 - Copy a Minecraft one and change it.
 - Watch the effect move while you change its rate, shape, size and colors.
+- Move, turn and resize the emitter with the mouse. **New**
+- Drag curve points and gradient colors. **New**
+- Start other effects and sounds from a timeline. **New**
+- See it attached to a creature, colliding with blocks and in low light. **New**
+- Know whether it will run well on a phone. **New**
 
 ### Draw a particle's texture
 
@@ -104,6 +109,14 @@ You see the list of files before anything is created. Your files are never overw
 3. Choose one of the 17 shapes and its two colors.
 4. Choose an animation: grow, shrink, spin, fade, dissolve, blink or move inside.
 5. Create it and use it. You can also open it in the texture editor to paint by hand.
+
+### Build the texture from layers
+
+1. In the same window, open the layers tab and choose a preset, such as fire, slash or rune.
+2. Add layers and choose how each one combines: on top, adding light, as a mask or cutting out.
+3. Drag on the drawing to move the chosen layer.
+4. Keep the loop option on and pick one of the eight variations.
+5. Create it and use it.
 
 ### Use your own image
 

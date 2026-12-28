@@ -354,5 +354,11 @@ Estructura: description {identifier, basic_render_parameters {material, texture}
 - Material: particles_alpha (recortado), particles_blend (humo, magia), particles_add (fuego, luz).
 CRITERIOS: un efecto se compone de 2 o 3 capas con ritmos distintos (destello breve, cuerpo, restos). El tamaño y la opacidad cambian con la vida: v.particle_age / v.particle_lifetime. Varía con v.particle_random_1. Menos de 100 vivas por efecto habitual.
 Créala y cámbiala con edit_particle: una operación por cosa (rate, life, shape, motion, size, color, texture, frames, curve…) y se conserva el resto. Mírala con render_particle en varios momentos.
+Textura: create_particle_texture {preset: fuego|humo|rayo|tajo|circulo|onda|polvo|chispa|runa, path, particle} la dibuja, la guarda y la pone con sus fotogramas. Con seeds: [1,2,3,4] enseña variaciones antes de elegir.
+EJEMPLO de golpe mágico: create_particle_texture {preset:"tajo", path:"textures/particle/tajo.png", particle:"particles/tajo.json"} y después edit_particle {path:"particles/tajo.json", ops:[{op:"rate",type:"instant",num_particles:1},{op:"emitter_life",type:"once",active_time:0.4},{op:"life",seconds:0.4},{op:"size",value:0.9},{op:"event",name:"estallido",value:{sequence:[{particle_effect:{effect:"miaddon:chispa",type:"emitter"}},{sound_effect:{event_name:"random.orb"}}]}},{op:"when",on:"emitter",creation:"estallido"}]}
+EVENTOS: sequence hace todos los pasos; randomize [{weight, …}] hace uno; se enganchan con when o al chocar con collision {events:[{event, min_speed}]}.
+CURVAS: curve {name:"variable.t", type:"catmull_rom", nodes:[0,0,1,0,0]} y usa v.t en size. bezier_chain lleva tiempo, valor y pendiente por punto.
+CHOQUE: collision {radius:0.1, bounce:0.4} y míralo con render_particle {scene:"escalon"}. light: 3 enseña cómo queda a oscuras si tiene la operación light.
+MÓVILES: render_particle dice cuántas hay a la vez y cuánta pantalla cubre lo transparente; haz caso a sus avisos.
 Se lanza con /particle prefijo:id, desde una animación (effect) o con dimension.spawnParticle.` },
 };

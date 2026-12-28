@@ -2,6 +2,17 @@
 
 ## Sin publicar
 
+**Partículas**
+- **Tiradores 3D** para mover la salida, girar la dirección y cambiar el tamaño del emisor.
+- **Editor de curvas** arrastrando puntos, también `bezier_chain`, y degradado con doble clic para añadir colores.
+- **Sugerencias y avisos de Molang** en cada campo, con ayuda y valor por defecto. Los 29 componentes de la referencia tienen su sitio en el panel; lo desconocido se enseña y se conserva (`docs/PARTICULAS.md`).
+- **Eventos completos**: pasos en orden, al azar con peso, otros efectos, sonido y expresiones, en una **línea de tiempo** que se arrastra y se prueba al momento.
+- **Vista en su sitio**: unida al localizador de una criatura animada, varios efectos a la vez, choque con bloques y nivel de luz.
+- **Texturas por capas**: formas, ruido y máscaras, 9 preajustes (fuego, humo, rayo, tajo, círculo mágico, onda, polvo, chispa y runa), animación en bucle sin salto y variaciones por semilla.
+- **Coste**: cuántas hay a la vez, cuánta pantalla cubre lo transparente y cuánto ocupa la textura, con avisos para móviles.
+- Corregido: arrastrar algo justo después de guardar se cancelaba.
+- Para Claude: `create_particle_texture`, más operaciones en `edit_particle` y coste, bloques y luz en `render_particle`.
+
 **Texturas**
 - **Selección** por rectángulo, a mano alzada (O) y varita por color (W), con tolerancia. Se suma con Mayús, se resta con Alt, se amplía, se reduce y se invierte. Vale igual sobre el modelo, el UV y el editor de imágenes.
 - **Ajustar color**: tono, saturación, brillo, contraste, curva, invertir y limitar a una paleta, con vista previa, en la zona, las piezas, la capa o toda la textura.

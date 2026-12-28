@@ -6,11 +6,14 @@ import { parseJsonc, tryJsonc } from '../shared/jsonc.js';
 import { Structure, readNbt } from '../shared/nbt.js';
 import { get } from '../shared/structblock.js';
 import { dataBlocks } from '../shared/structview.js';
-import { decodeImage } from '../shared/image.js';
+import { decodeImage, encodePng } from '../shared/image.js';
 import { simulateLoot, lootItems } from '../shared/loot.js';
 import { checkWorld, WORLDGEN, pieceKey } from '../shared/worldcheck.js';
 import { checkEntity, printEntity } from '../shared/entitycheck.js';
 import { PARTICLE_OPS, editParticle, newParticle } from '../shared/particleops.js';
+import { cleanFx, drawFx, FX_PRESETS, FX_SHAPES, HOWS, MAX_LAYERS, MOVES, seam } from '../shared/fxtex.js';
+import { uvFor } from '../shared/particletex.js';
+import { SCENES } from '../shared/partscene.js';
 import { groupProblems, printGroups } from '../shared/report.js';
 import { parseLog, refIndex, refsIn } from '../shared/gamelog.js';
 import { COMMON } from '../shared/materials.js';
@@ -23,8 +26,9 @@ const POSES = ['idle', 'use', 'bow', 'block', 'attack', 'sneak', 'walk'];
 export const LOOK_TOOLS = [
   { name: 'render_item', description: 'Fotografía un objeto como en el juego: primera y tercera persona con el attachable y las posturas del jugador de Minecraft, en el suelo e icono.', input: obj({ id: s('Identificador del objeto'), views: arr(s('Vista', { enum: ['first', 'third', 'ground', 'icon'] }), 'Por defecto las cuatro'), hand: s('Mano', { enum: ['main_hand', 'off_hand'] }), pose: s('Postura: use mientras se usa, bow tensando un arco, block cubriéndose con el escudo', { enum: POSES }), charge: n('Con bow, tensión de 0 a 1'), angles: arr(s('Ángulo', { enum: VIEWS }), 'Desde dónde ver la tercera persona, hasta 4'), time: n('Segundo de la animación'), queries: MAP('Consultas Molang a la fuerza. Ejemplo: {"is_sneaking": 1}'), env: ENV, size: SIZE }, ['id']) },
   { name: 'render_entity', description: 'Fotografía una criatura como la dibuja el juego: controlador de renderizado, capas, materiales, texturas y animaciones activas según su estado, variante y propiedades. Dice qué capas y animaciones están activas.', input: obj({ id: s('Identificador de la criatura'), views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8'), times: TIMES, moving: b('Caminando'), groups: arr(s('Grupo'), 'Grupos de componentes activos (variante, cría, escala)'), properties: MAP('Propiedades de la entidad. Ejemplo: {"miaddon:enfadado": true}'), queries: MAP('Consultas Molang a la fuerza. Ejemplo: {"is_angry": 1, "variant": 2}'), animations: arr(s('Nombre corto o identificador'), 'Solo estas animaciones, en vez de scripts.animate'), hurt: b('Recibiendo daño'), on_fire: b('En llamas'), env: ENV, size: SIZE }, ['id']) },
-  { name: 'render_particle', description: 'Fotografía una partícula en varios momentos y dice cuántas hay y cuánto ocupan. Con ops enseña cómo quedaría un cambio sin guardarlo.', input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('O su identificador, también de Minecraft'), times: TIMES, ops: OPSLIST('Cambios de prueba, como en edit_particle'), variables: MAP('Variables que da un script. Ejemplo: {"color_r": 1}'), queries: MAP('Consultas Molang'), moving: b('El emisor se mueve'), ground: b('Con suelo; por defecto sí'), background: s('Fondo', { enum: ['dark', 'sky', 'light'] }), size: SIZE }) },
-  { name: 'edit_particle', write: true, description: `Crea o cambia una partícula con operaciones en orden; si una falla no se guarda nada. Operaciones: ${Object.keys(PARTICLE_OPS).join(', ')}. Lee get_guide particulas para los parámetros. Revísala con render_particle.`, input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('Identificador, al crearla'), ops: OPSLIST('Operaciones {op, …}'), dry_run: b('Solo decir qué cambiaría') }, ['path', 'ops']) },
+  { name: 'render_particle', description: 'Fotografía una partícula en varios momentos y dice cuántas hay, cuánto ocupan y lo que cuestan en un móvil. Con ops enseña cómo quedaría un cambio sin guardarlo.', input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('O su identificador, también de Minecraft'), times: TIMES, ops: OPSLIST('Cambios de prueba, como en edit_particle'), variables: MAP('Variables que da un script. Ejemplo: {"color_r": 1}'), queries: MAP('Consultas Molang'), moving: b('El emisor se mueve'), ground: b('Con suelo; por defecto sí'), scene: s('Bloques con los que choca', { enum: SCENES.map(([k]) => k) }), light: n('Luz del sitio, de 0 a 15'), background: s('Fondo', { enum: ['dark', 'sky', 'light'] }), size: SIZE }) },
+  { name: 'edit_particle', write: true, description: `Crea o cambia una partícula con operaciones en orden; si una falla no se guarda nada. Operaciones: ${Object.keys(PARTICLE_OPS).join(', ')}. Lee get_guide particula para los parámetros. Revísala con render_particle.`, input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('Identificador, al crearla'), ops: OPSLIST('Operaciones {op, …}'), dry_run: b('Solo decir qué cambiaría') }, ['path', 'ops']) },
+  { name: 'create_particle_texture', write: true, description: `Dibuja una textura de partícula por capas (formas, ruido y máscaras), también animada en bucle sin salto, y la guarda en PNG. Parte de un preajuste (${FX_PRESETS.map((p) => p.id).join(', ')}) y cambia lo que quieras. Con particle, la partícula la usa ya con sus fotogramas. seeds enseña variaciones sin guardar.`, input: obj({ path: s('Ruta en el RP. Ejemplo: textures/particle/fuego.png'), preset: s('Preajuste', { enum: FX_PRESETS.map((p) => p.id) }), size: n('Lado de un fotograma: 16, 32, 64 o 128'), frames: n('Fotogramas, de 1 a 32'), fps: n('Fotogramas por segundo'), loop: b('En bucle sin salto; por defecto lo del preajuste'), levels: n('Tonos para estilo píxel; 0, suave'), seed: n('Semilla'), layers: arr(MAP('Capa'), `Capas de abajo arriba, hasta ${MAX_LAYERS}; sustituyen a las del preajuste. shape: ${FX_SHAPES.map(([k]) => k).join('|')}; how: ${HOWS.map(([k]) => k).join('|')}; move: ${MOVES.map(([k]) => k).join('|')}; inner y outer (#RRGGBB), scale, tall, x, y (−1 a 1), turn, thick, soft, noise, grain, opacity, times, phase, seed`), particle: s('Partícula que la usará. Ejemplo: particles/fuego.json'), replace: b('Cambiar una textura que ya existe'), seeds: arr(n('Semilla'), 'Solo enseñar estas variaciones, hasta 8'), dry_run: b('Enseñarla sin guardar') }) },
   { name: 'check_entity', description: 'Revisa una criatura de punta a punta: BP, RP, modelo, texturas, materiales, animaciones, sonidos, botín, aparición, huevo y nombres en cada idioma.', input: obj({ id: s('Identificador de la criatura') }, ['id']) },
   { name: 'check_scripts', description: 'Revisa los scripts: sintaxis, tipos según la versión del manifest, importaciones, API beta y trabajo pesado en cada tick.', input: obj({ path: s('Solo este script'), severity: LEVEL }) },
   { name: 'check_worldgen', description: 'Revisa la generación de mundo: features, reglas, jigsaw, pools, conjuntos, biomas y dimensiones. Encuentra referencias rotas, círculos, etiquetas de bioma que no existen y piezas de más de 64 bloques por lado.', input: obj({ filter: s('Solo archivos cuya ruta contenga este texto'), severity: LEVEL }) },
@@ -33,6 +37,13 @@ export const LOOK_TOOLS = [
   { name: 'add_reference', description: 'Carga una imagen de referencia de la carpeta que el usuario haya permitido. Sin file, lista las que hay. Después se usa con analyze_reference y compare_reference.', input: obj({ file: s('Nombre de la imagen dentro de esa carpeta'), label: s('Qué enseña. Ejemplo: Frente') }) },
 ];
 
+/** Fotogramas en fila, sobre fondo oscuro y ampliados. */
+async function film(list) {
+  const cols = Math.min(8, list.length), rows = Math.ceil(list.length / cols), k = Math.max(1, Math.floor(96 / list[0][0].fw)), z = list[0][0].fw * k, w = cols * (z + 4), out = { width: w, height: rows * (z + 4), data: new Uint8ClampedArray(w * rows * (z + 4) * 4) };
+  for (let i = 0; i < out.data.length; i += 4) out.data.set([24, 28, 36, 255], i);
+  list.forEach(([t, f], n) => { const X = (n % cols) * (z + 4) + 2, Y = Math.floor(n / cols) * (z + 4) + 2; for (let y = 0; y < z; y++) for (let x = 0; x < z; x++) { const s = ((f * t.fh + Math.floor(y / k)) * t.fw + Math.floor(x / k)) * 4, d = ((Y + y) * w + X + x) * 4, a = t.data[s + 3] / 255; for (let c = 0; c < 3; c++) out.data[d + c] = out.data[d + c] * (1 - a) + t.data[s + c] * a; } });
+  return encodePng(out);
+}
 export function lookRun(kit, host) {
   const { need, idOf, real, load, ext, save, absent, askUi, files, libs, text8, problems } = kit;
   const shot = async (type, args, ctx) => { const r = await askUi(type, args, 90000); return { text: r.text, images: ctx.vision ? [Buffer.from(r.image)] : [] }; };
@@ -80,6 +91,26 @@ export function lookRun(kit, host) {
       if (a.dry_run) return `Prueba: no se ha guardado nada. ${r.log.join('; ')}\n${d.text}`;
       const done = await save(ctx, id, rel, r.text, old), l = (await problems(id, done, r.text)) ?? [];
       return `${old ? 'Guardado' : 'Creada'}: ${done}. ${r.log.join('; ')} (+${d.added} −${d.removed} líneas)\n${l.length ? `Problemas encontrados:\n${l.slice(0, 12).map((x) => `- línea ${x.line}: ${x.message}`).join('\n')}` : 'Sin problemas de validación. Míralo con render_particle.'}`;
+    },
+    async create_particle_texture(a, ctx) {
+      const base = a.preset ? FX_PRESETS.find((p) => p.id === a.preset)?.o : {}; if (!base) throw new Error(`No existe el preajuste «${a.preset}». Hay: ${FX_PRESETS.map((p) => p.id).join(', ')}`);
+      if (!a.preset && !a.layers?.length) throw new Error('Indica preset o layers');
+      for (const [i, l] of (a.layers ?? []).entries()) for (const [k, list] of [['shape', FX_SHAPES], ['how', HOWS], ['move', MOVES]]) if (l?.[k] !== undefined && !list.some(([v]) => v === l[k])) throw new Error(`Capa ${i + 1}: ${k} «${l[k]}» no existe. Hay: ${list.map(([v]) => v).join(', ')}`);
+      if (a.layers?.length > MAX_LAYERS) throw new Error(`Hasta ${MAX_LAYERS} capas`);
+      const o = cleanFx({ ...base, ...Object.fromEntries(['size', 'frames', 'fps', 'loop', 'levels', 'seed', 'layers'].filter((k) => a[k] !== undefined).map((k) => [k, a[k]])) });
+      if (a.seeds?.length) { const l = a.seeds.slice(0, 8).map((seed) => drawFx({ ...o, seed, frames: 1 })); return { text: `Variaciones de las semillas ${a.seeds.slice(0, 8).join(', ')}, de izquierda a derecha. No se ha guardado nada.`, images: ctx.vision ? [await film(l.map((t) => [t, 0]))] : [] }; }
+      const t = drawFx(o), end = seam(t), images = ctx.vision ? [await film(Array.from({ length: Math.min(16, t.frames) }, (_, i) => [t, Math.floor((i * t.frames) / Math.min(16, t.frames))]))] : [], uv = uvFor(t, o.fps);
+      let clear = 0; for (let i = 3; i < t.data.length; i += 4) if (!t.data[i]) clear++;
+      const about = `${t.width} × ${t.height}, ${t.frames} fotogramas${t.loop ? ` en bucle (del último al primero cambia ${end.end.toFixed(1)}, entre seguidos hasta ${end.step.toFixed(1)})` : ''}, ${Math.round((clear * 100) / (t.width * t.height))} % vacío`;
+      if (a.dry_run) return { text: `Prueba: no se ha guardado nada. ${about}`, images };
+      if (!a.path) throw new Error('Falta path');
+      const id = idOf('RP'), rel = ext(a.path, /\.png$/i, '.png'); if (!/^textures\/.+/i.test(rel)) throw new Error('Las texturas van en textures/');
+      const old = await load(id, rel).catch(absent); if (old && !a.replace) throw new Error(`Ya existe «${rel}». Con replace: true se cambia`);
+      // La partícula se comprueba antes de escribir la textura
+      const pr = a.particle ? ext(a.particle, /\.json$/i, '.json') : null, po = pr ? await load(id, pr) : null, name = rel.replace(/\.png$/i, ''), ptext = po && text8(po);
+      const next = po && editParticle(ptext, [{ op: 'texture', path: name }, { op: 'component', name: 'particle_appearance_billboard', value: { size: [0.25, 0.25], facing_camera_mode: 'lookat_xyz', ...parseJsonc(ptext).particle_effect?.components?.['minecraft:particle_appearance_billboard'], uv } }]);
+      const done = await save(ctx, id, rel, await encodePng(t), old); if (next) await save(ctx, id, pr, next.text, po);
+      return { text: `Guardado: ${done}. ${about}.${next ? ` ${pr} ya la usa.` : ` Para usarla: operación texture {path: "${name}"} y uv ${JSON.stringify(uv)}`}`, images };
     },
     async check_entity(a) {
       const c = need(), L = await names(['entity', 'clientEntity', 'geometry', 'texture', 'material', 'animation', 'animationController', 'renderController', 'particle', 'sound', 'lootTable', 'tradeTable', 'itemTexture']), sv = L.entity.get(a.id), cl = L.clientEntity.get(a.id);
