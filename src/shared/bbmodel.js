@@ -1,5 +1,6 @@
-/** Lectura y escritura de modelos .bbmodel (cubos, huesos, UV y texturas; no animaciones ni mallas). */
+/** Lectura y escritura de modelos .bbmodel (cubos, huesos, UV, texturas y animaciones; no mallas). */
 import { cubesOf, faceUv, newGeo, round as roundTo, uniqueName, vec, FACES, childrenOf, boneOf } from './geo.js';
+import { toBbAnimations, fromBbAnimations } from './bbanim.js';
 
 const round = (x) => roundTo(x, 6);
 const fl = (a) => [round(-a[0]), round(a[1]), round(a[2])], rot = (a) => [round(-a[0]), round(-a[1]), round(a[2])];
@@ -8,7 +9,12 @@ const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 let seq = 0;
 const uuid = () => globalThis.crypto?.randomUUID?.() ?? `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`;
 
-export function toBbmodel(g, png, texture = 'texture') {
+/**
+ * @param anims archivos de animaciones ya leídos. Lo que no cabe en el formato se añade a lost.
+ * @param more otras texturas del mismo modelo: [{ name, png }]
+ */
+export function toBbmodel(g, png, texture = 'texture', { anims = [], more = [], lost = [] } = {}) {
+  const ids = new Map();
   const d = g.description, elements = [];
   const node = (b, seen) => {
     const children = [];
@@ -22,13 +28,15 @@ export function toBbmodel(g, png, texture = 'texture') {
     });
     for (const [name, l] of Object.entries(b.locators ?? {})) { const id = uuid(); elements.push({ name, type: 'locator', uuid: id, position: fl(vec(Array.isArray(l) ? l : l?.offset)), rotation: rot(vec(l?.rotation)), ignore_inherited_scale: false }); children.push(id); }
     for (const k of childrenOf(g, b.name)) if (!seen.has(k)) { seen.add(k); children.push(node(k, seen)); }
-    return { name: b.name, uuid: uuid(), origin: fl(vec(b.pivot)), rotation: rot(vec(b.rotation)), bedrock_binding: b.binding ?? '', mirror_uv: !!b.mirror, isOpen: false, visibility: true, export: true, children };
+    const id = uuid(); ids.set(b.name.toLowerCase(), id);
+    return { name: b.name, uuid: id, origin: fl(vec(b.pivot)), rotation: rot(vec(b.rotation)), bedrock_binding: b.binding ?? '', mirror_uv: !!b.mirror, isOpen: false, visibility: true, export: true, children };
   };
   const seen = new Set(), outliner = [];
   for (const b of g.bones) if ((!b.parent || !boneOf(g, b.parent)) && !seen.has(b)) { seen.add(b); outliner.push(node(b, seen)); }
   for (const b of g.bones) if (!seen.has(b)) { seen.add(b); outliner.push(node(b, seen)); } // huesos que cuelgan unos de otros en círculo
-  const name = texture.split('/').pop() + '.png';
-  return { meta: { format_version: '4.10', model_format: 'bedrock', box_uv: elements.some((e) => e.box_uv) }, name: d.identifier.replace(/^geometry\./, ''), model_identifier: d.identifier.replace(/^geometry\./, ''), visible_box: [d.visible_bounds_width ?? 3, d.visible_bounds_height ?? 3, d.visible_bounds_offset?.[1] ?? 1], resolution: { width: d.texture_width, height: d.texture_height }, elements, outliner, textures: png ? [{ name, folder: '', namespace: '', id: '0', uuid: uuid(), width: undefined, height: undefined, uv_width: d.texture_width, uv_height: d.texture_height, source: 'data:image/png;base64,' + b64(png) }] : [] };
+  const image = (path, data, i) => ({ name: path.split('/').pop() + '.png', folder: '', namespace: '', id: String(i), uuid: uuid(), uv_width: d.texture_width, uv_height: d.texture_height, source: 'data:image/png;base64,' + b64(data) });
+  const animations = anims.flatMap((j) => { const r = toBbAnimations(j, ids, uuid); lost.push(...r.lost); return r.animations; });
+  return { meta: { format_version: '4.10', model_format: 'bedrock', box_uv: elements.some((e) => e.box_uv) }, name: d.identifier.replace(/^geometry\./, ''), model_identifier: d.identifier.replace(/^geometry\./, ''), visible_box: [d.visible_bounds_width ?? 3, d.visible_bounds_height ?? 3, d.visible_bounds_offset?.[1] ?? 1], resolution: { width: d.texture_width, height: d.texture_height }, elements, outliner, textures: [...(png ? [image(texture, png, 0)] : []), ...more.map((x, i) => image(x.name, x.png, i + (png ? 1 : 0)))], ...(animations.length ? { animations } : {}) };
 }
 
 /** Lo que un .bbmodel no puede llevar y se perdería al volver. Para avisar antes de exportar. */
@@ -97,6 +105,8 @@ export function fromBbmodel(j, id) {
   const skipped = [];
   if (meshes) skipped.push(`${meshes} mallas: Bedrock solo admite cubos`);
   if (many) skipped.push(`${many} cubos usan varias texturas: se conserva la primera`);
-  if (j.animations?.length) skipped.push(`${j.animations.length} animaciones: hay que exportarlas desde Blockbench o rehacerlas aquí`);
-  return { geo: json, textures, skipped };
+  const an = j.animations?.length ? fromBbAnimations(j.animations) : null, notes = an?.notes ?? [];
+  if (an && /^5\./.test(j.meta?.format_version ?? '')) notes.push('El archivo es de Blockbench 5: comprueba el sentido de los giros');
+  if (j.animation_controllers?.length) skipped.push(`${j.animation_controllers.length} controladores de animación`);
+  return { geo: json, textures, skipped, animations: an && Object.keys(an.json.animations).length ? an.json : null, notes };
 }

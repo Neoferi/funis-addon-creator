@@ -45,10 +45,15 @@ You see the list of files before anything is created. Your files are never overw
 ![Lantern from the example add-on in the editor](img/ejemplo-farol.png)
 
 - Start from a base (dragon, humanoid, four-legged…), a Minecraft model or a cube.
-- Bring in `.bbmodel` and `.geo.json` models.
+- Bring in `.bbmodel` models, with their textures and animations, and `.geo.json`.
 - Move, rotate, resize, align, distribute and mirror.
 - Add cylinders, spheres, cones and other shapes made of cubes.
-- Use a reference image in the background.
+- Use several reference images in the background, one per side.
+- See four views at once, and lock, color and group pieces.
+- Cut cubes, rename in bulk and type sums in the measurements.
+- Turn an image into a model with thickness.
+- Place an item or armor on the player, in first and third person, by moving it with arrows.
+- See flickering faces, loose pieces and other faults as you work.
 - Set how a block looks in the hand, on the ground or in a frame.
 - Export to GLB, OBJ, `.bbmodel` and PNG.
 

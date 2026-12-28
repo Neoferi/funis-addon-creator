@@ -133,7 +133,7 @@ export class Preview {
       const g = await geometry(l.geo);
       if (!g) { if (l.active !== false) notes.push(`No se encontró el modelo «${l.geo ?? '?'}».`); continue; }
       if (l.active !== false && g.loose && g.bones?.some((b) => b.binding)) notes.push('El juego no une este modelo a la mano: su «format_version» debe ser 1.16.0 o superior.');
-      const flats = (await Promise.all((g.bones ?? []).flatMap((b) => arr(b.texture_meshes).filter((d) => typeof d?.texture === 'string').map(async (d) => ({ bone: b.name.toLowerCase(), def: d, img: await texture(textures.get(d.texture.toLowerCase()) ?? d.texture) }))))).filter((x) => x.img);
+      const flats = (await Promise.all((g.bones ?? []).flatMap((b) => arr(b.texture_meshes).filter((d) => typeof d?.texture === 'string').map(async (d) => ({ bone: b.name.toLowerCase(), pivot: b.pivot, def: d, img: await texture(textures.get(d.texture.toLowerCase()) ?? d.texture) }))))).filter((x) => x.img);
       const all = await Promise.all(l.tex.map(texture)), imgs = all[0] ? all.filter(Boolean) : []; // sin la principal, las que van encima (brillos, adornos) no valen por sí solas
       if (!imgs.length && l.active !== false) notes.push(l.tex.length ? `No se encontró la textura «${l.tex[0]}».` : 'No hay textura definida.');
       parts.push({ name: l.name, tex: l.tex, flats, geo: g, img: imgs.length ? layered(imgs) : null, vis: l.vis, ctx: l.ctx, kinds: l.kinds, rc: l.rc, when: l.when, look: l.look, seen: l.look?.().join('|') });
@@ -241,7 +241,7 @@ export class Preview {
       const matFor = (kind) => { const k = JSON.stringify(kind); if (!made.has(k)) made.set(k, gameMaterial(map, kind, { plain: p.plain, flat, light: this.world.light })); return made.get(k); };
       const m = buildModel(p.geo, matFor(p.kinds?.at(-1)?.[1] ?? PLAIN));
       if (p.kinds?.length > 1 || p.kinds?.some(([k]) => k !== '*')) for (const [n, b] of m.bones) for (const c of b.node.children) if (c.isMesh) c.material = matFor(p.kinds.findLast(([k]) => matches(k, n))?.[1] ?? PLAIN);
-      for (const x of p.flats ?? []) m.bones.get(x.bone)?.node.add(textureMesh(x.img, x.def, this.world.light));
+      for (const x of p.flats ?? []) m.bones.get(x.bone)?.node.add(textureMesh(x.img, x.def, this.world.light, x.pivot));
       const used = new Set(); m.group.traverse((o) => { if (o.isMesh && o.material.uniforms) { used.add(o.material); if (o.material.transparent) o.renderOrder = 1; } });
       for (const x of made.values()) if (!used.has(x)) x.dispose();
       Object.assign(m, { vis: p.vis, ctx: p.ctx, geo: p.geo, mats: [...used], part: p, map });

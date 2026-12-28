@@ -2433,3 +2433,1011 @@ Porta a metà: manca la metà di sopra
 门不完整：缺少上半部分
 ドアが半分です: 上の半分がありません
 Porta pela metade: falta a metade de cima
+
+Color de la pieza
+Piece color
+Colore del pezzo
+部件颜色
+パーツの色
+Cor da peça
+
+Sin color
+No color
+Nessun colore
+无颜色
+色なし
+Sem cor
+
+Elige primero las piezas del grupo
+Pick the pieces of the group first
+Scegli prima i pezzi del gruppo
+请先选择该组的部件
+先にグループのパーツを選んでください
+Escolha primeiro as peças do grupo
+
+Nuevo grupo de selección
+New selection group
+Nuovo gruppo di selezione
+新建选择组
+新しい選択グループ
+Novo grupo de seleção
+
+Guarda qué piezas están elegidas para volver a elegirlas de un clic. No cambia el modelo.
+Remembers which pieces are selected so you can select them again with one click. It does not change the model.
+Ricorda quali pezzi sono scelti per sceglierli di nuovo con un clic. Non cambia il modello.
+记住当前选中的部件，以便一键重新选中。不会更改模型。
+選択中のパーツを記憶し、ワンクリックで選び直せます。モデルは変わりません。
+Guarda quais peças estão escolhidas para escolhê-las de novo com um clique. Não muda o modelo.
+
+Escribe un nombre
+Type a name
+Scrivi un nome
+请输入名称
+名前を入力してください
+Escreva um nome
+
+Grupos de selección
+Selection groups
+Gruppi di selezione
+选择组
+選択グループ
+Grupos de seleção
+
+Clic: elegir sus piezas. Mayús + clic: añadirlas. Clic derecho: más opciones
+Click: select its pieces. Shift + click: add them. Right click: more options
+Clic: scegli i suoi pezzi. Maiusc + clic: aggiungili. Clic destro: altre opzioni
+单击：选中其部件。Shift + 单击：追加选择。右键：更多选项
+クリック: パーツを選択。Shift + クリック: 追加。右クリック: その他
+Clique: escolher as peças. Shift + clique: acrescentá-las. Clique direito: mais opções
+
+Las piezas de este grupo ya no existen
+The pieces of this group no longer exist
+I pezzi di questo gruppo non esistono più
+该组的部件已不存在
+このグループのパーツはもうありません
+As peças deste grupo já não existem
+
+Guardar aquí la selección actual
+Save the current selection here
+Salva qui la selezione attuale
+将当前选择保存到此处
+現在の選択をここに保存
+Guardar aqui a seleção atual
+
+Quitar el grupo
+Remove the group
+Togli il gruppo
+移除该组
+グループを削除
+Remover o grupo
+
+Guardar esta vista
+Save this view
+Salva questa vista
+保存此视角
+このビューを保存
+Guardar esta vista
+
+Este modelo es de referencia
+This model is for reference only
+Questo modello è di riferimento
+此模型仅供参考
+このモデルは参照用です
+Este modelo é de referência
+
+Ya existe esa imagen
+That image already exists
+Quell'immagine esiste già
+该图片已存在
+その画像はすでにあります
+Essa imagem já existe
+
+Imágenes de referencia ({0})
+Reference images ({0})
+Immagini di riferimento ({0})
+参考图片（{0}）
+参照画像 ({0})
+Imagens de referência ({0})
+
+Cabeza
+Head
+Testa
+头部
+頭
+Cabeça
+
+Pecho
+Chest
+Petto
+胸部
+胸
+Peito
+
+Piernas
+Legs
+Gambe
+腿部
+脚
+Pernas
+
+Pies
+Feet
+Piedi
+脚部
+足
+Pés
+
+Quieto
+Standing still
+Fermo
+静止
+静止
+Parado
+
+Andando
+Walking
+Camminando
+行走
+歩行
+Andando
+
+Golpeando
+Hitting
+Colpendo
+攻击
+攻撃
+Golpeando
+
+Usándolo
+Using it
+Mentre lo usa
+使用中
+使用中
+Usando
+
+Cubriéndose (escudo)
+Blocking (shield)
+Parando (scudo)
+格挡（盾牌）
+防御（盾）
+Defendendo-se (escudo)
+
+Tensando (arco)
+Drawing (bow)
+Tendendo (arco)
+拉弓
+引き絞り（弓）
+Puxando (arco)
+
+Agachado
+Sneaking
+Accovacciato
+潜行
+スニーク
+Agachado
+
+El attachable tiene errores en su JSON.
+The attachable has errors in its JSON.
+L'attachable ha errori nel suo JSON.
+该 attachable 的 JSON 有错误。
+attachable の JSON にエラーがあります。
+O attachable tem erros no JSON.
+
+El objeto no se une al jugador: revisa «Unión» en su hueso principal.
+The item is not attached to the player: check “Binding” on its main bone.
+L'oggetto non si unisce al giocatore: controlla «Unione» nel suo osso principale.
+物品未绑定到玩家：请检查主骨骼的“绑定”。
+アイテムがプレイヤーに付いていません。メインのボーンの「バインド」を確認してください。
+O objeto não se une ao jogador: reveja «União» no osso principal.
+
+Cada mano tiene ya su propia postura
+Each hand now has its own pose
+Ogni mano ha ora la sua posa
+两只手现在各有自己的姿势
+左右の手に別々のポーズが付きました
+Cada mão já tem a sua própria pose
+
+En el jugador
+On the player
+Sul giocatore
+在玩家身上
+プレイヤー上
+No jogador
+
+Tercera persona
+Third person
+Terza persona
+第三人称
+三人称
+Terceira pessoa
+
+Primera persona
+First person
+Prima persona
+第一人称
+一人称
+Primeira pessoa
+
+Postura del cuerpo
+Body pose
+Posa del corpo
+身体姿势
+体のポーズ
+Pose do corpo
+
+Postura
+Pose
+Posa
+姿势
+ポーズ
+Pose
+
+Flechas
+Arrows
+Frecce
+箭头
+矢印
+Setas
+
+Se guarda en «{0}», que se ve cuando {1}.
+It is saved in “{0}”, shown when {1}.
+Si salva in «{0}», che si vede quando {1}.
+保存到“{0}”，在 {1} 时显示。
+「{0}」に保存されます。表示条件: {1}
+É guardado em «{0}», que se vê quando {1}.
+
+Se guarda en «{0}».
+It is saved in “{0}”.
+Si salva in «{0}».
+保存到“{0}”。
+「{0}」に保存されます。
+É guardado em «{0}».
+
+Esta vista no tiene postura propia: al mover el objeto se crea su animación y se enlaza.
+This view has no pose of its own: moving the item creates and links its animation.
+Questa vista non ha una posa propria: spostando l'oggetto si crea e si collega la sua animazione.
+此视角没有自己的姿势：移动物品时会创建并链接其动画。
+このビューには専用のポーズがありません。アイテムを動かすとアニメーションが作成され、リンクされます。
+Esta vista não tem pose própria: ao mover o objeto cria-se e liga-se a sua animação.
+
+Las dos manos comparten esta postura: si la cambias, cambia en las dos.
+Both hands share this pose: changing it changes both.
+Le due mani condividono questa posa: se la cambi, cambia in entrambe.
+两只手共用此姿势：更改会同时影响两只手。
+両手がこのポーズを共有しています。変更すると両方に反映されます。
+As duas mãos partilham esta pose: se a mudar, muda nas duas.
+
+Separar la mano secundaria
+Separate the off hand
+Separa la mano secondaria
+分离副手
+オフハンドを分ける
+Separar a mão secundária
+
+El brazo lo mueve el jugador de Minecraft; aquí se mueve el objeto. La vista usa las animaciones oficiales, pero compruébalo en el juego.
+The arm is moved by the Minecraft player; here you move the item. The view uses the official animations, but check it in the game.
+Il braccio lo muove il giocatore di Minecraft; qui si muove l'oggetto. La vista usa le animazioni ufficiali, ma controllalo nel gioco.
+手臂由 Minecraft 的玩家动画控制；这里移动的是物品。预览使用官方动画，但请在游戏中确认。
+腕は Minecraft のプレイヤーが動かし、ここではアイテムを動かします。公式アニメーションを使っていますが、ゲーム内でも確認してください。
+O braço é movido pelo jogador do Minecraft; aqui move-se o objeto. A vista usa as animações oficiais, mas confirme no jogo.
+
+{0}: tiene fotogramas clave o expresiones. Al moverla con las flechas se conserva el movimiento.
+{0}: it has keyframes or expressions. Moving it with the arrows keeps the motion.
+{0}: ha fotogrammi chiave o espressioni. Spostandola con le frecce il movimento si conserva.
+{0}：包含关键帧或表达式。用箭头移动时会保留其运动。
+{0}: キーフレームまたは式があります。矢印で動かしても動きは保たれます。
+{0}: tem quadros-chave ou expressões. Ao movê-la com as setas, o movimento é conservado.
+
+Elige primero un cubo
+Pick a cube first
+Scegli prima un cubo
+请先选择一个立方体
+先に立方体を選んでください
+Escolha primeiro um cubo
+
+Cortar cubo
+Cut cube
+Taglia cubo
+切割立方体
+立方体を切る
+Cortar cubo
+
+Cortar cubo…
+Cut cube…
+Taglia cubo…
+切割立方体…
+立方体を切る…
+Cortar cubo…
+
+En un punto
+At a point
+In un punto
+在某一点
+指定した位置
+Num ponto
+
+En partes iguales
+Into equal parts
+In parti uguali
+等分
+等分
+Em partes iguais
+
+Medida del primer trozo
+Size of the first piece
+Misura del primo pezzo
+第一块的尺寸
+最初の部分のサイズ
+Medida do primeiro pedaço
+
+Partes
+Parts
+Parti
+份数
+分割数
+Partes
+
+Cada trozo conserva su parte del dibujo. Los cubos con «UV de caja» pasan a «UV por cara».
+Each piece keeps its part of the drawing. Cubes with “Box UV” switch to “Per-face UV”.
+Ogni pezzo conserva la sua parte del disegno. I cubi con «UV a scatola» passano a «UV per faccia».
+每一块保留其对应的图案。使用“盒式 UV”的立方体会改为“逐面 UV”。
+各部分は絵のその部分を保ちます。「ボックス UV」の立方体は「面ごとの UV」になります。
+Cada pedaço conserva a sua parte do desenho. Os cubos com «UV de caixa» passam a «UV por face».
+
+Cambiar nombres en lote
+Rename in bulk
+Rinomina in blocco
+批量重命名
+名前を一括変更
+Mudar nomes em lote
+
+Cambiar nombres en lote…
+Rename in bulk…
+Rinomina in blocco…
+批量重命名…
+名前を一括変更…
+Mudar nomes em lote…
+
+Ningún nombre contiene ese texto
+No name contains that text
+Nessun nome contiene quel testo
+没有名称包含该文本
+その文字を含む名前はありません
+Nenhum nome contém esse texto
+
+Cambiar por
+Replace with
+Sostituisci con
+替换为
+置換後
+Mudar por
+
+Añadir delante
+Add before
+Aggiungi davanti
+前缀
+先頭に追加
+Acrescentar antes
+
+Añadir detrás
+Add after
+Aggiungi dietro
+后缀
+末尾に追加
+Acrescentar depois
+
+Huesos y localizadores
+Bones and locators
+Ossa e localizzatori
+骨骼和定位器
+ボーンとロケーター
+Ossos e localizadores
+
+Solo huesos
+Bones only
+Solo ossa
+仅骨骼
+ボーンのみ
+Só ossos
+
+Solo localizadores
+Locators only
+Solo localizzatori
+仅定位器
+ロケーターのみ
+Só localizadores
+
+Solo en las piezas elegidas
+Only in the selected pieces
+Solo nei pezzi scelti
+仅在选中的部件中
+選択中のパーツのみ
+Só nas peças escolhidas
+
+Las animaciones que usan este modelo cambian a la vez. Un controlador de renderizado que nombre el hueso hay que cambiarlo a mano: se avisa.
+The animations that use this model change at the same time. A render controller that names the bone must be changed by hand: you will be told.
+Le animazioni che usano questo modello cambiano insieme. Un controller di rendering che nomina l'osso va cambiato a mano: verrai avvisato.
+使用此模型的动画会同时更改。提到该骨骼的渲染控制器需要手动更改：会有提示。
+このモデルを使うアニメーションも同時に変わります。ボーン名を使う描画コントローラーは手動での変更が必要で、その場合は通知します。
+As animações que usam este modelo mudam ao mesmo tempo. Um controlador de renderização que nomeie o osso tem de ser mudado à mão: há aviso.
+
+Estos controladores de renderizado nombran huesos que han cambiado: {0}. Cámbialos a mano.
+These render controllers name bones that have changed: {0}. Change them by hand.
+Questi controller di rendering nominano ossa che sono cambiate: {0}. Cambiali a mano.
+这些渲染控制器提到了已更改的骨骼：{0}。请手动更改。
+次の描画コントローラーは変更されたボーン名を使っています: {0}。手動で変更してください。
+Estes controladores de renderização nomeiam ossos que mudaram: {0}. Mude-os à mão.
+
+Un dibujo plano con un píxel de grosor, como los objetos del juego
+A flat drawing one pixel thick, like the items in the game
+Un disegno piatto spesso un pixel, come gli oggetti del gioco
+一像素厚的平面图案，如同游戏中的物品
+ゲームのアイテムのような厚さ 1 ピクセルの平らな絵
+Um desenho plano com um píxel de espessura, como os objetos do jogo
+
+Dibujos con grosor ({0})
+Drawings with thickness ({0})
+Disegni con spessore ({0})
+带厚度的图案（{0}）
+厚みのある絵 ({0})
+Desenhos com espessura ({0})
+
+Nombre corto que le da la entidad en «textures»
+Short name the entity gives it in “textures”
+Nome breve che gli dà l'entità in «textures»
+实体在“textures”中给它的短名称
+エンティティが「textures」で付けた短い名前
+Nome curto que a entidade lhe dá em «textures»
+
+Pivote del dibujo
+Drawing pivot
+Perno del disegno
+图案轴心
+絵のピボット
+Pivô do desenho
+
+Cuesta mucho menos que un cubo por píxel. Las mallas libres (poly_mesh) se ven, pero no se editan: Minecraft las tiene como experimentales.
+It costs much less than one cube per pixel. Free meshes (poly_mesh) are shown but not edited: Minecraft has them as experimental.
+Costa molto meno di un cubo per pixel. Le mesh libere (poly_mesh) si vedono, ma non si modificano: per Minecraft sono sperimentali.
+开销远低于每像素一个立方体。自由网格（poly_mesh）可以显示但不能编辑：Minecraft 将其视为实验性功能。
+1 ピクセル 1 立方体よりずっと軽くなります。自由メッシュ (poly_mesh) は表示のみで編集できません。Minecraft では実験的機能です。
+Custa muito menos do que um cubo por píxel. As malhas livres (poly_mesh) veem-se, mas não se editam: o Minecraft tem-nas como experimentais.
+
+Modelo desde una imagen
+Model from an image
+Modello da un'immagine
+由图片生成模型
+画像からモデル
+Modelo a partir de uma imagem
+
+Modelo desde una imagen, con grosor
+Model from an image, with thickness
+Modello da un'immagine, con spessore
+由图片生成带厚度的模型
+画像から厚みのあるモデル
+Modelo a partir de uma imagem, com espessura
+
+Tamaño de cada píxel
+Size of each pixel
+Dimensione di ogni pixel
+每个像素的大小
+1 ピクセルの大きさ
+Tamanho de cada píxel
+
+{0} cubos · {1} × {2} × {3} unidades
+{0} cubes · {1} × {2} × {3} units
+{0} cubi · {1} × {2} × {3} unità
+{0} 个立方体 · {1} × {2} × {3} 单位
+立方体 {0} 個 · {1} × {2} × {3} 単位
+{0} cubos · {1} × {2} × {3} unidades
+
+Los píxeles visibles se juntan en el menor número de cubos y cada cara mira a su trozo del dibujo.
+Visible pixels are merged into as few cubes as possible and each face shows its part of the drawing.
+I pixel visibili si uniscono nel minor numero di cubi e ogni faccia mostra la sua parte del disegno.
+可见像素会合并为尽可能少的立方体，每个面显示其对应的图案部分。
+見えるピクセルをできるだけ少ない立方体にまとめ、各面が絵の対応部分を表示します。
+Os píxeis visíveis juntam-se no menor número de cubos e cada face mostra a sua parte do desenho.
+
+Parpadeo
+Flicker
+Sfarfallio
+闪烁
+ちらつき
+Cintilação
+
+Cara invisible
+Invisible face
+Faccia invisibile
+不可见的面
+見えない面
+Face invisível
+
+Detalle desigual
+Uneven detail
+Dettaglio disuguale
+细节不均
+細かさの不一致
+Detalhe desigual
+
+Piezas sueltas
+Loose pieces
+Pezzi staccati
+分离的部件
+離れたパーツ
+Peças soltas
+
+1 aviso
+1 notice
+1 avviso
+1 条提示
+お知らせ 1 件
+1 aviso
+
+También se han guardado: {0}
+Also saved: {0}
+Salvati anche: {0}
+还保存了：{0}
+次も保存しました: {0}
+Também foram guardados: {0}
+
+La textura «{0}», que no se puede leer
+Texture “{0}”, which cannot be read
+La texture «{0}», che non si può leggere
+无法读取的纹理“{0}”
+読み取れないテクスチャ「{0}」
+A textura «{0}», que não se pode ler
+
+La pieza elegida está bloqueada. Desbloquéala con su candado en la lista.
+The selected piece is locked. Unlock it with its padlock in the list.
+Il pezzo scelto è bloccato. Sbloccalo con il suo lucchetto nella lista.
+选中的部件已锁定。请用列表中的锁图标解锁。
+選択中のパーツはロックされています。リストの錠前で解除してください。
+A peça escolhida está bloqueada. Desbloqueie-a com o cadeado na lista.
+
+«{0}» está bloqueado. Desbloquéalo con su candado en la lista.
+“{0}” is locked. Unlock it with its padlock in the list.
+«{0}» è bloccato. Sbloccalo con il suo lucchetto nella lista.
+“{0}”已锁定。请用列表中的锁图标解锁。
+「{0}」はロックされています。リストの錠前で解除してください。
+«{0}» está bloqueado. Desbloqueie-o com o cadeado na lista.
+
+Los controladores de animación: {0}
+The animation controllers: {0}
+I controller di animazione: {0}
+动画控制器：{0}
+アニメーションコントローラー: {0}
+Os controladores de animação: {0}
+
+Volver a una sola vista
+Back to a single view
+Torna a una sola vista
+返回单视图
+1 画面に戻す
+Voltar a uma só vista
+
+Cuatro vistas a la vez
+Four views at once
+Quattro viste insieme
+同时显示四个视图
+4 画面表示
+Quatro vistas ao mesmo tempo
+
+Ir a «{0}»
+Go to “{0}”
+Vai a «{0}»
+前往“{0}”
+「{0}」へ移動
+Ir para «{0}»
+
+Guardar esta vista…
+Save this view…
+Salva questa vista…
+保存此视角…
+このビューを保存…
+Guardar esta vista…
+
+Quitar las vistas guardadas
+Remove the saved views
+Togli le viste salvate
+移除已保存的视角
+保存したビューを削除
+Remover as vistas guardadas
+
+Mostrar los localizadores
+Show locators
+Mostra i localizzatori
+显示定位器
+ロケーターを表示
+Mostrar os localizadores
+
+Ocultar los localizadores
+Hide locators
+Nascondi i localizzatori
+隐藏定位器
+ロケーターを隠す
+Ocultar os localizadores
+
+Mostrar los límites visibles
+Show visible bounds
+Mostra i limiti visibili
+显示可见范围
+表示範囲を表示
+Mostrar os limites visíveis
+
+Ocultar los límites visibles
+Hide visible bounds
+Nascondi i limiti visibili
+隐藏可见范围
+表示範囲を隠す
+Ocultar os limites visíveis
+
+Color de cada pieza
+Color of each piece
+Colore di ogni pezzo
+各部件颜色
+パーツごとの色
+Cor de cada peça
+
+Guardar la selección como grupo…
+Save the selection as a group…
+Salva la selezione come gruppo…
+将选择保存为组…
+選択をグループとして保存…
+Guardar a seleção como grupo…
+
+Guardar la selección como grupo
+Save the selection as a group
+Salva la selezione come gruppo
+将选择保存为组
+選択をグループとして保存
+Guardar a seleção como grupo
+
+Añadir desde una imagen…
+Add from an image…
+Aggiungi da un'immagine…
+由图片添加…
+画像から追加…
+Acrescentar a partir de uma imagem…
+
+La textura no encaja con el tamaño del UV del modelo. Iguálalos antes en «Tamaño del UV».
+The texture does not match the model's UV size. Match them first in “UV size”.
+La texture non combacia con la dimensione UV del modello. Uguagliale prima in «Dimensione UV».
+纹理与模型的 UV 尺寸不匹配。请先在“UV 尺寸”中统一。
+テクスチャがモデルの UV サイズと合っていません。先に「UV サイズ」で合わせてください。
+A textura não encaixa no tamanho do UV do modelo. Iguale-os antes em «Tamanho do UV».
+
+No cabe: la textura pasaría de 4096 píxeles
+It does not fit: the texture would exceed 4096 pixels
+Non ci sta: la texture supererebbe 4096 pixel
+放不下：纹理将超过 4096 像素
+入りません。テクスチャが 4096 ピクセルを超えます
+Não cabe: a textura passaria de 4096 píxeis
+
+Las piezas están puestas, pero este modelo no tiene una textura propia donde copiar el dibujo.
+The pieces are in place, but this model has no texture of its own to copy the drawing to.
+I pezzi sono al loro posto, ma questo modello non ha una texture propria dove copiare il disegno.
+部件已添加，但此模型没有自己的纹理可用于复制图案。
+パーツは追加しましたが、このモデルには絵を写す専用テクスチャがありません。
+As peças estão colocadas, mas este modelo não tem uma textura própria para onde copiar o desenho.
+
+Admite cuentas: 16/3, (4+2)*1,5, *2, +=1
+Accepts sums: 16/3, (4+2)*1.5, *2, +=1
+Accetta calcoli: 16/3, (4+2)*1,5, *2, +=1
+支持算式：16/3、(4+2)*1.5、*2、+=1
+計算式も使えます: 16/3、(4+2)*1.5、*2、+=1
+Aceita contas: 16/3, (4+2)*1,5, *2, +=1
+
+No entiendo «{0}». Escribe un número o una cuenta como 16/3.
+“{0}” is not clear. Type a number or a sum like 16/3.
+Non capisco «{0}». Scrivi un numero o un calcolo come 16/3.
+无法理解“{0}”。请输入数字或 16/3 这样的算式。
+「{0}」を解釈できません。数値か 16/3 のような式を入力してください。
+Não entendo «{0}». Escreva um número ou uma conta como 16/3.
+
+Límites: ancho y alto
+Bounds: width and height
+Limiti: larghezza e altezza
+范围：宽和高
+範囲: 幅と高さ
+Limites: largura e altura
+
+Centro de los límites
+Bounds center
+Centro dei limiti
+范围中心
+範囲の中心
+Centro dos limites
+
+Qué se coloca
+What is placed
+Che cosa si posiziona
+放置内容
+配置するもの
+O que se coloca
+
+En la mano o puesto
+In the hand or worn
+In mano o indossato
+手持或穿戴
+手持ちまたは装備
+Na mão ou vestido
+
+Como bloque
+As a block
+Come blocco
+作为方块
+ブロックとして
+Como bloco
+
+En el juego la postura del brazo solo sale con minecraft:{0}. Con «{1}» el jugador no la hace, salvo que el addon cambie las animaciones del jugador.
+In the game this arm pose only appears with minecraft:{0}. With “{1}” the player does not do it unless the addon changes the player's animations.
+Nel gioco la posa del braccio appare solo con minecraft:{0}. Con «{1}» il giocatore non la fa, a meno che l'addon cambi le animazioni del giocatore.
+在游戏中，此手臂姿势仅在使用 minecraft:{0} 时出现。使用“{1}”时玩家不会做此动作，除非附加包更改了玩家动画。
+ゲームではこの腕のポーズは minecraft:{0} でのみ出ます。「{1}」では、アドオンがプレイヤーのアニメーションを変えない限り出ません。
+No jogo a pose do braço só aparece com minecraft:{0}. Com «{1}» o jogador não a faz, a menos que o addon mude as animações do jogador.
+
+Faltan los datos de Minecraft. Descárgalos desde la pantalla de inicio
+The Minecraft data is missing. Download it from the start screen
+Mancano i dati di Minecraft. Scaricali dalla schermata iniziale
+缺少 Minecraft 数据。请从开始界面下载
+Minecraft のデータがありません。開始画面からダウンロードしてください
+Faltam os dados do Minecraft. Descarregue-os no ecrã inicial
+
+El modelo no se une a ningún hueso del jugador: en el juego saldría a sus pies. Pon «binding» en su hueso principal o llámalo como un hueso del jugador (rightItem).
+The model is not attached to any player bone: in the game it would appear at their feet. Set “binding” on its main bone or name it like a player bone (rightItem).
+Il modello non si unisce a nessun osso del giocatore: nel gioco apparirebbe ai suoi piedi. Metti «binding» nel suo osso principale o chiamalo come un osso del giocatore (rightItem).
+模型未绑定到玩家的任何骨骼：在游戏中会出现在其脚下。请在主骨骼上设置“binding”，或以玩家骨骼命名（rightItem）。
+モデルがプレイヤーのどのボーンにも付いていません。ゲームでは足元に出ます。メインのボーンに「binding」を設定するか、プレイヤーのボーン名 (rightItem) にしてください。
+O modelo não se une a nenhum osso do jogador: no jogo sairia aos pés dele. Ponha «binding» no osso principal ou dê-lhe o nome de um osso do jogador (rightItem).
+
+Convierte la imagen en modelo
+Turning the image into a model
+Trasforma l'immagine in modello
+正在将图片转换为模型
+画像をモデルに変換中
+Converte a imagem em modelo
+
+Coloca el objeto en la mano
+Placing the item in the hand
+Posiziona l'oggetto in mano
+正在将物品放到手中
+アイテムを手に配置中
+Coloca o objeto na mão
+
+«{0}» no tiene el cubo {1}
+“{0}” does not have cube {1}
+«{0}» non ha il cubo {1}
+“{0}”没有立方体 {1}
+「{0}」に立方体 {1} はありません
+«{0}» não tem o cubo {1}
+
+Usa axis x, y o z
+Use axis x, y or z
+Usa axis x, y o z
+axis 请用 x、y 或 z
+axis には x、y、z を使ってください
+Use axis x, y ou z
+
+«at» debe ser un número
+“at” must be a number
+«at» deve essere un numero
+“at”必须是数字
+「at」は数値にしてください
+«at» deve ser um número
+
+El corte tiene que quedar dentro del cubo
+The cut must fall inside the cube
+Il taglio deve cadere dentro il cubo
+切割位置必须在立方体内
+切る位置は立方体の内側にしてください
+O corte tem de ficar dentro do cubo
+
+Ese dibujo no existe
+That drawing does not exist
+Quel disegno non esiste
+该图案不存在
+その絵はありません
+Esse desenho não existe
+
+«texture» es el nombre corto que da la entidad, como default
+“texture” is the short name the entity gives, like default
+«texture» è il nome breve che dà l'entità, come default
+“texture”是实体给出的短名称，例如 default
+「texture」はエンティティが付けた短い名前です (例: default)
+«texture» é o nome curto que a entidade dá, como default
+
+Escribe qué texto hay que buscar, o algo que añadir
+Type the text to look for, or something to add
+Scrivi quale testo cercare, o qualcosa da aggiungere
+请输入要查找的文本，或要添加的内容
+検索する文字か、追加する文字を入力してください
+Escreva que texto procurar, ou algo a acrescentar
+
+«{0}» no vale como nombre
+“{0}” is not a valid name
+«{0}» non è un nome valido
+“{0}”不是有效名称
+「{0}」は名前に使えません
+«{0}» não serve como nome
+
+Habría dos huesos llamados «{0}»
+There would be two bones named “{0}”
+Ci sarebbero due ossa chiamate «{0}»
+会出现两个名为“{0}”的骨骼
+「{0}」という名前のボーンが 2 つになります
+Haveria dois ossos chamados «{0}»
+
+El grosor y la escala deben ser mayores que cero
+Thickness and scale must be greater than zero
+Lo spessore e la scala devono essere maggiori di zero
+厚度和缩放必须大于零
+厚みと拡大率は 0 より大きくしてください
+A espessura e a escala têm de ser maiores do que zero
+
+La imagen puede medir hasta 256 × 256 píxeles
+The image can be up to 256 × 256 pixels
+L'immagine può misurare fino a 256 × 256 pixel
+图片最大为 256 × 256 像素
+画像は 256 × 256 ピクセルまでです
+A imagem pode medir até 256 × 256 píxeis
+
+Harían falta más de {0} cubos. Usa una imagen más pequeña o con menos bordes sueltos
+More than {0} cubes would be needed. Use a smaller image or one with fewer loose edges
+Servirebbero più di {0} cubi. Usa un'immagine più piccola o con meno bordi sparsi
+需要超过 {0} 个立方体。请使用更小或边缘更简单的图片
+{0} 個を超える立方体が必要です。小さい画像か、輪郭の単純な画像を使ってください
+Seriam precisos mais de {0} cubos. Use uma imagem menor ou com menos bordas soltas
+
+La imagen no tiene píxeles visibles
+The image has no visible pixels
+L'immagine non ha pixel visibili
+图片没有可见像素
+画像に見えるピクセルがありません
+A imagem não tem píxeis visíveis
+
+{0} cubos tienen caras en el mismo sitio que otras: pueden parpadear. Separa o infla uno de ellos 0,05.
+{0} cubes have faces in the same place as others: they may flicker. Separate or inflate one of them by 0.05.
+{0} cubi hanno facce nello stesso punto di altre: possono sfarfallare. Separa o gonfia uno di loro di 0,05.
+{0} 个立方体的面与其他面重合：可能会闪烁。请将其中一个移开或膨胀 0.05。
+{0} 個の立方体の面が他の面と重なっており、ちらつく可能性があります。どれかを 0.05 離すか膨らませてください。
+{0} cubos têm faces no mesmo sítio que outras: podem cintilar. Separe ou infle um deles 0,05.
+
+{0} cubos tienen alguna cara sin tamaño en la textura: esa cara no se verá.
+{0} cubes have a face with no size in the texture: that face will not be seen.
+{0} cubi hanno una faccia senza dimensione nella texture: quella faccia non si vedrà.
+{0} 个立方体有面在纹理中没有尺寸：该面将不可见。
+{0} 個の立方体に、テクスチャ上の大きさが 0 の面があります。その面は見えません。
+{0} cubos têm alguma face sem tamanho na textura: essa face não se verá.
+
+{0} cubos tienen la textura mucho más estirada o más fina que el resto.
+{0} cubes have a texture much more stretched or finer than the rest.
+{0} cubi hanno la texture molto più stirata o più fine del resto.
+{0} 个立方体的纹理比其他的拉伸或精细得多。
+{0} 個の立方体のテクスチャが、他よりかなり伸びているか細かくなっています。
+{0} cubos têm a textura muito mais esticada ou mais fina do que o resto.
+
+Hay un grupo de piezas que no toca al resto del modelo.
+There is a group of pieces that does not touch the rest of the model.
+C'è un gruppo di pezzi che non tocca il resto del modello.
+有一组部件没有与模型其余部分接触。
+モデルの他の部分に触れていないパーツのまとまりがあります。
+Há um grupo de peças que não toca no resto do modelo.
+
+El modelo sale de sus límites visibles: puede desaparecer al mirarlo desde un lado.
+The model goes beyond its visible bounds: it may disappear when seen from a side.
+Il modello esce dai suoi limiti visibili: può sparire guardandolo di lato.
+模型超出了可见范围：从侧面看时可能会消失。
+モデルが表示範囲からはみ出しています。横から見ると消えることがあります。
+O modelo sai dos seus limites visíveis: pode desaparecer ao vê-lo de lado.
+
+{0} cubos: en un móvil puede ir lento si hay varios a la vez.
+{0} cubes: it may be slow on a phone if there are several at once.
+{0} cubi: su un telefono può essere lento se ce ne sono vari insieme.
+{0} 个立方体：手机上同时出现多个时可能会卡顿。
+立方体 {0} 個: 同時に複数あるとスマホでは重くなることがあります。
+{0} cubos: num telemóvel pode ficar lento se houver vários ao mesmo tempo.
+
+Hueso «{0}»: {1}
+Bone “{0}”: {1}
+Osso «{0}»: {1}
+骨骼“{0}”：{1}
+ボーン「{0}」: {1}
+Osso «{0}»: {1}
+
+la expresión de unión tiene un paréntesis o una comilla sin cerrar.
+the binding expression has an unclosed bracket or quote.
+l'espressione di unione ha una parentesi o un apice non chiuso.
+绑定表达式有未闭合的括号或引号。
+バインドの式に閉じていない括弧か引用符があります。
+a expressão de união tem um parêntesis ou uma plica por fechar.
+
+la expresión de unión no se entiende: 
+the binding expression is not understood: 
+l'espressione di unione non si capisce: 
+无法理解绑定表达式：
+バインドの式を解釈できません: 
+a expressão de união não se entende: 
+
+la expresión de unión no da ningún hueso.
+the binding expression gives no bone.
+l'espressione di unione non dà nessun osso.
+绑定表达式没有给出骨骼。
+バインドの式がボーンを返しません。
+a expressão de união não dá nenhum osso.
+
+la unión lleva a «{0}», que no es un hueso del jugador.
+the binding leads to “{0}”, which is not a player bone.
+l'unione porta a «{0}», che non è un osso del giocatore.
+绑定指向“{0}”，它不是玩家的骨骼。
+バインド先の「{0}」はプレイヤーのボーンではありません。
+a união leva a «{0}», que não é um osso do jogador.
+
+El archivo no es un attachable
+The file is not an attachable
+Il file non è un attachable
+该文件不是 attachable
+このファイルは attachable ではありません
+O ficheiro não é um attachable
+
+La postura compartida no está en este archivo de animaciones
+The shared pose is not in this animation file
+La posa condivisa non è in questo file di animazioni
+共用姿势不在此动画文件中
+共有のポーズはこのアニメーションファイルにありません
+A pose partilhada não está neste ficheiro de animações
+
+El attachable no reproduce esa animación
+The attachable does not play that animation
+L'attachable non riproduce quell'animazione
+该 attachable 不播放该动画
+attachable はそのアニメーションを再生しません
+O attachable não reproduz essa animação
+
+No existe «{0}» en el archivo
+“{0}” does not exist in the file
+«{0}» non esiste nel file
+文件中不存在“{0}”
+ファイルに「{0}」がありません
+Não existe «{0}» no ficheiro
+
+El archivo es de Blockbench 5: comprueba el sentido de los giros
+The file is from Blockbench 5: check the direction of the rotations
+Il file è di Blockbench 5: controlla il verso delle rotazioni
+该文件来自 Blockbench 5：请检查旋转方向
+Blockbench 5 のファイルです。回転の向きを確認してください
+O ficheiro é do Blockbench 5: verifique o sentido das rotações
+
+{0} controladores de animación
+{0} animation controllers
+{0} controller di animazione
+{0} 个动画控制器
+アニメーションコントローラー {0} 個
+{0} controladores de animação
+
+{0}: curva «{1}» de {2}
+{0}: “{1}” curve of {2}
+{0}: curva «{1}» di {2}
+{0}：{2} 的“{1}”曲线
+{0}: {2} の「{1}」カーブ
+{0}: curva «{1}» de {2}
+
+{0}: «{1}» no es un hueso ({2})
+{0}: “{1}” is not a bone ({2})
+{0}: «{1}» non è un osso ({2})
+{0}：“{1}”不是骨骼（{2}）
+{0}: 「{1}」はボーンではありません ({2})
+{0}: «{1}» não é um osso ({2})
+
+{0}: una curva Bézier con expresiones en «{1}» pasa a lineal
+{0}: a Bézier curve with expressions in “{1}” becomes linear
+{0}: una curva Bézier con espressioni in «{1}» diventa lineare
+{0}：“{1}”中带表达式的贝塞尔曲线改为线性
+{0}: 「{1}」の式を含むベジェ曲線は直線になります
+{0}: uma curva Bézier com expressões em «{1}» passa a linear
+
+{0} tramos con curva Bézier pasan a claves normales (error máximo {1})
+{0} Bézier segments become normal keys (maximum error {1})
+{0} tratti con curva Bézier diventano chiavi normali (errore massimo {1})
+{0} 段贝塞尔曲线转换为普通关键帧（最大误差 {1}）
+ベジェ曲線の区間 {0} 個を通常のキーに変換 (最大誤差 {1})
+{0} troços com curva Bézier passam a chaves normais (erro máximo {1})

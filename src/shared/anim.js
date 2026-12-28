@@ -257,3 +257,10 @@ export function shortBlend(a = [0, 0, 0], b = [0, 0, 0], out) {
   if (out >= 1) return [...a];
   return a.map((x, i) => { const from = x / out, d = b[i] / (1 - out) - from; return from + (d - 360 * Math.round(d / 360)) * (1 - out); });
 }
+
+/** Cambia nombres de huesos en todas las animaciones de un archivo. map: { antes: después }. Devuelve cuántos cambió. */
+export function renameBones(json, map) {
+  const low = new Map(Object.entries(map).map(([a, b]) => [a.toLowerCase(), b])); let n = 0;
+  for (const a of Object.values(json?.animations ?? {})) if (a?.bones && Object.keys(a.bones).some((k) => low.has(k.toLowerCase()))) a.bones = Object.fromEntries(Object.entries(a.bones).map(([k, v]) => { const to = low.get(k.toLowerCase()); if (to) n++; return [to ?? k, v]; }));
+  return n;
+}

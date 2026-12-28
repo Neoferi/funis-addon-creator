@@ -187,9 +187,15 @@ OPERACIONES (cada una es {op, …})
 - align {items:[{bone, index}], axis:'x|y|z', to:'min|center|max', at} iguala varias piezas con la última de la lista; distribute {items, axis} deja el mismo hueco entre tres o más. Sin index se mueve el hueso entero.
 - auto_uv {density, mode:'auto|box|face', share}: reparte la textura sin solapes. Hazlo al acabar la forma.
 - set_uv {bone, index, face, uv, uv_size, rotation}; face_uv {bone} separa las caras para colocarlas una a una; texture_size {width, height} solo cambia el número; uv_resize {width, height, adjust:'keep|uv|scale'} cambia el tamaño del UV y, con uv, cada cara sigue viendo lo mismo; locator {bone, name, offset}; visible_bounds; identifier {id}
+- cut {bone, index, axis, at} parte un cubo en esa coordenada; con parts: n lo hace en trozos iguales. El dibujo no se mueve.
+- rename_all {find, to, prefix, suffix, what:'all|bones|locators', bones} cambia nombres en lote. Pasa las animaciones en «animations» de edit_model para que cambien a la vez.
+- texture_mesh {bone, texture, position, rotation, scale, local_pivot} dibujo con un píxel de grosor; con index lo cambia y con remove lo quita. poly_mesh (mallas libres) es experimental en Bedrock: no lo uses.
 - display {slot, rotation, translation, scale}: cómo se ve un bloque en gui, firstperson_righthand, thirdperson_righthand, ground, fixed, head.
 
-REVISIÓN: mira three_quarter, front, right y back. Pregúntate: ¿se reconoce en negro? ¿pesa donde debe? ¿hay huecos, piezas flotando o planos que coinciden? ¿los pies tocan y = 0? ¿los dos lados son iguales donde deben?` },
+DE IMAGEN A MODELO: image_to_model convierte una textura en cubos con grosor (espadas, llaves, monedas).
+EN LA MANO: pose_item {attachable, first, slot, bone, position, rotation, scale} suma el cambio a la animación de esa vista y la crea si falta. Ejemplo: subir 2 y girar 45° en tercera persona: {attachable:'attachables/hacha.json', first:false, bone:'item', position:[0,2,0], rotation:[0,45,0]}. Mira render_item antes y después.
+
+REVISIÓN: model_info avisa en warnings de caras que parpadean, UV de tamaño cero, uniones mal escritas y piezas sueltas. Mira three_quarter, front, right y back. Pregúntate: ¿se reconoce en negro? ¿pesa donde debe? ¿hay huecos, piezas flotando o planos que coinciden? ¿los pies tocan y = 0? ¿los dos lados son iguales donde deben?` },
 
   textura: { title: 'color, materiales y operaciones de edit_texture', text: `TEXTURA
 PROCESO

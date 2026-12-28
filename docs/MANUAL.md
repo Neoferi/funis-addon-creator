@@ -130,10 +130,37 @@ La calidad depende de la IA elegida. Revisa siempre el resultado en el juego.
 
 El panel **Modelos 3D** crea entidades, bloques e ítems a partir de una base, copia los de Minecraft e importa `.bbmodel` o `.geo.json`. Cada modelo se abre con cuatro modos:
 
-- **Modelar:** cubos y huesos, mover, tamaño, girar, pivote, simetría, formas complejas (cilindros, esferas, conos, pirámides…), UV por caja o por cara e imagen de referencia. Elige varias piezas para alinearlas o repartirlas y une vértices con X.
+- **Modelar:** cubos y huesos, mover, tamaño, girar, pivote, simetría, formas complejas (cilindros, esferas, conos, pirámides…), UV por caja o por cara e imágenes de referencia. Elige varias piezas para alinearlas o repartirlas y une vértices con X.
 - **Pintar:** directamente sobre el modelo o sobre la textura, con simetría, degradados y materiales. La rejilla enseña cada píxel, también sobre las piezas, y lo que ningún cubo usa sale oscurecido. Con **Zona** (M) solo se pinta dentro; Ctrl+C la copia y el **Sello** (T) la pega. `[` y `]` cambian el tamaño del pincel.
 - **Animar:** línea de tiempo, claves, curvas de aceleración, Molang, movimientos listos (reposo, andar, volar, atacar…), sonidos y partículas. Arrastra la punta de una pata o un brazo y los demás huesos se doblan solos, usa papel cebolla, reproduce varias animaciones a la vez y guarda el resultado como GIF.
-- **Mostrar:** cómo se ve un bloque en la mano, el suelo, un marco y el inventario.
+- **Mostrar:** cómo se ve un bloque en la mano, el suelo, un marco y el inventario. Si el modelo lo usa un objeto o una armadura, sale puesto en el jugador (abajo).
+
+### Colocar un objeto en la mano
+
+Abre el modelo del objeto y elige **Mostrar**. Hace falta que tenga su attachable y los datos de Minecraft descargados.
+
+1. Elige **Tercera persona** o **Primera persona** y dónde va: mano principal, mano secundaria o la parte del cuerpo si es una armadura.
+2. Mueve, gira o cambia de tamaño con las flechas, o escribe los números.
+3. Guarda. El cambio va a la animación de esa vista. Si no había, se crea y se enlaza sola.
+
+Las dos manos suelen compartir postura. **Separar la mano secundaria** le da la suya, en espejo. El brazo lo mueve el jugador de Minecraft: aquí solo se mueve el objeto. La postura de cubrirse o de tensar el arco solo sale en el juego con el escudo y el arco originales.
+
+### Ayudas para modelar
+
+- **Medidas con cuentas:** `16/3`, `(4+2)*1,5`, `*2` o `+=1` sobre el valor que hay.
+- **Cortar cubo** (K): en un punto o en partes iguales. El dibujo no se mueve.
+- **Cambiar nombres en lote** (menú Más): enseña cada cambio antes de aceptarlo y cambia también las animaciones. Los controladores de renderizado se avisan, no se tocan.
+- **Candado y color** en la lista de piezas. Lo bloqueado no se elige ni se edita. En «Color de cada pieza» el modelo se ve con esos colores.
+- **Grupos:** guarda qué piezas están elegidas y vuelve a elegirlas de un clic.
+- **Cuatro vistas** (5): trabaja la que está bajo el ratón. En el menú Vista puedes guardar cámaras y enseñar límites y localizadores.
+- **Imágenes de referencia:** varias, cada una en su vista.
+- **Avisos:** arriba a la izquierda. Al pulsar uno se eligen las piezas que lo causan.
+- **Dibujos con grosor:** una textura con un píxel de grosor dentro de un hueso. Las mallas libres (`poly_mesh`) se ven pero no se ofrecen: Minecraft las tiene como experimentales.
+- **Desde una imagen:** en Modelos 3D crea un objeto completo; en el menú Más lo añade al modelo abierto y copia su dibujo debajo de la textura.
+
+Grupos, candados, colores, cámaras y referencias se guardan solos en la carpeta `funis_work/` del RP. No se exportan con el addon.
+
+Un `.bbmodel` se trae y se exporta con sus grupos, UV, texturas y animaciones. Antes de exportar se dice lo que ese formato no guarda.
 
 ### Colocar la textura (UV)
 

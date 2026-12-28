@@ -4,7 +4,7 @@
  */
 import { THREE } from './scene.js';
 import { compileMolang, ease } from '../shared/molang.js';
-import { faceUv } from '../shared/geo.js';
+import { faceUv, flatAt } from '../shared/geo.js';
 import { shortBlend } from '../shared/anim.js';
 
 const D = Math.PI / 180;
@@ -295,8 +295,9 @@ export function pixelGeometry(img) {
   return g;
 }
 /** «texture_meshes»: un dibujo tumbado (ancho en x, alto en z) que gira sobre su «local_pivot». */
-export function textureMesh(img, def, light = [1, 1, 1]) {
-  const node = new THREE.Group(), p = v3(def.position), r = v3(def.rotation), q = v3(def.local_pivot), s = def.scale === undefined ? [1, 1, 1] : v3([].concat(def.scale).length === 1 ? Array(3).fill([].concat(def.scale)[0]) : def.scale), n = Math.max(img.width, img.height);
+export function textureMesh(img, def, light = [1, 1, 1], pivot) {
+  // «position» va en el espacio de la entidad, no en el del hueso: se le resta su pivote
+  const node = new THREE.Group(), p = flatAt(def, pivot), r = v3(def.rotation), q = v3(def.local_pivot), s = def.scale === undefined ? [1, 1, 1] : v3([].concat(def.scale).length === 1 ? Array(3).fill([].concat(def.scale)[0]) : def.scale), n = Math.max(img.width, img.height);
   const mesh = new THREE.Mesh(pixelGeometry(img), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color(...light) }));
   node.position.set(-p[0], p[1], p[2]); node.rotation.order = 'ZYX'; node.rotation.set(-r[0] * D, -r[1] * D, r[2] * D); node.scale.set(...s);
   // Del dibujo (x, y, grosor) al modelo: x → −x, y → −z, grosor → y

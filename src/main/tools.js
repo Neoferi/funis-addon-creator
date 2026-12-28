@@ -5,6 +5,7 @@
 import path from 'node:path';
 import fsp from 'node:fs/promises';
 import * as P from './packs.js';
+import { inspect } from '../shared/geotools.js';
 import * as G from '../shared/geo.js';
 import * as A from '../shared/anim.js';
 import { paintOps, newImage, palette, silhouette, overlap, remap, resizeImage, blendPx, getPx, PAINT_OPS, MATERIALS } from '../shared/paint.js';
@@ -18,6 +19,7 @@ import { groupProblems, printGroups, LEVELS } from '../shared/report.js';
 import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, OPSLIST } from './toolkit.js';
 import { STRUCT_TOOLS, structRun } from './toolstruct.js';
 import { FILE_TOOLS, fileRun } from './toolfiles.js';
+import { MODEL_TOOLS, modelRun } from './toolmodel.js';
 import { SERVER_TOOLS, serverRun } from './toolserver.js';
 import { LOOK_TOOLS, lookRun } from './toollook.js';
 import { FORM_TEMPLATES, FORM_KINDS, isOfficial } from '../shared/uiforms.js';
@@ -46,7 +48,7 @@ export const TOOLS = [
   { name: 'write_file', write: true, description: 'Crea o reemplaza un archivo de texto. Se guarda copia del original. Devuelve los problemas que encuentre.', input: obj({ pack: PACK, path: PATH, content: s('Contenido completo') }, ['pack', 'path', 'content']) },
   { name: 'edit_file', write: true, description: 'Cambia partes de un archivo de texto. Cada «old» debe aparecer exactamente una vez.', input: obj({ pack: PACK, path: PATH, edits: arr(obj({ old: s('Texto actual exacto'), new: s('Texto nuevo') }, ['old', 'new']), 'Cambios en orden') }, ['pack', 'path', 'edits']) },
   { name: 'model_info', description: 'Resume un modelo: huesos, cubos con su número, medidas y problemas.', input: obj({ path: MODEL, geometry: GEOID, cubes: b('Incluir el detalle de los cubos') }, ['path']) },
-  { name: 'edit_model', write: true, description: `Modela con operaciones; crea el archivo si no existe. 16 unidades = 1 bloque; frente en -Z, arriba +Y, izquierda de la criatura +X. Operaciones: ${Object.keys(G.OPS).join(', ')}. Formas para «shape»: ${G.SHAPES.join(', ')}. Lee get_guide modelado para los parámetros. Si pasas texture y cambia el reparto UV, la pintura se conserva.`, input: obj({ path: MODEL, geometry: GEOID, identifier: s('geometry.algo, solo al crear'), ops: OPSLIST('Operaciones en orden'), texture: TEX }, ['path', 'ops']) },
+  { name: 'edit_model', write: true, description: `Modela con operaciones; crea el archivo si no existe. 16 unidades = 1 bloque; frente en -Z, arriba +Y, izquierda de la criatura +X. Operaciones: ${Object.keys(G.OPS).join(', ')}. Formas para «shape»: ${G.SHAPES.join(', ')}. Lee get_guide modelado para los parámetros. Si pasas texture y cambia el reparto UV, la pintura se conserva.`, input: obj({ path: MODEL, geometry: GEOID, identifier: s('geometry.algo, solo al crear'), ops: OPSLIST('Operaciones en orden'), texture: TEX, animations: arr(s('Ruta del .animation.json en el RP'), 'Animaciones donde también se cambian los nombres de los huesos renombrados') }, ['path', 'ops']) },
   { name: 'edit_texture', write: true, description: `Pinta una textura; la crea si no existe. Con model pinta por huesos y caras. Operaciones: ${PAINT_OPS.join(', ')}. Materiales: ${Object.keys(MATERIALS).join(', ')}. Lee get_guide textura.`, input: obj({ path: TEX, model: MODEL, geometry: GEOID, width: n('Ancho al crear sin modelo'), height: n('Alto al crear sin modelo'), density: n('Píxeles por unidad al crear con modelo (1 a 4)'), ops: OPSLIST('Operaciones en orden') }, ['path', 'ops']) },
   { name: 'edit_animation', write: true, description: `Crea o cambia animaciones con fotogramas clave. Operaciones: ${Object.keys(A.ANIM_OPS).join(', ')}. Movimientos para «preset»: ${Object.keys(A.PRESETS).join(', ')}. link la añade a la entidad. Lee get_guide animacion.`, input: obj({ path: s('Ruta del .animation.json en el RP'), model: MODEL, geometry: GEOID, ops: OPSLIST('Operaciones en orden; cada una lleva id: animation.algo'), link: obj({ entity: s('Ruta del .entity.json (o attachable) en el RP'), id: s('Identificador de la animación'), when: s('Condición Molang opcional, como query.is_on_fire') }, ['entity', 'id'], 'Enlazar la animación') }, ['path', 'ops']) },
   { name: 'render_model', description: 'Fotografía el modelo desde varios lados, o en varios momentos de una animación. Úsala siempre para revisar tu trabajo.', input: obj({ model: MODEL, geometry: GEOID, texture: TEX, views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8 vistas'), animation: obj({ path: s('Ruta del .animation.json'), id: s('Identificador'), times: arr(n('Segundo'), 'Hasta 16 momentos') }, ['path', 'id', 'times']), size: n('Lado de cada foto, de 128 a 768') }, ['model']) },
@@ -56,7 +58,7 @@ export const TOOLS = [
   { name: 'ui_info', description: 'Interfaces diseñadas en el proyecto (menús, tiendas, formularios, HUD). Con id devuelve su diseño completo.', input: obj({ id: s('Identificador de la interfaz') }) },
   { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template. Con los formularios oficiales de Minecraft, lo recomendado para menús, tiendas y formularios: ${Object.entries(FORM_TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. De diseño libre, con JSON UI, para HUD o un aspecto propio: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: [...Object.keys(FORM_TEMPLATES), ...Object.keys(U.TEMPLATES)] }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
   { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1') }, ['id']) },
-  ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS, ...SERVER_TOOLS,
+  ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS, ...MODEL_TOOLS, ...SERVER_TOOLS,
 ];
 /** Permisos aparte: apagados hasta que el usuario los enciende. */
 export const DENIED = { trash: 'El usuario no ha permitido enviar archivos a la papelera. Puede activarlo en el botón Claude de la aplicación.', server: 'El usuario no ha permitido usar el servidor de pruebas. Puede activarlo en el botón Claude de la aplicación.' };
@@ -118,7 +120,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   const animFile = async (rel) => { const id = idOf('RP'), old = await load(id, ext(rel, /\.json$/i, '.json')); return { id, old, json: parseJsonc(Buffer.from(old.data).toString('utf8').replace(/^\uFEFF/, '')) }; };
   const shoot = (args) => askUi('snapshot', args, 60000);
   const refOf = async (ctx, i) => { const r = ctx.refs?.[Math.round(i) - 1]; if (!r) throw new Error(ctx.refs?.length ? `Solo hay ${ctx.refs.length} imágenes de referencia` : 'El usuario no ha añadido imágenes de referencia'); r.img ??= await decodePng(r.png); return r; };
-  const guard = (g) => { const p = G.check(g); return p.length ? 'Revisa: ' + p.join(' ') : 'Sin problemas de estructura.'; };
+  const guard = (g) => { const p = [...new Set([...G.check(g), ...inspect(g).filter((x) => x.level !== 'info').map((x) => x.text)])].slice(0, 12); return p.length ? 'Revisa: ' + p.join(' ') : 'Sin problemas de estructura.'; };
 
   // ---------- Interfaces ----------
   const text8 = (d) => Buffer.from(d.data).toString('utf8').replace(/^\uFEFF/, '');
@@ -230,7 +232,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       const rel = await save(ctx, id, a.path, t, old);
       return `Guardado: ${rel}. ${report(await problems(id, rel, t))}`;
     },
-    async model_info(a) { const { g, json } = await geoFile(a.path, a.geometry); const d = G.describe(g, a.cubes ?? g.bones.length < 40); if (json['minecraft:geometry'].length > 1) d.geometries = json['minecraft:geometry'].map((x) => x.description.identifier); return d; },
+    async model_info(a) { const { g, json } = await geoFile(a.path, a.geometry); const d = G.describe(g, a.cubes ?? g.bones.length < 40); if (json['minecraft:geometry'].length > 1) d.geometries = json['minecraft:geometry'].map((x) => x.description.identifier); const l = inspect(g, { limit: 20 }).map((x) => `${x.kind}: ${x.text}`); if (l.length) d.warnings = l; return d; },
     async edit_model(a, ctx) {
       const id = idOf('RP');
       ext(a.path, /\.json$/i, '.geo.json');
@@ -242,6 +244,8 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
         const t = await imageFile(a.texture).catch(absent);
         if (t && JSON.stringify(before.bones.map((x) => x.cubes?.map((c) => c.uv))) !== JSON.stringify(f.g.bones.map((x) => x.cubes?.map((c) => c.uv)))) { await save(ctx, id, a.texture, await encodePng(remap(before, t.img, f.g)), t.old); extra = ' La textura se ha recolocado con el modelo; las piezas nuevas están sin pintar.'; }
       }
+      const names = Object.fromEntries(before.bones.length === f.g.bones.length ? before.bones.map((x, i) => [x.name, f.g.bones[i].name]).filter(([x, y]) => x !== y && !before.bones.some((z) => z.name === y)) : []);
+      if (Object.keys(names).length) { if (!a.animations?.length) extra += ' Has cambiado nombres de huesos: las animaciones que los usan necesitan el mismo cambio (pásalas en animations).'; for (const p of a.animations ?? []) { const x = await animFile(p); if (A.renameBones(x.json, names)) { await save(ctx, id, p, rewriteJson(rawOf(x.old), x.json), x.old); extra += ` Nombres cambiados en ${p}.`; } } }
       const rel = await save(ctx, id, a.path, rewriteJson(rawOf(f.old), f.json), f.old), q = G.describe(f.g, false);
       return `Guardado: ${rel}. ${log.length ? log.join('; ') + '. ' : ''}${q.cubes} cubos, ${q.bones.length} huesos, medidas ${q.bounds ? q.bounds.size.join(' × ') : 'vacío'}, textura ${q.texture.join(' × ')}. ${guard(f.g)}${extra}`;
     },
@@ -308,7 +312,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     return fsp.readFile(p);
   }
   const kit = { refFiles, refFile, need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
-  Object.assign(RUN, structRun(kit), fileRun(kit, host), lookRun(kit, host), serverRun(kit, host));
+  Object.assign(RUN, structRun(kit), fileRun(kit, host), lookRun(kit, host), modelRun(kit), serverRun(kit, host));
 
   return {
     /** @returns {Promise<{text:string, images:Uint8Array[]}>} */

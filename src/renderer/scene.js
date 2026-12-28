@@ -34,6 +34,7 @@ export class Scene3D {
     const w = host.clientWidth, hh = host.clientHeight;
     if (!w || !hh || this.dead) return;
     this.renderer.setSize(w, hh, false);
+    if (this.paint) { this.draw(); return; }
     this.camera.aspect = w / hh;
     this.camera.updateProjectionMatrix();
     this.draw();
@@ -55,7 +56,7 @@ export class Scene3D {
       this.last = t;
       if (this.frame) { this.frame(dt); this.draw(); }
       this.before?.();
-      this.renderer.render(this.scene, this.camera);
+      if (this.paint) this.paint(); else this.renderer.render(this.scene, this.camera);
     });
   }
 

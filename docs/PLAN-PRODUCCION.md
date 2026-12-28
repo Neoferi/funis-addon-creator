@@ -32,21 +32,21 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
-| Colocar objetos en la mano moviéndolos | 🟡 | `renderer/gameshot.js` y `preview.js` los enseñan. No se mueven con flechas ni se guarda la pose |
-| Casco, armadura y escudo puestos | 🟡 | Se ven en la vista previa. No se editan sobre el jugador |
-| Mallas de textura | 🟡 | Se dibujan (`renderer/model.js`), no se editan |
+| Colocar objetos en la mano moviéndolos | ✅ | `renderer/handpose.js`, `shared/holdpose.js`. Primera y tercera persona, las dos manos. `test/ui/enmano.mjs` |
+| Casco, armadura y escudo puestos | ✅ | Igual que en la mano; el escudo tiene su postura de cubrirse |
+| Mallas de textura | ✅ | Se dibujan y se editan. Las libres (`poly_mesh`) son experimentales en Bedrock: solo se ven |
 | Límites visibles, localizadores y `binding` | ✅ | `renderer/modeler.js`, `shared/geo.js` |
-| Cortar un cubo | ❌ | |
-| Reemplazar nombres en lote, grupos de selección | ❌ | |
+| Cortar un cubo | ✅ | `cut` en `shared/geotools.js` |
+| Reemplazar nombres en lote, grupos de selección | ✅ | `rename_all` cambia también las animaciones; grupos en `shared/workfile.js` |
 | Ocultar piezas | ✅ | `renderer/modeler.js` |
-| Bloquear y colorear piezas | ❌ | |
+| Bloquear y colorear piezas | ✅ | `renderer/modelwork.js` |
 | Espacios global, hueso y local; mover solo el pivote | ✅ | `renderer/modeler.js` |
-| Escribir medidas con operaciones | ❌ | |
-| Cuatro vistas a la vez | ❌ | Hay vistas fijas de una en una |
-| Imágenes de referencia | 🟡 | Una por modelo |
-| Avisos: UV vacío, cubos repetidos, medidas | 🟡 | `check` en `shared/geo.js`, no en vivo. Faltan piezas sueltas y densidad de píxeles |
-| `.bbmodel` de ida y vuelta | 🟡 | `shared/bbmodel.js`: UV exactos y aviso de lo que se pierde. Faltan las animaciones |
-| Imagen a modelo con grosor | 🟡 | Se dibuja (`pixelGeometry`), no crea el modelo |
+| Escribir medidas con operaciones | ✅ | `shared/calc.js` |
+| Cuatro vistas a la vez y cámaras guardadas | ✅ | `renderer/quadview.js` |
+| Imágenes de referencia | ✅ | Varias por vista, guardadas con el modelo y fuera del addon exportado |
+| Avisos en vivo | ✅ | `inspect` en `shared/geotools.js`: parpadeo, UV vacío, medidas, unión, densidad y piezas sueltas |
+| `.bbmodel` de ida y vuelta | ✅ | `shared/bbmodel.js` y `bbanim.js`: grupos, UV, texturas y animaciones, con aviso de lo que se pierde. Falta abrirlo en el Blockbench real |
+| Imagen a modelo con grosor | ✅ | `extrude` en `shared/geotools.js` |
 
 ### C · Texturas
 
@@ -248,3 +248,15 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | Mundos enteros | Sin programar. `docs/ESTUDIO-MUNDOS.md` recomienda no hacerlo |
 
 **Sin comprobar en el juego:** hacia dónde miran repetidores, comparadores, pistones, varas del End, campanas, afiladoras y jigsaws que vienen de Java, los formularios de bóveda y generador de pruebas, y una estructura pegada girada.
+
+## Fase B · Resultado (28/12/2026)
+
+| Qué | Resultado real |
+| --- | --- |
+| Pruebas | `npm test`: 240 de 240. Las pruebas de ventana pasan todas; nuevas `modelado2` y `enmano` |
+| Colocar en la mano | Primera y tercera persona, dos manos y armadura. Probado con tres objetos de la copia del addon grande |
+| Avisos en 772 modelos reales | Ningún fallo; 1,9 s en total, el más lento 0,2 s. El parpadeo contaba caras tapadas: de 507 modelos avisados se pasó a 399, y las muestras miradas son ciertas |
+| Rendimiento con 5.000 archivos | Igual que en la fase F: revisar todo 1.867 ms, 916 MB al final |
+| Error corregido de la 1.7.0 | Un dibujo con grosor en un hueso con pivote se veía fuera de su sitio. Con prueba |
+
+**Sin comprobar en el juego:** las posturas en la mano, sobre todo en primera persona y en la mano secundaria; el sitio de los dibujos con grosor. Tampoco se ha abierto en el Blockbench real un `.bbmodel` exportado: el sentido de giro de las animaciones se basa en su formato.

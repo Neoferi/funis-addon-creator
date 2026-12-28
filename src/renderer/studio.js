@@ -15,7 +15,7 @@ export function section(id, title, kids, open = true) {
 export function scrubbing(root) {
   root.addEventListener('pointerdown', (e) => {
     const i = e.target;
-    if (e.button || i.tagName !== 'INPUT' || i.disabled || i === document.activeElement || !(i.type === 'number' || i.classList.contains('mol')) || i.value.trim() === '' && !i.placeholder || !Number.isFinite(+(i.value || i.placeholder))) return;
+    if (e.button || i.tagName !== 'INPUT' || i.disabled || i === document.activeElement || !(i.type === 'number' || i.classList.contains('mol') || i.classList.contains('calc')) || i.value.trim() === '' && !i.placeholder || !Number.isFinite(+(i.value || i.placeholder))) return;
     const from = +(i.value || i.placeholder), old = i.value, step = +i.step || (i.classList.contains('mol') ? 0.5 : 1), x0 = e.clientX, dec = (String(step).split('.')[1] ?? '').length;
     let on = false;
     e.preventDefault();

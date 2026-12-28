@@ -245,6 +245,14 @@ export class ImageEditor {
     const data = new Uint8ClampedArray(img.data);
     this.change((s) => { if (s.layers && s.width === img.width && s.height === img.height) s.layers[s.active].data = data; else Object.assign(s, { width: img.width, height: img.height, data, layers: null, active: 0 }); });
   }
+  /** Agranda el lienzo sin mover lo pintado y deja una imagen en el hueco nuevo, todo en un paso de deshacer. */
+  grow(w, hh, src, ox, oy) {
+    return this.change((s) => {
+      const put = (data, extra) => { const o = new Uint8ClampedArray(w * hh * 4); for (let y = 0; y < Math.min(hh, s.height); y++) o.set(data.subarray(y * s.width * 4, (y * s.width + Math.min(w, s.width)) * 4), y * w * 4); if (extra) for (let y = 0; y < src.height; y++) if (y + oy < hh) o.set(src.data.subarray(y * src.width * 4, (y * src.width + Math.min(src.width, w - ox)) * 4), ((y + oy) * w + ox) * 4); return o; };
+      if (s.layers) s.layers = s.layers.map((l, i) => ({ ...l, data: put(l.data, i === s.active) })); else s.data = put(s.data, true);
+      s.width = w; s.height = hh;
+    });
+  }
   markSaved() { this.saved = this.undoStack.length; this.changed(); }
   /** Después de guardar: recuerda si la textura se quedó con capas o sin ellas. */
   async onSaved() {

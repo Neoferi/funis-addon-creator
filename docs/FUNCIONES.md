@@ -45,10 +45,15 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 ![Farol del addon de ejemplo en el editor](img/ejemplo-farol.png)
 
 - Empezar con una base (dragón, humanoide, cuadrúpedo…), con un modelo de Minecraft o con un cubo.
-- Traer modelos `.bbmodel` y `.geo.json`.
+- Traer modelos `.bbmodel`, con sus texturas y animaciones, y `.geo.json`.
 - Mover, girar, cambiar de tamaño, alinear, repartir y hacer simetría.
 - Añadir cilindros, esferas, conos y otras formas hechas con cubos.
-- Usar una imagen de referencia de fondo.
+- Usar varias imágenes de referencia de fondo, una por cada lado.
+- Ver cuatro vistas a la vez, bloquear, colorear y agrupar piezas.
+- Cortar cubos, cambiar nombres en lote y escribir cuentas en las medidas.
+- Convertir una imagen en un modelo con grosor.
+- Colocar un objeto o una armadura sobre el jugador, en primera y tercera persona, moviéndolo con flechas.
+- Ver al momento caras que parpadean, piezas sueltas y otros fallos.
 - Colocar cómo se ve un bloque en la mano, en el suelo o en un marco.
 - Exportar a GLB, OBJ, `.bbmodel` y PNG.
 

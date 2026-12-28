@@ -11,9 +11,12 @@ export const clearVanilla = () => { for (const m of [images, jsons]) for (const 
 
 const root = (id) => 'vanilla/' + (id === 'vanilla-BP' ? 'behavior_pack/' : 'resource_pack/');
 
+/** Archivos abiertos con cambios sin guardar que una vista quiere ver ya: clave → función que da el JSON. */
+export const live = new Map();
 /** Lee un JSON por [pack, ruta]; admite archivos vanilla. */
 export function jsonAt([id, rel]) {
-  const key = id + '/' + rel;
+  const key = id + '/' + rel, now = live.get(key)?.();
+  if (now) return Promise.resolve(now);
   if (!jsons.has(key)) {
     const p = (id.startsWith('vanilla') ? lib(root(id) + rel, 'text') : readText(id, rel)).then(parseJsonc);
     jsons.set(key, p);
@@ -21,7 +24,9 @@ export function jsonAt([id, rel]) {
   }
   return jsons.get(key);
 }
-export const locate = (list, id) => state.index.get(list)?.get(id) ?? state.vanilla.get(list)?.get(id) ?? null;
+/** Lo creado en una pestaña y aún sin guardar, que el índice no conoce: «lista/identificador» → [pack, ruta]. */
+export const fresh = new Map();
+export const locate = (list, id) => fresh.get(list + '/' + id) ?? state.index.get(list)?.get(id) ?? state.vanilla.get(list)?.get(id) ?? null;
 export async function jsonOf(list, id) { const f = locate(list, id); return f ? jsonAt(f).catch(() => null) : null; }
 
 /** Archivo de una textura a partir de su ruta sin extensión. */

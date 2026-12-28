@@ -551,3 +551,5 @@ export function describe(g, full = true) {
     bones: g.bones.map((x) => ({ name: x.name, parent: x.parent, pivot: x.pivot, rotation: x.rotation, locators: x.locators, cubes: full ? cubesOf(x).map((c, i) => ({ i, origin: c.origin, size: c.size, ...(c.rotation ? { rotation: c.rotation, pivot: c.pivot } : {}), ...(c.inflate ? { inflate: c.inflate } : {}) })) : cubesOf(x).length })),
   };
 }
+/** Sitio de un dibujo con grosor dentro de su hueso: «position» va en el espacio de la entidad, así que se le resta el pivote. */
+export const flatAt = (def, pivot) => { const p = vec(def?.position), o = vec(pivot); return p.map((x, i) => x - o[i]); };

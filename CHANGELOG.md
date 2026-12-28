@@ -2,6 +2,19 @@
 
 ## Sin publicar
 
+**Modelado**
+- **Colocar en la mano**: en «Mostrar», el objeto sale sobre el jugador de Minecraft, en primera y tercera persona, en las dos manos o puesto (casco, armadura, escudo). Se mueve con flechas y se guarda en su animación; si falta, se crea y se enlaza.
+- **Cuatro vistas a la vez** (tecla 5), vistas guardadas y varias imágenes de referencia por modelo, que se conservan al cerrar.
+- **Cortar un cubo** (tecla K) sin mover el dibujo y **cambiar nombres en lote**, también en las animaciones que usan el modelo.
+- Bloquear, colorear y agrupar piezas. Todo eso va en `funis_work/`, que nunca se exporta.
+- Las medidas admiten cuentas: `16/3`, `*2`, `+=1`.
+- **Avisos en vivo**: caras que parpadean, caras sin textura, uniones mal escritas, detalle desigual y piezas sueltas. Un clic elige las piezas.
+- Dibujos con grosor (`texture_meshes`), límites visibles y localizadores, a la vista y editables.
+- **Una imagen se convierte en un modelo con grosor**, como pieza nueva o como objeto completo.
+- `.bbmodel` con animaciones y todas sus texturas, al traerlo y al exportarlo.
+- Para Claude: `image_to_model`, `pose_item` y las operaciones `cut`, `rename_all` y `texture_mesh`.
+- Arreglado: un dibujo con grosor en un hueso con pivote se veía fuera de su sitio.
+
 **Estabilidad**
 - **Cambios recientes**: un botón arriba deshace de una vez un cambio que tocó muchos archivos, también si lo hizo Claude, el asistente o «reemplazar en todo». Respeta los archivos que editaste después.
 - Guardar una animación, un modelo o una partícula escribe solo lo que cambiaste: se conservan los comentarios, el orden y los campos que el programa no conoce.

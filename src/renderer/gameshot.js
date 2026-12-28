@@ -1,7 +1,7 @@
 /** Fotos como las dibuja el juego: criaturas con su controlador de renderizado, objetos en la mano y partículas. */
 import { h, state, lib, readText } from './core.js';
 import { Scene3D, THREE, makeTexture, missingTexture } from './scene.js';
-import { Preview } from './preview.js';
+import { still, settle, advance, lower, dressPlayer } from './heldscene.js';
 import { Stage } from './material.js';
 import { pixelGeometry } from './model.js';
 import { DIRS } from './snapshot.js';
@@ -39,17 +39,6 @@ function camera(box, v) {
   return cam;
 }
 const visibleBox = (root) => { const b = new THREE.Box3(); root.updateMatrixWorld(true); root.traverseVisible((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } }); return b; };
-const lower = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k.toLowerCase(), typeof v === 'boolean' ? +v : v]));
-
-/** Avanza la vista hasta un momento, a pasos de un tick, y espera a que cambien texturas o modelos. */
-async function advance(p, to) {
-  while (p.queries.life_time < to - 1e-6) { p.tick(Math.min(0.05, to - p.queries.life_time)); if (p.again || p.wait) await settle(p); }
-  p.tick(0); await settle(p);
-}
-async function settle(p) {
-  for (let i = 0; i < 4 && (p.again || p.wait); i++) { if (p.again) { p.again = false; await p.refresh(true); p.onSwap?.(); p.tick(0); } if (p.wait) { const w = p.wait; p.wait = null; await w; } }
-}
-const still = (view, type, json, opt) => { const notes = []; const p = new Preview(h('div'), { type, getText: () => JSON.stringify(json), onNote: (m) => { if (m) notes.push(m); }, still: { view, vars: new Map(), ...opt } }); p.notes = notes; return p; };
 
 // ---------- Criaturas ----------
 const FROM = { 'minecraft:variant': 'variant', 'minecraft:mark_variant': 'mark_variant', 'minecraft:skin_id': 'skin_id', 'minecraft:color': 'color', 'minecraft:color2': 'color2' };
@@ -122,34 +111,9 @@ export async function itemShot(a) {
   if (!worn && !ic.img) throw new Error(ic.why);
   if (ic.why) notes.push(ic.why);
   const tool = comps['minecraft:hand_equipped'] === true || comps['minecraft:hand_equipped']?.value === true || (id.startsWith('minecraft:') && /sword|pickaxe|_axe|shovel|hoe|stick|rod|mace|trident/.test(id)), name = id.split(':').at(-1), shots = [];
-  // El juego solo da estas posturas por el nombre del objeto; se finge para poder verla
-  const as = pose === 'bow' ? 'bow' : pose === 'block' ? 'shield' : name;
-  if (as !== name) notes.push(`En el juego la postura del brazo solo sale con minecraft:${as}. Con «${id}» el jugador no la hace, salvo que el addon cambie las animaciones del jugador.`);
-  const ticks = pose === 'bow' ? Math.round(20 * Math.max(0.05, Math.min(1, a.charge ?? 1))) : pose === 'use' ? 16 : 0, MAX = 72000;
-  const held = (hd, fake) => { const mine = (hd === 'off_hand' || hd === 1) === off; return mine ? (fake ? as : name) : ''; };
-  const queries = (fake) => ({ get_equipped_item_name: (x) => held(x, fake), is_item_equipped: (x) => +!!held(x), is_item_name_any: (slot, ...ids) => +(/off/.test(slot) === off && ids.some((x) => x === id || x === 'minecraft:' + (fake ? as : name))), blocking: +(pose === 'block'), main_hand_item_max_duration: MAX, main_hand_item_use_duration: ticks ? MAX - ticks : 0, item_remaining_use_duration: () => (ticks ? 1 - ticks / 20 : 0), item_max_use_duration: () => MAX, item_in_use_duration: ticks / 20, is_using_item: +(ticks > 0), get_animation_frame: ticks < 1 ? 0 : ticks >= 18 ? 3 : ticks >= 13 ? 2 : 1, frame_alpha: 1, is_sneaking: +(pose === 'sneak'), item_is_charged: 0, base_swing_duration: 0.3, target_x_rotation: 0, target_y_rotation: 0, position_delta: () => 0, head_x_rotation: () => 0, head_y_rotation: () => 0, ...lower(a.queries) });
   const person = async (first) => {
-    const view = hidden(size), playerJson = await jsonOf('clientEntity', 'minecraft:player');
-    if (!playerJson) throw new Error('Faltan los datos de Minecraft. Descárgalos desde la pantalla de inicio');
-    const vars = new Map(Object.entries({ is_first_person: +first, attack_time: pose === 'attack' ? 0.4 : 0, player_arm_height: 1, short_arm_offset_right: 0, short_arm_offset_left: 0, is_holding_right: +!off, is_holding_left: +off, gliding_speed_value: 1, item_use_normalized: ticks ? 0.999 : 0, is_sneaking: +(pose === 'sneak') }).map(([k, v]) => ['variable.' + k, v]));
-    vars.set('context.player_offhand_arm_height', 1);
-    const pl = still(view, 'rp_entity', playerJson, { vars, first, scene: { env: first ? 'studio' : a.env ?? 'day', hand } }), at = worn && still(view, 'rp_attachable', worn, { first, scene: { env: first ? 'studio' : a.env ?? 'day', hand } });
-    Object.assign(pl.extra, queries(true)); if (pose === 'walk') Object.assign(pl.extra, { modified_move_speed: 1, ground_speed: 4, is_moving: 1 });
+    const view = hidden(size), on = await dressPlayer({ view, id, worn, first, hand, pose, charge: a.charge, env: first ? 'studio' : a.env ?? 'day', queries: a.queries, time: a.time, notes }), { pl, at, body } = on;
     try {
-      await pl.refresh(true); pl.ctx.withThis = true;
-      pl.tick(0); await settle(pl);
-      const body = pl.models.find((m) => m.group.visible) ?? pl.models[0], pivots = (b, i) => { const g = body.geo.bones.find((x) => x.name.toLowerCase() === String(b).toLowerCase()); return g?.pivot?.[i] ?? 0; }; pl.extra.get_default_bone_pivot = pivots;
-      const join = () => {
-        at.hold(body, false);
-        const got = new Set((at.held ?? []).map((x) => x.b));
-        // Los modelos antiguos se unen por nombre: su hueso sigue al del jugador que se llama igual
-        for (const m of at.models) for (const [n, b] of m.bones) { const to = !got.has(b) && body.bones.get(n); if (!to) continue; at.held = [...at.held ?? [], { b, m, parent: b.node.parent, base: b.base }]; b.base = [0, 0, 0]; b.rot = [0, 0, 0]; to.node.add(b.node); got.add(b); }
-        if (!got.size) notes.push('El modelo no se une a ningún hueso del jugador: en el juego saldría a sus pies. Pon «binding» en su hueso principal o llámalo como un hueso del jugador (rightItem).');
-      };
-      if (at) { Object.assign(at.extra, queries(false), { get_default_bone_pivot: pivots }); await at.refresh(true); if (at.data) { join(); at.onSwap = join; at.root.visible = false; } notes.push(...at.notes); }
-      const T = a.time ?? 0.5; if (at?.data) await advance(at, T); await advance(pl, T);
-      if (at?.data) { at.tick(0); for (const x of at.held ?? []) x.b.node.visible = x.m.group.visible; }
-      await pl.ground; pl.root.updateMatrixWorld(true);
       const spr = !at && ic.img && sprite(ic.img);
       if (!first) {
         if (spr) { const arm = body.bones.get(off ? 'leftarm' : 'rightarm'), k = off ? -1 : 1; place(spr, chain(grow(16), M().makeScale(-1, -1, 1), turn(-90, 0, 0), turn(0, 180, 0), move(k / 16, 0.125, -0.625), show(off, tool, false))); arm.node.add(spr); }
@@ -162,7 +126,7 @@ export async function itemShot(a) {
       // Con la forma de una pantalla normal: en un cuadrado la mano quedaría fuera
       const c = h('canvas', { width: size, height: size }), high = Math.round(size / W); view.resize({ clientWidth: size, clientHeight: high }); cam.aspect = W; cam.updateProjectionMatrix(); const x = c.getContext('2d'); x.fillStyle = '#141820'; x.fillRect(0, 0, size, size); shoot(view, cam, x, 0, Math.round((size - high) / 2));
       return [[TITLES.first, c]];
-    } finally { if (at) { at.release(); at.fx.dispose?.(); at.data?.blocks?.dispose(); } pl.dispose(); }
+    } finally { on.dispose(); }
   };
   for (const v of views) {
     if (v === 'first' || v === 'third') for (const [t, c] of await person(v === 'first')) shots.push({ title: t, draw: (x, X, Y) => x.drawImage(c, X, Y) });
