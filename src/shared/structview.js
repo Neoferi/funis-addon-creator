@@ -128,7 +128,7 @@ export function checkStructure(s, { blocks = null, own, known = null } = {}) {
  * Espacio para una criatura de ese ancho y alto. exit: por dónde se sale; si no se dice, cualquier borde abierto.
  * @returns {{cells:number, area:number, spawners:object[], exit:boolean, best:object}}
  */
-export function mobSpace(s, { width, height, own, exit = null, from = null }) {
+export function mobSpace(s, { width, height, own, exit = null, from = null, list = false }) {
   const [sx, sy, sz] = s.size, w = Math.max(1, Math.ceil(width - 1e-6)), h = Math.max(1, Math.ceil(height - 1e-6)), n = s.layers[0].length, open = new Uint8Array(n), stand = new Uint8Array(n);
   const pass = s.palette.map((b) => passable(b, own)), low = s.palette.map((b, i) => !pass[i] && !/lava|fire|cactus|magma/.test(b.name));
   for (let i = 0; i < n; i++) open[i] = s.layers[0][i] >= 0 && pass[s.layers[0][i]] ? 1 : 0;
@@ -157,10 +157,16 @@ export function mobSpace(s, { width, height, own, exit = null, from = null }) {
     const go = walk(spots), way = go.list.find(leaves);
     spawners.push({ at: d.at, kind: q.id, mobs: q.mobs, range: r, spots: spots.length, reach: go.n, exit: way === undefined ? null : xyz(way) });
   }
-  let best = null; const done = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if (stand[i] && !done[i]) { const g = walk([i]); for (const j of g.list) done[j] = 1; if (!best || g.n > best.n) best = { n: g.n, at: xyz(i), exit: g.list.some(leaves) }; }
+  let best = null; const done = new Uint8Array(n), ways = list ? new Uint8Array(n) : null;
+  for (let i = 0; i < n; i++) if (stand[i] && !done[i]) { const g = walk([i]); for (const j of g.list) done[j] = 1; const exits = list || !best || g.n > best.n ? g.list.some(leaves) : false; if (list && exits) for (const j of g.list) ways[j] = 1; if (!best || g.n > best.n) best = { n: g.n, at: xyz(i), exit: exits }; }
   let point = null;
   if (from) { const i = s.inside(...from) ? s.index(...from) : -1, st = []; if (i >= 0) for (let a = 0; a < w; a++) for (let c = 0; c < w; c++) for (const b of [0, -1, 1]) if (s.inside(from[0] - a, from[1] + b, from[2] - c)) st.push(s.index(from[0] - a, from[1] + b, from[2] - c)); const g = walk(st); point = { fits: g.n > 0, reach: g.n, exit: g.list.some(leaves) }; }
-  return { w, h, cells, area, spawners, best, point };
+  return { w, h, cells, area, spawners, best, point, ...(list ? { spots: [...stand.keys()].filter((i) => stand[i]).map((i) => ({ at: xyz(i), out: ways[i] === 1 })) } : {}) };
+}
+/** Medidas de una criatura: la normal y la de cada grupo que la cambia. j: su JSON del behavior pack. */
+export function mobSizes(j) {
+  const e = j?.['minecraft:entity'] ?? {}, out = [], seen = new Set(), base = e.components?.['minecraft:collision_box'], scale = +e.components?.['minecraft:scale']?.value || 1;
+  for (const [name, c] of [['', e.components], ...Object.entries(e.component_groups ?? {})]) { const q = c?.['minecraft:collision_box'], k = +c?.['minecraft:scale']?.value || (name ? null : scale); if (!q && !(name && k)) continue; const box = q ?? base ?? {}, width = +((box.width ?? 0.6) * (k ?? scale)).toFixed(3), height = +((box.height ?? 1.8) * (k ?? scale)).toFixed(3), key = width + 'x' + height; if (!seen.has(key)) { seen.add(key); out.push({ name, width, height }); } }
+  return out.length ? out : [{ name: '', width: 0.6, height: 1.8, guess: true }];
 }
 export { fullBlock };

@@ -3,6 +3,8 @@
  * se lanza un error y quien llama no guarda nada.
  */
 import { T, Structure, readNbt, blockKey } from './nbt.js';
+import { fromSnbt } from './snbt.js';
+import { shapeOps } from './structshape.js';
 import { get, cloneNbt, makeBlock, splitBlock, passable, fullBlock, isDecor, hangs, isWater, AIR, makeTurn, turnStates, turnData, oddStates, label } from './structblock.js';
 
 const N6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], SIDE4 = [[0, 1, 'south'], [-1, 0, 'west'], [0, -1, 'north'], [1, 0, 'east']];
@@ -32,6 +34,13 @@ export class Clip {
     }
     if (entities) for (const e of s.entities) { const p = localPos(s, e); if (p && (all || p.every((v, i) => v >= lo[i] && v < hi[i] + 1))) c.entities.push({ pos: p.map((v, i) => v - lo[i]), nbt: cloneNbt(T.Compound, e) }); }
     return c;
+  }
+  /** Deja solo lo que cae en alguna de estas cajas; lo demás no se pega. */
+  only(boxes) {
+    const has = (p) => boxes.some(([a, b]) => p.every((v, i) => v >= a[i] && v <= b[i])); let k = 0;
+    for (let x = 0; x < this.size[0]; x++) for (let y = 0; y < this.size[1]; y++) for (let z = 0; z < this.size[2]; z++, k++) if (!has([x, y, z])) { this.layers[0][k] = this.layers[1][k] = -1; this.data.delete(k); }
+    this.entities = this.entities.filter((e) => has(e.pos.map(Math.floor)));
+    return this;
   }
   turn(t) {
     if (t.none) return this;
@@ -275,7 +284,7 @@ export const OPS = {
     if (o.wall !== undefined) lining(e, best, o);
   },
   expand_room: (e, o) => expandRoom(e, o),
-  copy(e, o) { const z = e.zone(o); check(e, z); e.clips.set(String(o.name ?? 'copia'), Clip.from(e.s, ...z, { entities: o.entities !== false })); return { text: `copiado ${z[0].map((v, i) => z[1][i] - v + 1).join(' × ')}` }; },
+  copy(e, o) { const l = o.boxes?.map((b) => e.zone(b, false)), z = l?.length ? [l.reduce((a, b) => a.map((v, i) => Math.min(v, b[0][i])), l[0][0]), l.reduce((a, b) => a.map((v, i) => Math.max(v, b[1][i])), l[0][1])] : e.zone(o); check(e, z); const c = Clip.from(e.s, ...z, { entities: o.entities !== false }); if (l?.length > 1) c.only(l.map(([a, b]) => [a.map((v, i) => v - z[0][i]), b.map((v, i) => v - z[0][i])])); e.clips.set(String(o.name ?? 'copia'), c); return { text: `copiado ${z[0].map((v, i) => z[1][i] - v + 1).join(' × ')}` }; },
   paste(e, o) { const n = String(o.name ?? 'copia'), c = e.clips.get(n); if (!c) throw new Error(`No hay nada copiado con el nombre «${n}»; usa antes copy`); e.paste(warn(e, c, o).turn(makeTurn(o.degrees, o.mirror)), point(o.at, 'at'), { air: o.skip_air !== true, entities: o.entities !== false }); },
   move(e, o) {
     const z = e.zone(o, false); check(e, z);
@@ -331,8 +340,10 @@ export const OPS = {
     return { text: `${id} en ${pos.join(', ')}` };
   },
   move_entity(e, o) { const l = entitiesOf(e, o); if (l.length !== 1) throw new Error(`Eso señala ${l.length} entidades; indica una sola con index`); const p = o.to.map((v, i) => v + e.origin[i]); if (!o.to.every((v, i) => Number.isFinite(v) && v >= 0 && v < e.s.size[i])) throw new Error('El destino queda fuera de la estructura'); get(l[0], 'Pos').items = p; if (o.yaw !== undefined) { const r = get(l[0], 'Rotation')?.items; if (r) r[0] = num(o.yaw, 'yaw', 0, -360, 360); } return { text: `${get(l[0], 'identifier')} movida` }; },
+  set_entity_data(e, o) { const l = entitiesOf(e, o); if (l.length !== 1) throw new Error(`Eso señala ${l.length} entidades; indica una sola con index`); const m = l[0]; if (o.snbt !== undefined) { const n = fromSnbt(o.snbt, { t: T.Compound, v: m }); if (n.t !== T.Compound || !get(n.v, 'identifier')) throw new Error('Los datos de una entidad son un objeto con «identifier»'); m.clear(); for (const [k, v] of n.v) m.set(k, v); } else { if (!o.data || typeof o.data !== 'object') throw new Error('Indica «data» o «snbt»'); const n = toNbt(o.data, '', { t: T.Compound, v: m }).v; m.clear(); for (const [k, v] of n) m.set(k, v); } return { text: get(m, 'identifier') }; },
   remove_entity(e, o) { const l = new Set(entitiesOf(e, o)); if (!l.size) throw new Error('Ninguna entidad cumple eso. Mira la lista con structure_info'); e.s.entities.splice(0, e.s.entities.length, ...e.s.entities.filter((x) => !l.has(x))); return { text: `${l.size} entidades quitadas` }; },
 };
+Object.assign(OPS, shapeOps({ num, point, rng }));
 function entitiesOf(e, o) {
   if (o.index !== undefined) { const x = e.s.entities[num(o.index, 'index')]; if (!x) throw new Error(`No hay entidad número ${o.index}; hay ${e.s.entities.length}, desde 0`); return [x]; }
   if (!o.id && !o.from) throw new Error('Indica index, id o una zona con from y to');
@@ -525,6 +536,7 @@ function blockData(e, p, b, o) {
     done.push('generador');
   }
   if (o.data !== undefined) { if (!o.data || typeof o.data !== 'object' || Array.isArray(o.data)) throw new Error('«data» es un objeto con los datos que cambian'); const { x, y, z, id: other, ...rest } = o.data; merge(rest); done.push(Object.keys(rest).join(', ')); }
+  if (o.snbt !== undefined) { const n = fromSnbt(o.snbt, { t: T.Compound, v: be }); if (n.t !== T.Compound) throw new Error('Los datos de un bloque son un objeto { … }'); const own = ['id', 'x', 'y', 'z'].map((k) => [k, be.get(k)]); be.clear(); for (const [k, v] of n.v) be.set(k, v); for (const [k, v] of own) if (v) be.set(k, v); done.push('datos'); }
   if (!done.length) throw new Error('Indica qué cambiar: loot_table, items, text, key_item, spawner o data');
   return `${id}: ${done.join(', ')}`;
 }

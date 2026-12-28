@@ -5,7 +5,7 @@ import * as P from './packs.js';
 import { Structure, readNbt } from '../shared/nbt.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { editStructure, OPS } from '../shared/structops.js';
-import { structureInfo, readStructure, checkStructure, mobSpace } from '../shared/structview.js';
+import { structureInfo, readStructure, checkStructure, mobSpace, mobSizes } from '../shared/structview.js';
 import { groupProblems, printGroups } from '../shared/report.js';
 import { S as s, N as n, B as b, ARR as arr, OBJ as obj, OPSLIST } from './toolkit.js';
 
@@ -92,9 +92,7 @@ export function structRun(kit) {
       if (a.mob) {
         const id = a.mob.includes(':') ? a.mob : 'minecraft:' + a.mob, f = w.where.get(id);
         if (!f?.length) throw new Error(`No se encontró la entidad «${id}». Indica width y height`);
-        const j = tryJsonc(f[0].startsWith('vanilla') ? await fsp.readFile(path.join((await libs()).dir, 'vanilla/behavior_pack', f[1]), 'utf8') : text8(await load(f[0], f[1])))?.['minecraft:entity'] ?? {}, seen = new Set(), base = j.components?.['minecraft:collision_box'], scale = +j.components?.['minecraft:scale']?.value || 1;
-        for (const [name, c] of [['', j.components], ...Object.entries(j.component_groups ?? {})]) { const q = c?.['minecraft:collision_box'], k = +c?.['minecraft:scale']?.value || (name ? null : scale); if (!q && !(name && k)) continue; const box = q ?? base ?? {}, width = +((box.width ?? 0.6) * (k ?? scale)).toFixed(3), height = +((box.height ?? 1.8) * (k ?? scale)).toFixed(3), key = width + 'x' + height; if (!seen.has(key)) { seen.add(key); sizes.push({ name, width, height }); } }
-        if (!sizes.length) sizes.push({ name: '', width: 0.6, height: 1.8, guess: true });
+        sizes.push(...mobSizes(tryJsonc(f[0].startsWith('vanilla') ? await fsp.readFile(path.join((await libs()).dir, 'vanilla/behavior_pack', f[1]), 'utf8') : text8(await load(f[0], f[1])))));
       } else { if (!(a.width > 0 && a.height > 0)) throw new Error('Indica mob, o width y height'); sizes.push({ name: '', width: a.width, height: a.height }); }
       const pos = (v, k) => { if (v && (v.length !== 3 || !v.every(Number.isInteger))) throw new Error(`«${k}» debe ser [x, y, z] con números enteros`); return v ?? null; };
       return sizes.slice(0, 6).map((q) => {

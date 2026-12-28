@@ -50,13 +50,16 @@ OPERACIONES
 - set {at o cells, block}. fill y box {from, to, block, hollow, thickness, inside}. clear {from, to, to_void}. hollow {from, to, block, thickness, inside}. walls {from, to, block, thickness}: solo los cuatro lados. line {points, block, radius}.
 - replace {find, block, from, to, keep_states}. replace_palette {map: {"oak_planks": "spruce_planks", "oak_stairs": "spruce_stairs"}}: cambia el estilo y conserva orientación y datos.
 - sphere {center, radius}, ellipsoid {center, radii}, dome {center, radius, height}, cylinder {base, radius, height, axis, caps}, cone {base, radius, height}: con block y, si quieres, hollow, thickness e inside.
+- shape {kind: box, ellipsoid, cylinder, cone, pyramid, dome o wedge, from, to, axis, flip, block, hollow, thickness}: la forma llena justo esa caja.
+- shell {from, to, thickness}: vacía lo macizo y deja la cáscara. smooth {from, to, times}: quita picos y tapa hoyos. water {mode: "fill" o "drain", from, to, block}: llena de agua el aire y los bloques que la admiten, o la quita.
+- brush {points, radius, shape: sphere, cube o disc, mode: paint, place, erase o smooth, block, density, surface}: como pasar un pincel.
 - tunnel {points, width, height, round, wall, floor}. stairs {from, to, block, width, headroom, under}: orienta los escalones sola.
 - carve {from, to o center, radii, seed, roughness 0 a 1, scale, floor, flat, wall}: cueva irregular con suelo por el que se camina y toda unida.
 - expand_room {at, size: [ancho, alto, largo], thickness, exit: [ancho, alto], floor, wall, protect, grow, seed}: agranda un hueco. Empuja la pared hacia fuera con sus mismos materiales, deja al menos thickness de roca, conserva cofres, vaults, generadores, muebles y la entrada, y recoloca lo que colgaba del techo. at es el centro. Si no cabe, lo dice; grow amplía la estructura.
-- copy {from, to, name}, paste {name, at, degrees, mirror, skip_air}, move {from, to, at u offset}, rotate {degrees}, mirror {axis: "x" o "z"}, resize {size, offset, fill, allow_loss}, crop {} o {from, to}, join {path, at, degrees, mirror}: une otra estructura. Al girar cambian también escaleras, puertas, troncos, antorchas, datos y entidades.
+- copy {from, to, name} o {boxes: [{from, to}, …], name} para varias zonas a la vez, paste {name, at, degrees, mirror, skip_air}, move {from, to, at u offset}, rotate {degrees}, mirror {axis: "x" o "z"}, resize {size, offset, fill, allow_loss}, crop {} o {from, to}, join {path, at, degrees, mirror}: une otra estructura. Al girar cambian también escaleras, puertas, troncos, antorchas, datos y entidades.
 - scatter {on: "floor", "ceiling" o "wall", blocks, density 0 a 1, spacing, support, from, to, seed}: reparte adornos donde se sostienen.
 - set_block_data {at, …}: loot_table e items (cofres, barriles), text y back_text (carteles), key_item y loot_table (vault), spawner {entity o entities, spawn_range, total_mobs, simultaneous_mobs, player_range, loot_tables, only: "normal" u "ominous"}, o data con los nombres del juego. Pon antes el bloque con set.
-- add_entity {id, at, yaw, name}, move_entity {index, to, yaw}, remove_entity {index, id o zona}. index es el de structure_info.
+- add_entity {id, at, yaw, name}, move_entity {index, to, yaw}, set_entity_data {index, data o snbt}, remove_entity {index, id o zona}. index es el de structure_info.
 
 QUE FUNCIONE EN EL JUEGO
 - 64 × 64 × 64 como máximo por pieza: con más puede no generarse y el juego no avisa. Parte lo grande con copy y piezas aparte.
