@@ -36,6 +36,13 @@ test('formas: todas dan cubos válidos y con las medidas pedidas', () => {
   }
   assert.throws(() => G.shape({ type: 'nada' }), /desconocida/);
 });
+test('repetir en círculo e inclinar una forma', () => {
+  const g = geo(); G.applyOps(g, [{ op: 'add_bone', name: 'rueda', pivot: [0, 8, 0], cubes: [{ origin: [5, 7, -1], size: [2, 2, 2] }] }, { op: 'duplicate', bone: 'rueda', index: 0, count: 3, axis: 'y', angle: 90 }]);
+  const mid = (c) => c.origin.map((x, i) => x + c.size[i] / 2), cubes = G.boneOf(g, 'rueda').cubes; assert.equal(cubes.length, 4);
+  for (const c of cubes) { const m = mid(c); assert.ok(Math.abs(Math.hypot(m[0], m[2]) - 6) < 0.01 && Math.abs(m[1] - 8) < 0.01, 'a la misma distancia del centro'); }
+  near(mid(cubes[2]), [-6, 8, 0], 0.01);
+  const h = geo(); G.applyOps(h, [{ op: 'shape', bone: 'a', type: 'box', center: [0, 8, 0], size: [2, 10, 2], tilt: [0, 0, 90] }]); const s = G.bounds(h).size; assert.ok(Math.abs(s[0] - 10) < 0.1 && Math.abs(s[1] - 2) < 0.1, 'tumbada: ' + s);
+});
 test('UV automático: ninguna cara se pisa ni sale de la textura', () => {
   for (const mode of ['auto', 'face', 'box']) for (const density of [1, 2]) {
     const g = geo();

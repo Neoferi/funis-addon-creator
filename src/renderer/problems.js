@@ -6,7 +6,7 @@ import { diagnose, prefs, setPref, emitAll } from './code.js';
 import { legacyNotice } from '../shared/uiforms.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { checkVersions, compare, tooNew } from '../shared/apiversion.js';
-import { checkAll, isGenerated, SCRIPT } from '../shared/scripts.js';
+import { checkAll, isGenerated, isSource, SCRIPT } from '../shared/scripts.js';
 
 const JSONS = /\.(json|material)$/i, BIG = 2e6, SHOW = 800, RANK = { error: 0, warning: 1, info: 2 };
 const key = (id, rel) => id + '/' + rel, PATHS = new Set(['texture', 'soundFile', 'lootTable', 'tradeTable']); // su nombre es la ruta del archivo

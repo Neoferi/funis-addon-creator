@@ -31,6 +31,7 @@
 
 **Corregido**
 - Avisos falsos: `vertical_search_range` en formatos anteriores al 1.26.50, `places_feature` en `conditional_list`, los modelos con el formato antiguo y los eventos de `sounds.json` que usa el propio Minecraft.
+- `edit_model`: repetir piezas en círculo e inclinar una forma daban error desde la 1.5.0.
 
 ## 1.7.0 — 28/12/2026
 

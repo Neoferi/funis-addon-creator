@@ -380,7 +380,7 @@ export const OPS = {
     let list = shape(o);
     if (o.tilt && !isZero(o.tilt)) { // inclina la forma entera alrededor de su centro
       const m = rotM(vec(o.tilt)), c = vec(o.center);
-      list = list.map((q) => { const p = applyM(m, center(q).map((x, i) => x - c[i])).map((x, i) => x + c[i]), k = mul(m, rotM(vec(q.rotation))); return box(p, q.size, eulerOf(k)); });
+      list = list.map((q) => { const p = applyM(m, center(q).map((x, i) => x - c[i])).map((x, i) => x + c[i]), k = mulM(m, rotM(vec(q.rotation))); return box(p, q.size, eulerOf(k)); });
     }
     for (const c of list) { c.uv = [0, 0]; if (o.inflate) c.inflate = +o.inflate; }
     (b.cubes ??= []).push(...list);
@@ -390,7 +390,7 @@ export const OPS = {
     const b = needBone(g, o.bone), src = o.index === undefined ? [...cubesOf(b)] : [needCube(g, o.bone, o.index)], n = Math.max(1, Math.min(256, Math.round(+o.count || 1))), d = vec(o.offset), ax = AX[o.axis ?? 'y'] ?? 1, an = +o.angle || 0, p = vec(o.around ?? b.pivot);
     for (let i = 1; i <= n; i++) for (const c of src) {
       const q = structuredClone(c);
-      if (an) { const m = rotM(spin(ax, an * i)), k = applyM(m, center(c).map((x, j) => x - p[j])).map((x, j) => x + p[j]), e = eulerOf(mul(m, rotM(vec(c.rotation)))); Object.assign(q, box(k, vec(c.size), e)); }
+      if (an) { const m = rotM(spin(ax, an * i)), k = applyM(m, center(c).map((x, j) => x - p[j])).map((x, j) => x + p[j]), e = eulerOf(mulM(m, rotM(vec(c.rotation)))); Object.assign(q, box(k, vec(c.size), e)); }
       moveCube(q, d.map((x) => x * i));
       b.cubes.push(q);
     }
