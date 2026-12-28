@@ -19,7 +19,10 @@ No llevan firma digital, así que Windows puede mostrar un aviso al abrirlos.
 - Aviso de variables Molang que el juego no da al generar el mundo.
 - Más textos del editor de código en portugués.
 
-**Sin probar todavía en Minecraft:** los bloques animados hechos con el programa, y si la mano y las llamas se ven igual que en el juego.
+**Corregido**
+- Los objetos con modelo 3D hechos con versiones anteriores no se unían a la mano en Minecraft. Los nuevos ya salen bien. **Para arreglar uno que ya tengas**, cambia `format_version` a `1.16.0` en su archivo `.geo.json`; Problemas te dice cuáles son.
+
+Probado en Minecraft 26.71: bloques animados, objetos en la mano y llamas.
 
 [Todo lo que puedes hacer](https://github.com/Neoferi/funis-addon-creator/blob/main/docs/FUNCIONES.md) · [Todos los cambios](https://github.com/Neoferi/funis-addon-creator/blob/main/CHANGELOG.md)
 
@@ -46,6 +49,9 @@ They have no digital signature, so Windows may show a warning when you open them
 - Warning about Molang variables the game does not provide while generating the world.
 - More of the code editor in Portuguese.
 
-**Not tested in Minecraft yet:** animated blocks made with the program, and whether the hand and the flames look the same as in the game.
+**Fixed**
+- Items with a 3D model made with earlier versions were not attached to the hand in Minecraft. New ones are right from the start. **To fix one you already have**, change `format_version` to `1.16.0` in its `.geo.json` file; Problems tells you which ones they are.
+
+Tested in Minecraft 26.71: animated blocks, items in the hand and flames.
 
 [Everything you can do](https://github.com/Neoferi/funis-addon-creator/blob/main/docs/FEATURES.en.md)

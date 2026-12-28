@@ -1,6 +1,6 @@
 # Cambios
 
-## 1.7.0 — 27/12/2026
+## 1.7.0 — 28/12/2026
 
 **Texturas y UV**
 - Capas al pintar: añadir, ocultar, ordenar, duplicar, unir y cambiar la opacidad. El PNG se guarda mezclado y las capas quedan en `data/capas`.
@@ -10,13 +10,18 @@
 
 **Vista previa**
 - Objetos en la mano principal o secundaria del jugador.
-- Llamas cuando la criatura arde.
+- Llamas y tinte naranja cuando la criatura arde, con las medidas tomadas en Minecraft 26.71.
+- Aviso cuando un modelo usa `texture_meshes`, como el arco, que la vista previa no dibuja.
+- Si falta la textura principal, se avisa en vez de enseñar solo el brillo de encima.
 - Los controladores de animación respetan `blend_via_shortest_path`.
 
 **Código**
 - El primer script añade su módulo al manifest.
 - Aviso cuando una feature usa una variable Molang que el juego no da, como `variable.worldy`.
 - Los menús y mensajes habituales del editor de código salen en portugués. Los menos usados siguen en inglés.
+
+**Corregido**
+- Los objetos con modelo 3D creados con el programa no se unían a la mano en Minecraft: el juego ignora `binding` en los modelos con `format_version` anterior a 1.16.0. Ahora se guardan con ese formato, Problemas avisa en los que ya tengas y al guardarlos desde el editor 3D quedan arreglados.
 
 **Por dentro**
 - Las claves de la IA se cifran sin detener el programa. Las que ya tenías siguen sirviendo.

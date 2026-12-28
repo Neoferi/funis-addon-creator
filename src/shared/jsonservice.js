@@ -9,8 +9,10 @@ import { TYPES } from './filetypes.js';
 import { refFor, isCommand, looksMolang, allowsMolang } from './refs.js';
 import { validate as validateMolang, featureVars } from './molang.js';
 import { KIND_NAME } from './calibrate.js';
+import { bindsFrom } from './geo.js';
 
 const MAX_REFS = 4000;
+const versionOf = (d) => d.json.root?.properties?.find((p) => p.keyNode.value === 'format_version')?.valueNode?.value;
 /** Tipos cuyo esquema es incompleto y sin segunda fuente: sus avisos se muestran como sugerencia. */
 const SOFT = new Set(['rp_ui', 'rp_ui_texture', 'rp_color', 'rp_lighting', 'rp_atmospherics', 'rp_biomes_client', 'rp_biome', 'rp_fog', 'rp_material', 'rp_culling', 'rp_blocks', 'rp_sounds', 'rp_sound_definitions', 'rp_animation', 'bp_trading', 'bp_camera']);
 
@@ -153,6 +155,7 @@ export function createJsonService({ load, base }) {
           }
           refs.push(r);
         }
+        if (!key && v && /^\/minecraft:geometry\/\d+\/bones\/\d+\/binding$/.test(path) && !bindsFrom(versionOf(d))) out.push({ message: 'El juego ignora «binding» en este archivo y el modelo no se une a la mano: cambia «format_version» a 1.16.0.', severity: 'warning', range: range(d, n.offset, n.offset + n.length) });
         if (!key && !splitScript(n) && allowsMolang(d.type) && looksMolang(v) && !/^\s*[/@]/.test(v) && !isCommand(d.type, path, v) && !/^\/[^/]+\/description\/identifier$/.test(path)) {
           const escaped = v.length !== n.length - 2;
           const more = /^bp_feature/.test(d.type) ? featureVars(v, { scatter: d.type === 'bp_feature_rule' || /^\/minecraft:scatter_feature\//.test(path) }) : [];

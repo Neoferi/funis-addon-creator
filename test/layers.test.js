@@ -21,6 +21,7 @@ test('capas: se guardan aparte y vuelven iguales', async () => {
     assert.equal(await s.save(key, all), true); const back = unpackLayers(await s.read(key));
     assert.equal(back.active, 1); assert.deepEqual([...back.layers[1].data], [8, 7, 6, 5, 4, 3, 2, 1]); assert.equal(back.layers[1].opacity, 0.3); assert.equal(back.layers[1].visible, false);
     assert.equal(await s.read('b'.repeat(40)), null); await assert.rejects(async () => s.read('../x'), /desconocidas/);
+    await s.save('e'.repeat(40), new Uint8Array(1)); assert.ok(await s.read('e'.repeat(40))); await s.save('e'.repeat(40), new Uint8Array(0)); assert.equal(await s.read('e'.repeat(40)), null, 'sin datos se quita');
     fs.writeFileSync(path.join(dir, 'c'.repeat(40) + '.capas'), 'roto'); assert.equal(await s.read('c'.repeat(40)), null);
     fs.writeFileSync(path.join(dir, 'd'.repeat(40) + '.capas'), Buffer.alloc(500)); fs.utimesSync(path.join(dir, 'd'.repeat(40) + '.capas'), 1, 1); await s.prune(); assert.equal(fs.existsSync(path.join(dir, 'd'.repeat(40) + '.capas')), false); assert.ok(await s.read(key));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

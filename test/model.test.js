@@ -118,3 +118,16 @@ test('transición por el camino más corto', async () => {
   const { shortBlend } = await import('../src/shared/anim.js'), mid = (a, b, out) => shortBlend([a * out, 0, 0], [b * (1 - out), 0, 0], out)[0];
   assert.equal(mid(350, 10, 0.5), 360); assert.equal(mid(-170, 170, 0.5), -180); assert.equal(mid(0, 90, 0.5), 45); assert.equal(mid(20, 40, 1), 20); assert.equal(mid(20, 40, 0), 40);
 });
+
+test('lo que va en la mano se guarda con el formato que el juego sabe unir', async () => {
+  assert.deepEqual(['1.12.0', '1.15.9', '1.16.0', '1.21.0', '2.0.0', undefined].map(G.bindsFrom), [false, false, true, true, true, false]);
+  const j = G.newGeo('geometry.t'), g = G.pickGeo(j); G.applyOps(g, [{ op: 'add_bone', name: 'item' }]);
+  assert.equal(JSON.parse(G.pretty(j)).format_version, '1.12.0', 'los demás no cambian');
+  g.bones[0].binding = 'q.item_slot_to_bone_name(c.item_slot)';
+  assert.equal(JSON.parse(G.pretty(j)).format_version, '1.16.0'); assert.equal(j.format_version, '1.12.0', 'no toca el original');
+  const { buildBase, BASES } = await import('../src/shared/bases.js');
+  for (const [k, b] of Object.entries(BASES)) if (b.kind === 'item') assert.equal(JSON.parse(G.pretty(buildBase(k).json)).format_version, '1.16.0', k);
+  const { createJsonService } = await import('../src/shared/jsonservice.js'), s = createJsonService({ base: 'mem://x/', load: async () => '{}' });
+  const run = async (v) => { j.format_version = v; return (await s.validate({ uri: 'file:///m' + v + '.json', type: 'rp_model', text: JSON.stringify(j), version: 1 })).items.filter((x) => /binding/.test(x.message)).length; };
+  assert.equal(await run('1.12.0'), 1); assert.equal(await run('1.16.0'), 0);
+});
