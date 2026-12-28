@@ -234,6 +234,8 @@ OPERACIONES (todas llevan id:'animation.prefijo_nombre.accion')
 - keys {bone, channel:'rotation|position|scale', keys:[[segundo,[x,y,z],'linear|smooth|step'],…], replace:true}
 - constant {bone, channel, value}: valor fijo o Molang, como ['math.sin(q.anim_time * 180) * 5', 0, 0]
 - remove_key {bone, channel, time}; clear {bone, channel}; retime {factor}
+- move_keys {keys:[{bone, channel, time},…], by:segundos}: mueve varias claves a la vez sin perder sus saltos ni campos propios
+- En keys, un cuarto elemento [x,y,z] es el valor justo antes de la clave: crea un salto. keep:true conserva los campos que la clave ya tuviera
 - mirror {bone, to, offset:0.5}: copia al otro lado, con medio ciclo de diferencia
 - ease {bone, channel, time, curve}: acelera o frena desde la clave de ese segundo hasta la siguiente. curve: in_, out_ o in_out_ seguido de sine, quad, cubic, quart, quint, expo, circ, back, elastic o bounce, o [x1,y1,x2,y2]. out_back para golpes que se pasan, out_bounce para caídas, in_out_sine para lo tranquilo.
 - delay {bones:[de la base a la punta], step:0.08} en un bucle: cada hueso repite su movimiento un poco más tarde. Es la forma rápida de dar arrastre a colas, orejas y capas.

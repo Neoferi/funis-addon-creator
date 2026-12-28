@@ -53,6 +53,7 @@ await flipFuses(path.join(dir, NAME + '.exe'), {
 });
 for (const f of fs.readdirSync(path.join(dir, 'locales'))) if (!/^(es|es-419|en-US|it|ja|pt-BR|pt-PT|zh-CN|zh-TW)\.pak$/.test(f)) fs.rmSync(path.join(dir, 'locales', f));
 fs.copyFileSync('docs/MANUAL.md', path.join(dir, 'LEEME.md'));
+fs.copyFileSync('dist/LICENCIAS.txt', path.join(dir, 'LICENCIAS.txt'));
 // Actualiza y desinstala. La lista dice qué es del programa: lo demás no se toca nunca
 compile(path.join(dir, 'Mantenimiento.exe'), { version: pkg.version });
 fs.writeFileSync(path.join(dir, 'archivos.txt'), [...fs.readdirSync(dir), 'archivos.txt'].join('\n') + '\n');

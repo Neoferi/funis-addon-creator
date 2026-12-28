@@ -5,6 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readTexts, wrap, LANGS as IDIOMAS } from './texts.js';
+import { notices, packagesIn } from './licenses.js';
 
 const require = createRequire(import.meta.url);
 const min = !process.argv.includes('--dev');
@@ -33,7 +34,7 @@ const common = { inject: ['src/shared/i18n.js'], plugins: [translate], bundle: t
 const node = { ...common, platform: 'node', format: 'cjs', target: 'node22', external: ['electron', 'original-fs'] };
 node.define = { ...common.define, __ESBUILD_SHA__: JSON.stringify(sha) };
 
-const [ui] = await Promise.all([
+const [ui, workers, back] = await Promise.all([
   esbuild.build({ ...common, entryPoints: { app: 'src/renderer/app.js', start: 'src/renderer/start.js' }, outdir: OUT + '/ui', format: 'esm', splitting: true, chunkNames: 'c-[hash]', target: 'chrome140', loader: { '.ttf': 'file' }, assetNames: '[name]', plugins: [slimMonaco, translate], external: ['./app.js'] }),
   esbuild.build({ ...common, entryPoints: { 'json.worker': 'src/renderer/json.worker.js', 'editor.worker': 'node_modules/monaco-editor/esm/vs/editor/editor.worker.js', 'ts.worker': 'node_modules/monaco-editor/esm/vs/language/typescript/ts.worker.js' }, outdir: OUT + '/ui', format: 'iife', target: 'chrome140' }),
   esbuild.build({ ...node, entryPoints: { main: 'src/main/main.js', worker: 'src/main/worker.js', preload: 'src/main/preload.js' }, outdir: OUT, outExtension: { '.js': '.cjs' } }),
@@ -41,6 +42,8 @@ const [ui] = await Promise.all([
 for (const [a, b] of [['src/renderer/index.html', 'index.html'], ['src/renderer/style.css', 'style.css'], ['assets/icon.png', 'icon.png']]) fs.copyFileSync(a, path.join(OUT + '/ui', b));
 
 if (sha) { fs.copyFileSync(tool, OUT + '/esbuild.exe'); fs.copyFileSync('node_modules/esbuild/LICENSE.md', OUT + '/esbuild.LICENSE.md'); }
+
+fs.writeFileSync(OUT + '/LICENCIAS.txt', notices([...new Set([...packagesIn([ui.metafile, workers.metafile, back.metafile]), 'esbuild'])].sort()));
 
 fs.mkdirSync(OUT + '/ui/i18n');
 IDIOMAS.forEach((l, i) => {
