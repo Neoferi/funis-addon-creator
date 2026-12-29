@@ -7,10 +7,15 @@
 - **Fotos de antes y después** también de modelos, texturas, animaciones, objetos en la mano, criaturas, partículas e interfaces.
 - **Revisar la criatura** y **Revisar la generación del mundo**, desde Relaciones: lo que antes solo podía comprobar Claude.
 - Claude puede crear un proyecto nuevo y avisa si va a pintar una textura que tenía capas.
+- Corregido: cuando Claude creaba varias interfaces seguidas, alguna fallaba con «cambió mientras se guardaba» porque la ventana regeneraba los mismos archivos a la vez.
 - Las listas largas llegan a Claude por páginas y ninguna respuesta pasa de un tope.
 - Corregido: los túneles redondos excavados de este a oeste salían cuadrados.
 - Corregido: `ik` sin destino apuntaba al origen sin avisar.
 - Corregido: con un disco lento, cerrar una textura justo al guardarla podía devolver capas que ya habías unido.
+- Corregido: con Minecraft 26.10 o posterior, las plantillas de criatura, de bloque con modelo, de mineral y de arrojadizo escribían formas antiguas y **el juego no las cargaba**. Cada plantilla usa ya la forma de su versión.
+- **Problemas** y «Revisar la criatura» avisan con un error cuando un componente está escrito de una forma que esa versión ya no admite.
+- Corregido: las copias del aldeano y del creeper llevaban comportamientos que el juego solo permite a los auténticos.
+- La prueba en servidor ya no muestra como aviso del addon el de su propia lista de permitidos.
 - Corregido: una pieza jigsaw de más de 64 bloques de **alto** daba una falsa alarma. El límite solo cuenta en el ancho y en el fondo.
 
 **Para todos**

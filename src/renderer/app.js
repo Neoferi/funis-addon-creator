@@ -15,7 +15,7 @@ import { tryJsonc } from '../shared/jsonc.js';
 import { newProject } from './newproject.js';
 import { ownPrefix } from '../shared/project.js';
 import { particleList } from './newparticle.js';
-import { uiList, askUi } from './newui.js';
+import { uiList, askUi, uiTurn } from './newui.js';
 import { gitPanel } from './git.js';
 import { exportDialog, versionDialog } from './exporter.js';
 import { recentDialog } from './recent.js';
@@ -350,7 +350,7 @@ on('ask', async ({ n, type, args }) => {
     else if (type === 'validateMany') { await indexReady(); v = await Promise.all(args.files.map((f) => validateText(f.id, f.rel, f.text).then((r) => r.problems ?? [], () => []))); }
     else if (type === 'open') { await ws.open(args.id, args.rel); v = 'Abierto: ' + args.rel; } else if (type === 'isDirty') v = !!ws.find(args.id, args.rel)?.dirty;
     else if (type === 'docs') v = await searchDocs(args.query);
-    else if (type === 'ui') v = await askUi(args);
+    else if (type === 'ui') v = await askUi(args); else if (type === 'uiTurn') v = await uiTurn(args);
     else if (type === 'presets') v = (await import('./newfile.js')).listPresets();
     else if (type === 'create') { const r = await (await import('./newfile.js')).createPreset(args); v = { written: r.written }; } else if (type === 'snapshot') v = await (await import('./snapshot.js')).snapshot(args);
     else if (type === 'dirtyList') v = ws.dirtyTabs.map((x) => ({ id: x.id, rel: x.rel }));

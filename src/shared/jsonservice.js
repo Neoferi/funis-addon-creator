@@ -13,6 +13,7 @@ import { bindsFrom } from './geo.js';
 import { fixSchema, componentNames, MOVED } from './schemafix.js';
 import { level, starter, childSchemas } from './formschema.js';
 import { tryJsonc } from './jsonc.js';
+import { outdated } from './formats.js';
 
 const MAX_REFS = 4000;
 const versionOf = (d) => d.json.root?.properties?.find((p) => p.keyNode.value === 'format_version')?.valueNode?.value;
@@ -153,6 +154,14 @@ export function createJsonService({ load, base }) {
     return out;
   }
 
+  /** Formas antiguas de un componente que, con el format_version del archivo, impiden que cargue. */
+  function oldForms(d) {
+    return outdated(tryJsonc(d.doc.getText())).map(({ path, message }) => {
+      let n = d.json.root, at = n; for (const k of path) { const p = n?.type === 'object' ? n.properties.find((x) => x.keyNode.value === k) : null; if (p) { at = p.keyNode; n = p.valueNode; } else at = n = n?.items?.[k] ?? n; }
+      return { message, severity: 'error', range: range(d, at.offset, at.offset + at.length) };
+    });
+  }
+
   /** Información del lugar donde está el cursor. */
   function context(d, offset) {
     const n = d.json.getNodeFromOffset(offset, true);
@@ -190,6 +199,7 @@ export function createJsonService({ load, base }) {
         out.push({ message: translate(x.message), severity: x.severity === 1 ? 'error' : SOFT.has(d.type) ? 'info' : 'warning', range: x.range });
       }
       if (d.type === 'bp_item' || d.type === 'bp_block') out.push(...unknownComponents(d));
+      if (d.type === 'bp_entity' || d.type === 'bp_block') out.push(...oldForms(d));
       const refs = [];
       const localCache = new Map();
       if (d.type && d.json.root) d.json.visit((n) => {

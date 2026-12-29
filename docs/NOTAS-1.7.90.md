@@ -12,11 +12,11 @@
 
 ## Sin comprobar todavía
 
-- Los addons de ejemplo en un servidor dedicado y dentro del juego.
-- Estructuras exportadas por Minecraft 26.60 y modelos abiertos en Blockbench.
+- Los addons de ejemplo dentro del juego. En un servidor dedicado 1.26.71 ya cargan sin errores.
+- Estructuras exportadas por Minecraft 26.60.
 
 El instalador no tiene firma digital: Windows puede mostrar un aviso.
 
 ---
 
-**Test version (beta) of 1.8.0.** It does not replace 1.7.0. Back up your add-ons first. New: structure editor, held items, texture layers, PBR, particle textures, UI templates, ten game systems, more than 60 Claude tools and whole-task undo. Not yet checked on a dedicated server or inside the game. The installer is not digitally signed.
+**Test version (beta) of 1.8.0.** It does not replace 1.7.0. Back up your add-ons first. New: structure editor, held items, texture layers, PBR, particle textures, UI templates, ten game systems, more than 60 Claude tools and whole-task undo. The example add-ons load without errors on a 1.26.71 dedicated server; not yet checked inside the game. The installer is not digitally signed.

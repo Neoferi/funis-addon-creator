@@ -325,6 +325,7 @@ Empieza con b_blank (cubo), b_geometry {base, colors, light} (modelo) o b_ore (m
 - Estados propios: description.states y permutations con condition: "q.block_state('prefijo:estado') == 1". Los cambia un script.
 - Comportamiento (clic, ticks, pisarlo): componentes personalizados registrados en el script con system.beforeEvents.startup y blockComponentRegistry.registerCustomComponent.
 - Utiles: light_emission, light_dampening, destructible_by_mining, destructible_by_explosion, friction, flammable, map_color, loot, placement_filter.
+- Formas que cambian con el format_version (la antigua impide cargar el bloque): desde 1.26.60, collision_box es una lista; desde 1.26.70, sus cajas llevan min y max de 0 a 16, y destructible_by_mining usa base_time_to_destroy en vez de seconds_to_destroy. En criaturas: desde 1.26.10, pushable son pushable_by_block y pushable_by_entity; desde 1.26.50, impact_damage.damage es { min, max }.
 Prueba: /give @s prefijo:id o /setblock ~ ~ ~ prefijo:id.` },
 
   item: { title: 'ítems, armas, comida y modelos en la mano', text: `ÍTEM

@@ -95,6 +95,8 @@ export function parseConsole(lines) {
 
 const pc = (s) => (s ? `${s.average} ms de media, ${s.worst} ms el peor${s.slow ? `, ${s.slow} de más de 100 ms` : ''}` : 'sin datos');
 /** Resultado en palabras. */
+/** El servidor de pruebas no deja entrar a nadie a propósito: su aviso sobre la lista de permitidos no es del addon. */
+const OURS = /^=+( ALLOW LIST WARNING =+)?$|^Allow list is enabled but|^Use allowlist add |^\s*(Alternatively, the allow list|$)/;
 export function report(plan, c, { seconds, exit } = {}) {
   const of = (k) => c.marks.filter((m) => m.kind === k), d = of('done')[0], out = [];
   if (!c.started) out.push('El servidor no llegó a arrancar.'); else if (!d) out.push(c.marks.length ? 'La medición se cortó antes de terminar.' : 'El servidor arrancó, pero el pack que mide no respondió: mira los errores.');
@@ -110,7 +112,7 @@ export function report(plan, c, { seconds, exit } = {}) {
   for (const x of of('command')) out.push(`/${x.text}: ${x.count ? `funcionó (${x.count})` : 'no hizo nada o falló'}`);
   const checks = of('check'); if (checks.length) out.push(`Comprobaciones: ${checks.filter((x) => x.ok).length} de ${checks.length} bien.`, ...checks.map((x) => `${x.ok ? '✔' : '✖'} ${x.name}${x.why ? `: ${x.why}` : ''}`));
   for (const x of of('log').slice(0, 40)) out.push(`> ${x.text}`); for (const x of [...of('fail'), ...of('note')].slice(0, 20)) out.push(`Ojo: ${x.text}`);
-  const bad = Map.groupBy(c.log.filter((x) => x.level !== 'info'), (x) => x.level), show = (l, t) => { if (!l?.length) return; const g = new Map(); for (const x of l) { const k = `${x.area ? `[${x.area}] ` : ''}${x.text}`.slice(0, 500); g.set(k, (g.get(k) ?? 0) + 1); } out.push(`${t} al cargar y durante la prueba: ${l.length}`, ...[...g].slice(0, 25).map(([k, n]) => `- ${n > 1 ? `×${n} ` : ''}${k}`), ...(g.size > 25 ? [`… y ${g.size - 25} distintos más`] : [])); };
+  const bad = Map.groupBy(c.log.filter((x) => x.level !== 'info' && !(x.level === 'warning' && OURS.test(x.text))), (x) => x.level), show = (l, t) => { if (!l?.length) return; const g = new Map(); for (const x of l) { const k = `${x.area ? `[${x.area}] ` : ''}${x.text}`.slice(0, 500); g.set(k, (g.get(k) ?? 0) + 1); } out.push(`${t} al cargar y durante la prueba: ${l.length}`, ...[...g].slice(0, 25).map(([k, n]) => `- ${n > 1 ? `×${n} ` : ''}${k}`), ...(g.size > 25 ? [`… y ${g.size - 25} distintos más`] : [])); };
   show(bad.get('error'), 'Errores'); show(bad.get('warning'), 'Advertencias'); if (c.started && !bad.get('error')) out.push('Sin errores de carga.');
   out.push(`Servidor ${c.version || 'de versión desconocida'}, ${Math.round(seconds ?? 0)} s en total${exit === 'forced' ? '; no respondió a «stop» y se cerró a la fuerza' : ''}. El mundo era desechable. Las texturas, modelos, sonidos e interfaces no se comprueban en un servidor.`);
   return out.join('\n');

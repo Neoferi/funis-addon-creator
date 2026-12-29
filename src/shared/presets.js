@@ -9,6 +9,7 @@
 import { TEMPLATES } from './filetypes.js';
 import { encodePng } from './image.js';
 import { pretty, bounds } from './geo.js';
+import { forFormat } from './formats.js';
 import { BASES, HOLD, buildBase, controller, holdAnims, holdable } from './bases.js';
 
 const js = (o) => JSON.stringify(o, null, '\t') + '\n';
@@ -76,7 +77,7 @@ function eggOf(c, out, def) {
   iconOf(c, out, key, c.files.egg);
   return { texture: key, texture_index: 0 };
 }
-const entity = (c, components) => ({ format_version: c.fv, 'minecraft:entity': { description: { identifier: full(c), is_spawnable: true, is_summonable: true, is_experimental: false }, component_groups: {}, components, events: {} } });
+const entity = (c, components) => ({ format_version: c.fv, 'minecraft:entity': { description: { identifier: full(c), is_spawnable: true, is_summonable: true, is_experimental: false }, component_groups: {}, components: forFormat('entity', components, c.fv), events: {} } });
 const bpEntity = (c) => ['BP', `entities/${c.sub}${c.id}.json`];
 const rpEntity = (c) => ['RP', `entity/${c.sub}${c.id}.entity.json`];
 
@@ -120,13 +121,16 @@ function clientFrom(c, out, source, from) {
   if (!d.spawn_egg) delete d.spawn_egg;
   out.write.push([...rpEntity(c), js(j)]);
 }
+/** Comportamientos que el juego solo deja tener al aldeano o al creeper auténticos: en una copia dan error y no hacen nada. */
+const ONLY = ['minecraft:behavior.make_love', 'minecraft:behavior.receive_love', 'minecraft:behavior.swell'];
+const freeCopy = (e) => { for (const c of [e.components, ...Object.values(e.component_groups ?? {})]) for (const k of ONLY) if (c) delete c[k]; };
 const B = 'vanilla/behavior_pack/entities/', R = 'vanilla/resource_pack/entity/';
 const vanillaMob = (file, label, ic) => ({
   id: 'e_' + file, group: 'entity', label, ic, desc: `Copia de ${label.toLowerCase()} de Minecraft con tu identificador: mismo comportamiento, modelo y animaciones. Cambia lo que quieras a partir de ahí.`, fields: [TEXTURE, EGG], named: true,
   lib: { bp: `${B}${file}.json`, rp: `${R}${file}.entity.json` },
   build(c) {
     const out = start(), src = c.json.bp['minecraft:entity'].description.identifier, j = rename(c.json.bp, src, full(c));
-    Object.assign(j['minecraft:entity'].description, { is_spawnable: true, is_summonable: true });
+    Object.assign(j['minecraft:entity'].description, { is_spawnable: true, is_summonable: true }); freeCopy(j['minecraft:entity']);
     out.open = bpEntity(c);
     out.write.push([...out.open, js(j)]);
     if (c.has('RP')) clientFrom(c, out, c.json.rp, c.json.rp['minecraft:client_entity'].description.identifier);
@@ -166,7 +170,7 @@ const tool = (id, label, tag, slot, damage, desc, ic) => item(id, label, ic, des
 const ARMOR = [['helmet', 'Casco', 'head', 2, 165, 1, 'armor_head', 'helmet_layer_visible'], ['chestplate', 'Pechera', 'chest', 6, 240, 1, 'armor_torso', 'chest_layer_visible'], ['leggings', 'Pantalones', 'legs', 5, 225, 2, 'armor_legs', 'leg_layer_visible'], ['boots', 'Botas', 'feet', 2, 195, 1, 'armor_feet', 'boot_layer_visible']];
 
 // ---------- Bloques ----------
-const blockJson = (c, components) => ({ format_version: c.fv, 'minecraft:block': { description: { identifier: full(c) }, components } });
+const blockJson = (c, components) => ({ format_version: c.fv, 'minecraft:block': { description: { identifier: full(c) }, components: forFormat('block', components, c.fv) } });
 function blockTexture(c, out, vanilla, entry = true) {
   if (!c.has('RP')) return;
   const path = `textures/blocks/${c.sub}${c.id}`;
@@ -257,7 +261,7 @@ export const PRESETS = [
       const out = start(), id = full(c) + '_projectile', tex = c.files.texture && c.has('RP') ? `textures/items/${c.sub}${short(c)}` : 'textures/items/snowball';
       out.open = ['BP', `items/${c.sub}${c.id}.json`];
       out.write.push([...out.open, js(itemJson(c, full(c), short(c), { 'minecraft:max_stack_size': 16, 'minecraft:throwable': { do_swing_animation: true, launch_power_scale: 1, max_launch_power: 1.5 }, 'minecraft:projectile': { projectile_entity: id, minimum_critical_power: 1 } }))]);
-      out.write.push(['BP', `entities/${c.sub}${c.id}_projectile.json`, js({ format_version: c.fv, 'minecraft:entity': { description: { identifier: id, is_spawnable: false, is_summonable: true }, components: { 'minecraft:type_family': { family: ['projectile'] }, 'minecraft:collision_box': { width: 0.25, height: 0.25 }, 'minecraft:physics': {}, 'minecraft:projectile': { anchor: 'eye_height', offset: [0, -0.1, 0], power: 1.5, gravity: 0.03, on_hit: { impact_damage: { damage: Math.round(c.opt.damage), knockback: true }, remove_on_hit: {} } }, 'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: true } } } })]);
+      out.write.push(['BP', `entities/${c.sub}${c.id}_projectile.json`, js({ format_version: c.fv, 'minecraft:entity': { description: { identifier: id, is_spawnable: false, is_summonable: true }, components: forFormat('entity', { 'minecraft:type_family': { family: ['projectile'] }, 'minecraft:collision_box': { width: 0.25, height: 0.25 }, 'minecraft:physics': {}, 'minecraft:projectile': { anchor: 'eye_height', offset: [0, -0.1, 0], power: 1.5, gravity: 0.03, on_hit: { impact_damage: { damage: Math.round(c.opt.damage), knockback: true }, remove_on_hit: {} } }, 'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: true } }, c.fv) } })]);
       if (c.has('RP')) out.write.push(['RP', `entity/${c.sub}${c.id}_projectile.entity.json`, js({ format_version: '1.10.0', 'minecraft:client_entity': { description: { identifier: id, materials: { default: 'snowball' }, textures: { default: tex }, geometry: { default: 'geometry.item_sprite' }, render_controllers: ['controller.render.item_sprite'], animations: { flying: 'animation.actor.billboard' }, scripts: { animate: ['flying'] } } } })]);
       iconOf(c, out, short(c), c.files.texture, 'textures/items/snowball');
       out.lang[`item.${full(c)}`] = c.name; out.lang[`entity.${id}.name`] = c.name;

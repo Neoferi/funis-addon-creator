@@ -144,6 +144,24 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   const uiAll = async () => { const id = uiHome(); return Promise.all(files(id).filter(U.isDesign).map(async (rel) => { try { return U.parseDesign(text8(await load(id, rel))); } catch (e) { throw new Error(`«${rel}»: ${e.message}`); } })); };
   const uiReport = (l) => (l.length ? `Problemas encontrados:\n${l.map((x) => '- ' + x).join('\n')}` : 'Sin problemas.');
 
+  async function editUi(a, ctx) {
+    const c = need(), id = uiHome(), rel = uiRel(a.id), all = await uiAll(), old = await load(id, rel).catch(absent);
+    if (old && a.template) throw new Error('Esa interfaz ya existe. Para cambiar de plantilla usa la operación «template».');
+    const ns = all[0]?.ns ?? (String((await askUi('active', {}))?.namespace ?? '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 40) || 'custom');
+    const manifest = c.bp ? text8(await load(c.bp, 'manifest.json')) : '', set = old ? [U.parseDesign(text8(old))] : U.templateSet(a.template ?? 'blank', { ns, id: a.id, title: a.title, live: U.canLive(manifest) }), more = set.slice(1);
+    const clash = more.find((x) => all.some((y) => y.id === x.id)); if (clash) throw new Error(`Ya existe la interfaz «${clash.id}», que esta plantilla también crea`);
+    const d = U.uiOps(set[0], [...(old && a.title ? [{ op: 'screen', title: a.title }] : []), ...(a.ops ?? [])]);
+    if (!c.rp && !isOfficial(d)) throw new Error('Las interfaces de diseño libre necesitan un resource pack');
+    const meta = new Map(), at = { RP: c.rp, BP: c.bp };
+    const read = async (pack, r) => { const f = at[pack] && await load(at[pack], r).catch(absent); if (!f) return null; meta.set(pack + r, f); return text8(f); };
+    const { writes } = await U.buildUi([...all.filter((x) => x.id !== a.id), ...more, d], { read, exists: (pack, r) => files(at[pack] ?? '').some((f) => f.toLowerCase() === r.toLowerCase()), bp: !!c.bp });
+    for (const w of writes) await save(ctx, at[w.pack], w.path, w.data, meta.get(w.pack + w.path));
+    // El diseño se guarda el último: al verlo cambiar, la ventana comprueba que todo lo demás ya está
+    for (const x of more) await save(ctx, id, uiRel(x.id), U.printDesign(x), null);
+    await save(ctx, id, rel, U.printDesign(d), old);
+    const r = await askUi('ui', { design: d }, 60000).catch(() => null);
+    return `Guardado: ${rel} y ${writes.length} archivos del juego. ${sizeOf(d)} elementos: ${(d.items ?? d.elements).map((e) => e.id).join(', ')}.${more.length ? ` También se han creado ${more.map((x) => x.id).join(', ')}.` : ''} ${r ? uiReport(r.problems) : ''}${c.bp ? ` Para probarla: /scriptevent ${d.ns}:${d.id}` : ' El proyecto no tiene BP: falta el script que la abre.'}`;
+  }
   const RUN = {
     async ui_info(a) {
       const all = await uiAll();
@@ -153,22 +171,9 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       return d;
     },
     async edit_ui(a, ctx) {
-      const c = need(), id = uiHome(), rel = uiRel(a.id), all = await uiAll(), old = await load(id, rel).catch(absent);
-      if (old && a.template) throw new Error('Esa interfaz ya existe. Para cambiar de plantilla usa la operación «template».');
-      const ns = all[0]?.ns ?? (String((await askUi('active', {}))?.namespace ?? '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 40) || 'custom');
-      const manifest = c.bp ? text8(await load(c.bp, 'manifest.json')) : '', set = old ? [U.parseDesign(text8(old))] : U.templateSet(a.template ?? 'blank', { ns, id: a.id, title: a.title, live: U.canLive(manifest) }), more = set.slice(1);
-      const clash = more.find((x) => all.some((y) => y.id === x.id)); if (clash) throw new Error(`Ya existe la interfaz «${clash.id}», que esta plantilla también crea`);
-      const d = U.uiOps(set[0], [...(old && a.title ? [{ op: 'screen', title: a.title }] : []), ...(a.ops ?? [])]);
-      if (!c.rp && !isOfficial(d)) throw new Error('Las interfaces de diseño libre necesitan un resource pack');
-      const meta = new Map(), at = { RP: c.rp, BP: c.bp };
-      const read = async (pack, r) => { const f = at[pack] && await load(at[pack], r).catch(absent); if (!f) return null; meta.set(pack + r, f); return text8(f); };
-      const { writes } = await U.buildUi([...all.filter((x) => x.id !== a.id), ...more, d], { read, exists: (pack, r) => files(at[pack] ?? '').some((f) => f.toLowerCase() === r.toLowerCase()), bp: !!c.bp });
-      for (const w of writes) await save(ctx, at[w.pack], w.path, w.data, meta.get(w.pack + w.path));
-      // El diseño se guarda el último: al verlo cambiar, la ventana comprueba que todo lo demás ya está
-      for (const x of more) await save(ctx, id, uiRel(x.id), U.printDesign(x), null);
-      await save(ctx, id, rel, U.printDesign(d), old);
-      const r = await askUi('ui', { design: d }, 60000).catch(() => null);
-      return `Guardado: ${rel} y ${writes.length} archivos del juego. ${sizeOf(d)} elementos: ${(d.items ?? d.elements).map((e) => e.id).join(', ')}.${more.length ? ` También se han creado ${more.map((x) => x.id).join(', ')}.` : ''} ${r ? uiReport(r.problems) : ''}${c.bp ? ` Para probarla: /scriptevent ${d.ns}:${d.id}` : ' El proyecto no tiene BP: falta el script que la abre.'}`;
+      // La ventana regenera sola las interfaces al ver cambiar un diseño: sin turno, dos órdenes seguidas chocan con ella
+      const turn = await askUi('uiTurn', {}, 60000).catch(() => null);
+      try { return await editUi(a, ctx); } finally { if (turn) await askUi('uiTurn', { n: turn }).catch(() => {}); }
     },
     async render_ui(a, ctx) {
       const id = uiHome(), rel = uiRel(a.id), d = U.parseDesign(text8(await load(id, rel)));

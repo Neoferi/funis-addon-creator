@@ -12408,3 +12408,66 @@ nessuna creatura nell'addon
 附加包中没有生物
 アドオンにモブはありません
 nenhuma criatura no addon
+
+«minecraft:pushable» ya no existe: usa «minecraft:pushable_by_block» y «minecraft:pushable_by_entity».
+"minecraft:pushable" no longer exists: use "minecraft:pushable_by_block" and "minecraft:pushable_by_entity".
+"minecraft:pushable" non esiste più: usa "minecraft:pushable_by_block" e "minecraft:pushable_by_entity".
+“minecraft:pushable”已不存在：请使用“minecraft:pushable_by_block”和“minecraft:pushable_by_entity”。
+「minecraft:pushable」は廃止されました。「minecraft:pushable_by_block」と「minecraft:pushable_by_entity」を使ってください。
+"minecraft:pushable" não existe mais: use "minecraft:pushable_by_block" e "minecraft:pushable_by_entity".
+
+«{0}» ya no vale en «minecraft:behavior.random_fly»: quítalo.
+"{0}" is no longer valid in "minecraft:behavior.random_fly": remove it.
+"{0}" non è più valido in "minecraft:behavior.random_fly": rimuovilo.
+“{0}”在“minecraft:behavior.random_fly”中已无效：请删除。
+「{0}」は「minecraft:behavior.random_fly」では使えなくなりました。削除してください。
+"{0}" não vale mais em "minecraft:behavior.random_fly": remova-o.
+
+El daño del proyectil se escribe ahora con mínimo y máximo: { "min": 4, "max": 4 }.
+Projectile damage is now written with a minimum and a maximum: { "min": 4, "max": 4 }.
+Il danno del proiettile ora si scrive con minimo e massimo: { "min": 4, "max": 4 }.
+弹射物伤害现在要写最小值和最大值：{ "min": 4, "max": 4 }。
+発射物のダメージは最小値と最大値で書きます: { "min": 4, "max": 4 }。
+O dano do projétil agora é escrito com mínimo e máximo: { "min": 4, "max": 4 }.
+
+«seconds_to_destroy» se llama ahora «base_time_to_destroy».
+"seconds_to_destroy" is now called "base_time_to_destroy".
+"seconds_to_destroy" ora si chiama "base_time_to_destroy".
+“seconds_to_destroy”现已改名为“base_time_to_destroy”。
+「seconds_to_destroy」は「base_time_to_destroy」に改名されました。
+"seconds_to_destroy" agora se chama "base_time_to_destroy".
+
+La caja de choque va ahora dentro de una lista: [{ "origin": …, "size": … }].
+The collision box now goes inside a list: [{ "origin": …, "size": … }].
+La scatola di collisione ora va dentro un elenco: [{ "origin": …, "size": … }].
+碰撞箱现在要放在列表中：[{ "origin": …, "size": … }]。
+当たり判定はリストの中に書きます: [{ "origin": …, "size": … }]。
+A caixa de colisão agora vai dentro de uma lista: [{ "origin": …, "size": … }].
+
+La caja de choque se escribe ahora como lista de esquinas, de 0 a 16: [{ "min": [2, 0, 2], "max": [14, 8, 14] }].
+The collision box is now written as a list of corners, from 0 to 16: [{ "min": [2, 0, 2], "max": [14, 8, 14] }].
+La scatola di collisione ora si scrive come elenco di angoli, da 0 a 16: [{ "min": [2, 0, 2], "max": [14, 8, 14] }].
+碰撞箱现在写成角点列表，范围 0 到 16：[{ "min": [2, 0, 2], "max": [14, 8, 14] }]。
+当たり判定は 0～16 の角のリストで書きます: [{ "min": [2, 0, 2], "max": [14, 8, 14] }]。
+A caixa de colisão agora é escrita como lista de cantos, de 0 a 16: [{ "min": [2, 0, 2], "max": [14, 8, 14] }].
+
+{0} Con format_version {1}, el juego no carga {2}.
+{0} With format_version {1}, the game does not load {2}.
+{0} Con format_version {1}, il gioco non carica {2}.
+{0} 使用 format_version {1} 时，游戏不会加载{2}。
+{0} format_version {1} では、ゲームは{2}を読み込みません。
+{0} Com format_version {1}, o jogo não carrega {2}.
+
+la criatura
+the mob
+la creatura
+该生物
+モブ
+a criatura
+
+el bloque
+the block
+il blocco
+该方块
+ブロック
+o bloco

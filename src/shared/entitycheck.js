@@ -1,3 +1,4 @@
+import { outdated } from './formats.js';
 /** Revisa una criatura de punta a punta: comportamiento, aspecto, sonidos, botín, aparición, huevo y nombres. */
 const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : x === undefined || x === null ? [] : [x]);
 const texts = (o) => Object.entries(obj(o)).filter(([, v]) => typeof v === 'string');
@@ -13,7 +14,7 @@ export async function checkEntity(id, k) {
   // Comportamiento
   if (!S) say('error', 'BP', 'No hay archivo en entities/ con ese identificador: la criatura no existe en el juego.');
   else {
-    const c = obj(S.components), G = obj(S.component_groups), all = [c, ...Object.values(G)].map(obj), any = (n) => all.some((x) => x[n] !== undefined), names = all.flatMap(Object.keys), d = obj(S.description), n0 = out.length;
+    const c = obj(S.components), G = obj(S.component_groups), all = [c, ...Object.values(G)].map(obj), any = (n) => all.some((x) => x[n] !== undefined), names = all.flatMap(Object.keys), d = obj(S.description), n0 = out.length; for (const x of outdated(k.server)) say('error', 'BP', x.message);
     if (!any('minecraft:health') && !any('minecraft:projectile')) say('warning', 'BP', 'Sin «minecraft:health».'); if (!any('minecraft:physics')) say('warning', 'BP', 'Sin «minecraft:physics»: no cae ni choca con el suelo.');
     if (!any('minecraft:collision_box')) say('info', 'BP', 'Sin «minecraft:collision_box»: usa el tamaño por defecto.');
     if (!any('minecraft:type_family')) say('info', 'BP', 'Sin «minecraft:type_family»: otras criaturas no podrán reconocerla.');

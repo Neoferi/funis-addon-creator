@@ -32,6 +32,16 @@ export function syncUi({ quiet = false } = {}) {
 }
 /** La limpieza espera a que termine p: así no toca los mismos archivos a la vez. */
 export function holdUi(p) { chain = chain.then(() => p).catch(() => {}); return p; }
+const turns = new Map(); let turnNo = 0;
+/** Turno para que Claude guarde una interfaz entera: mientras lo tiene, la ventana no regenera esos mismos archivos. Sin n lo pide; con n lo devuelve. */
+export async function uiTurn({ n } = {}) {
+  if (n) { const done = turns.get(n); if (done) { for (const id of [rp(), bp()]) if (id) await refresh(id).catch(() => {}); done(); } return null; }
+  const mine = ++turnNo, before = chain; let free; const held = new Promise((ok) => { free = ok; });
+  chain = before.then(() => held); await before;
+  // Si quien lo pidió no vuelve, no se queda bloqueado
+  const t = setTimeout(() => turns.get(mine)?.(), 30000); turns.set(mine, () => { clearTimeout(t); turns.delete(mine); free(); });
+  return mine;
+}
 async function sync(quiet) {
   const R = rp(), B = bp(), H = home();
   if (!H) return null;

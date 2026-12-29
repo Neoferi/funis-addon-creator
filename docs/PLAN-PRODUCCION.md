@@ -143,7 +143,7 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | Formularios enlazados para el contenido | ✅ | `renderer/jsonform.js`, `shared/formschema.js`, `test/form.test.js`, `test/ui/formulario.mjs` |
 | Vista de relaciones | ✅ | `renderer/relationsui.js`, `test/relations.test.js` |
 | GameTest | ✅ | `shared/gametest.js`, sin probar en el juego |
-| Servidor desechable | 🟡 | `main/bds.js`, probado solo con un servidor simulado |
+| Servidor desechable | ✅ | `main/bds.js`, probado con el servidor dedicado 1.26.71 |
 
 ### I · Claude y asistente
 
@@ -169,7 +169,7 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | Dependencias y licencias | ✅ | `docs/TERCEROS.md`, `test/licenses.test.js`. El programa lleva `LICENCIAS.txt` |
 | Vulnerabilidades | ✅ | `npm audit`: 0 el 28/12/2026 |
 | Publicación en borrador | 🟡 | `release.yml`, sin ejecutar: hace falta permiso para subir |
-| Tres addons completos | 🟡 | `test/ui/tres-addons.mjs`: hechos solo con el programa, revisados y jugados en un Minecraft simulado. Falta un servidor de verdad y el juego |
+| Tres addons completos | 🟡 | `test/ui/tres-addons.mjs`: hechos solo con el programa, revisados, jugados en un Minecraft simulado y cargados sin errores en un servidor 1.26.71. Falta el juego |
 | Comparación con otros programas | ✅ | `docs/COMPARACION.md`, sobre páginas oficiales. Sin medir lado a lado |
 
 ## Riesgos principales
@@ -347,6 +347,22 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 - El armador jigsaw decía «todo cerrado» con una puerta abierta si su conector no tenía pool.
 - El bastón y el hacha 3D salían con icono de espada. `edit_ui` ignoraba el título nuevo de una interfaz que ya existía.
 
-**Sin comprobar:** los tres addons en un servidor real y en el juego; un `.mcstructure` sacado de Minecraft 26.60 (se ha probado con archivos hechos según la especificación de la Bedrock Wiki, no se pudo leer la nota oficial); `release.yml`; las traducciones, por nativos; la sesión de 2 horas, aplazada.
+**Sin comprobar:** los tres addons en el juego; un `.mcstructure` sacado de Minecraft 26.60 (se ha probado con archivos hechos según la especificación de la Bedrock Wiki, no se pudo leer la nota oficial); `release.yml`; las traducciones, por nativos; la sesión de 2 horas, aplazada.
 
-**¿Está en «producción»?** Todavía no. Falta que los tres addons funcionen en un servidor y en tu Minecraft, en ordenador y en móvil.
+**¿Está en «producción»?** Todavía no. En un servidor ya funcionan; falta tu Minecraft, en ordenador y en móvil.
+
+## Servidor real (29/12/2026)
+
+Servidor dedicado 1.26.71, en una copia y con mundos desechables. El usuario aceptó la EULA.
+
+| Prueba | Resultado |
+| --- | --- |
+| Primera carga | El Rey Escarcha y el Eco **no cargaban**: `minecraft:pushable` no existe desde el formato 1.26.10. El programa no avisaba |
+| Todas las plantillas, los 10 sistemas y 26 plantillas de interfaz en un solo addon | Antes, 53 errores. Después, aparecen 58 de 58 criaturas; de los 5 avisos que quedaban se quitó la causa (`shared/presets.js`) |
+| Versión de cada cambio | 18 formas en 14 versiones de formato, una a una. Resultado en `shared/formats.js` y `test/formats.test.js` |
+| Rey Escarcha | Aparece, ataca, cambia de fase, llama ayudantes y deja botín. 50 ms por tick; el peor, 64 |
+| Cripta | `/locate` la encuentra en un mundo normal. Salen las cuatro piezas, no queda ningún bloque jigsaw y sigue igual al reiniciar |
+| Mazmorra | `/cripta:mazmorra` y `/cripta:salir` funcionan, con criaturas en las salas. 50 ms por tick; el peor, 77 |
+| Aldea Viva | Comandos, dinero y misiones se guardan en el jugador. **No se pudo comprobar** que sigan al reiniciar: el jugador simulado es otro en cada arranque |
+
+**Blockbench 5.2.4:** los dos modelos se abren sin avisos. Los vuelve a exportar con los mismos números, y las posturas coinciden salvo una: en bucles con curva suave, Blockbench enlaza el final con el principio y Funis no (menos de 0,4 píxeles). Falta saber cuál hace lo mismo que el juego. Un cubo cambiado en Blockbench llega bien a Funis.
