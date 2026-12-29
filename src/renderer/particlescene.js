@@ -61,13 +61,13 @@ export class Surround {
     const kids = new Map(), load = async (k, depth) => { if (kids.has(k) || depth > 4) return; const j = await jsonOf('particle', k), f = j && compileEffect(j); if (!f) return; kids.set(k, f); await this.view.image(f); for (const c of childEffects(j)) await load(c, depth + 1); };
     await load(id, 0); if (this.view.dead) return;
     const fx = kids.get(id); if (!fx) { this.view.onNote(`No se encontró la partícula «${id}».`); return; }
-    const sys = new ParticleSystem((k) => kids.get(k) ?? null); sys.setEffect(fx); this.more.push({ id, sys });
+    const sys = new ParticleSystem((k) => kids.get(k) ?? null); sys.setEffect(fx); this.more.push({ id, sys, start: 0, every: 0, up: 0, wait: 0 });
     if (keep) { memory.more = this.more.map((m) => m.id); this.view.panel.render(this.view.json); }
     this.view.sync();
   }
   drop(id) { this.more = this.more.filter((m) => m.id !== id); memory.more = this.more.map((m) => m.id); this.view.panel.render(this.view.json); this.view.sync(); }
-  restart() { for (const m of this.more) m.sys.restart(); }
-  advance(t, main) { for (const { sys } of this.more) { sys.origin = main.origin; sys.rot = main.rot; sys.path = main.path; sys.ground = main.ground; sys.blocks = main.blocks; sys.repeat = main.repeat; sys.advance(t); } }
+  restart() { for (const m of this.more) { m.sys.restart(); m.wait = m.start; m.age = 0; if (m.start > 0) m.sys.emitters = []; } }
+  advance(t, main) { for (const m of this.more) { const { sys } = m; if (m.wait > 0) { m.wait -= t; if (m.wait > 0) continue; sys.restart(); m.age = 0; } if (m.every > 0) { m.age = (m.age ?? 0) + t; if (m.age >= m.every) { m.age = 0; sys.start(); } } sys.origin = main.origin.map((v, i) => v + (i === 1 ? m.up : 0)); sys.rot = main.rot; sys.path = main.path; sys.ground = main.ground; sys.blocks = main.blocks; sys.repeat = main.repeat; sys.advance(t); } }
 
   /** Apartado «Vista» del panel. */
   controls(panel) {
@@ -80,7 +80,7 @@ export class Surround {
       panel.field('Unida a la criatura', who), h('datalist', { id: 'pp-ent' }, idx('clientEntity').slice(0, 1500).map((v) => h('option', { value: v }))),
       this.model && [sel('En el localizador', [['', 'Centro de la criatura'], ...this.locators.map((l) => [l, l])], this.locator, (v) => { this.locator = v; this.view.restart(); }), sel('Animación', [['', 'Quieta'], ...this.anims.map(([k]) => [k, k])], this.anim, (v) => this.play(v)), this.locators.length ? this.locator && h('p.hint', {}, 'En un localizador el efecto sale girado, como mide Wintersky. Compruébalo en Minecraft.') : h('p.hint', {}, 'Su modelo no tiene localizadores. Se crean en el Taller 3D.')],
       panel.field('Otros efectos a la vez', more), h('datalist', { id: 'pp-fx2' }, idx('particle').slice(0, 2000).map((v) => h('option', { value: v }))),
-      this.more.map(({ id }) => h('div.row', {}, h('span.grow', {}, id), button('', () => this.drop(id), { ic: 'close', cls: 'ghost small', title: 'Quitar de la vista' })))];
+      this.more.map(({ id }) => h('div.row', {}, h('span.grow', { title: id }, id), ...[['start', 'Empieza a los segundos', 0.1], ['every', 'Se repite cada tantos segundos; 0 es una vez', 0.1], ['up', 'Bloques más arriba', 0.25]].map(([k, label, step]) => { const m = this.more.find((x) => x.id === id); return h('input.tiny', { type: 'number', step, min: k === 'up' ? -8 : 0, max: 30, value: m[k], title: label, 'aria-label': label, onchange: (e) => { m[k] = Math.max(k === 'up' ? -8 : 0, Math.min(30, +e.target.value || 0)); this.view.restart(); } }); }), button('', () => this.drop(id), { ic: 'close', cls: 'ghost small', title: 'Quitar de la vista' })))];
   }
   dispose() { this.gen++; free(this.group); }
 }

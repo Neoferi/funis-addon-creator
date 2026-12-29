@@ -17,8 +17,8 @@ const TITLES = { front: 'Frente', back: 'Atrás', left: 'Lado izquierdo de la pa
 const clampSize = (v) => Math.max(128, Math.min(768, Math.round(+v || 400)));
 
 /** Hoja con varias fotos. shots: { title, draw(ctx, x, y, size) } */
-async function sheet(shots, size) {
-  const n = shots.length, cols = Math.min(n, n > 4 ? Math.ceil(Math.sqrt(n * 1.4)) : n > 2 ? 2 : n), out = h('canvas', { width: cols * size, height: Math.ceil(n / cols) * size }), x = out.getContext('2d');
+async function sheet(shots, size, across = 0) {
+  const n = shots.length, cols = across || Math.min(n, n > 4 ? Math.ceil(Math.sqrt(n * 1.4)) : n > 2 ? 2 : n), out = h('canvas', { width: cols * size, height: Math.ceil(n / cols) * size }), x = out.getContext('2d');
   x.fillStyle = '#141820'; x.fillRect(0, 0, out.width, out.height);
   for (const [i, s] of shots.entries()) {
     const X = (i % cols) * size, Y = Math.floor(i / cols) * size;
@@ -186,6 +186,58 @@ export async function itemShot(a) {
 }
 
 // ---------- Partículas ----------
+/** Fondos sobre los que se mira un efecto: lo que suma luz casi no se ve contra el cielo de día. */
+const BACKS = ['dark', 'sky', 'block'], BACK_NAME = { dark: 'oscuro', sky: 'cielo de día', light: 'claro', block: 'bloque' };
+/** Pone el fondo de la escena. «block» es una pared de piedra que llena la foto. */
+async function backdrop(view) {
+  const img = await texture('textures/blocks/stone'), map = img ? makeTexture({ width: img.width, height: img.width, data: img.data.slice(0, img.width * img.width * 4) }) : null; if (map) map.repeat.set(6, 6);
+  const plain = { dark: 0x101318, sky: 0x78a7ff, light: 0xe8ebf0, block: 0x7d7d7d };
+  return (view.wall = { set: (n) => { view.scene.background = n === 'block' && map ? map : null; view.renderer.setClearColor(plain[n] ?? plain.dark, 1); }, dispose: () => map?.dispose() });
+}
+/** Un efecto y los que lanzan sus eventos, con sus texturas. */
+async function family(json, name, kids, imgs, notes) {
+  const fx = json && compileEffect(json); if (!fx) throw new Error(`No existe la partícula «${name}»`);
+  const own = new Map([[fx.id, fx]]), load = async (j, d) => { for (const id of childEffects(j)) { if (own.has(id) || d > 4) continue; const c = await jsonOf('particle', id), f = c && compileEffect(c); if (f) { own.set(id, f); await load(c, d + 1); } else notes.push(`No se encontró la partícula «${id}» que lanza un evento.`); } };
+  await load(json, 0);
+  for (const f of own.values()) { kids.add(f); if (imgs.has(f.texture)) continue; const atlas = f.texture?.startsWith('atlas.'), img = f.texture ? await texture(atlas ? 'textures/blocks/dirt' : f.texture) : null; imgs.set(f.texture, img ?? missingTexture()); if (!img) notes.push(f.texture ? `No se encontró la textura «${f.texture}».` : `«${f.id}» no tiene textura.`); }
+  if (fx.rate.type === 'manual') notes.push(`«${fx.id}» tiene ritmo manual: se simulan 8 por segundo.`);
+  return { fx, own, vars: givenVars(json).vars };
+}
+/**
+ * Varias partículas a la vez, cada una con su sitio, su momento y sus variables, junto a una criatura o un jugador como medida.
+ * a: { effects: [{ id, json, variables, at, start, every, until }], times, backgrounds, entity, item, pose, player_animation, size, view, light, ground }.
+ */
+export async function effectShot(a) {
+  const list = a.effects.slice(0, 24), size = clampSize(a.size), notes = [], kids = new Set(), imgs = new Map(), fams = [], num = (v, d) => (Number.isFinite(+v) && v !== null ? +v : d);
+  for (const e of list) { fams.push(await family(e.json ?? await jsonOf('particle', e.id), e.id, kids, imgs, notes)); const miss = fams.at(-1).vars.filter((k) => !(k in lower(e.variables))); if (miss.length) notes.push(`«${e.id}»: falta dar ${miss.join(', ')}; aquí valen 1.`); if (e.until !== undefined && !e.every) notes.push(`«${e.id}»: until solo cuenta con every, porque un efecto lanzado no se puede parar.`); }
+  const starts = list.map((e) => { const s = Math.max(0, num(e.start, 0)), ev = num(e.every, 0); if (!(ev > 0)) return [s]; const end = num(e.until, s + 1), l = []; for (let t = s; t <= end + 1e-6 && l.length < 60; t += Math.max(0.05, ev)) l.push(+t.toFixed(3)); return l.length ? l : [s]; });
+  const def = Math.max(...starts.flat()), times = (a.times?.length ? a.times : [0.1, 0.35, 0.7, 1.2].map((t) => +(t * Math.max(1, def + 0.6)).toFixed(2))).slice(0, 8).map((t) => Math.max(0, Math.min(30, +t || 0))).sort((x, y) => x - y);
+  const backs = (a.backgrounds?.length ? a.backgrounds : BACKS).slice(0, 4), view = hidden(size), batches = new Map();
+  const mount = () => list.flatMap((e, i) => starts[i].map((at) => { const s = new ParticleSystem((id) => fams[i].own.get(id) ?? null), v = lower(e.variables); s.given = new Map(fams[i].vars.map((k) => ['variable.' + k, +(v[k] ?? 1)])); Object.assign(s, { origin: (e.at ?? [0, 1, 0]).map(Number), ground: a.ground !== false, repeat: false, path: 'still' }); s.setEffect(fams[i].fx); return { sys: s, at }; }));
+  let who = null, on = null, wall;
+  try {
+    // Quien sirve de medida, en el centro y mirando hacia -Z
+    if (a.item || a.player_animation) { const id = a.item ?? 'minecraft:air', worn = a.item ? await jsonOf('attachable', id) : null, anim = a.player_animation ? await playerAnim(a.player_animation) : null; on = await dressPlayer({ view, id, worn, first: false, hand: 'main_hand', pose: a.pose ?? 'idle', env: 'studio', anim, notes }); who = on.pl.root; if (a.item && !worn) notes.push(`«${id}» no tiene attachable: el jugador sale con la mano vacía.`); }
+    else if (a.entity) { const client = await jsonOf('clientEntity', a.entity); if (!client) throw new Error(`No hay entidad de cliente para «${a.entity}»`); const p = still(view, 'bp_entity', client, { scene: { env: 'studio' } }); on = { dispose: () => p.dispose() }; await p.refresh(true); await p.dress(); await p.ground; await settle(p); who = p.root; }
+    wall = await backdrop(view); const run = mount(), frames = [], far = [], box = who ? visibleBox(who) : new THREE.Box3(); let t = 0;
+    for (const to of times) {
+      while (t < to - 1e-6) { const d = Math.min(1 / 30, to - t); for (const x of run) if (t + d > x.at) x.sys.advance(Math.min(d, t + d - x.at)); t += d; }
+      const lists = new Map(); let n = 0;
+      for (const x of run) { if (x.at > to) continue; x.sys.prepare(); n += x.sys.count; for (const e of x.sys.emitters) { if (!e.fx.billboard) continue; const l = lists.get(e.fx) ?? lists.set(e.fx, []).get(e.fx); for (const p of e.particles) { const pos = [...e.world(p)]; l.push({ p: { ...p, size: [...p.size], color: [...p.color], uv: [...p.uv], rot: p.rot, dir: [...e.facing(p)] }, pos }); far.push([pos, Math.min(4, Math.max(...p.size.map(Math.abs))), x.sys.origin]); } } }
+      frames.push([to, lists, n]);
+    }
+    for (const x of run) box.expandByPoint(new THREE.Vector3(...x.sys.origin));
+    const away = ([p, , o]) => Math.hypot(...p.map((v, i) => v - o[i])), R = far.map(away).sort((x, y) => x - y)[Math.floor(far.length * 0.95)] ?? 0;
+    for (const f of far) if (away(f) <= Math.min(24, R + 0.01)) { box.expandByPoint(new THREE.Vector3(...f[0]).addScalar(f[1])); box.expandByPoint(new THREE.Vector3(...f[0]).addScalar(-f[1])); }
+    if (box.getSize(new THREE.Vector3()).length() < 0.8) box.expandByScalar(0.4);
+    if (a.ground !== false) view.scene.add(new THREE.GridHelper(16, 16, 0x4a5568, 0x2a313d));
+    const cam = camera(box, DIRS[a.view] ? a.view : 'three_quarter'), m = cam.matrixWorld.elements, eye = { right: [m[0], m[1], m[2]], up: [m[4], m[5], m[6]], back: [m[8], m[9], m[10]], pos: [m[12], m[13], m[14]] }, k = brightness(a.light ?? 15), shots = [];
+    for (const f of kids) { const b = new Batch(f); b.mesh.material.map = makeTexture(imgs.get(f.texture)); batches.set(f, b); view.scene.add(b.mesh); }
+    for (const back of backs) for (const [to, lists, n] of frames) { if (shots.length >= 24) break; wall.set(back); if (on?.pl?.overlay) await on.seek(to); for (const [f, b] of batches) b.update(lists.get(f) ?? [], eye, [k, k, k]); const c = h('canvas', { width: size, height: size }); shoot(view, cam, c.getContext('2d'), 0, 0); shots.push({ title: `${to.toFixed(2)} s · ${n} · ${BACK_NAME[back]}`, draw: (x, X, Y) => x.drawImage(c, X, Y) }); }
+    const q = box.getSize(new THREE.Vector3()), cost = particleCost(null, { systems: mount(), images: imgs, seconds: Math.max(4, def + 3) });
+    return { image: await sheet(shots, size, frames.length), text: [`${list.length} efectos, ${run.length} lanzamientos: ${frames.map(([to, , n]) => `${n} partículas a los ${to} s`).join(', ')}. Todo ocupa ${q.x.toFixed(1)} × ${q.y.toFixed(1)} × ${q.z.toFixed(1)} bloques.`, `Coste total: hasta ${cost.count} partículas y ${cost.emitters} emisores a la vez; de cerca lo transparente cubre la pantalla ${cost.layers} veces.`, ...cost.notes.map((x) => (x.level === 'warn' ? 'Aviso para móviles: ' : 'Aviso: ') + x.message), ...new Set(notes)].join('\n') };
+  } finally { wall?.dispose(); for (const b of batches.values()) b.dispose(); if (on) on.dispose(); view.dispose(); }
+}
 export async function particleShot(a) {
   const json = a.json ?? await jsonOf('particle', a.id), fx = json && compileEffect(json);
   if (!fx) throw new Error(a.json ? 'El archivo no tiene «particle_effect»' : `No existe la partícula «${a.id}»`);
@@ -203,12 +255,12 @@ export async function particleShot(a) {
     const R = far.map(([p]) => Math.hypot(...p.map((v, i) => v - s.origin[i]))).sort((x, y) => x - y)[Math.floor(far.length * 0.95)] ?? 0;
     box.expandByPoint(new THREE.Vector3(...s.origin)); for (const [p, r] of far) if (Math.hypot(...p.map((v, i) => v - s.origin[i])) <= Math.min(24, R + 0.01)) { box.expandByPoint(new THREE.Vector3(...p).addScalar(r)); box.expandByPoint(new THREE.Vector3(...p).addScalar(-r)); }
     if (box.getSize(new THREE.Vector3()).length() < 0.8) box.expandByScalar(0.4);
-    view.renderer.setClearColor({ dark: 0x101318, sky: 0x78a7ff, light: 0xe8ebf0 }[a.background] ?? 0x101318); if (a.ground !== false) view.scene.add(new THREE.GridHelper(16, 16, 0x4a5568, 0x2a313d));
+    const backs = a.background === 'all' ? BACKS : [a.background ?? 'dark'], wall = await backdrop(view); if (a.ground !== false) view.scene.add(new THREE.GridHelper(16, 16, 0x4a5568, 0x2a313d));
     const cam = camera(box, 'three_quarter'), m = cam.matrixWorld.elements, eye = { right: [m[0], m[1], m[2]], up: [m[4], m[5], m[6]], back: [m[8], m[9], m[10]], pos: [m[12], m[13], m[14]] }, shots = [], l = brightness(a.light ?? 15), shade = [l, l, l];
     for (const b of blocksOf(a.scene)) { const d = b.max.map((v, i) => v - b.min[i]), g = new THREE.BoxGeometry(...d), c = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0x8a93a3 })); c.position.set(...b.min.map((v, i) => v + d[i] / 2)); view.scene.add(c); }
-    for (const [to, lists, n] of frames) { for (const f of lists.keys()) if (!batches.has(f)) { const b = new Batch(f); b.mesh.material.map = makeTexture(imgs.get(f)); batches.set(f, b); view.scene.add(b.mesh); } for (const [f, b] of batches) b.update(lists.get(f) ?? [], eye, shade); const c = h('canvas', { width: size, height: size }); shoot(view, cam, c.getContext('2d'), 0, 0); shots.push({ title: `${to.toFixed(2)} s · ${n}`, draw: (x, X, Y) => x.drawImage(c, X, Y) }); }
+    for (const back of backs) for (const [to, lists, n] of frames) { if (shots.length >= 24) break; wall.set(back); for (const f of lists.keys()) if (!batches.has(f)) { const b = new Batch(f); b.mesh.material.map = makeTexture(imgs.get(f)); batches.set(f, b); view.scene.add(b.mesh); } for (const [f, b] of batches) b.update(lists.get(f) ?? [], eye, shade); const c = h('canvas', { width: size, height: size }); shoot(view, cam, c.getContext('2d'), 0, 0); shots.push({ title: `${to.toFixed(2)} s · ${n}${backs.length > 1 ? ' · ' + BACK_NAME[back] : ''}`, draw: (x, X, Y) => x.drawImage(c, X, Y) }); }
     const q = box.getSize(new THREE.Vector3()), cost = particleCost(json, { resolve: (id) => kids.get(id) ?? null, images: new Map([...kids.values()].map((f) => [f.texture, imgs.get(f)])), given: s.given });
     notes.push(`Coste: hasta ${cost.count} a la vez; de cerca lo transparente cubre la pantalla ${cost.layers} veces.`, ...cost.notes.map((x) => (x.level === 'warn' ? 'Aviso para móviles: ' : '') + x.message));
-    return { image: await sheet(shots, size), text: [`${fx.id}: ${frames.map(([to, , n]) => `${n} partículas a los ${to} s`).join(', ')}. Ocupa ${q.x.toFixed(1)} × ${q.y.toFixed(1)} × ${q.z.toFixed(1)} bloques. Material ${fx.material}, textura ${fx.texture}.`, ...new Set(notes)].join('\n') };
-  } finally { for (const b of batches.values()) b.dispose(); view.dispose(); }
+    return { image: await sheet(shots, size, backs.length > 1 ? frames.length : 0), text: [`${fx.id}: ${frames.map(([to, , n]) => `${n} partículas a los ${to} s`).join(', ')}. Ocupa ${q.x.toFixed(1)} × ${q.y.toFixed(1)} × ${q.z.toFixed(1)} bloques. Material ${fx.material}, textura ${fx.texture}.`, ...new Set(notes)].join('\n') };
+  } finally { view.wall?.dispose(); for (const b of batches.values()) b.dispose(); view.dispose(); }
 }

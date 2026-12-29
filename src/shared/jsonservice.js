@@ -7,6 +7,7 @@
 import { getLanguageService, TextDocument } from 'vscode-json-languageservice';
 import { TYPES } from './filetypes.js';
 import { refFor, isCommand, looksMolang, allowsMolang } from './refs.js';
+import { clashes } from './particleclash.js';
 import { validate as validateMolang, featureVars, near } from './molang.js';
 import { KIND_NAME } from './calibrate.js';
 import { bindsFrom } from './geo.js';
@@ -200,6 +201,7 @@ export function createJsonService({ load, base }) {
       }
       if (d.type === 'bp_item' || d.type === 'bp_block') out.push(...unknownComponents(d));
       if (d.type === 'bp_entity' || d.type === 'bp_block') out.push(...oldForms(d));
+      if (d.type === 'rp_particle' && d.json.root) { const at = new Map(names(child(child(d.json.root, 'particle_effect'), 'components'))); for (const c of clashes(tryJsonc(d.doc.getText()))) { const o = at.get(c.key); if (o !== undefined) out.push({ message: c.message, severity: 'warning', range: range(d, o, o + c.key.length + 2) }); } }
       const refs = [];
       const localCache = new Map();
       if (d.type && d.json.root) d.json.visit((n) => {

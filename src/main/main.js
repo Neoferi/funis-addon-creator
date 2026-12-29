@@ -303,7 +303,7 @@ const askUi = (type, args, ms = 20000) => new Promise((resolve, reject) => {
 const fresh = new Map();
 async function settle() { for (let i = 0; i < 60 && fresh.size; i++) { for (const [k, t] of fresh) if (Date.now() - t > 2500) fresh.delete(k); if (fresh.size) await new Promise((r) => setTimeout(r, 50)); } }
 const tools = createTools({
-  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi: async (type, ...a) => { if (['names', 'entityshot', 'itemshot', 'particleshot', 'validateMany', 'scripts'].includes(type)) await settle(); return type === 'create' ? recent.lend(() => askUi(type, ...a)) : askUi(type, ...a); },
+  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi: async (type, ...a) => { if (['names', 'entityshot', 'itemshot', 'particleshot', 'effectshot', 'validateMany', 'scripts'].includes(type)) await settle(); return type === 'create' ? recent.lend(() => askUi(type, ...a)) : askUi(type, ...a); },
   search: (o, ids) => work('find', { ...o, packs: searchArgs('', ids).packs }),
   allowed: (k) => settings.allow?.[k] === true,
   host: {

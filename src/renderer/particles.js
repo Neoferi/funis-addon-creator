@@ -77,7 +77,7 @@ export class ParticlePreview {
     const flag = (k, ic, label) => { const b = button(label, () => { this.opt[k] = memory[k] = !this.opt[k]; b.setAttribute('aria-pressed', String(this.opt[k])); this.sync(); }, { ic, cls: 'small', 'aria-pressed': String(this.opt[k]) }); return b; };
     const pick = (k, label, list) => h('select', { 'aria-label': label, title: label, onchange: (e) => { this.opt[k] = memory[k] = e.target.value; this.sync(); } }, list.map(([v, l]) => h('option', { value: v, selected: v === this.opt[k] }, l)));
     this.bar = h('div.tools', {}, this.playBtn, button('', () => this.restart(), { ic: 'refresh', title: 'Reiniciar' }), speed, flag('repeat', 'swap', 'Repetir'), flag('ground', 'rect', 'Suelo'), flag('guide', 'eye', 'Guía'), flag('line', 'clock', 'Eventos'), flag('sound', 'sound', 'Sonido'),
-      pick('path', 'Movimiento del emisor', [['still', 'Emisor quieto'], ['circle', 'En círculo'], ['line', 'De lado a lado'], ['jump', 'Saltando']]), pick('back', 'Fondo', [['oscuro', 'Fondo oscuro'], ['cielo', 'Fondo cielo'], ['claro', 'Fondo claro']]), button('', () => this.frame(true), { ic: 'fill', title: 'Centrar la cámara' }),
+      pick('path', 'Movimiento del emisor', [['still', 'Emisor quieto'], ['circle', 'En círculo'], ['line', 'De lado a lado'], ['jump', 'Saltando']]), pick('back', 'Fondo', [['oscuro', 'Fondo oscuro'], ['cielo', 'Fondo cielo'], ['claro', 'Fondo claro'], ['bloque', 'Fondo de bloque']]), button('', () => this.frame(true), { ic: 'fill', title: 'Centrar la cámara' }),
       h('span.sep'), apply && button('', () => history.undo(), { ic: 'undo', title: 'Deshacer' }), apply && button('', () => history.redo(), { ic: 'redo', title: 'Rehacer' }));
     this.side = h('div.side.wide');
     const left = h('div.particleleft', {}, this.stage);
@@ -178,8 +178,13 @@ export class ParticlePreview {
     this.sys.given = new Map((this.given?.vars ?? []).map((k) => ['variable.' + k, this.values['v.' + k] ?? 1]));
     for (const k of this.given?.queries ?? []) this.sys.queries[k] = this.values['q.' + k] ?? 0;
     this.grid.visible = this.opt.ground; this.guide.visible = this.opt.guide;
-    this.view.renderer.setClearColor(BACK[this.opt.back] ?? BACK.oscuro);
+    this.view.renderer.setClearColor(BACK[this.opt.back] ?? BACK.oscuro); this.wall();
     this.run();
+  }
+  /** Pared de piedra detrás del efecto, para el fondo de bloque. */
+  async wall() {
+    const on = this.opt.back === 'bloque'; if (on && !this.stone) { const img = await texture('textures/blocks/stone'); if (this.dead || !img || this.stone) return; this.stone = makeTexture({ width: img.width, height: img.width, data: img.data.slice(0, img.width * img.width * 4) }); this.stone.repeat.set(8, 6); }
+    this.view.scene.background = on && this.opt.back === 'bloque' ? this.stone ?? null : null; this.view.draw();
   }
   /** Lo que suele vivir una partícula, para la escala de la línea de tiempo. */
   guess() { const s = new ParticleSystem(); s.given = this.sys.given; s.queries = { ...this.sys.queries }; s.setEffect({ ...this.fx, events: {} }); let m = 0; for (let i = 0; i < 20; i++) { s.step(0.1); for (const e of s.emitters) for (const p of e.particles) if (Number.isFinite(p.life)) m = Math.max(m, p.life); } return m; }
@@ -249,5 +254,5 @@ export class ParticlePreview {
     this.view.fit(box, [0.6, 0.45, 1.4]);
     this.framed = true;
   }
-  dispose() { this.dead = true; this.gen++; removeEventListener('pointerup', this.free); removeEventListener('pointercancel', this.free); clearTimeout(this.hush); this.rig?.dispose(); this.around.dispose(); this.audio.dispose(); this.resetBatches(); this.view.dispose(); this.panel.dispose(); }
+  dispose() { this.dead = true; this.gen++; this.stone?.dispose(); removeEventListener('pointerup', this.free); removeEventListener('pointercancel', this.free); clearTimeout(this.hush); this.rig?.dispose(); this.around.dispose(); this.audio.dispose(); this.resetBatches(); this.view.dispose(); this.panel.dispose(); }
 }

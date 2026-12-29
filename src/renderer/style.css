@@ -335,3 +335,4 @@ html.contrast .btn.primary, html.contrast .tool[aria-pressed=true] { background:
 .coach { position: fixed; right: 16px; bottom: 40px; width: 330px; z-index: 30; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 26px #0008; display: flex; flex-direction: column; gap: 8px; } .coach header, .coach footer { display: flex; align-items: center; gap: 8px; } .coach p { margin: 0; line-height: 1.5; } .coach small { color: var(--dim); } .coach progress { width: 100%; height: 5px; }
 @media (max-width: 760px) { .helpcols { grid-template-columns: 130px 1fr; } }
 body:has(> .coach:not([hidden])) #toasts { bottom: 250px; }
+.particlebox input.tiny { width: 52px; padding: 2px 4px; }
