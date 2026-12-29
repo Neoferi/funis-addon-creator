@@ -115,7 +115,7 @@ export function assistantPanel(host) {
     result(e) {
       const el = [...log.querySelectorAll('.tool')].findLast((x) => x.dataset.id === e.id);
       if (!el) return;
-      el.classList.add(e.ok ? 'ok' : 'bad');
+      el.classList.add(e.ok ? 'ok' : 'bad'); if (!e.ok) el.querySelector('summary').append(h('b.failed', {}, 'Falló'));
       const pics = e.images.map((b) => h('img', { src: URL.createObjectURL(new Blob([b], { type: 'image/png' })), alt: 'Foto del resultado', onclick: (x) => dialog('Foto', () => h('img.bigshot', { src: x.target.src, alt: '' }), { wide: 'huge' }) }));
       el.lastChild.append(h('pre', {}, e.text));
       if (pics.length) el.after(h('div.shots', {}, pics));

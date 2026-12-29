@@ -29,7 +29,7 @@ const flatMark = async (rel, print) => [...new Uint8Array(await crypto.subtle.di
 
 export class ImageEditor {
   constructor(host, { id = null, rel, bytes, onDirty, readOnly = false }) {
-    this.host = host; this.id = id; this.rel = rel; this.onDirty = onDirty;
+    this.host = host; host.dataset.keys = 'image'; this.id = id; this.rel = rel; this.onDirty = onDirty;
     this.layers = null; this.groups = []; this.active = 0; this.sel = new PixSel(() => [this.img?.width ?? 0, this.img?.height ?? 0], () => { this.draw(); this.onSel?.(); }); // sin capas la imagen es lo único que hay
     this.tga = /\.tga$/i.test(rel);
     this.readOnly = readOnly || (!this.tga && !isPng(bytes));

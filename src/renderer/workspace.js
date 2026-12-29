@@ -377,7 +377,7 @@ export class Workspace {
       }
       t.mtime = r.mtime;
       if (t.model) { t.savedVersion = version; this.setDirty(t, t.model.getAlternativeVersionId() !== version); } else { t.obj.saved = version; t.obj.changed(); await t.obj.onSaved?.().catch(() => {}); }
-      t.external = false;
+      t.external = false; emit('saved', { id: t.id, rel: t.rel });
       if (!state.files.get(t.id)?.files.includes(t.rel)) if (this.batch) this.batch.lists.add(t.id); else { state.files.set(t.id, await api('list', t.id)); emit('files', t.id); }
       this.render();
       if (isSource(t.rel)) emitJs(t.id, t.rel).catch(fail);

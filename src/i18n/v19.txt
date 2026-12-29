@@ -10490,3 +10490,1137 @@ La riga «{0}» non esiste
 行“{0}”不存在
 行「{0}」はありません
 A linha “{0}” não existe
+
+Todo el programa
+Whole program
+Tutto il programma
+整个程序
+プログラム全体
+Todo o programa
+
+Editores visuales
+Visual editors
+Editor visivi
+可视化编辑器
+ビジュアルエディター
+Editores visuais
+
+Pintar el modelo
+Paint the model
+Dipingere il modello
+绘制模型
+モデルのペイント
+Pintar o modelo
+
+Imágenes
+Images
+Immagini
+图像
+画像
+Imagens
+
+Estructuras
+Structures
+Strutture
+结构
+ストラクチャー
+Estruturas
+
+Guardar todo
+Save all
+Salva tutto
+全部保存
+すべて保存
+Salvar tudo
+
+Cerrar pestaña
+Close tab
+Chiudi scheda
+关闭标签页
+タブを閉じる
+Fechar aba
+
+Reabrir pestaña
+Reopen tab
+Riapri scheda
+重新打开标签页
+タブを開き直す
+Reabrir aba
+
+Pestaña siguiente
+Next tab
+Scheda successiva
+下一个标签页
+次のタブ
+Próxima aba
+
+Pestaña anterior
+Previous tab
+Scheda precedente
+上一个标签页
+前のタブ
+Aba anterior
+
+Segundo editor al lado
+Second editor alongside
+Secondo editor a fianco
+并排的第二个编辑器
+横に2つ目のエディター
+Segundo editor ao lado
+
+Texto más grande
+Larger text
+Testo più grande
+放大文字
+文字を大きく
+Texto maior
+
+Texto más pequeño
+Smaller text
+Testo più piccolo
+缩小文字
+文字を小さく
+Texto menor
+
+Seleccionar todo
+Select all
+Seleziona tutto
+全选
+すべて選択
+Selecionar tudo
+
+Encuadrar lo elegido
+Frame the selection
+Inquadra la selezione
+对准所选内容
+選択したものに合わせる
+Enquadrar a seleção
+
+Vista de frente
+Front view
+Vista frontale
+正视图
+正面ビュー
+Vista frontal
+
+Vista derecha
+Right view
+Vista destra
+右视图
+右側ビュー
+Vista direita
+
+Cuatro vistas
+Four views
+Quattro viste
+四视图
+4画面表示
+Quatro vistas
+
+Vista desde arriba
+Top view
+Vista dall'alto
+俯视图
+上からのビュー
+Vista de cima
+
+Mover el pivote
+Move the pivot
+Sposta il perno
+移动轴心点
+ピボットを移動
+Mover o pivô
+
+Cortar un cubo
+Cut a cube
+Taglia un cubo
+切割方块
+キューブを切る
+Cortar um cubo
+
+Añadir hueso
+Add bone
+Aggiungi osso
+添加骨骼
+ボーンを追加
+Adicionar osso
+
+Reproducir o parar
+Play or stop
+Riproduci o ferma
+播放或停止
+再生・停止
+Reproduzir ou parar
+
+Poner una marca
+Add a marker
+Metti un segno
+添加标记
+マーカーを置く
+Colocar um marcador
+
+Elegir una zona
+Select an area
+Seleziona una zona
+选择区域
+範囲を選択
+Selecionar uma área
+
+Elegir a mano alzada
+Freehand selection
+Selezione a mano libera
+手绘选区
+フリーハンドで選択
+Seleção à mão livre
+
+Elegir por color
+Select by color
+Seleziona per colore
+按颜色选择
+色で選択
+Selecionar por cor
+
+Cambiar los dos colores
+Swap the two colors
+Scambia i due colori
+交换两种颜色
+2色を入れ替え
+Trocar as duas cores
+
+Pincel más pequeño
+Smaller brush
+Pennello più piccolo
+缩小画笔
+ブラシを小さく
+Pincel menor
+
+Pincel más grande
+Larger brush
+Pennello più grande
+放大画笔
+ブラシを大きく
+Pincel maior
+
+Mover la imagen
+Move the image
+Sposta l'immagine
+移动图像
+画像を動かす
+Mover a imagem
+
+Encuadrar la imagen
+Fit the image
+Adatta l'immagine
+适合图像大小
+画像を全体表示
+Enquadrar a imagem
+
+Borrar bloque
+Erase block
+Cancella blocco
+删除方块
+ブロックを消す
+Apagar bloco
+
+Cambiar bloque
+Replace block
+Cambia blocco
+替换方块
+ブロックを置き換え
+Trocar bloco
+
+Elegir el bloque señalado
+Pick the pointed block
+Scegli il blocco puntato
+选取所指方块
+指しているブロックを選ぶ
+Escolher o bloco apontado
+
+Rellenar zona
+Fill area
+Riempi zona
+填充区域
+範囲を埋める
+Preencher área
+
+Seleccionar zona
+Select area
+Seleziona zona
+选择范围
+エリアを選択
+Selecionar área
+
+Pincel de bloques
+Block brush
+Pennello di blocchi
+方块画笔
+ブロックブラシ
+Pincel de blocos
+
+Girar lo que se pega
+Rotate what you paste
+Ruota ciò che incolli
+旋转粘贴内容
+貼り付けるものを回転
+Girar o que se cola
+
+Reflejar lo que se pega
+Mirror what you paste
+Specchia ciò che incolli
+镜像粘贴内容
+貼り付けるものを反転
+Espelhar o que se cola
+
+Continuar
+Continue
+Continua
+继续
+続ける
+Continuar
+
+Siguiente línea
+Next line
+Riga successiva
+下一行
+次の行
+Próxima linha
+
+Entrar en la función
+Step into the function
+Entra nella funzione
+进入函数
+関数に入る
+Entrar na função
+
+Salir de la función
+Step out of the function
+Esci dalla funzione
+跳出函数
+関数から出る
+Sair da função
+
+Ese atajo no existe
+That shortcut doesn't exist
+Quella scorciatoia non esiste
+该快捷键不存在
+そのショートカットはありません
+Esse atalho não existe
+
+Esa combinación no se puede usar
+That combination can't be used
+Quella combinazione non si può usare
+该组合无法使用
+その組み合わせは使えません
+Essa combinação não pode ser usada
+
+Esa tecla hace falta para moverse por el programa
+That key is needed to move around the program
+Quel tasto serve per muoversi nel programma
+该按键用于在程序中移动
+そのキーはプログラム内の移動に必要です
+Essa tecla é necessária para se mover pelo programa
+
+Usa Ctrl, Alt o una tecla F: una tecla suelta no dejaría escribir
+Use Ctrl, Alt or an F key: a single key would get in the way of typing
+Usa Ctrl, Alt o un tasto F: un tasto da solo impedirebbe di scrivere
+请使用 Ctrl、Alt 或 F 键：单个按键会妨碍输入
+Ctrl、Alt、Fキーを使ってください。単独のキーでは文字が打てなくなります
+Use Ctrl, Alt ou uma tecla F: uma tecla sozinha não deixaria escrever
+
+Esa combinación la usa Windows
+Windows uses that combination
+Quella combinazione la usa Windows
+该组合已被 Windows 占用
+その組み合わせはWindowsが使っています
+Essa combinação é usada pelo Windows
+
+Ya la usa «{0}»
+Already used by “{0}”
+Già usata da «{0}»
+已被“{0}”使用
+すでに「{0}」が使っています
+Já é usada por “{0}”
+
+Retroceso
+Backspace
+Backspace
+退格
+Backspace
+Backspace
+
+Empezar
+Getting started
+Per iniziare
+开始
+はじめに
+Começar
+
+Empezar la guía
+Start the guide
+Inizia la guida
+开始向导
+ガイドを始める
+Começar o guia
+
+Un addon tiene dos partes: el paquete de comportamiento (BP), que dice qué hacen las cosas, y el de recursos (RP), que dice cómo se ven y suenan.
+An addon has two parts: the behavior pack (BP), which says what things do, and the resource pack (RP), which says how they look and sound.
+Un addon ha due parti: il pacchetto di comportamento (BP), che dice cosa fanno le cose, e quello di risorse (RP), che dice come appaiono e suonano.
+附加包由两部分组成：行为包（BP）决定事物做什么，资源包（RP）决定它们的外观和声音。
+アドオンは2つの部分でできています。動きを決めるビヘイビアーパック（BP）と、見た目と音を決めるリソースパック（RP）です。
+Um addon tem duas partes: o pacote de comportamento (BP), que diz o que as coisas fazem, e o de recursos (RP), que diz como elas são e soam.
+
+«Nuevo proyecto» crea las dos ya unidas en la carpeta de desarrollo de Minecraft. Lo que guardas aquí es lo que lee el juego.
+“New project” creates both, already linked, in Minecraft's development folder. What you save here is what the game reads.
+«Nuovo progetto» le crea entrambe già collegate nella cartella di sviluppo di Minecraft. Quello che salvi qui è quello che legge il gioco.
+“新建项目”会在 Minecraft 的开发文件夹中创建这两部分并互相关联。你在这里保存的内容就是游戏读取的内容。
+「新規プロジェクト」は、両方をつないだ状態でMinecraftの開発用フォルダーに作ります。ここで保存したものをゲームがそのまま読み込みます。
+“Novo projeto” cria as duas já ligadas na pasta de desenvolvimento do Minecraft. O que você salva aqui é o que o jogo lê.
+
+La guía «Mi primer addon» te acompaña paso a paso hasta tener una criatura en el juego.
+The “My first addon” guide takes you step by step until you have a creature in the game.
+La guida «Il mio primo addon» ti accompagna passo per passo fino ad avere una creatura nel gioco.
+“我的第一个附加包”向导会一步步带你在游戏中做出一个生物。
+ガイド「はじめてのアドオン」が、ゲームに生き物を登場させるまで1歩ずつ案内します。
+O guia “Meu primeiro addon” acompanha você passo a passo até ter uma criatura no jogo.
+
+Ver los archivos
+See the files
+Vedi i file
+查看文件
+ファイルを見る
+Ver os arquivos
+
+{0} crea entidades, ítems, bloques, recetas y mucho más con todos sus archivos.
+{0} creates entities, items, blocks, recipes and much more with all their files.
+{0} crea entità, oggetti, blocchi, ricette e molto altro con tutti i loro file.
+{0} 可创建实体、物品、方块、配方等，并生成所有相关文件。
+{0}でエンティティ、アイテム、ブロック、レシピなどを必要なファイルごと作ります。
+{0} cria entidades, itens, blocos, receitas e muito mais com todos os seus arquivos.
+
+{0} abre cualquier archivo escribiendo parte de su nombre.
+{0} opens any file by typing part of its name.
+{0} apre qualsiasi file scrivendo parte del nome.
+{0} 输入部分名称即可打开任意文件。
+{0}で名前の一部を入力してファイルを開きます。
+{0} abre qualquer arquivo digitando parte do nome.
+
+Clic derecho en un archivo: duplicar, cambiar el nombre, ver quién lo usa o ver su historial. Lo borrado va a la papelera de Windows.
+Right-click a file to duplicate it, rename it, see who uses it or see its history. Deleted files go to the Windows recycle bin.
+Clic destro su un file: duplicare, rinominare, vedere chi lo usa o la sua cronologia. Ciò che elimini va nel cestino di Windows.
+右键单击文件可复制、重命名、查看谁在使用它或查看历史。删除的文件会进入 Windows 回收站。
+ファイルを右クリックすると、複製、名前の変更、使っている場所や履歴の確認ができます。消したものはWindowsのごみ箱に入ります。
+Clique com o botão direito em um arquivo: duplicar, renomear, ver quem o usa ou ver o histórico. O que for apagado vai para a lixeira do Windows.
+
+Guardar y recuperar
+Saving and recovering
+Salvare e recuperare
+保存与恢复
+保存と復元
+Salvar e recuperar
+
+{0} guarda el archivo y {1} los guarda todos.
+{0} saves the file and {1} saves them all.
+{0} salva il file e {1} li salva tutti.
+{0} 保存当前文件，{1} 保存全部文件。
+{0}でファイルを保存し、{1}ですべて保存します。
+{0} salva o arquivo e {1} salva todos.
+
+Cada vez que guardas queda una copia de lo anterior. En «Historial» puedes volver a cualquiera.
+Each time you save, a copy of the previous version is kept. In “History” you can go back to any of them.
+Ogni volta che salvi resta una copia della versione precedente. In «Cronologia» puoi tornare a qualunque.
+每次保存都会保留上一版本的副本。在“历史”中可以恢复任意版本。
+保存するたびに前の状態のコピーが残ります。「履歴」からどれにでも戻せます。
+Cada vez que você salva fica uma cópia do anterior. Em “Histórico” você pode voltar a qualquer uma.
+
+Si el programa o el PC se cierran de golpe, al abrir el proyecto te ofrece lo que no habías guardado.
+If the program or the PC shuts down suddenly, opening the project offers you what you hadn't saved.
+Se il programma o il PC si chiudono all'improvviso, aprendo il progetto ti propone ciò che non avevi salvato.
+如果程序或电脑突然关闭，再次打开项目时会提供未保存的内容。
+プログラムやPCが急に終了しても、プロジェクトを開くと保存していなかった内容を戻せます。
+Se o programa ou o PC fecharem de repente, ao abrir o projeto ele oferece o que não estava salvo.
+
+Editor de código
+Code editor
+Editor di codice
+代码编辑器
+コードエディター
+Editor de código
+
+Mientras escribes propone lo que cabe en ese sitio. Ctrl+Espacio lo pide otra vez.
+As you type it suggests what fits there. Ctrl+Space asks again.
+Mentre scrivi propone ciò che va bene in quel punto. Ctrl+Spazio lo richiede di nuovo.
+输入时会提示该位置可用的内容。按 Ctrl+空格可再次显示。
+入力中に、その場所で使えるものを提案します。Ctrl+スペースでもう一度表示します。
+Enquanto você escreve, ele sugere o que cabe ali. Ctrl+Espaço pede de novo.
+
+F12 o Ctrl+clic sobre un nombre abre el archivo donde se define.
+F12 or Ctrl+click on a name opens the file where it is defined.
+F12 o Ctrl+clic su un nome apre il file dove è definito.
+在名称上按 F12 或 Ctrl+单击可打开定义它的文件。
+名前の上でF12またはCtrl+クリックすると、定義しているファイルを開きます。
+F12 ou Ctrl+clique em um nome abre o arquivo onde ele é definido.
+
+Lo subrayado en rojo no funcionará en el juego. Deja el ratón encima para saber por qué.
+What is underlined in red won't work in the game. Hover over it to find out why.
+Ciò che è sottolineato in rosso non funzionerà nel gioco. Passaci sopra il mouse per sapere perché.
+红色下划线的内容在游戏中无法使用。将鼠标停在上面可查看原因。
+赤い下線の部分はゲームで動きません。マウスを乗せると理由が出ます。
+O que está sublinhado em vermelho não vai funcionar no jogo. Passe o mouse por cima para saber por quê.
+
+«Formulario» enseña el mismo archivo como campos, sin tocar el código.
+“Form” shows the same file as fields, without touching the code.
+«Modulo» mostra lo stesso file come campi, senza toccare il codice.
+“表单”以字段形式显示同一文件，无需接触代码。
+「フォーム」は同じファイルを入力欄で表示します。コードに触らずに済みます。
+“Formulário” mostra o mesmo arquivo como campos, sem mexer no código.
+
+«Revisar todo el addon» busca archivos mal escritos, texturas y sonidos que faltan, nombres que no existen y cosas que tu versión de Minecraft no tiene.
+“Check the whole add-on” looks for broken files, missing textures and sounds, names that don't exist and things your Minecraft version doesn't have.
+«Controlla tutto l'addon» cerca file scritti male, texture e suoni mancanti, nomi che non esistono e cose che la tua versione di Minecraft non ha.
+“检查整个附加包”会查找格式错误的文件、缺失的纹理和声音、不存在的名称以及你的 Minecraft 版本没有的内容。
+「アドオン全体をチェック」は、書き間違い、足りないテクスチャや音、存在しない名前、使っているMinecraftのバージョンにないものを探します。
+“Verificar o addon inteiro” procura arquivos mal escritos, texturas e sons que faltam, nomes que não existem e coisas que sua versão do Minecraft não tem.
+
+Pulsa un aviso para ir a la línea exacta.
+Click a warning to go to the exact line.
+Clicca un avviso per andare alla riga esatta.
+单击提示可跳转到对应的行。
+警告をクリックするとその行に移動します。
+Clique em um aviso para ir à linha exata.
+
+Modelos
+Models
+Modelli
+模型
+モデル
+Modelos
+
+Ver los modelos
+See the models
+Vedi i modelli
+查看模型
+モデルを見る
+Ver os modelos
+
+Elige una pieza y muévela ({0}), cambia su tamaño ({1}) o gírala ({2}).
+Choose a piece and move it ({0}), resize it ({1}) or rotate it ({2}).
+Scegli un pezzo e spostalo ({0}), ridimensionalo ({1}) o ruotalo ({2}).
+选择一个部件，可移动（{0}）、调整大小（{1}）或旋转（{2}）。
+パーツを選んで、移動（{0}）、サイズ変更（{1}）、回転（{2}）ができます。
+Escolha uma peça e mova-a ({0}), mude o tamanho ({1}) ou gire-a ({2}).
+
+Las piezas van dentro de huesos. {0} añade uno. Lo que gira en una animación es el hueso, así que pon su pivote en la articulación.
+Pieces go inside bones. {0} adds one. What turns in an animation is the bone, so put its pivot at the joint.
+I pezzi stanno dentro le ossa. {0} ne aggiunge uno. Nelle animazioni ruota l'osso, quindi metti il suo perno sull'articolazione.
+部件放在骨骼里。{0} 可添加骨骼。动画中旋转的是骨骼，所以请把轴心点放在关节处。
+パーツはボーンの中に入ります。{0}で追加できます。アニメーションで回るのはボーンなので、ピボットは関節に置いてください。
+As peças ficam dentro de ossos. {0} adiciona um. O que gira em uma animação é o osso, então coloque o pivô na articulação.
+
+{0} enseña cuatro vistas a la vez y {1} encuadra lo elegido.
+{0} shows four views at once and {1} frames the selection.
+{0} mostra quattro viste insieme e {1} inquadra la selezione.
+{0} 同时显示四个视图，{1} 对准所选内容。
+{0}で4つのビューを同時に表示し、{1}で選択したものに合わせます。
+{0} mostra quatro vistas ao mesmo tempo e {1} enquadra a seleção.
+
+Pinta sobre el modelo o sobre la imagen con el pincel ({0}), rellena ({1}) o toma un color ({2}).
+Paint on the model or on the image with the brush ({0}), fill ({1}) or pick a color ({2}).
+Dipingi sul modello o sull'immagine con il pennello ({0}), riempi ({1}) o prendi un colore ({2}).
+用画笔（{0}）在模型或图像上绘制，也可填充（{1}）或取色（{2}）。
+モデルや画像の上にブラシ（{0}）で描き、塗りつぶし（{1}）や色の取得（{2}）もできます。
+Pinte no modelo ou na imagem com o pincel ({0}), preencha ({1}) ou pegue uma cor ({2}).
+
+Con una zona elegida ({0}) solo se pinta dentro.
+With an area selected ({0}) you only paint inside it.
+Con una zona selezionata ({0}) si dipinge solo dentro.
+选定区域（{0}）后只会在其中绘制。
+範囲を選ぶ（{0}）と、その中だけに描けます。
+Com uma área selecionada ({0}) só se pinta dentro dela.
+
+Las capas permiten probar sin estropear lo de abajo.
+Layers let you try things without spoiling what is underneath.
+I livelli permettono di provare senza rovinare ciò che sta sotto.
+图层让你放心尝试，不会破坏下面的内容。
+レイヤーを使えば、下の絵を壊さずに試せます。
+As camadas permitem testar sem estragar o que está embaixo.
+
+Crea una animación, mueve la línea de tiempo y gira un hueso: se guarda una clave en ese momento.
+Create an animation, move the timeline and rotate a bone: a key is saved at that moment.
+Crea un'animazione, sposta la linea del tempo e ruota un osso: si salva una chiave in quel momento.
+创建动画，移动时间轴并旋转骨骼：该时刻会保存一个关键帧。
+アニメーションを作り、タイムラインを動かしてボーンを回すと、その時点にキーが保存されます。
+Crie uma animação, mova a linha do tempo e gire um osso: uma chave é salva naquele momento.
+
+{0} reproduce. Las claves se arrastran, se copian y se pegan en la línea de tiempo.
+{0} plays it. Keys can be dragged, copied and pasted on the timeline.
+{0} riproduce. Le chiavi si trascinano, copiano e incollano sulla linea del tempo.
+{0} 播放。关键帧可在时间轴上拖动、复制和粘贴。
+{0}で再生します。キーはタイムライン上でドラッグ、コピー、貼り付けできます。
+{0} reproduz. As chaves podem ser arrastadas, copiadas e coladas na linha do tempo.
+
+Con «Arrastrar la punta» ({0}) mueves una mano y el brazo se dobla solo.
+With “Drag the tip” ({0}) you move a hand and the arm bends by itself.
+Con «Trascina la punta» ({0}) muovi una mano e il braccio si piega da solo.
+使用“拖动末端”（{0}）移动手，手臂会自动弯曲。
+「先端をドラッグ」（{0}）で手を動かすと、腕が自動で曲がります。
+Com “Arrastar a ponta” ({0}) você move uma mão e o braço dobra sozinho.
+
+Ver las partículas
+See the particles
+Vedi le particelle
+查看粒子
+パーティクルを見る
+Ver as partículas
+
+Empieza por un efecto ya hecho, como fuego o lluvia, y cambia cuántas salen, hacia dónde van, su tamaño y su color.
+Start from a ready-made effect, such as fire or rain, and change how many come out, where they go, their size and their color.
+Parti da un effetto già pronto, come fuoco o pioggia, e cambia quante ne escono, dove vanno, dimensione e colore.
+从火焰或雨等现成效果开始，再调整数量、方向、大小和颜色。
+炎や雨など出来合いの効果から始めて、出る数、向き、大きさ、色を変えます。
+Comece por um efeito pronto, como fogo ou chuva, e mude quantas saem, para onde vão, o tamanho e a cor.
+
+Puedes usar tus propias imágenes, también con varios cuadros.
+You can use your own images, including ones with several frames.
+Puoi usare le tue immagini, anche con più fotogrammi.
+可以使用你自己的图像，包括多帧图像。
+自分の画像も使えます。複数コマの画像でもかまいません。
+Você pode usar suas próprias imagens, também com vários quadros.
+
+Abre un archivo .mcstructure para ponerle y quitarle bloques en 3D.
+Open an .mcstructure file to add and remove blocks in 3D.
+Apri un file .mcstructure per aggiungere e togliere blocchi in 3D.
+打开 .mcstructure 文件，即可在 3D 中添加和移除方块。
+.mcstructureファイルを開くと、3Dでブロックを置いたり消したりできます。
+Abra um arquivo .mcstructure para colocar e tirar blocos em 3D.
+
+En el juego se guardan con un bloque de estructura. También se pueden importar las de Java.
+In the game you save them with a structure block. Java ones can be imported too.
+Nel gioco si salvano con un blocco struttura. Si possono importare anche quelle di Java.
+在游戏中用结构方块保存。也可以导入 Java 版的结构。
+ゲーム内ではストラクチャーブロックで保存します。Java版のものも読み込めます。
+No jogo elas são salvas com um bloco de estrutura. Também dá para importar as do Java.
+
+Ver las interfaces
+See the interfaces
+Vedi le interfacce
+查看界面
+インターフェースを見る
+Ver as interfaces
+
+Diseña menús y textos en pantalla arrastrando piezas y pruébalos aquí mismo.
+Design menus and on-screen text by dragging pieces, and try them right here.
+Progetta menu e testi a schermo trascinando pezzi e provali qui stesso.
+拖动部件即可设计菜单和屏幕文字，并在这里直接试用。
+パーツをドラッグしてメニューや画面の文字を作り、その場で試せます。
+Desenhe menus e textos na tela arrastando peças e teste-os aqui mesmo.
+
+Los formularios normales funcionan en todas partes. Las pantallas propias cambian archivos del juego y otros addons pueden pisarlas.
+Normal forms work everywhere. Custom screens change game files and other addons can overwrite them.
+I moduli normali funzionano ovunque. Le schermate personalizzate cambiano file del gioco e altri addon possono sovrascriverle.
+普通表单到处都能用。自定义屏幕会修改游戏文件，可能被其他附加包覆盖。
+通常のフォームはどこでも動きます。独自の画面はゲームのファイルを変えるため、ほかのアドオンに上書きされることがあります。
+Os formulários normais funcionam em todo lugar. As telas próprias mudam arquivos do jogo e outros addons podem sobrescrevê-las.
+
+Sistemas del juego
+Game systems
+Sistemi di gioco
+游戏系统
+ゲームシステム
+Sistemas do jogo
+
+En «Nuevo archivo» hay sistemas completos: jefes con fases, misiones, tiendas, mazmorras y más.
+In “New file” there are complete systems: bosses with phases, missions, shops, dungeons and more.
+In «Nuovo file» ci sono sistemi completi: boss a fasi, missioni, negozi, dungeon e altro.
+“新建文件”中有完整的系统：多阶段首领、任务、商店、地牢等。
+「新規ファイル」には、段階のあるボス、ミッション、ショップ、ダンジョンなど一式そろったシステムがあります。
+Em “Novo arquivo” há sistemas completos: chefes com fases, missões, lojas, masmorras e mais.
+
+Se eligen las opciones y el programa escribe los scripts, los textos y sus archivos.
+You choose the options and the program writes the scripts, the texts and their files.
+Scegli le opzioni e il programma scrive gli script, i testi e i loro file.
+选择选项后，程序会编写脚本、文字及相关文件。
+設定を選ぶと、スクリプト、テキスト、必要なファイルをプログラムが書きます。
+Você escolhe as opções e o programa escreve os scripts, os textos e seus arquivos.
+
+Probar en Minecraft
+Trying it in Minecraft
+Provare in Minecraft
+在 Minecraft 中测试
+Minecraftで試す
+Testar no Minecraft
+
+Abrir Juego
+Open Game
+Apri Gioco
+打开“游戏”
+「ゲーム」を開く
+Abrir Jogo
+
+Abrir Problemas
+Open Problems
+Apri Problemi
+打开“问题”
+「問題」を開く
+Abrir Problemas
+
+Abrir Ajustes
+Open Settings
+Apri Impostazioni
+打开设置
+設定を開く
+Abrir Ajustes
+
+Los paquetes ya están en la carpeta de desarrollo. Actívalos en un mundo de prueba.
+The packs are already in the development folder. Activate them in a test world.
+I pacchetti sono già nella cartella di sviluppo. Attivali in un mondo di prova.
+资源包已在开发文件夹中。请在测试世界中启用。
+パックはすでに開発用フォルダーにあります。テスト用のワールドで有効にしてください。
+Os pacotes já estão na pasta de desenvolvimento. Ative-os em um mundo de teste.
+
+Si cambias un script, escribe /reload en el juego. Si cambias texturas o modelos, sal del mundo y vuelve a entrar.
+If you change a script, type /reload in the game. If you change textures or models, leave the world and come back.
+Se cambi uno script, scrivi /reload nel gioco. Se cambi texture o modelli, esci dal mondo e rientra.
+修改脚本后，在游戏中输入 /reload。修改纹理或模型后，请退出世界再重新进入。
+スクリプトを変えたら、ゲームで /reload と入力します。テクスチャやモデルを変えたら、ワールドを出て入り直してください。
+Se mudar um script, digite /reload no jogo. Se mudar texturas ou modelos, saia do mundo e entre de novo.
+
+El panel «Juego» enseña los avisos de Minecraft y permite parar un script línea a línea.
+The “Game” panel shows Minecraft's messages and lets you pause a script line by line.
+Il pannello «Gioco» mostra gli avvisi di Minecraft e permette di fermare uno script riga per riga.
+“游戏”面板显示 Minecraft 的消息，并可逐行暂停脚本。
+「ゲーム」パネルはMinecraftのメッセージを表示し、スクリプトを1行ずつ止められます。
+O painel “Jogo” mostra os avisos do Minecraft e permite parar um script linha a linha.
+
+Compartir tu addon
+Sharing your addon
+Condividere il tuo addon
+分享你的附加包
+アドオンを共有する
+Compartilhar seu addon
+
+«Exportar» revisa el addon y crea un .mcaddon que se instala con doble clic.
+“Export” checks the addon and creates an .mcaddon that installs with a double click.
+«Esporta» controlla l'addon e crea un .mcaddon che si installa con un doppio clic.
+“导出”会检查附加包并生成 .mcaddon，双击即可安装。
+「書き出す」はアドオンを確認し、ダブルクリックで入る.mcaddonを作ります。
+“Exportar” revisa o addon e cria um .mcaddon que se instala com um clique duplo.
+
+Los archivos de trabajo del programa no se incluyen.
+The program's working files are not included.
+I file di lavoro del programma non vengono inclusi.
+不包含程序的工作文件。
+プログラムの作業用ファイルは入りません。
+Os arquivos de trabalho do programa não são incluídos.
+
+Claude y el asistente
+Claude and the assistant
+Claude e l'assistente
+Claude 与助手
+Claudeとアシスタント
+Claude e o assistente
+
+Abrir el asistente
+Open the assistant
+Apri l'assistente
+打开助手
+アシスタントを開く
+Abrir o assistente
+
+El asistente trabaja dentro del programa con tu propia clave. También puedes conectar Claude con el botón «Claude».
+The assistant works inside the program with your own key. You can also connect Claude with the “Claude” button.
+L'assistente lavora dentro il programma con la tua chiave. Puoi anche collegare Claude con il pulsante «Claude».
+助手在程序内使用你自己的密钥工作。也可以通过“Claude”按钮连接 Claude。
+アシスタントは自分のキーを使ってプログラム内で動きます。「Claude」ボタンでClaudeをつなぐこともできます。
+O assistente trabalha dentro do programa com sua própria chave. Você também pode conectar o Claude com o botão “Claude”.
+
+Solo ve el proyecto abierto, y escribir necesita tu permiso aparte. Todo lo que hace se deshace en «Cambios recientes».
+It only sees the open project, and writing needs your separate permission. Everything it does can be undone in “Recent changes”.
+Vede solo il progetto aperto e per scrivere serve il tuo permesso a parte. Tutto ciò che fa si annulla in «Modifiche recenti».
+它只能看到已打开的项目，写入需要你单独授权。它所做的一切都可在“最近的更改”中撤销。
+見えるのは開いているプロジェクトだけで、書き込みには別に許可が必要です。行ったことはすべて「最近の変更」で元に戻せます。
+Ele só vê o projeto aberto, e escrever precisa da sua permissão à parte. Tudo o que faz pode ser desfeito em “Alterações recentes”.
+
+Letra, contraste y atajos
+Text, contrast and shortcuts
+Testo, contrasto e scorciatoie
+文字、对比度与快捷键
+文字、コントラスト、ショートカット
+Letra, contraste e atalhos
+
+{0} y {1} cambian el tamaño de todo. En «Ajustes» también hay más contraste.
+{0} and {1} change the size of everything. “Settings” also has a higher contrast option.
+{0} e {1} cambiano la dimensione di tutto. In «Impostazioni» c'è anche più contrasto.
+{0} 和 {1} 可改变整体大小。“设置”中还可提高对比度。
+{0}と{1}で全体の大きさを変えます。「設定」ではコントラストも上げられます。
+{0} e {1} mudam o tamanho de tudo. Em “Ajustes” também há mais contraste.
+
+Todos los atajos se pueden cambiar o quitar.
+Every shortcut can be changed or removed.
+Tutte le scorciatoie si possono cambiare o togliere.
+所有快捷键都可以更改或移除。
+ショートカットはすべて変更や削除ができます。
+Todos os atalhos podem ser mudados ou removidos.
+
+Tab pasa de un botón al siguiente, Espacio o Intro lo pulsa y Esc cierra las ventanas.
+Tab moves from one button to the next, Space or Enter presses it and Esc closes windows.
+Tab passa da un pulsante all'altro, Spazio o Invio lo preme ed Esc chiude le finestre.
+Tab 切换到下一个按钮，空格或回车按下，Esc 关闭窗口。
+Tabで次のボタンに移り、スペースかEnterで押し、Escでウィンドウを閉じます。
+Tab passa de um botão ao próximo, Espaço ou Enter o aperta e Esc fecha as janelas.
+
+Crea una criatura
+Create a creature
+Crea una creatura
+创建一个生物
+生き物を作る
+Crie uma criatura
+
+Elige «Entidad en blanco», ponle un nombre como «mi_bicho» y pulsa «Crear». El programa escribe todos los archivos que necesita.
+Choose “Blank entity”, give it a name like “my_critter” and press “Create”. The program writes every file it needs.
+Scegli «Entità vuota», dalle un nome come «mio_mostro» e premi «Crea». Il programma scrive tutti i file necessari.
+选择“空白实体”，取一个名字，例如“my_critter”，然后按“创建”。程序会写好所需的所有文件。
+「空のエンティティ」を選び、「my_critter」のような名前を付けて「作成」を押します。必要なファイルはすべてプログラムが書きます。
+Escolha “Entidade em branco”, dê um nome como “meu_bicho” e aperte “Criar”. O programa escreve todos os arquivos necessários.
+
+Crear la criatura
+Create the creature
+Crea la creatura
+创建生物
+生き物を作成
+Criar a criatura
+
+Píntala
+Paint it
+Dipingila
+给它上色
+色を塗る
+Pinte-a
+
+En su modelo, entra en «Pintar», elige un color y pasa el pincel por encima. Cuando te guste, guarda.
+In its model, go to “Paint”, choose a color and brush over it. When you like it, save.
+Nel suo modello, entra in «Dipingi», scegli un colore e passaci il pennello. Quando ti piace, salva.
+在它的模型中进入“绘制”，选择颜色并用画笔涂抹。满意后保存。
+モデルで「ペイント」に入り、色を選んでブラシで塗ります。気に入ったら保存してください。
+No modelo dela, entre em “Pintar”, escolha uma cor e passe o pincel por cima. Quando gostar, salve.
+
+Abrir su modelo
+Open its model
+Apri il suo modello
+打开它的模型
+モデルを開く
+Abrir o modelo
+
+Cámbiale la vida
+Change its health
+Cambiale la vita
+修改它的生命值
+体力を変える
+Mude a vida dela
+
+En su archivo de comportamiento busca «minecraft:health», cambia «value» y «max» por otro número y guarda.
+In its behavior file look for “minecraft:health”, change “value” and “max” to another number and save.
+Nel suo file di comportamento cerca «minecraft:health», cambia «value» e «max» con un altro numero e salva.
+在它的行为文件中找到“minecraft:health”，把“value”和“max”改成其他数字并保存。
+ビヘイビアーファイルで「minecraft:health」を探し、「value」と「max」を別の数字に変えて保存します。
+No arquivo de comportamento dela procure “minecraft:health”, troque “value” e “max” por outro número e salve.
+
+Abrir su comportamiento
+Open its behavior
+Apri il suo comportamento
+打开它的行为文件
+ビヘイビアーを開く
+Abrir o comportamento
+
+Comprueba que no hay fallos
+Check that nothing is broken
+Controlla che non ci siano errori
+检查有没有错误
+エラーがないか確認する
+Confira se não há erros
+
+El programa lee todo el addon y dice qué arreglar, en qué archivo y en qué línea.
+The program reads the whole addon and tells you what to fix, in which file and on which line.
+Il programma legge tutto l'addon e dice cosa correggere, in quale file e a quale riga.
+程序会读取整个附加包，并指出要在哪个文件的哪一行修复什么。
+プログラムがアドオン全体を読み、どのファイルの何行目を直すか教えます。
+O programa lê todo o addon e diz o que corrigir, em qual arquivo e em qual linha.
+
+Pruébala en Minecraft
+Try it in Minecraft
+Provala in Minecraft
+在 Minecraft 中试试
+Minecraftで試してみる
+Teste-a no Minecraft
+
+Abre Minecraft, edita un mundo de prueba y activa tu addon en Paquetes de comportamiento y en Paquetes de recursos. Dentro, busca el huevo de tu criatura. Usa un mundo nuevo, no el tuyo de siempre.
+Open Minecraft, edit a test world and activate your addon in Behavior Packs and in Resource Packs. Once inside, look for your creature's spawn egg. Use a new world, not your usual one.
+Apri Minecraft, modifica un mondo di prova e attiva il tuo addon in Pacchetti di comportamento e in Pacchetti di risorse. Una volta dentro, cerca l'uovo della tua creatura. Usa un mondo nuovo, non quello di sempre.
+打开 Minecraft，编辑一个测试世界，在行为包和资源包中启用你的附加包。进入后找到你的生物的刷怪蛋。请使用新世界，不要用平时的世界。
+Minecraftを開き、テスト用ワールドを編集して、ビヘイビアーパックとリソースパックでアドオンを有効にします。入ったら自分の生き物のスポーンエッグを探してください。いつものワールドではなく新しいワールドを使いましょう。
+Abra o Minecraft, edite um mundo de teste e ative seu addon em Pacotes de comportamento e em Pacotes de recursos. Lá dentro, procure o ovo da sua criatura. Use um mundo novo, não o de sempre.
+
+Nada coincide. Prueba con otra palabra.
+Nothing matches. Try another word.
+Nessun risultato. Prova con un'altra parola.
+没有匹配项。请换个词试试。
+一致するものがありません。別の言葉で試してください。
+Nada corresponde. Tente outra palavra.
+
+Buscar en la ayuda
+Search the help
+Cerca nell'aiuto
+搜索帮助
+ヘルプを検索
+Buscar na ajuda
+
+Manual completo (en español)
+Full manual (in Spanish)
+Manuale completo (in spagnolo)
+完整手册（西班牙语）
+完全なマニュアル（スペイン語）
+Manual completo (em espanhol)
+
+Mi primer addon
+My first addon
+Il mio primo addon
+我的第一个附加包
+はじめてのアドオン
+Meu primeiro addon
+
+¡Tu primer addon está hecho!
+Your first addon is done!
+Il tuo primo addon è pronto!
+你的第一个附加包完成了！
+はじめてのアドオンが完成しました！
+Seu primeiro addon está pronto!
+
+Cerrar la guía
+Close the guide
+Chiudi la guida
+关闭向导
+ガイドを閉じる
+Fechar o guia
+
+Avance de la guía
+Guide progress
+Avanzamento della guida
+向导进度
+ガイドの進み具合
+Progresso do guia
+
+Prueba ahora a darle un modelo propio, una animación o un ataque. La ayuda (F1) explica cada parte.
+Now try giving it its own model, an animation or an attack. Help (F1) explains each part.
+Ora prova a darle un modello tuo, un'animazione o un attacco. L'aiuto (F1) spiega ogni parte.
+现在可以试着给它自己的模型、动画或攻击。帮助（F1）会解释每个部分。
+次は独自のモデル、アニメーション、攻撃を付けてみましょう。ヘルプ（F1）で各部分を説明しています。
+Agora tente dar a ela um modelo próprio, uma animação ou um ataque. A ajuda (F1) explica cada parte.
+
+Ya la he visto
+I've seen it
+L'ho vista
+我看到了
+見ました
+Já a vi
+
+Hecho. Siguiente paso de la guía.
+Done. Next step of the guide.
+Fatto. Prossimo passo della guida.
+完成。进入向导的下一步。
+できました。ガイドの次のステップへ。
+Feito. Próximo passo do guia.
+
+Puedes volver a empezarla desde la ayuda.
+You can start it again from the help.
+Puoi ricominciarla dall'aiuto.
+你可以从帮助中重新开始。
+ヘルプからもう一度始められます。
+Você pode começar de novo pela ajuda.
+
+La guía necesita un proyecto con paquete de comportamiento
+The guide needs a project with a behavior pack
+La guida richiede un progetto con pacchetto di comportamento
+向导需要一个带有行为包的项目
+ガイドにはビヘイビアーパックのあるプロジェクトが必要です
+O guia precisa de um projeto com pacote de comportamento
+
+Tamaño: {0} %
+Size: {0}%
+Dimensione: {0} %
+大小：{0}%
+サイズ：{0}%
+Tamanho: {0}%
+
+Así se lee el texto del programa.
+This is how the program's text looks.
+Così si legge il testo del programma.
+程序文字的显示效果如此。
+プログラムの文字はこのように見えます。
+É assim que se lê o texto do programa.
+
+Tamaño del texto y de los botones
+Size of text and buttons
+Dimensione del testo e dei pulsanti
+文字和按钮大小
+文字とボタンの大きさ
+Tamanho do texto e dos botões
+
+También con {0} y {1}.
+Also with {0} and {1}.
+Anche con {0} e {1}.
+也可以用 {0} 和 {1}。
+{0}と{1}でも変えられます。
+Também com {0} e {1}.
+
+Más contraste
+Higher contrast
+Più contrasto
+提高对比度
+コントラストを上げる
+Mais contraste
+
+Como en Windows
+Same as Windows
+Come in Windows
+与 Windows 相同
+Windowsと同じ
+Como no Windows
+
+Fondos más oscuros, texto más claro y bordes marcados.
+Darker backgrounds, lighter text and visible borders.
+Sfondi più scuri, testo più chiaro e bordi marcati.
+更深的背景、更亮的文字和清晰的边框。
+背景を暗く、文字を明るく、枠をはっきりさせます。
+Fundos mais escuros, texto mais claro e bordas marcadas.
+
+Aspecto
+Appearance
+Aspetto
+外观
+外観
+Aparência
+
+Atajos
+Shortcuts
+Scorciatoie
+快捷键
+ショートカット
+Atalhos
+
+Sin atajo
+No shortcut
+Nessuna
+无快捷键
+なし
+Sem atalho
+
+Pulsa la combinación…
+Press the keys…
+Premi la combinazione…
+请按组合键…
+キーを押してください…
+Aperte a combinação…
+
+Quitar el atajo
+Remove the shortcut
+Togli la scorciatoia
+移除快捷键
+ショートカットを外す
+Remover o atalho
+
+Volver al original
+Back to the original
+Torna all'originale
+恢复默认
+元に戻す
+Voltar ao original
+
+Ningún atajo coincide.
+No shortcut matches.
+Nessuna scorciatoia corrisponde.
+没有匹配的快捷键。
+一致するショートカットがありません。
+Nenhum atalho corresponde.
+
+Pulsa una combinación para cambiarla. Esc cancela. Los atajos del editor de código no se cambian aquí.
+Click a combination to change it. Esc cancels. The code editor's shortcuts are not changed here.
+Clicca una combinazione per cambiarla. Esc annulla. Le scorciatoie dell'editor di codice non si cambiano qui.
+单击组合键即可更改，Esc 取消。代码编辑器的快捷键不在此处更改。
+組み合わせをクリックすると変更できます。Escで取り消します。コードエディターのショートカットはここでは変えられません。
+Clique em uma combinação para mudá-la. Esc cancela. Os atalhos do editor de código não são mudados aqui.
+
+Buscar atajo
+Search shortcut
+Cerca scorciatoia
+搜索快捷键
+ショートカットを検索
+Buscar atalho
+
+Volver a los originales
+Restore the originals
+Ripristina le originali
+恢复全部默认
+すべて元に戻す
+Voltar aos originais
+
+{0}: {1}. Cambiar
+{0}: {1}. Change
+{0}: {1}. Cambia
+{0}：{1}。更改
+{0}：{1}。変更
+{0}: {1}. Mudar
+
+Ajustes (Ctrl+,)
+Settings (Ctrl+,)
+Impostazioni (Ctrl+,)
+设置 (Ctrl+,)
+設定 (Ctrl+,)
+Ajustes (Ctrl+,)
+
+Ayuda (F1)
+Help (F1)
+Aiuto (F1)
+帮助 (F1)
+ヘルプ (F1)
+Ajuda (F1)
+
+Abre o crea un proyecto primero
+Open or create a project first
+Apri o crea prima un progetto
+请先打开或创建一个项目
+先にプロジェクトを開くか作成してください
+Abra ou crie um projeto primeiro
+
+¿Tu primera vez?
+First time here?
+È la tua prima volta?
+第一次使用？
+はじめてですか？
+É sua primeira vez?
+
+Haz una criatura desde cero en unos minutos. La guía te dice qué pulsar y comprueba cada paso.
+Make a creature from scratch in a few minutes. The guide tells you what to press and checks each step.
+Crea una creatura da zero in pochi minuti. La guida ti dice cosa premere e controlla ogni passo.
+几分钟内从零做出一个生物。向导会告诉你该按什么并检查每一步。
+数分でゼロから生き物を作れます。何を押すかをガイドが教え、1歩ずつ確認します。
+Faça uma criatura do zero em poucos minutos. O guia diz o que apertar e confere cada passo.
+
+Falló
+Failed
+Non riuscito
+失败
+失敗
+Falhou
+
+El juego no puede parar en esta línea
+The game can't stop on this line
+Il gioco non può fermarsi a questa riga
+游戏无法在此行暂停
+ゲームはこの行で止まれません
+O jogo não pode parar nesta linha
+
+Historial
+History
+Cronologia
+历史
+履歴
+Histórico

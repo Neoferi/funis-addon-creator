@@ -16,7 +16,7 @@ export async function start(name, { users = S + 'Users', lang = 'es', size = [15
   await app.evaluate(({ BrowserWindow }, [a, b]) => { const x = BrowserWindow.getAllWindows()[0]; x.unmaximize(); x.setSize(a, b); }, size);
   await w.waitForSelector('body.ready'); await w.waitForSelector('.cardp, .empty');
   w.setDefaultTimeout(12000);
-  return { app, w, errors, shot: (n) => w.screenshot({ path: S + 'shots/' + n + '.png' }), toasts: () => w.locator('.toast.error').allTextContents(),
+  return { app, w, errors, data, shot: (n) => w.screenshot({ path: S + 'shots/' + n + '.png' }), toasts: () => w.locator('.toast.error').allTextContents(),
     async open(n) { await w.locator('.homefilter input').fill(n); await w.locator('.cardp', { hasText: n }).first().click(); await w.waitForSelector('main.work:not([hidden])'); await w.waitForTimeout(700); } };
 }
 fs.mkdirSync(S + 'shots', { recursive: true });

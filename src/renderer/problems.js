@@ -85,7 +85,7 @@ export function problemsPanel(host, { textOf, onCount }) {
       if (live()) await scripts(put, live);
       if (live()) await whole(live).catch((e) => { stale = true; fail(e); });
       if (live()) done = true;
-    } finally { if (live()) { running = null; render(); } }
+    } finally { if (live()) { running = null; render(); if (done) emit('checked', count('error')); } }
   }
   /** Después de la primera revisión se repasa solo lo que cambia. */
   const later = debounce(async () => {
@@ -95,7 +95,7 @@ export function problemsPanel(host, { textOf, onCount }) {
     const put = (id, rel, items) => { if (mine === turn) { if (items.length) found.set(key(id, rel), { id, rel, items }); else found.delete(key(id, rel)); } };
     for (const k of l) { const id = k.slice(0, k.indexOf('/')), rel = k.slice(id.length + 1); if (JSONS.test(rel)) put(id, rel, filesOf(id).includes(rel) ? await json(id, rel).catch(() => []) : []); }
     if (l.some((k) => /\/scripts\/|\/manifest\.json$/.test(k))) { for (const r of found.values()) if (SCRIPT.test(r.rel) && !filesOf(r.id).includes(r.rel)) found.delete(key(r.id, r.rel)); await scripts(put, () => mine === turn); }
-    if (mine === turn) render();
+    if (mine === turn) { render(); emit('checked', count('error')); }
   }, 900);
   const again = debounce(() => { const mine = turn; if (done && stale && !running && host.offsetParent) whole(() => mine === turn).then(() => { if (mine === turn) render(); }).catch(() => { stale = true; }); }, 2500);
   const changed = (id, rels) => { if (done) { stale = true; again(); for (const r of rels) queue.add(key(id, r)); later(); } };
@@ -125,5 +125,5 @@ export function problemsPanel(host, { textOf, onCount }) {
       !groups.length && h('p.empty', {}, running ? 'Revisando…' : done ? 'Todo en orden: no hay errores ni avisos.' : 'Revisa de una vez todos los JSON y los scripts, también los que no tienes abiertos.'));
   }
   render();
-  return { show() { if (!done && !running) run().catch(fail); else { render(); again(); } } };
+  return { check() { return running ? null : run(); }, show() { if (!done && !running) run().catch(fail); else { render(); again(); } } };
 }

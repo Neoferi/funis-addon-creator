@@ -130,14 +130,14 @@ export async function createPreset({ preset, id, name, namespace: ns, folder = '
 }
 
 /** @param {string} [id] pack y @param {string} [base] carpeta desde la que se abrió */
-export async function newFile(id, base = '') {
+export async function newFile(id, base = '', want = null) {
   if (!packs().length) return;
   const kinds = new Set(packs().map((p) => p.kind)), only = id && packOf(id)?.kind;
   const list = [...PRESETS, ...EXTRA, ...packs().map((p) => ({ id: 'empty_' + p.kind, group: 'file', label: `Archivo vacío (${packLabel(p.kind)})`, ic: 'file', pack: p.kind, empty: true, desc: 'Escribe la ruta completa con su extensión.', fields: [] }))].filter((p) => (p.group === 'file' ? kinds.has(p.pack) : kinds.has('BP')));
   // Desde una carpeta se propone lo que va en ella y el resto de la ruta queda como subcarpeta
   const top = base.split('/')[0], main = { entities: 'e_blank', items: 'i_blank', blocks: 'b_blank' }[only === 'BP' ? top : ''];
   const guess = main ?? list.filter((p) => p.folder && p.pack === only && (base + '/').startsWith(p.folder + '/')).sort((a, b) => b.folder.length - a.folder.length)[0]?.id ?? list.find((p) => p.pack === only && p.folder?.split('/')[0] === top)?.id;
-  let cur = list.find((p) => p.id === (guess ?? (base ? 'empty_' + only : last))) ?? list[0];
+  let cur = list.find((p) => p.id === (want ?? guess ?? (base ? 'empty_' + only : last))) ?? list[0];
   const from = main ? top : cur.folder;
   const text = await readText(idOf('BP') ?? packs()[0].id, 'manifest.json').catch(() => '');
   const fv = formatVersion(tryJsonc(text)?.header?.min_engine_version);

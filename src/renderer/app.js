@@ -19,9 +19,12 @@ import { gitPanel } from './git.js';
 import { exportDialog, versionDialog } from './exporter.js';
 import { recentDialog } from './recent.js';
 import { updateDialog, updateBoot } from './appupdate.js';
+import { setPrefs } from './keys.js';
+import { prefsDialog, zoomBy } from './prefs.js';
+import { helpDialog, coach } from './help.js';
 
 const settings = await api('getSettings');
-lite.start(settings.software);
+lite.start(settings.software); setPrefs(settings);
 let projects = [], users = [], recent = [], libStatus = 'idle', changes = [], claude = await api('claudeState');
 const log = [];
 
@@ -43,8 +46,10 @@ const langSel = h('select.lang', { 'aria-label': 'Idioma', title: 'Idioma', onch
   if (!(await confirmBox('Cambiar idioma', 'El programa se reiniciará para cambiar de idioma.', 'Reiniciar ahora')) || !(await ws.close([...ws.tabs]))) return;
   await api('setLang', l);
 } }, LANGS.map(([v, t]) => h('option', { value: v, selected: v === window.funis.lang, lang: v }, t)));
+const prefsBtn = button('', () => prefsDialog(), { ic: 'gear', cls: 'ghost', title: 'Ajustes (Ctrl+,)' });
+const helpBtn = button('', () => help(), { ic: 'help', cls: 'ghost', title: 'Ayuda (F1)' });
 const home = h('main.home'), work = h('main.work', { hidden: true });
-$('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), appBtn, langSel, recentBtn, exportBtn, libBtn, claudeBtn), home, work);
+$('#app').append(h('header.top', {}, h('img', { src: './icon.png', alt: '', width: 28, height: 28 }), title, homeBtn, h('span.grow'), appBtn, langSel, recentBtn, exportBtn, libBtn, claudeBtn, helpBtn, prefsBtn), home, work);
 
 const side = h('aside.sidebar'), area = h('section.area');
 const panels = { files: h('div.panel'), search: h('div.panel', { hidden: true }), problems: h('div.panel', { hidden: true }), git: h('div.panel', { hidden: true }), game: h('div.panel', { hidden: true }), ai: h('div.panel.ai', { hidden: true }), models: h('div.panel', { hidden: true }), particles: h('div.panel', { hidden: true }), ui: h('div.panel', { hidden: true }), docs: h('div.panel', { hidden: true }), plugins: h('div.panel', { hidden: true }) };
@@ -79,6 +84,29 @@ function showPanel(id) {
   if (id === 'ai') { if (side.offsetWidth < 380) side.style.width = '420px'; assistant.show(); }
 }
 
+// ---------- Ayuda ----------
+/** Abre lo que piden la ayuda y la guía. */
+async function goTo(to, entity) {
+  if (to === 'prefs') return prefsDialog();
+  if (to === 'guide') { if (!state.project?.bp) await createNew(); if (state.project?.bp) guide.start(); return; }
+  if (!state.project) { toast('Abre o crea un proyecto primero'); return; }
+  if (to === 'recent') return recentDialog();
+  if (to === 'new') return newFile();
+  if (to === 'new_entity') return newFile(state.project.bp?.id, '', 'e_blank');
+  if (to === 'check') { showPanel('problems'); await problems.check(); return; }
+  if (to === 'behavior') { if (entity) await ws.open(state.project.bp.id, entity); else showPanel('files'); return; }
+  if (to === 'paint') { const rel = entity && (await modelOfEntity(entity)); if (rel) await ws.open(state.project.rp.id, rel); else showPanel('models'); return; }
+  showPanel(to);
+}
+/** El modelo que usa una criatura del addon, por su identificador. */
+async function modelOfEntity(rel) {
+  await indexReady(); const id = tryJsonc(await readText(state.project.bp.id, rel).catch(() => ''))?.['minecraft:entity']?.description?.identifier, rp = state.project.rp?.id; if (!id || !rp) return null;
+  for (const f of state.files.get(rp)?.files ?? []) { if (!/^entity\/.+\.json$/.test(f)) continue; const d = tryJsonc(await readText(rp, f).catch(() => ''))?.['minecraft:client_entity']?.description; if (d?.identifier !== id) continue; const at = state.index.get('geometry')?.get(Object.values(d.geometry ?? {})[0]); if (Array.isArray(at) && at[0] === rp) return at[1]; }
+  return null;
+}
+const guide = coach((to, entity) => goTo(to, entity).catch(fail));
+function help() { const host = [...document.querySelectorAll('[data-keys]')].find((x) => x.offsetParent), panel = rail.querySelector('[aria-pressed=true]')?.dataset.p; return helpDialog(!state.project ? 'home' : host?.dataset.keys.split(' ').pop() ?? (ws.focused && panel === 'files' ? 'code' : panel), goTo); }
+
 // ---------- Inicio ----------
 const iconCache = new Map();
 async function packIcon(p) {
@@ -104,8 +132,9 @@ function renderHome() {
 }
 function buildHome(dir) {
   const many = users.filter((u) => projects.some((p) => p.user === u));
-  home.replaceChildren(h('div.homehead', {}, h('div', {}, h('h1', {}, 'Tus addons'), h('p.dim', { title: dir }, dir)), h('span.grow'), button('Cambiar carpeta', async () => { if (await api('chooseUsersDir')) await scan(); }, { ic: 'folder' }), button('', () => scan(), { ic: 'refresh', title: 'Volver a buscar' }), button('Nuevo proyecto', () => createNew(), { ic: 'plus', cls: 'primary' })),
+  fillWith(home, h('div.homehead', {}, h('div', {}, h('h1', {}, 'Tus addons'), h('p.dim', { title: dir }, dir)), h('span.grow'), button('Cambiar carpeta', async () => { if (await api('chooseUsersDir')) await scan(); }, { ic: 'folder' }), button('', () => scan(), { ic: 'refresh', title: 'Volver a buscar' }), button('Nuevo proyecto', () => createNew(), { ic: 'plus', cls: 'primary' })),
     h('div.homefilter', {}, h('input', { type: 'search', placeholder: 'Buscar proyecto', value: homeFilter, 'aria-label': 'Buscar proyecto', oninput: (e) => { homeFilter = e.target.value; renderHome(); } }), many.length > 1 && h('select', { 'aria-label': 'Usuario', onchange: (e) => { homeUser = e.target.value; renderHome(); } }, h('option', { value: '' }, 'Todos los usuarios'), many.map((u) => h('option', { value: u, selected: u === homeUser }, u)))),
+    !projects.length && h('section.firsttime', {}, h('div.grow', {}, h('h2', {}, '¿Tu primera vez?'), h('p', {}, 'Haz una criatura desde cero en unos minutos. La guía te dice qué pulsar y comprueba cada paso.')), button('Empezar la guía', () => goTo('guide').catch(fail), { ic: 'play', cls: 'primary' })),
     h('div.cards'));
   renderHome();
 }
@@ -137,7 +166,7 @@ async function openProject(p) {
     home.hidden = true; work.hidden = false; homeBtn.hidden = exportBtn.hidden = recentBtn.hidden = false;
     explorer.reset(); search.clear();
     showPanel('files');
-    ws.render();
+    ws.render(); guide.resume();
     await syncApi();
     state.scriptsReady = loadScripts().catch(() => {});
     ws.offerDrafts().catch(fail);
@@ -329,6 +358,13 @@ on('ask', async ({ n, type, args }) => {
 });
 
 // ---------- Teclado ----------
+// Estos valen también en la pantalla de inicio
+addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]') && !/^[+-]$/.test(e.key)) return;
+  const run = e.key === 'F1' ? () => help() : (e.ctrlKey || e.metaKey) && !e.altKey ? { ',': () => prefsDialog(), '+': () => zoomBy(1), '-': () => zoomBy(-1) }[e.key] : null;
+  if (!run) return;
+  e.preventDefault(); e.stopPropagation(); Promise.resolve(run()).catch(fail);
+}, true);
 addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || !state.project || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();

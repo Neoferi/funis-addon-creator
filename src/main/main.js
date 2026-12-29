@@ -17,6 +17,7 @@ import { createAssistant, checkUrl, PROVIDERS, EFFORTS } from './ai.js';
 import { createPlugins } from './plugins.js';
 import { createDebugger } from './debugger.js';
 import { createGameLog } from './gamelog.js';
+import { cleanKeys, cleanLook } from '../shared/shortcuts.js';
 import { isPng } from '../shared/image.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { targets, checkProject } from '../shared/project.js';
@@ -69,7 +70,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // ---------- Ajustes ----------
 const settingsFile = path.join(dataDir, 'settings.json');
-const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {}, ignored: {}, allow: {}, refDir: '', testServer: '', mcEula: false };
+const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {}, ignored: {}, allow: {}, refDir: '', testServer: '', mcEula: false, keys: {}, look: { zoom: 100, contrast: 'auto' } };
 let settings = { ...DEFAULTS };
 try {
   const s = readSafe(settingsFile) ?? {};
@@ -77,7 +78,7 @@ try {
   settings.recent = Array.isArray(settings.recent) ? settings.recent.filter((x) => typeof x === 'string').slice(0, 12) : [];
   if (!Number.isInteger(settings.claudePort) || settings.claudePort < 1024 || settings.claudePort > 65535) settings.claudePort = DEFAULTS.claudePort;
 } catch { /* primer arranque */ }
-settings.lang = lang;
+settings.lang = lang; settings.keys = cleanKeys(settings.keys); settings.look = cleanLook(settings.look);
 /** Si el disco está lleno o el archivo ocupado, los ajustes siguen valiendo en esta sesión. */
 function saveSettings() {
   try { writeSafe(settingsFile, settings); } catch (e) { console.error('No se guardaron los ajustes:', e.code); }
@@ -194,6 +195,7 @@ function createWindow() {
     if (!win) return;
     if (r.response === 0) win.loadURL(ORIGIN + '/index.html'); else app.exit(0);
   });
+  win.webContents.on('did-finish-load', () => win?.webContents.setZoomFactor(settings.look.zoom / 100));
   win.loadURL(ORIGIN + '/index.html');
 }
 
@@ -590,7 +592,8 @@ function registerIpc() {
   handle('libsUpdate', async () => { const m = await libs.update(await wantedTypes(), (message, fraction) => send('progress', { message, fraction })); await refreshLibs(); return m; });
   handle('external', (u) => openExternal(u));
   handle('setDirty', (v) => { dirty = v; });
-  handle('getSettings', () => ({ autoCheck: settings.autoCheck, appCheck: settings.appCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software }));
+  handle('getSettings', () => ({ autoCheck: settings.autoCheck, appCheck: settings.appCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software, keys: settings.keys, look: settings.look }));
+  handle('setPrefs', (v) => { settings.keys = cleanKeys(v.keys); settings.look = cleanLook(v.look); win?.webContents.setZoomFactor(settings.look.zoom / 100); saveSettings(); });
   handle('setLang', (l) => {
     if (!LANGS.includes(l)) throw new Error('Argumentos no válidos');
     if (assistant.busy) throw new Error('Espera a que el asistente termine o detenlo antes de cambiar de idioma');

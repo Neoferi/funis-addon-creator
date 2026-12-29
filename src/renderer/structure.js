@@ -68,6 +68,7 @@ export class StructureEditor {
     c.addEventListener('pointerup', (e) => { if (own) { end(); return; } if (down && down[2] === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) this.click(e).catch(fail); down = null; });
     c.addEventListener('pointermove', (e) => { if (own) { if (!zone().move(e)) this.moveStroke(e); } else if (!e.buttons) { if (zone().hover(e)) this.cursor.visible = this.ball.visible = false; else this.hover(e); } });
     c.addEventListener('pointerleave', () => { this.cursor.visible = this.ball.visible = false; this.view.draw(); });
+    host.dataset.keys = 'structure';
     this.keys = (e) => {
       if (!host.isConnected || !host.offsetParent || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || document.querySelector('dialog[open]')) return;
       const n = '12345678'.indexOf(e.key), k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey, step = { arrowleft: [-1, 0, 0], arrowright: [1, 0, 0], arrowup: [0, 0, -1], arrowdown: [0, 0, 1], pageup: [0, 1, 0], pagedown: [0, -1, 0] }[k];

@@ -92,6 +92,7 @@ export class Modeler {
     this.work = new Work(this); this.skins = new Skins(this); this.quad = new QuadView(this); this.check = new LiveCheck(this);
     this.setupScene();
     this.painter = new Painter(this); this.time = new Timeline(this);
+    this.host.dataset.keys = 'view ' + this.mode;
     this.keys = (e) => this.key(e);
     addEventListener('keydown', this.keys);
     this.off = [listen('edited', (t) => { if (t === this.anim?.tab || (t === this.geoTab && t !== this.tab)) this.refresh(); }), listen('index', () => { if (!this.linkedOnce) this.link(); })];
@@ -579,7 +580,7 @@ export class Modeler {
   setMode(m) {
     if (m === this.mode) return;
     if (this.time.playing) this.time.toggle();
-    this.mode = m;
+    this.mode = m; this.host.dataset.keys = 'view ' + m;
     if (this.type === 'rp_model') memory.mode = m;
     if (!fits(this.tool, m)) this.tool = 'rotate';
     this.mark.hidden = true; this.painter.leave();

@@ -167,7 +167,7 @@ function debugView() {
     if (st.state === 'off' || on) {
       kids.push(h('details.dbgpts', { open: !stop }, h('summary', {}, `Puntos de interrupción (${points.reduce((a, [, l]) => a + l.length, 0)})`),
         h('label.check', {}, h('input', { type: 'checkbox', checked: stopErrors, onchange: (e) => { stopErrors = e.target.checked; sendBreaks().catch(fail); } }), h('span', {}, 'Parar también cuando haya un error')),
-        points.flatMap(([rel, l]) => l.map((n, i) => h('div.row', {}, h('i.bpdot', { class: verified.get(toGame(jsOf(rel)))?.[i] === false ? 'off' : '' }), link({ id: id(), rel, line: n }), h('span.grow'), button('', () => removeBreak(rel, n), { ic: 'close', cls: 'ghost', title: 'Quitar' }))))));
+        points.flatMap(([rel, l]) => l.map((n, i) => h('div.row', {}, h('i.bpdot', { class: verified.get(toGame(jsOf(rel)))?.[i] === false ? 'off' : '', title: verified.get(toGame(jsOf(rel)))?.[i] === false ? 'El juego no puede parar en esta línea' : null }), link({ id: id(), rel, line: n }), h('span.grow'), button('', () => removeBreak(rel, n), { ic: 'close', cls: 'ghost', title: 'Quitar' }))))));
     }
     if (on || out.length) {
       const go = h('input', { placeholder: stop ? 'Escribe una expresión y pulsa Intro' : 'Para calcular algo, el juego tiene que estar parado', disabled: !stop, spellcheck: false, 'aria-label': 'Expresión', onkeydown: async (e) => {

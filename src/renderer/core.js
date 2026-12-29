@@ -1,4 +1,5 @@
 /** Utilidades de interfaz, puente con el sistema y estado compartido. */
+import { tip, keyLabel } from './keys.js';
 import { packDef } from '../shared/project.js';
 
 /** Crea un elemento. El texto siempre se inserta como texto, nunca como HTML. */
@@ -14,6 +15,7 @@ export function h(tag, props = {}, ...kids) {
     else if (k === 'style') for (const [p, x] of Object.entries(v)) { if (p.startsWith('--')) el.style.setProperty(p, x); else el.style[p] = x; }
     else if (k === 'data') Object.assign(el.dataset, v);
     else if (k === 'class') el.className += ' ' + v;
+    else if (k === 'title') el.title = tip(v);
     else if (k in el && !k.startsWith('aria') && k !== 'list') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
@@ -42,6 +44,7 @@ export const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t);
 
 // ---------- Iconos (trazos propios de 16x16) ----------
 const PATHS = {
+  help: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM6.200 6.200a1.800 1.800 0 1 1 2.600 1.600c-.600.300-.800.700-.800 1.300M8 11v.01',
   branch: 'M4.500 5.500v5M4.500 2a1.700 1.700 0 1 0 0 3.500 1.700 1.700 0 0 0 0-3.500zM4.500 10.500a1.700 1.700 0 1 0 0 3.500 1.700 1.700 0 0 0 0-3.500zM11.500 2a1.700 1.700 0 1 0 0 3.500 1.700 1.700 0 0 0 0-3.500zM11.500 5.500c0 3-7 1.500-7 5',
   folder: 'M1.5 4.5v8h13v-7h-7l-1.5-2h-4.5z', file: 'M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3', search: 'M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7',
   close: 'M4 4l8 8M12 4l-8 8', plus: 'M8 3v10M3 8h10', minus: 'M3 8h10', up: 'M8 13.500v-11M4 6.500l4-4 4 4', window: 'M1.500 3h13v10h-13zM1.500 5.500h13M4 8h4M4 10.500h3M10.500 8h2v2.500h-2z', refresh: 'M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3', download: 'M8 2v8M4.5 7L8 10.5 11.5 7M2.5 13.5h11',
@@ -106,7 +109,7 @@ export function prompt(title, label, value = '', { hint, check } = {}) {
 
 export function menu(x, y, items) {
   document.querySelector('.menu')?.remove();
-  const m = h('div.menu', { role: 'menu', style: { left: x + 'px', top: y + 'px' } }, items.filter(Boolean).map((i) => i === '-' ? h('hr') : h('button', { role: 'menuitem', class: i.danger ? 'danger' : '', onclick: () => { m.remove(); return i.run(); } }, h('span', {}, i.label), i.key && h('kbd', {}, i.key))));
+  const m = h('div.menu', { role: 'menu', style: { left: x + 'px', top: y + 'px' } }, items.filter(Boolean).map((i) => i === '-' ? h('hr') : h('button', { role: 'menuitem', class: i.danger ? 'danger' : '', onclick: () => { m.remove(); return i.run(); } }, h('span', {}, i.label), i.key && keyLabel(i.key) && h('kbd', {}, keyLabel(i.key)))));
   document.body.append(m);
   const r = m.getBoundingClientRect();
   if (r.right > innerWidth) m.style.left = innerWidth - r.width - 6 + 'px';

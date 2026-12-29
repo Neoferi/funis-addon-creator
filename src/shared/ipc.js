@@ -82,6 +82,7 @@ export const IPC = {
   getSettings: '',
   setLang: 's',
   setAutoCheck: 'b',
+  setPrefs: 'o',
   chooseUsersDir: '',
   claudeState: '',
   claudeToggle: 'b',
