@@ -3,6 +3,9 @@ import { h } from './core.js';
 import { THREE, makeTexture } from './scene.js';
 import { buildModel, resetPose, Clip } from './model.js';
 import { MolangContext } from '../shared/molang.js';
+import { skipper } from '../shared/visible.js';
+import { glowOf } from './assets.js';
+import { gameMaterial } from './material.js';
 
 export const DIRS = { front: [0, 0, -1], back: [0, 0, 1], left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, -0.0001], bottom: [0, -1, -0.0001], three_quarter: [1, 0.7, -1.4], three_quarter_back: [-1, 0.6, 1.4] };
 const NAMES = { front: 'Frente', back: 'Atrás', left: 'Lado izquierdo de la pantalla', right: 'Lado derecho', top: 'Arriba', bottom: 'Abajo', three_quarter: 'Tres cuartos', three_quarter_back: 'Tres cuartos, atrás' };
@@ -27,21 +30,23 @@ export async function record({ g, img, length, size = 400, fps = 20, back = '', 
 }
 
 /** @returns {Promise<Uint8Array>} imagen PNG */
-export async function snapshot({ g, img, size = 512, views = ['three_quarter'], anim, times, clear = false, labels = views.length > 1 || !!times }) {
+export async function snapshot({ g, img, skip, size = 512, views = ['three_quarter'], anim, times, clear = false, labels = views.length > 1 || !!times }) {
   const list = views.slice(0, 8).filter((v) => DIRS[v]), frames = anim && times?.length ? times.slice(0, 16) : [null];
   if (!list.length) throw new Error('Vista desconocida. Disponibles: ' + Object.keys(DIRS).join(', '));
   const shots = frames.flatMap((t) => list.map((v) => [t, v])).slice(0, 24), cols = Math.min(shots.length, shots.length > 4 ? Math.ceil(Math.sqrt(shots.length * 1.4)) : shots.length > 2 ? 2 : shots.length), rows = Math.ceil(shots.length / cols);
   size = Math.max(64, Math.min(1024, Math.round(+size || 512)));
+  // Con un material que brilla según el alfa, los píxeles casi transparentes son color, no huecos
+  const glow = img && await glowOf(g.description.identifier).catch(() => null);
   const canvas = h('canvas', { width: size, height: size }), r = new THREE.WebGLRenderer({ canvas, antialias: !clear, alpha: true, preserveDrawingBuffer: true });
   r.setSize(size, size, false); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setClearColor(0x2a2f38, clear ? 0 : 1);
-  const map = img ? makeTexture(img) : null, mat = new THREE.MeshBasicMaterial({ map, color: map ? 0xffffff : 0x9db7dc, vertexColors: true, alphaTest: 0.05, side: THREE.DoubleSide });
-  const d = g.description, model = buildModel({ bones: g.bones, tw: +d.texture_width || 64, th: +d.texture_height || 64 }, mat), scene = new THREE.Scene();
+  const map = img ? makeTexture(img) : null, mat = glow ? gameMaterial(map, glow) : new THREE.MeshBasicMaterial({ map, color: map ? 0xffffff : 0x9db7dc, vertexColors: true, alphaTest: 0.05, side: THREE.DoubleSide });
+  const d = g.description, model = buildModel({ bones: g.bones, tw: +d.texture_width || 64, th: +d.texture_height || 64 }, mat, skipper(skip && new Set(skip))), scene = new THREE.Scene();
   scene.add(model.group);
   try {
     const clip = anim ? new Clip(anim) : null, pose = (t) => { resetPose(model); if (clip && t !== null) { clip.time = +t || 0; clip.weight = null; clip.apply(model, new MolangContext({ life_time: clip.time, anim_time: clip.time, modified_move_speed: 1, modified_distance_moved: clip.time * 4, is_on_ground: 1, is_alive: 1, health: 20, max_health: 20 }), 1); } model.group.updateMatrixWorld(true); };
     const all = new THREE.Box3();
     for (const t of frames) { pose(t); all.union(new THREE.Box3().setFromObject(model.group)); }
-    if (all.isEmpty()) throw new Error('El modelo no tiene nada que mostrar');
+    if (all.isEmpty()) throw new Error(skip?.length ? 'Con eso oculto no queda ninguna pieza a la vista' : 'El modelo no tiene nada que mostrar');
     const c = all.getCenter(new THREE.Vector3()), q = all.getSize(new THREE.Vector3()), R = q.length() / 2;
     const out = h('canvas', { width: cols * size, height: rows * size }), x = out.getContext('2d');
     for (const [i, [t, v]] of shots.entries()) {

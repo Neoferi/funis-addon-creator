@@ -12968,3 +12968,283 @@ in una tela di {0} × {1} non ci sta l’immagine di {2} × {3}: usa crop o scal
 {0} × {1} 的画布放不下 {2} × {3} 的图像：请用 crop 或 scale
 {0} × {1} のキャンバスに {2} × {3} の画像は入りません。crop か scale を使ってください
 em uma tela de {0} × {1} não cabe a imagem de {2} × {3}: use crop ou scale
+
+Ver solo lo elegido
+Show only the selection
+Mostra solo la selezione
+只看所选部分
+選んだものだけ表示
+Ver só o selecionado
+
+Mover el dibujo
+Move the drawing
+Sposta il disegno
+移动图案
+絵を動かす
+Mover o desenho
+
+Ahí ya hay dibujo de otras piezas ({0}) y se perdería. Para mover solo la UV, quita la marca «Mover el dibujo con la pieza».
+Other pieces already have their drawing there ({0}) and it would be lost. To move only the UV, untick “Move the drawing with the piece”.
+Lì c’è già il disegno di altri pezzi ({0}) e andrebbe perso. Per spostare solo l’UV, togli la spunta a «Sposta il disegno con il pezzo».
+那里已有其他部件的图案（{0}），会丢失。若只想移动 UV，请取消勾选“图案随部件移动”。
+そこには別のパーツの絵（{0}）があり、失われます。UV だけを動かすには「絵をパーツと一緒に動かす」のチェックを外してください。
+Ali já há desenho de outras peças ({0}) e ele se perderia. Para mover só o UV, desmarque «Mover o desenho com a peça».
+
+Mover igualmente
+Move anyway
+Sposta comunque
+仍然移动
+それでも動かす
+Mover mesmo assim
+
+Elige primero la pieza que quieres ver sola
+First select the piece you want to see on its own
+Scegli prima il pezzo che vuoi vedere da solo
+请先选择想单独查看的部件
+先に、単独で見たいパーツを選んでください
+Escolha primeiro a peça que quer ver sozinha
+
+Ocultar. Arrastra para hacerlo con varias; Alt + clic, con todo lo no elegido
+Hide. Drag to do it with several; Alt + click for everything not selected
+Nascondi. Trascina per farlo con più pezzi; Alt + clic con tutto ciò che non è selezionato
+隐藏。拖动可一次处理多个；Alt + 单击处理所有未选部件
+隠す。ドラッグで複数まとめて、Alt + クリックで選んでいないものすべて
+Ocultar. Arraste para fazer com várias; Alt + clique, com tudo o que não está selecionado
+
+Mostrar. Arrastra para hacerlo con varias; Alt + clic, con todo lo no elegido
+Show. Drag to do it with several; Alt + click for everything not selected
+Mostra. Trascina per farlo con più pezzi; Alt + clic con tutto ciò che non è selezionato
+显示。拖动可一次处理多个；Alt + 单击处理所有未选部件
+表示。ドラッグで複数まとめて、Alt + クリックで選んでいないものすべて
+Mostrar. Arraste para fazer com várias; Alt + clique, com tudo o que não está selecionado
+
+Dentro hay piezas ocultas. Clic para mostrarlas
+There are hidden pieces inside. Click to show them
+Dentro ci sono pezzi nascosti. Clic per mostrarli
+里面有隐藏的部件。单击可显示
+中に隠れたパーツがあります。クリックで表示
+Dentro há peças ocultas. Clique para mostrá-las
+
+1 pieza oculta · Mostrar todo
+1 hidden piece · Show all
+1 pezzo nascosto · Mostra tutto
+隐藏了 1 个部件 · 全部显示
+1 個を非表示中 · すべて表示
+1 peça oculta · Mostrar tudo
+
+{0} piezas ocultas · Mostrar todo
+{0} hidden pieces · Show all
+{0} pezzi nascosti · Mostra tutto
+隐藏了 {0} 个部件 · 全部显示
+{0} 個を非表示中 · すべて表示
+{0} peças ocultas · Mostrar tudo
+
+Se exporta el modelo entero. Lo oculto se abrirá oculto en Blockbench.
+The whole model is exported. Hidden pieces will open hidden in Blockbench.
+Si esporta il modello intero. Ciò che è nascosto si aprirà nascosto in Blockbench.
+会导出整个模型。隐藏的部件在 Blockbench 中打开时仍为隐藏。
+モデル全体を書き出します。隠したものは Blockbench でも隠れた状態で開きます。
+O modelo inteiro é exportado. O que está oculto abrirá oculto no Blockbench.
+
+Se exporta el modelo entero, también las piezas ocultas.
+The whole model is exported, hidden pieces included.
+Si esporta il modello intero, anche i pezzi nascosti.
+会导出整个模型，包括隐藏的部件。
+隠したパーツも含めてモデル全体を書き出します。
+O modelo inteiro é exportado, também as peças ocultas.
+
+Volver a ver lo demás
+Show the rest again
+Mostra di nuovo il resto
+重新显示其余部分
+残りをまた表示
+Voltar a ver o resto
+
+Mostrar todo
+Show all
+Mostra tutto
+全部显示
+すべて表示
+Mostrar tudo
+
+Caras
+Faces
+Facce
+面
+面
+Faces
+
+Ver solo las caras seleccionadas
+Show only the selected faces
+Mostra solo le facce selezionate
+只显示所选的面
+選んだ面だけ表示
+Ver só as faces selecionadas
+
+Ver las piezas seleccionadas
+Show the selected pieces
+Mostra i pezzi selezionati
+显示所选部件
+選んだパーツを表示
+Ver as peças selecionadas
+
+Ver las UV de todas las piezas. Lo no seleccionado queda atenuado
+Show the UVs of every piece. What is not selected is dimmed
+Mostra le UV di tutti i pezzi. Ciò che non è selezionato è attenuato
+显示所有部件的 UV。未选部分会变暗
+すべてのパーツの UV を表示。選んでいないものは薄くなります
+Ver as UVs de todas as peças. O que não está selecionado fica atenuado
+
+Mover {0}
+Move {0}
+Sposta {0}
+移动 {0}
+{0} を動かす
+Mover {0}
+
+Tamaño {0} × {1}
+Size {0} × {1}
+Dimensione {0} × {1}
+大小 {0} × {1}
+大きさ {0} × {1}
+Tamanho {0} × {1}
+
+{0} · Cubo {1} · {2}{3}
+{0} · Cube {1} · {2}{3}
+{0} · Cubo {1} · {2}{3}
+{0} · 方块 {1} · {2}{3}
+{0} · キューブ {1} · {2}{3}
+{0} · Cubo {1} · {2}{3}
+
+Qué UV se ven
+Which UVs are shown
+Quali UV si vedono
+显示哪些 UV
+表示する UV
+Quais UVs aparecem
+
+El UV de caja sale del tamaño de la pieza: solo se puede mover entero. Elige «UV por cara» para esto
+Box UV comes from the size of the piece: it can only be moved as a whole. Choose “Per-face UV” for this
+L’UV a scatola dipende dalla dimensione del pezzo: si può solo spostare intero. Scegli «UV per faccia» per questo
+盒式 UV 由部件大小决定，只能整体移动。此操作请选择“逐面 UV”
+ボックス UV はパーツの大きさで決まるため、全体でしか動かせません。これには「面ごとの UV」を選んでください
+O UV de caixa vem do tamanho da peça: só pode ser movido inteiro. Escolha «UV por face» para isto
+
+Hay valores distintos. No cambian hasta que escribas uno
+There are different values. They don’t change until you type one
+Ci sono valori diversi. Non cambiano finché non ne scrivi uno
+数值各不相同。输入新值前不会改变
+値が異なります。入力するまで変わりません
+Há valores diferentes. Não mudam até você escrever um
+
+{0} caras y {1} con UV de caja. Se mueven juntas.
+{0} faces and {1} with box UV. They move together.
+{0} facce e {1} con UV a scatola. Si spostano insieme.
+{0} 个面和 {1} 个盒式 UV。一起移动。
+{0} 面とボックス UV {1} 個。一緒に動きます。
+{0} faces e {1} com UV de caixa. Movem-se juntas.
+
+{0} piezas elegidas. Se mueven juntas.
+{0} pieces selected. They move together.
+{0} pezzi selezionati. Si spostano insieme.
+已选 {0} 个部件。一起移动。
+{0} 個を選択中。一緒に動きます。
+{0} peças selecionadas. Movem-se juntas.
+
+{0} caras elegidas de {1} piezas. Se mueven y cambian de tamaño juntas.
+{0} faces selected from {1} pieces. They move and resize together.
+{0} facce selezionate di {1} pezzi. Si spostano e cambiano dimensione insieme.
+已选 {1} 个部件的 {0} 个面。一起移动和缩放。
+{1} 個のパーツの {0} 面を選択中。一緒に動き、大きさも変わります。
+{0} faces selecionadas de {1} peças. Movem-se e mudam de tamanho juntas.
+
+Girar el conjunto a la derecha
+Turn the group right
+Ruota il gruppo a destra
+整体向右旋转
+まとめて右に回す
+Girar o conjunto para a direita
+
+Ajustar a píxel completo
+Snap to whole pixels
+Allinea ai pixel interi
+对齐到整像素
+ピクセルにそろえる
+Ajustar ao pixel inteiro
+
+Las piezas con UV de caja se mueven, pero no se escalan ni giran.
+Pieces with box UV move, but don’t scale or turn.
+I pezzi con UV a scatola si spostano, ma non si ridimensionano né ruotano.
+使用盒式 UV 的部件只能移动，不能缩放或旋转。
+ボックス UV のパーツは動かせますが、拡大縮小や回転はできません。
+As peças com UV de caixa se movem, mas não mudam de tamanho nem giram.
+
+1 cara sale de la textura
+1 face is outside the texture
+1 faccia esce dalla texture
+1 个面超出贴图
+1 面がテクスチャの外です
+1 face sai da textura
+
+{0} caras salen de la textura
+{0} faces are outside the texture
+{0} facce escono dalla texture
+{0} 个面超出贴图
+{0} 面がテクスチャの外です
+{0} faces saem da textura
+
+Compartir el dibujo a propósito es normal. Quita la marca para no verlo en este modelo
+Sharing the drawing on purpose is normal. Untick to stop seeing this in this model
+Condividere il disegno di proposito è normale. Togli la spunta per non vederlo in questo modello
+有意共用图案很正常。取消勾选后此模型不再显示
+絵をわざと共有するのは普通です。このモデルで表示しないならチェックを外してください
+Compartilhar o desenho de propósito é normal. Desmarque para não ver isto neste modelo
+
+Avisar si una cara pisa otra pieza
+Warn if a face overlaps another piece
+Avvisa se una faccia copre un altro pezzo
+面与其他部件重叠时提示
+面が別のパーツに重なったら知らせる
+Avisar se uma face cobre outra peça
+
+1 cara pisa otra pieza
+1 face overlaps another piece
+1 faccia copre un altro pezzo
+1 个面与其他部件重叠
+1 面が別のパーツに重なっています
+1 face cobre outra peça
+
+{0} caras pisan otra pieza
+{0} faces overlap another piece
+{0} facce coprono un altro pezzo
+{0} 个面与其他部件重叠
+{0} 面が別のパーツに重なっています
+{0} faces cobrem outra peça
+
+Flechas: 1 píxel; con Mayús, 8. Alt + arrastrar mueve lo elegido desde cualquier sitio. Ctrl + A elige todo.
+Arrows: 1 pixel; with Shift, 8. Alt + drag moves the selection from anywhere. Ctrl + A selects everything.
+Frecce: 1 pixel; con Maiusc, 8. Alt + trascina sposta la selezione da qualsiasi punto. Ctrl + A seleziona tutto.
+方向键：1 像素；按住 Shift 为 8。Alt + 拖动可从任意位置移动所选。Ctrl + A 全选。
+矢印キー：1 ピクセル、Shift で 8。Alt + ドラッグでどこからでも選択を動かせます。Ctrl + A ですべて選択。
+Setas: 1 pixel; com Shift, 8. Alt + arrastar move o selecionado de qualquer lugar. Ctrl + A seleciona tudo.
+
+{0} Seguramente está bien: «{1}» empieza vacía y se reemplaza en la línea {2}.
+{0} This is probably fine: “{1}” starts empty and is replaced on line {2}.
+{0} Probabilmente va bene: «{1}» parte vuota e viene sostituita alla riga {2}.
+{0} 很可能没问题：“{1}”一开始为空，在第 {2} 行被替换。
+{0} おそらく問題ありません：「{1}」は最初は空で、{2} 行目で置き換えられます。
+{0} Provavelmente está certo: «{1}» começa vazia e é substituída na linha {2}.
+
+El ojo junto a cada pieza la oculta. {0} deja sola la elegida para llegar a lo que tapa, y «Mostrar todo» las devuelve. Lo oculto se guarda y se exporta igual.
+The eye next to each piece hides it. {0} leaves only the selected one so you can reach what it covers, and “Show all” brings them back. Hidden pieces are still saved and exported.
+L’occhio accanto a ogni pezzo lo nasconde. {0} lascia solo quello scelto per arrivare a ciò che copre, e «Mostra tutto» li riporta. Ciò che è nascosto si salva ed esporta comunque.
+每个部件旁的眼睛可将其隐藏。{0} 只留下所选部件，方便处理被挡住的地方；“全部显示”可恢复。隐藏的部件照常保存和导出。
+各パーツの横の目で隠せます。{0} で選んだものだけを残し、隠れた場所に届きます。「すべて表示」で戻ります。隠したものも保存・書き出しされます。
+O olho ao lado de cada peça a oculta. {0} deixa só a escolhida para chegar ao que ela cobre, e «Mostrar tudo» as devolve. O que está oculto é salvo e exportado do mesmo jeito.
+
+En la textura, «Todas» enseña las UV de todo el modelo. Ctrl + A las elige y se mueven, giran o escalan juntas; con «Mover el dibujo con la pieza», el modelo se ve igual.
+On the texture, “All” shows the UVs of the whole model. Ctrl + A selects them and they move, turn or scale together; with “Move the drawing with the piece”, the model looks the same.
+Sulla texture, «Tutte» mostra le UV di tutto il modello. Ctrl + A le seleziona e si spostano, ruotano o ridimensionano insieme; con «Sposta il disegno con il pezzo» il modello resta uguale.
+在贴图上，“全部”显示整个模型的 UV。Ctrl + A 全选后可一起移动、旋转或缩放；开启“图案随部件移动”时模型外观不变。
+テクスチャ上の「すべて」はモデル全体の UV を表示します。Ctrl + A で選び、まとめて移動・回転・拡大縮小できます。「絵をパーツと一緒に動かす」なら見た目は変わりません。
+Na textura, «Todas» mostra as UVs do modelo inteiro. Ctrl + A as seleciona e elas se movem, giram ou mudam de tamanho juntas; com «Mover o desenho com a peça», o modelo continua igual.

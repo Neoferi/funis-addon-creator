@@ -2,12 +2,13 @@
 import { h, button, fail, idx, state } from './core.js';
 import { Scene3D, THREE, makeTexture, missingTexture } from './scene.js';
 import { buildModel, textureMesh, Clip, Controller, resetPose } from './model.js';
-import { geometry, geometriesIn, inherit, jsonAt, jsonOf, texture, textureFile } from './assets.js';
+import { geometry, geometriesIn, inherit, jsonAt, jsonOf, ownMaterials, texture, textureFile } from './assets.js';
 import { MolangContext, compileMolang, feed, simulated } from '../shared/molang.js';
 import { ENVS, Stage, gameMaterial } from './material.js';
 import { Effects } from './effects.js';
-import { colorOf, materialOf, matches, readMaterials } from '../shared/materials.js';
+import { colorOf, materialOf, matches } from '../shared/materials.js';
 import { tryJsonc } from '../shared/jsonc.js';
+import { skipper } from '../shared/visible.js';
 import { BlockWorld } from './blocks.js';
 
 /** Contexto para controladores de renderizado: texture.x, geometry.x y array.x. */
@@ -102,7 +103,7 @@ export class Preview {
   async entity(json, server = null) {
     const d = (json['minecraft:client_entity'] ?? json['minecraft:attachable'])?.description;
     if (!d) { this.note('Falta «description».'); return null; }
-    const textures = textMap(d.textures), geos = textMap(d.geometry), notes = [], own = await this.materials();
+    const textures = textMap(d.textures), geos = textMap(d.geometry), notes = [], own = await ownMaterials();
     const mats = textMap(d.materials);
     const vars = this.still?.vars ?? new Map(), ctx = new MolangContext(this.queries);
     ctx.vars = vars; vars.set('context.item_slot', this.scene.hand); vars.set('context.is_first_person', this.still?.first ? 1 : 0);
@@ -161,12 +162,6 @@ export class Preview {
       options: { texture: [...textures.keys()], geometry: [...geos.keys()] },
       source: JSON.stringify([d.scripts, [...defs.values()].map((x) => x.def)]),
     };
-  }
-
-  /** Materiales propios del addon (carpeta materials). */
-  async materials() {
-    const rp = state.project?.rp, list = rp ? (state.files.get(rp.id)?.files ?? []).filter((f) => /^materials\/[^/]+\.material$/i.test(f)).slice(0, 40) : [];
-    return readMaterials(await Promise.all(list.map((f) => jsonAt([rp.id, f]).catch(() => null))));
   }
 
   async model(json) {
@@ -242,9 +237,9 @@ export class Preview {
     for (const p of r.parts ?? []) {
       const map = makeTexture(p.img ?? missingTexture()), made = new Map(), flat = !!p.rc?.ignore_lighting;
       const matFor = (kind) => { const k = JSON.stringify(kind); if (!made.has(k)) made.set(k, gameMaterial(map, kind, { plain: p.plain, flat, light: this.world.light })); return made.get(k); };
-      const m = buildModel(p.geo, matFor(p.kinds?.at(-1)?.[1] ?? PLAIN));
+      const off = this.still?.hider?.keys(p.geo), gone = off && new Set([...off].map((k) => k.toLowerCase())), m = buildModel(p.geo, matFor(p.kinds?.at(-1)?.[1] ?? PLAIN), skipper(off));
       if (p.kinds?.length > 1 || p.kinds?.some(([k]) => k !== '*')) for (const [n, b] of m.bones) for (const c of b.node.children) if (c.isMesh) c.material = matFor(p.kinds.findLast(([k]) => matches(k, n))?.[1] ?? PLAIN);
-      for (const x of p.flats ?? []) m.bones.get(x.bone)?.node.add(textureMesh(x.img, x.def, this.world.light, x.pivot));
+      for (const x of p.flats ?? []) if (!gone?.has(x.bone)) m.bones.get(x.bone)?.node.add(textureMesh(x.img, x.def, this.world.light, x.pivot));
       const used = new Set(); m.group.traverse((o) => { if (o.isMesh && o.material.uniforms) { used.add(o.material); if (o.material.transparent) o.renderOrder = 1; } });
       for (const x of made.values()) if (!used.has(x)) x.dispose();
       Object.assign(m, { vis: p.vis, ctx: p.ctx, geo: p.geo, mats: [...used], part: p, map });

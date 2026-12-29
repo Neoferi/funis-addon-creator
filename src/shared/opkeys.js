@@ -19,7 +19,7 @@ export const OP_KEYS = {
     on_sphere: 'bone radius count center half',
     duplicate: 'bone index count offset axis angle around', duplicate_bone: 'bone name offset', mirror_bone: 'bone bones to', flip: 'bone bones axis', move: 'bone bones index by offset only',
     scale: 'bone bones factor around keep_uv', align: 'axis items to at', distribute: 'axis items', center: 'axis ground', center_pivot: PIECE, pivot: 'pivot keep index bone', display: 'slot clear rotation translation scale',
-    set_uv: 'bone index face uv uv_size rotation material', face_uv: 'bone bones', auto_uv: 'mode density share bones', texture_size: 'width height', uv_resize: 'width height adjust',
+    set_uv: 'bone index face uv uv_size rotation material', move_uv: 'bone bones index cubes faces items by carry', face_uv: 'bone bones', auto_uv: 'mode density share bones', texture_size: 'width height', uv_resize: 'width height adjust',
     locator: 'bone name offset rotation', identifier: 'id', visible_bounds: 'width height offset', cut: 'bone index axis parts at', rename_all: 'find to prefix suffix what bones',
     texture_mesh: 'bone index remove texture position local_pivot rotation scale',
   }),

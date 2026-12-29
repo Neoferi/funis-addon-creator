@@ -4,6 +4,7 @@
  */
 import { boneOf, cubesOf, descendants } from './geo.js';
 import { itemsOf, piecesOf } from './workfile.js';
+import { nearest } from './opkeys.js';
 
 export const keyOf = (bone, index) => (index == null ? bone : bone + '\n' + index);
 export const splitKey = (k) => { const i = k.lastIndexOf('\n'); return i < 0 ? { bone: k, index: null } : { bone: k.slice(0, i), index: +k.slice(i + 1) }; };
@@ -31,6 +32,29 @@ export function statesOf(g, hidden) {
 }
 /** Cuántas piezas hay ocultas: cubos, o huesos si lo oculto no tiene ninguno. */
 export function countHidden(g, hidden) { let c = 0, b = 0; for (const k of hidden) if (splitKey(k).index == null) b++; else c++; return c || b; }
+
+// ---------- Ocultar por nombre, solo para una foto ----------
+/** Nombre de una pieza para las herramientas: «cabeza[0]», con el número que da model_info. */
+export const pieceName = (bone, index) => `${bone}[${index}]`;
+const parseName = (n) => { const m = /^(.+)\[(\d+)\]$/.exec(String(n).trim()); return m ? { bone: m[1], index: +m[2] } : { bone: String(n).trim(), index: null }; };
+/** Qué se deja de dibujar en una foto. hide y only son nombres de huesos (con lo que cuelga de ellos) o de piezas. null si no piden nada. */
+export function hider({ hide, only } = {}) {
+  const H = (hide ?? []).map(parseName), O = (only ?? []).map(parseName); if (!H.length && !O.length) return null;
+  return {
+    /** Claves que no se dibujan de un modelo. Un nombre que ese modelo no tiene no cuenta: puede ser de otra capa. */
+    keys(g) { const off = keysOf(g, H); if (O.length) { const keep = keysOf(g, O); for (const k of allKeys(g)) if (!keep.has(k)) off.add(k); } return off; },
+    /** Un nombre que no está en ningún modelo es un error, con el más parecido. */
+    check(geos) {
+      for (const s of [...H, ...O]) {
+        const found = geos.map((g) => boneOf(g, s.bone)).filter(Boolean);
+        if (!found.length) { const all = [...new Set(geos.flatMap((g) => g.bones.map((b) => b.name)))].filter(Boolean), near = nearest(s.bone, all); throw new Error(`No existe el hueso «${s.bone}». ${near ? `¿Querías decir «${near}»? ` : ''}Huesos: ${all.slice(0, 60).join(', ')}${all.length > 60 ? '…' : ''}. No se ha hecho la foto.`); }
+        if (s.index !== null && !found.some((b) => cubesOf(b)[s.index])) { const n = Math.max(...found.map((b) => cubesOf(b).length)); throw new Error(`No existe la pieza «${pieceName(s.bone, s.index)}». ${n ? `«${found[0].name}» tiene ${n === 1 ? 'una: ' + pieceName(found[0].name, 0) : `${n}, de ${pieceName(found[0].name, 0)} a ${pieceName(found[0].name, n - 1)}`}` : `«${found[0].name}» no tiene piezas propias`}. No se ha hecho la foto.`); }
+      }
+    },
+    text: [O.length ? `Solo se ve: ${only.join(', ')}.` : '', H.length ? `Oculto: ${hide.join(', ')}.` : ''].filter(Boolean).join(' ') + ' Es solo para esta foto.',
+  };
+}
+export const skipper = (off) => (off?.size ? (b, i) => off.has(keyOf(b, i)) : null);
 
 // ---------- Que lo oculto siga a su pieza ----------
 const TAG = '__oculto';

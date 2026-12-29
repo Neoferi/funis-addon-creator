@@ -6,6 +6,8 @@ export const N = (description) => ({ type: 'number', description });
 export const B = (description) => ({ type: 'boolean', description });
 export const ARR = (items, description) => ({ type: 'array', items, description });
 export const OBJ = (properties, required = [], description) => ({ type: 'object', properties, required, additionalProperties: false, ...(description ? { description } : {}) });
+/** Ocultar piezas solo en una foto. */
+export const HIDE = ARR(S('Hueso o pieza'), 'No dibujar esto, solo en esta foto. Un hueso, con todo lo que cuelga de él, o una pieza: "cabeza" o "cabeza[0]" (el número es el de model_info).'), ONLY = ARR(S('Hueso o pieza'), 'Dibujar solo esto, con los mismos nombres que hide.');
 export const COMPARE = S('Antes y después, en una sola imagen: previous, como estaba antes del último cambio; task, antes de todo el encargo', { enum: ['previous', 'task'] });
 /** Lo más largo que se responde de una vez, en letras: unas 12 000 palabras. */
 export const MAX_ANSWER = 48000;

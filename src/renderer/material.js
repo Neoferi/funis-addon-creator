@@ -11,6 +11,7 @@ void main() {
   vPos = w.xyz;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
+// Con emissive_alpha un alfa de 1 sobre 255 ya es color con todo el brillo: solo el 0 es un hueco (1/255 = 0,0039)
 // Las caras miran al ojo por construcción; de espaldas se usa la normal original, como en el juego
 const FRAG = `
 varying vec2 vUv; varying vec3 vPos;
@@ -18,7 +19,7 @@ uniform sampler2D map; uniform bool plain;
 uniform vec4 overlay; uniform vec3 color; uniform vec3 light; uniform float boost; uniform int mode; uniform int emissive; uniform bool tint; uniform bool flatLight;
 void main() {
   vec4 c = plain ? vec4(0.56, 0.71, 0.91, 1.0) : texture2D(map, vUv);
-  if (mode == 1 && (emissive == 2 ? c.a <= 0.004 : c.a < 0.5)) discard;
+  if (mode == 1 && (emissive == 2 ? c.a < 0.002 : c.a < 0.5)) discard;
   if (mode == 2 && c.a <= 0.004) discard;
   vec3 rgb = c.rgb;
   if (tint) rgb = mix(rgb, rgb * color, c.a); else rgb *= color;

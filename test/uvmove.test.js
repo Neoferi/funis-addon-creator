@@ -42,3 +42,16 @@ test('3000 caras: mover y revisar cabe en un fotograma largo', () => {
   const g = make(512, 512); g.bones = Array.from({ length: 50 }, (_, b) => ({ name: 'h' + b, pivot: [0, 0, 0], cubes: Array.from({ length: 10 }, (_, i) => { const c = { origin: [0, 0, 0], size: [4, 4, 4], uv: [((b * 10 + i) % 30) * 16, Math.floor((b * 10 + i) / 30) * 8] }; G.toFaceUv(c, {}); return c; }) }));
   const l = all(g); assert.equal(l.length, 3000); const base = all(structuredClone(g)), t = performance.now(); for (let i = 1; i <= 20; i++) { U.change(l, { by: [i, 0] }, base); U.uvIssues(g, 512, 512); } const ms = (performance.now() - t) / 20; console.log(`  ${ms.toFixed(1)} ms por movimiento`); assert.ok(ms < 40, ms + ' ms');
 });
+
+test('move_uv mueve varias piezas a la vez y rechaza lo que no se entiende', () => {
+  const g = make(); assert.deepEqual(G.applyOps(g, [{ op: 'move_uv', bones: ['a', 'b'], by: [1, 2] }]), ['UV de 3 piezas movido 1, 2']); assert.deepEqual(g.bones[0].cubes[0].uv.north.uv, [3, 4]); assert.deepEqual(g.bones[1].cubes[0].uv, [3, 12]); assert.deepEqual(g.bones[1].cubes[1].uv.south.uv, [21, 6]);
+  G.applyOps(g, [{ op: 'move_uv', items: [{ bone: 'a', index: 0, faces: ['north'] }, { bone: 'b', index: 1 }], by: [-1, 0] }]); assert.deepEqual(g.bones[0].cubes[0].uv.north.uv, [2, 4]); assert.deepEqual(g.bones[0].cubes[0].uv.up.uv, [9, 8]); assert.deepEqual(g.bones[1].cubes[1].uv.south.uv, [20, 6]);
+  const was = JSON.stringify(g), no = (o, re) => { assert.throws(() => G.applyOps(g, [{ op: 'move_uv', ...o }]), re); assert.equal(JSON.stringify(g), was); };
+  no({ bone: 'z', by: [1, 1] }, /No existe el hueso «z»/); no({ bone: 'a', index: 4, by: [1, 1] }, /no tiene el cubo 4/); no({ bone: 'a' }, /Falta by/); no({ bone: 'a', by: [1] }, /Falta by/); no({ bone: 'a', by: ['1', 2] }, /Falta by/); no({ bone: 'a', by: [1, 1], carry: 'no' }, /true o false/); no({ bone: 'b', faces: ['north'], by: [1, 1] }, /UV de caja/);
+});
+test('reparto UV: nombres, caras fuera y encimadas, y solo los huesos pedidos', () => {
+  const g = make(); g.bones[0].cubes[0].uv.north.uv = [30, 2]; g.bones[1].cubes[0].uv = [8, 0]; let m = U.uvMap(g);
+  assert.deepEqual(m.pieces.map((p) => p.name), ['a[0]', 'b[0]', 'b[1]']); assert.deepEqual(m.outside, [{ piece: 'a[0]', faces: ['north'] }]); assert.ok(m.over.some((x) => x.piece === 'a[0]' && x.other === 'b[0]' && !x.same)); assert.equal(m.pieces[0].faces.find((f) => f.face === 'north').bad, 'out');
+  m = U.uvMap(g, { bones: ['b'] }); assert.deepEqual(m.pieces.map((p) => p.name), ['b[0]', 'b[1]']); assert.deepEqual(m.outside, []); assert.equal(m.over[0].other, 'a[0]');
+  const twin = make(); delete twin.bones[0].cubes[0].uv.up; twin.bones[1].cubes[1].uv = { north: face([2, 2], [4, 3]) }; m = U.uvMap(twin); assert.ok(m.over.every((x) => x.same), 'el mismo sitio exacto se dice aparte');
+});

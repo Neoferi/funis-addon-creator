@@ -60,6 +60,20 @@ export function uvIssues(g, w, h, k = 1) {
   return { outside, over };
 }
 
+/** Sitio en la textura de cada cara, con lo que está mal, para enseñarlo. bones: solo esos huesos. k: píxeles de imagen por unidad. */
+export function uvMap(g, { bones, k = 1 } = {}) {
+  const d = g.description, w = +d.texture_width || 64, h = +d.texture_height || 64, { outside, over } = uvIssues(g, w, h, k), pieces = [], at = new Map(), want = bones?.length ? new Set(uvItems(g, { bones }).map((s) => pieceKey(s.bone, s.index))) : null;
+  const flat = (r) => [Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3])];
+  for (const b of g.bones) cubesOf(b).forEach((c, index) => { const key = pieceKey(b.name, index), faces = Object.entries(faceUv(c, vec(c.size), c.mirror ?? b.mirror ?? false)).map(([face, { r }]) => ({ face, r: flat(r) })).filter(({ r }) => r[0] !== r[2] && r[1] !== r[3]), p = { bone: b.name, index, name: `${b.name}[${index}]`, faces }; at.set(key, p); if (!want || want.has(key)) pieces.push(p); });
+  const out = [], hit = [];
+  for (const p of pieces) {
+    const o = [], by = new Map();
+    for (const f of p.faces) { const key = faceKey({ ...p, face: f.face }); if (outside.has(key)) { f.bad = 'out'; o.push(f.face); } const q = at.get(over.get(key)); if (q) { f.bad ??= 'over'; const same = q.faces.some((x) => x.r.every((v, i) => Math.abs(v - f.r[i]) < 1e-6)), e = by.get(q.name) ?? by.set(q.name, { faces: [], same: true }).get(q.name); e.faces.push(f.face); e.same &&= same; } }
+    if (o.length) out.push({ piece: p.name, faces: o }); for (const [other, e] of by) hit.push({ piece: p.name, faces: e.faces, other, same: e.same });
+  }
+  return { w, h, pieces, outside: out, over: hit };
+}
+
 /** Elementos de los huesos o piezas que se piden, para edit_model. Sin nada, todo el modelo. */
 export function uvItems(g, { bone, bones, index, cubes, items, faces } = {}) {
   const bad = (m) => { throw new Error(m); }, find = (n) => boneOf(g, n) ?? bad(`No existe el hueso «${n}»`), fs = faces === undefined || faces === 'all' ? FACES : [faces].flat().flatMap((f) => (f === 'sides' ? ['north', 'south', 'east', 'west'] : FACES.includes(f) ? [f] : bad('Cara desconocida: ' + f)));

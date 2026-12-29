@@ -197,8 +197,24 @@ Grupos, candados, colores, cámaras y referencias se guardan solos en la carpeta
 
 Un `.bbmodel` se trae y se exporta con sus grupos, UV, texturas y animaciones. Antes de exportar se dice lo que ese formato no guarda.
 
+### Ocultar piezas
+
+Para pintar o cambiar lo que está detrás de otra cosa. Funciona en los cuatro modos y no cambia el modelo: **lo oculto se guarda y se exporta igual**.
+
+- **El ojo** junto a cada hueso y cada cubo lo oculta o lo muestra. Un hueso arrastra todo lo que lleva dentro; el ojo a medias dice que dentro hay algo oculto.
+- **Arrastra** sobre los ojos para hacerlo con varios. **Alt + clic** lo hace con todo lo no elegido.
+- **Ver solo lo elegido:** tecla **I** al modelar y **J** al pintar y al animar, donde la I ya hacía otra cosa. Púlsala otra vez para volver.
+- **Mostrar todo:** el aviso sobre el modelo dice cuántas piezas hay ocultas; haz clic en él.
+- Lo oculto no se puede elegir ni pintar en la vista 3D. Ctrl + Z también deshace ocultar.
+- Se recuerda para cada modelo. Al exportar a Blockbench, lo oculto se abre oculto; al traer un `.bbmodel`, también.
+
 ### Colocar la textura (UV)
 
+- **Qué se ve:** **Caras** (solo las elegidas), **Piezas** (las elegidas) o **Todas** (el modelo entero, con lo demás atenuado). Haz clic en una UV para elegir su pieza; si hay varias debajo, vuelve a hacer clic para pasar a la siguiente.
+- **Todas a la vez:** **Ctrl + A** las elige. Se mueven, se escalan por las esquinas, giran 90° o se reflejan juntas, conservando la distancia entre ellas. Las flechas mueven 1 píxel, y 8 con Mayús. **Alt + arrastrar** las mueve desde cualquier sitio.
+- Con **Mover el dibujo con la pieza** el modelo se ve exactamente igual después. Si el dibujo fuera a tapar el de otra pieza, pregunta antes.
+- Las piezas con **UV de caja** se mueven, pero no se escalan ni giran: su forma sale del tamaño del cubo.
+- **Avisos:** en rojo lo que sale de la textura y en naranja lo que pisa otra pieza. Compartir dibujo a propósito es normal; ese aviso se puede quitar en cada modelo.
 - **Varias caras:** haz clic en una y Mayús + clic en las demás, o arrastra desde un hueco vacío para rodearlas. Se mueven y cambian de tamaño juntas. Para colocarlas por separado, la pieza tiene que usar **UV por cara**.
 - **Tamaño del UV:** cambia las medidas que usa el modelo. **Compensar UV** deja el dibujo en su sitio, **Compensar UV y escala** además agranda o encoge las piezas, y **Mantener UV** no toca los números.
 

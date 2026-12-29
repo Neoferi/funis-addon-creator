@@ -1,5 +1,32 @@
 # Cambios
 
+## 1.8.5 — 29/12/2026
+
+Falta comprobar su aspecto dentro del juego.
+
+**Ocultar piezas** en el taller 3D
+- Un **ojo** junto a cada hueso y cada cubo, para pintar o cambiar lo que tapa. Se arrastra para varios y Alt + clic oculta lo no elegido.
+- **Ver solo lo elegido** (I al modelar, J al pintar y al animar) y **Mostrar todo**.
+- No cambia el modelo: lo oculto se guarda y se exporta igual. Se recuerda en cada modelo, se deshace con Ctrl + Z y va y viene con Blockbench.
+
+**UV de todas las piezas**
+- **Todas** enseña las UV del modelo entero. Ctrl + A las elige y se mueven, giran, reflejan o escalan juntas, con o sin el dibujo.
+- Avisos de caras que salen de la textura o pisan otra pieza, y pregunta antes de tapar un dibujo ajeno.
+
+**Claude**
+- `hide` y `only` en `render_model`, `render_entity` y `render_item`, solo para esa foto.
+- `model_info` con `uv: true`: la textura con el sitio y el nombre de cada pieza, y la lista de caras que se salen o se pisan.
+- `move_uv` en `edit_model`: mueve el UV de varias piezas o huesos a la vez, con `carry` y `dry_run`.
+
+**Corregido**
+- `write_files` y `write_file` avisaban de que faltaban archivos que iban en el mismo envío o se acababan de crear.
+- Las fotos dejaban huecos donde un material `entity_emissive_alpha` tiene píxeles con alfa 1 de 255. Ahora se ven con su color y su brillo.
+- `query.distance_from_camera` valía siempre 0 en `render_entity`. Ahora es la distancia de la foto, y con `distance` se prueba otra.
+- `render_particle` y `render_effect` aceptan `{"color": {"r": 1, "g": 0.5, "b": 0}}`, como lo que da `setColorRGB`.
+- `check_scripts`: una función que empieza vacía y luego se reemplaza ya no es una advertencia, sino un aviso leve.
+- Una cara con el UV girado 90° o 270° se pintaba al revés de como se veía en 3D.
+- En el taller 3D, la barra espaciadora no pulsaba el botón elegido con el teclado.
+
 ## 1.8.0 — 29/12/2026
 
 Falta comprobar su aspecto dentro del juego. Incluye todo lo de la beta 1.7.90, que está más abajo.

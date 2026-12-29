@@ -70,6 +70,9 @@ You see the list of files before anything is created. Your files are never overw
 - Move the drawing together with its piece and find room for new pieces. **New**
 - Spread the texture over the pieces automatically.
 - Paint in layers with their own opacity, blend modes and groups, and hide or merge them whenever you like. **New**
+- Hide pieces and bones with an eye to reach what they cover, or show only the selection. **New**
+- See the UVs of every piece and move, turn, flip or scale them together without changing the drawing on the model. **New**
+- Warnings for faces outside the texture or overlapping another piece. **New**
 - Select several UV faces at once and move or resize them together. **New**
 - Change the UV size and choose whether the drawing stays in place, the pieces grow too, or nothing is adjusted. **New**
 - Animate a block's texture inside the game. **New**

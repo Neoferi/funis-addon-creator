@@ -7,6 +7,8 @@ import { jsonOf } from './assets.js';
 
 /** Consultas o variables dadas a mano. Valen con prefijo o sin él: «variable.x», «v.x» y «x» son la misma. */
 export const lower = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k.toLowerCase().replace(/^(variable|query|v|q)\./, ''), typeof v === 'boolean' ? +v : v]));
+/** Variables que da un script. Las que llevan varios valores (setColorRGB, setVector3) van juntas: { color: { r, g, b } } es v.color.r, v.color.g y v.color.b. */
+export const varsOf = (o) => Object.fromEntries(Object.entries(lower(o)).flatMap(([k, v]) => (v && typeof v === 'object' ? Object.entries(v).map(([x, n]) => [`${k}.${x.toLowerCase()}`, typeof n === 'boolean' ? +n : n]) : [[k, v]])));
 /** Avanza la vista hasta un momento, a pasos de un tick, y espera a que cambien texturas o modelos. */
 export async function advance(p, to) {
   while (p.queries.life_time < to - 1e-6) { p.tick(Math.min(0.05, to - p.queries.life_time)); if (p.again || p.wait) await settle(p); }
@@ -33,7 +35,7 @@ export async function dressPlayer(o) {
   if (!playerJson) throw new Error('Faltan los datos de Minecraft. Descárgalos desde la pantalla de inicio');
   const vars = new Map(Object.entries({ is_first_person: +first, attack_time: pose === 'attack' ? 0.4 : 0, player_arm_height: 1, short_arm_offset_right: 0, short_arm_offset_left: 0, is_holding_right: +!off, is_holding_left: +off, gliding_speed_value: 1, item_use_normalized: ticks ? 0.999 : 0, is_sneaking: +(pose === 'sneak') }).map(([k, v]) => ['variable.' + k, v]));
   vars.set('context.player_offhand_arm_height', 1);
-  const pl = still(view, 'rp_entity', playerJson, { vars, first, scene: { env: env, hand } }), at = worn && still(view, 'rp_attachable', worn, { first, scene: { env: env, hand } });
+  const pl = still(view, 'rp_entity', playerJson, { vars, first, scene: { env: env, hand } }), at = worn && still(view, 'rp_attachable', worn, { hider: o.hider, first, scene: { env: env, hand } });
   Object.assign(pl.extra, queries(true)); if (pose === 'walk') Object.assign(pl.extra, { modified_move_speed: 1, ground_speed: 4, is_moving: 1 });
   const dispose = () => { if (at) { at.release(); at.fx.dispose?.(); at.data?.blocks?.dispose(); } pl.dispose(); };
   try {

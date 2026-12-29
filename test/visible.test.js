@@ -37,3 +37,12 @@ test('.bbmodel: visibility va y vuelve', () => {
   assert.equal(g2.bones.reduce((n, x) => n + G.cubesOf(x).length, 0), 4, 'vienen todas las piezas');
   assert.ok(!JSON.stringify(r.geo).includes('visibility')); assert.ok(j);
 });
+
+test('ocultar por nombre para una foto: huesos con lo suyo, piezas sueltas y errores con el más parecido', () => {
+  const g = { bones: [{ name: 'body', cubes: [{ size: [1, 1, 1] }, { size: [1, 1, 1] }] }, { name: 'head', parent: 'body', cubes: [{ size: [1, 1, 1] }] }, { name: 'jaw', parent: 'head', cubes: [{ size: [1, 1, 1] }] }] };
+  const off = (o) => [...V.hider(o).keys(g)].filter((k) => k.includes('\n')).map((k) => k.replace('\n', '')).sort();
+  assert.equal(V.hider({}), null); assert.equal(V.hider({ hide: [], only: [] }), null);
+  assert.deepEqual(off({ hide: ['HEAD'] }), ['head0', 'jaw0']); assert.deepEqual(off({ hide: ['body[1]'] }), ['body1']); assert.deepEqual(off({ only: ['head'] }), ['body0', 'body1']); assert.deepEqual(off({ only: ['head'], hide: ['jaw'] }), ['body0', 'body1', 'jaw0']);
+  assert.throws(() => V.hider({ hide: ['haed'] }).check([g]), /No existe el hueso «haed». ¿Querías decir «head»\?/); assert.throws(() => V.hider({ only: ['body[2]'] }).check([g]), /«body» tiene 2, de body\[0\] a body\[1\]/); assert.throws(() => V.hider({ only: ['jaw[3]'] }).check([g]), /tiene una: jaw\[0\]/);
+  V.hider({ hide: ['head', 'jaw[0]'] }).check([{ bones: [{ name: 'otra', cubes: [] }] }, g]);
+});

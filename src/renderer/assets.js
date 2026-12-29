@@ -3,6 +3,7 @@ import { api, state, lib, listen, emit, readText } from './core.js';
 import { decodeImage } from '../shared/image.js';
 import { parseJsonc, tryJsonc } from '../shared/jsonc.js';
 import { bindsFrom } from '../shared/geo.js';
+import { materialOf, readMaterials } from '../shared/materials.js';
 
 const images = new Map(), jsons = new Map();
 listen('fsChange', ({ id, rels }) => { for (const r of rels) { images.delete(id + '/' + r); jsons.delete(id + '/' + r); } });
@@ -43,6 +44,25 @@ export function jsonAt([id, rel]) {
 export const fresh = new Map();
 export const locate = (list, id) => fresh.get(list + '/' + id) ?? state.index.get(list)?.get(id) ?? state.vanilla.get(list)?.get(id) ?? null;
 export async function jsonOf(list, id) { const f = locate(list, id); return f ? jsonAt(f).catch(() => null) : null; }
+
+/** Materiales propios del addon (carpeta materials). */
+export async function ownMaterials() {
+  const rp = state.project?.rp, list = rp ? (state.files.get(rp.id)?.files ?? []).filter((f) => /^materials\/[^/]+\.material$/i.test(f)).slice(0, 40) : [];
+  return readMaterials(await Promise.all(list.map((f) => jsonAt([rp.id, f]).catch(() => null))));
+}
+/** Material que brilla según el alfa (entity_emissive_alpha) de quien dibuja un modelo, o null. */
+export async function glowOf(geometry) {
+  if (!state.project?.rp) return null;
+  let own = null;
+  for (const list of ['clientEntity', 'attachable']) {
+    const ids = [...state.index.get(list)?.keys() ?? []];
+    for (let i = 0; i < ids.length; i += 32) for (const j of await Promise.all(ids.slice(i, i + 32).map((x) => jsonOf(list, x)))) {
+      const d = (j?.['minecraft:client_entity'] ?? j?.['minecraft:attachable'])?.description; if (!Object.values(d?.geometry ?? {}).includes(geometry)) continue;
+      own ??= await ownMaterials(); for (const m of Object.values(d.materials ?? {})) { const k = materialOf(m, own); if (k.emissive === 'alpha') return k; }
+    }
+  }
+  return null;
+}
 
 /** Archivo de una textura a partir de su ruta sin extensión. */
 export function textureFile(path) {
