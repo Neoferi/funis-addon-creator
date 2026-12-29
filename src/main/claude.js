@@ -14,9 +14,9 @@ const MAX_BODY = 8 * 1024 * 1024;
 /** Límite de llamadas: un cliente en bucle no puede dejar el programa sin responder. */
 const PER_MINUTE = 600, AT_ONCE = 16;
 
-const ASK = { name: 'ask_assistant', write: true, description: 'Encarga una tarea al asistente integrado del programa, que usa la IA configurada por el usuario (puede tener coste). Trabaja solo sobre el proyecto abierto y devuelve su respuesta. Útil para repartir trabajo sencillo.', input: { type: 'object', properties: { task: { type: 'string', description: 'Tarea completa, con todo el contexto necesario' } }, required: ['task'] } };
+const ASK = { name: 'ask_assistant', write: true, description: 'Encarga una tarea al asistente integrado del programa, que usa la IA configurada por el usuario (puede tener coste). Trabaja solo sobre el proyecto abierto y devuelve su respuesta. Útil para repartir trabajo sencillo.', input: { type: 'object', properties: { task: { type: 'string', description: 'Tarea completa, con todo el contexto necesario' } }, required: ['task'], additionalProperties: false } };
 
-const TASK = { name: 'start_task', description: 'Llámala al empezar cada petición del usuario, con un título corto. Todo lo que cambies después queda junto en «Cambios recientes» y el usuario puede deshacerlo en un solo paso.', input: { type: 'object', properties: { title: { type: 'string', description: 'Qué ha pedido el usuario. Ejemplo: Jefe de hielo con su espada' } }, required: ['title'] } };
+const TASK = { name: 'start_task', description: 'Llámala al empezar cada petición del usuario, con un título corto. Todo lo que cambies después queda junto en «Cambios recientes» y el usuario puede deshacerlo en un solo paso.', input: { type: 'object', properties: { title: { type: 'string', description: 'Qué ha pedido el usuario. Ejemplo: Jefe de hielo con su espada' } }, required: ['title'], additionalProperties: false } };
 
 const same = (a, b) => {
   const h = (x) => crypto.createHash('sha256').update(x).digest();

@@ -492,8 +492,18 @@ export const OPS = {
   },
   locator(g, o) { const b = needBone(g, o.bone); if (!o.name) bad('Falta el nombre del localizador'); if (o.offset === null) { delete b.locators?.[o.name]; if (b.locators && !Object.keys(b.locators).length) delete b.locators; } else (b.locators ??= {})[o.name] = isZero(o.rotation) ? rv(vec(o.offset ?? b.pivot)) : { offset: rv(vec(o.offset ?? b.pivot)), rotation: rv(vec(o.rotation)) }; },
   identifier(g, o) { if (!/^geometry\.[\w.-]+$/.test(o.id ?? '')) bad('El identificador debe empezar por «geometry.»'); g.description.identifier = o.id; },
-  visible_bounds(g) { const b = bounds(g); if (!b) return; const w = Math.max(...[0, 2].flatMap((i) => [Math.abs(b.min[i]), Math.abs(b.max[i])])) / 8 + 1; Object.assign(g.description, { visible_bounds_width: Math.ceil(w), visible_bounds_height: Math.ceil(b.size[1] / 16 + 1), visible_bounds_offset: [0, round((b.min[1] + b.max[1]) / 32, 2), 0] }); },
+  /** Lo que se pide a mano manda; lo que falta se calcula. */
+  visible_bounds(g, o) {
+    const given = (k) => o[k] !== undefined && o[k] !== null, d = g.description, b = bounds(g);
+    for (const k of ['width', 'height']) if (given(k) && !(Number.isFinite(o[k]) && o[k] > 0 && o[k] <= 1000)) bad(`«${k}» es una medida en bloques mayor que 0`);
+    if (given('offset') && !(Array.isArray(o.offset) && o.offset.length === 3 && o.offset.every(Number.isFinite))) bad('«offset» es [x, y, z] en bloques');
+    if (b) Object.assign(d, { visible_bounds_width: Math.ceil(Math.max(...[0, 2].flatMap((i) => [Math.abs(b.min[i]), Math.abs(b.max[i])])) / 8 + 1), visible_bounds_height: Math.ceil(b.size[1] / 16 + 1), visible_bounds_offset: [0, round((b.min[1] + b.max[1]) / 32, 2), 0] });
+    if (given('width')) d.visible_bounds_width = o.width; if (given('height')) d.visible_bounds_height = o.height; if (given('offset')) d.visible_bounds_offset = [...o.offset];
+    return b && !insideBounds(d, b) ? 'los límites visibles son más pequeños que el modelo: puede desaparecer al mirarlo desde un lado' : undefined;
+  },
 };
+/** ¿Cabe una caja (en unidades) en los límites visibles de la descripción? */
+export function insideBounds(d, b) { const o = vec(d.visible_bounds_offset), w = (+d.visible_bounds_width || 0) * 8, h = (+d.visible_bounds_height || 0) * 8; return [0, 2].every((i) => Math.abs(b.min[i] - o[i] * 16) <= w + 0.5 && Math.abs(b.max[i] - o[i] * 16) <= w + 0.5) && b.max[1] <= o[1] * 16 + h + 0.5 && b.min[1] >= o[1] * 16 - h - 0.5; }
 /** Piezas con la caja que ocupan de verdad en el modelo. */
 function pieces(g, items) {
   if (!Array.isArray(items) || items.length < 2) bad('Hacen falta al menos dos piezas');

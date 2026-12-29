@@ -53,6 +53,8 @@ export async function pair(list) {
 }
 /** La misma foto antes y ahora. past: archivos como estaban; first: datos que solo cambian en la de antes. */
 export async function beforeAfter(shot, { past, first, labels = ['Antes', 'Ahora'], ...a }) {
+  // Prueba sin guardar: «past» es como quedaría, así que va detrás
+  if (a.dry) { const { dry, ...q } = a, now = await shot(q), next = await withPast(past, () => shot(q)); return { image: await pair([{ image: now.image, label: 'Ahora' }, { image: next.image, label: 'Quedaría' }]), text: next.text }; }
   let old = null, why = '';
   try { old = await withPast(past, () => shot({ ...a, ...first })); } catch (e) { why = e.message; }
   const now = await shot(a);

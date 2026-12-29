@@ -16,7 +16,7 @@ export const CODE_TOOLS = [
   { name: 'relations', description: 'Qué usa y quién usa un mob, un objeto, un bloque o un archivo, y qué deja de funcionar si se borra. Úsala antes de borrar, mover o cambiar un nombre; para renombrar en todo el addon está rename_id.', input: obj({ id: s('Identificador, por ejemplo miaddon:trol'), pack: PACK, path: PATH, from: FROM }) },
   { name: 'describe_fields', description: 'Qué campos admite un sitio de un JSON del addon, sacado de los esquemas: los que tiene, los que se pueden añadir, su tipo, sus valores y para qué sirven. Con add da el valor con el que empezar ese campo. Úsala en lugar de adivinar componentes.', input: obj({ pack: PACK, path: PATH, at: arr(s('Clave o número'), 'Sitio dentro del archivo. Ejemplo: ["minecraft:entity","components"]. Sin él, el principio'), find: s('Solo los campos que contengan este texto en su nombre o descripción'), add: s('Campo del que quieres el valor de partida'), content: s('Texto en lugar de lo guardado') }, ['pack', 'path']) },
   { name: 'upgrade_addon', write: true, description: 'Lleva el addon a una versión más nueva de Minecraft: dice qué cambia, qué hay que mirar a mano y enseña los cambios. Solo aplica con apply: true, y solo si el usuario ha pedido subir de versión: en las anteriores dejará de cargar. Haz antes backup_project.', input: obj({
-    minecraft: s('Versión a la que se lleva, por ejemplo 1.21.130. Sin ella, la más nueva estable'), parts: arr(s('Parte'), 'Solo estas partes del informe'), apply: b('true: guarda los cambios. Sin él solo informa') }) },
+    minecraft: s('Versión a la que se lleva, por ejemplo 1.21.130. Sin ella, la más nueva estable'), parts: arr(s('Parte'), 'Solo estas partes del informe'), apply: b('true: guarda los cambios. Sin él solo informa'), dry_run: b('Solo el informe, aunque se pase apply') }) },
 ];
 export function codeRun(kit, host) {
   const { idOf, files, load, askUi } = kit;
@@ -51,7 +51,7 @@ export function codeRun(kit, host) {
       for (const f of files(id)) if (SCRIPT.test(f)) { const t = await B.read(f); if (!isGenerated(t)) scripts.set(f, t); } else if (/^(blocks|items)\/.+\.json$/i.test(f)) blocks.set(f, await B.read(f));
       const p = planUpgrade({ manifest: await B.read('manifest.json'), rpManifest: R ? await R.read('manifest.json') : null, scripts, blocks, target }), ids = a.parts ?? p.parts.filter((x) => x.on).map((x) => x.id), odd = ids.filter((x) => !p.parts.some((y) => y.id === x)); if (odd.length) throw new Error(`No hay ninguna parte «${odd[0]}». Hay: ${p.parts.map((x) => x.id).join(', ')}`);
       const w = p.build(ids), text = upgradeText(p, ids, p.manual(ids));
-      if (!a.apply) return `Informe: no se ha guardado nada.\n${text}${w.length ? '\n\nEjemplos:\n' + w.slice(0, 4).map((x) => `${x.pack}/${x.path}\n${diffText(x.before, x.data, { context: 1, max: 14 }).text}`).join('\n\n') : ''}`;
+      if (!a.apply || a.dry_run) return `Informe: no se ha guardado nada.\n${text}${w.length ? '\n\nEjemplos:\n' + w.slice(0, 4).map((x) => `${x.pack}/${x.path}\n${diffText(x.before, x.data, { context: 1, max: 14 }).text}`).join('\n\n') : ''}`;
       if (!w.length) return text;
       await kit.saveAll(ctx, [...await B.list(w.filter((x) => x.pack === 'BP')), ...(R ? await R.list(w.filter((x) => x.pack === 'RP')) : [])]);
       return `Guardado: ${w.length} archivos.\n${text}\nRepásalo con check_scripts.`;

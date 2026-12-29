@@ -1,5 +1,5 @@
 /** Ajustes de color, selecciones, paletas y mapas PBR sobre píxeles RGBA. Sin DOM: lo usan el taller, el editor de imágenes y Claude. */
-import { parseColor, hexOf, toHsl, fromHsl, ramp, regions, usedMask, newImage, getPx, paintOps, addPaintOps } from './paint.js';
+import { parseColor, hexOf, toHsl, fromHsl, ramp, regions, usedMask, resizeImage, newImage, getPx, paintOps, addPaintOps } from './paint.js';
 import { boneOf, cubesOf, faceUv, faceDims, vec, FACES } from './geo.js';
 
 const bad = (m) => { throw new Error(m); }, clamp = (x, a = 0, b = 255) => (x < a ? a : x > b ? b : x);
@@ -218,6 +218,18 @@ function where(cx, o) {
 addPaintOps({
   adjust(cx, o) { if (isFlat(o)) bad('Di qué ajustar: hue, saturation, brightness, contrast, curve, invert o palette'); cx.img.data.set(adjust(cx.img, o, where(cx, o))); },
   recolor(cx, o) { const from = o.from ?? colorsOf(cx.img, 16), to = o.to; if (!Array.isArray(o.pairs) && (!Array.isArray(to) || !to.length)) bad('Falta «to»: la lista de colores nuevos'); const pairs = Array.isArray(o.pairs) ? o.pairs :  from.length === to.length && o.sort === false ? from.map((c, i) => [c, to[Math.min(i, to.length - 1)]]) : pairPalettes(from, to); cx.img.data.set(swapColors(cx.img, pairs, { exact: !!o.exact, mask: where(cx, o) }).data); },
+  /** Cambia el tamaño de la imagen. anchor: en crop, desde dónde se recorta; en canvas, dónde queda lo que había. */
+  resize(cx, o) {
+    const m = cx.img, w = o.width ?? m.width, h = o.height ?? m.height, [ax, ay] = o.anchor ?? [0, 0];
+    if (![w, h].every((v) => Number.isInteger(v) && v >= 1 && v <= 4096)) bad('«width» y «height» van de 1 a 4096 píxeles');
+    if (!['scale', 'canvas', 'crop'].includes(o.mode)) bad('Falta «mode»: scale (estira el dibujo), canvas (amplía el lienzo sin estirar) o crop (recorta)');
+    if (![ax, ay].every((v) => Number.isInteger(v) && v >= 0)) bad('«anchor» es [x, y] en píxeles, desde 0');
+    if (o.mode === 'crop' && (ax + w > m.width || ay + h > m.height)) bad(`no se puede recortar a ${w} × ${h}${ax || ay ? ` desde [${ax}, ${ay}]` : ''}: la imagen mide ${m.width} × ${m.height}`);
+    if (o.mode === 'canvas' && (ax + m.width > w || ay + m.height > h)) bad(`en un lienzo de ${w} × ${h} no cabe la imagen de ${m.width} × ${m.height}: usa crop o scale`);
+    const out = o.mode === 'scale' ? resizeImage(m, w, h) : newImage(w, h);
+    if (o.mode !== 'scale') for (let y = 0; y < (o.mode === 'crop' ? h : m.height); y++) { const [sx, sy, dx, dy, n] = o.mode === 'crop' ? [ax, ay + y, 0, y, w] : [0, y, ax, ay + y, m.width]; out.data.set(m.data.subarray((sy * m.width + sx) * 4, (sy * m.width + sx + n) * 4), (dy * w + dx) * 4); }
+    Object.assign(m, out);
+  },
   clean(cx) { if (!cx.g) bad('«clean» necesita un modelo'); const m = unusedMask(cx.img, [cx.g]); for (let i = 0; i < m.length; i++) if (m[i]) cx.img.data.fill(0, i * 4, i * 4 + 4); },
 });
 export { hexOf, parseColor };

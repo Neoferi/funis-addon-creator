@@ -1,9 +1,11 @@
 /** Piezas para describir los datos que admite cada herramienta. */
+import { checkOps } from '../shared/opkeys.js';
+
 export const S = (description, more) => ({ type: 'string', description, ...more });
 export const N = (description) => ({ type: 'number', description });
 export const B = (description) => ({ type: 'boolean', description });
 export const ARR = (items, description) => ({ type: 'array', items, description });
-export const OBJ = (properties, required = [], description) => ({ type: 'object', properties, required, ...(description ? { description } : {}) });
+export const OBJ = (properties, required = [], description) => ({ type: 'object', properties, required, additionalProperties: false, ...(description ? { description } : {}) });
 export const COMPARE = S('Antes y después, en una sola imagen: previous, como estaba antes del último cambio; task, antes de todo el encargo', { enum: ['previous', 'task'] });
 /** Lo más largo que se responde de una vez, en letras: unas 12 000 palabras. */
 export const MAX_ANSWER = 48000;
@@ -26,4 +28,7 @@ export function chunk(text, a = {}, max = MAX_ANSWER - 200) {
 export const short = (t) => (t.length <= MAX_ANSWER ? t : t.slice(0, Math.max(t.lastIndexOf('\n', MAX_ANSWER - 200), MAX_ANSWER - 2000)) + `\n… cortado: la respuesta entera tiene ${t.length} letras. Pide menos: usa filter, limit, from o una zona más pequeña.`);
 export const PACK = S('BP (comportamiento) o RP (recursos)', { enum: ['BP', 'RP'] });
 export const PATH = S('Ruta relativa al pack, con /. Ejemplo: entities/zombie.json');
-export const OPSLIST = (d) => ARR({ type: 'object', properties: { op: { type: 'string' } }, required: ['op'], additionalProperties: true }, d);
+/** Comprobación que no se envía al modelo: un símbolo no sale en el JSON del esquema. */
+export const TEST = Symbol('test');
+/** Lista de operaciones. families: dónde mirar qué datos admite cada una (shared/opkeys.js). */
+export const OPSLIST = (d, ...families) => Object.assign(ARR({ type: 'object', properties: { op: { type: 'string' } }, required: ['op'], additionalProperties: true }, d), { [TEST]: (l) => { let bad = null; for (const f of families) { bad = checkOps(f, l); if (!bad) return null; } return bad; } });

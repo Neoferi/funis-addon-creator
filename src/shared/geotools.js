@@ -1,5 +1,5 @@
 /** Modelado: cortar cubos, nombres en lote, dibujos con grosor y revisión en vivo. */
-import { OPS as ALL, boneOf, cubesOf, cubeCorners, worldOf, toFaceUv, faceUv, faceDims, bounds, applyM, vec, round, center } from './geo.js';
+import { OPS as ALL, boneOf, cubesOf, cubeCorners, worldOf, toFaceUv, faceUv, faceDims, bounds, insideBounds, applyM, vec, round, center } from './geo.js';
 import { compileMolang, MolangContext } from './molang.js';
 
 const bad = (m) => { throw new Error(m); };
@@ -200,7 +200,7 @@ export function inspect(g, { block = false, img = null, limit = 40, bindAny = fa
   // Tamaño
   const b = bounds(g);
   if (block && b && (b.size.some((x) => x > 30.01) || b.min.some((x) => x < -30) || b.max.some((x) => x > 30))) say('size', 'error', 'Un bloque no puede medir más de 30 unidades por lado ni salir más de 30 del centro.', boxes.filter((x) => x.min.some((v) => v < -30) || x.max.some((v) => v > 30)).map((x) => x.at));
-  if (!block && b && Number.isFinite(+d.visible_bounds_width) && Number.isFinite(+d.visible_bounds_height)) { const o = vec(d.visible_bounds_offset), w = (+d.visible_bounds_width || 0) * 8, h = +d.visible_bounds_height * 8; if ([0, 2].some((i) => Math.abs(b.min[i] - o[i] * 16) > w + 0.5 || Math.abs(b.max[i] - o[i] * 16) > w + 0.5) || b.max[1] > o[1] * 16 + h + 0.5 || b.min[1] < o[1] * 16 - h - 0.5) say('size', 'info', 'El modelo sale de sus límites visibles: puede desaparecer al mirarlo desde un lado.', []); }
+  if (!block && b && Number.isFinite(+d.visible_bounds_width) && Number.isFinite(+d.visible_bounds_height)) { if (!insideBounds(d, b)) say('size', 'info', 'El modelo sale de sus límites visibles: puede desaparecer al mirarlo desde un lado.', []); }
   if (shown > 1500) say('size', 'info', `${shown} cubos: en un móvil puede ir lento si hay varios a la vez.`, []);
   // Unión a la mano
   for (const x of g.bones) if (typeof x.binding === 'string' && x.binding) { const why = bindingError(x.binding, bindAny); if (why) say('bind', 'warn', `Hueso «${x.name}»: ${why}`, [{ bone: x.name }]); }

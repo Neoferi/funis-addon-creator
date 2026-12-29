@@ -2,14 +2,14 @@
 import path from 'node:path';
 import * as P from './packs.js';
 import { renameText, renameNbt, editJson, diffText } from '../shared/bulk.js';
-import { FILES } from '../shared/project.js';
+import { FILES, checkProject } from '../shared/project.js';
 import { TEXTUAL } from '../shared/scripts.js';
 import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, FROM, page } from './toolkit.js';
 
 const DRY = b('Solo decir qué cambiaría, sin guardar'), CODE = s('Código de la versión, entero o sus primeras letras');
 export const FILE_TOOLS = [
   { name: 'list_projects', description: 'Proyectos que el programa encuentra en Minecraft, y cuál está abierto.', input: obj({}) },
-  { name: 'create_project', write: true, description: 'Crea un addon nuevo en Minecraft: behavior pack y resource pack enlazados, con su manifest, idiomas, archivos iniciales y, si se pide, script. No toca los que ya hay. Después ábrelo con open_project.', input: obj({ name: s('Nombre visible, hasta 60 letras'), namespace: s('Prefijo: de 2 a 32 minúsculas, números o _'), description: s('Qué hace el addon'), author: s('Autor'), minecraft: s('Versión mínima. Ejemplo: 1.26.70. Por defecto, la más nueva que conoce el programa'), scripts: b('Con script de entrada; por defecto sí') }, ['name', 'namespace']) },
+  { name: 'create_project', write: true, description: 'Crea un addon nuevo en Minecraft: behavior pack y resource pack enlazados, con su manifest, idiomas, archivos iniciales y, si se pide, script. No toca los que ya hay. Después ábrelo con open_project.', input: obj({ name: s('Nombre visible, hasta 60 letras'), namespace: s('Prefijo: de 2 a 32 minúsculas, números o _'), description: s('Qué hace el addon'), author: s('Autor'), minecraft: s('Versión mínima. Ejemplo: 1.26.70. Por defecto, la más nueva que conoce el programa'), scripts: b('Con script de entrada; por defecto sí'), dry_run: DRY }, ['name', 'namespace']) },
   { name: 'open_project', description: 'Abre otro proyecto de list_projects. No funciona si el usuario tiene cambios sin guardar.', input: obj({ id: s('Identificador que da list_projects') }, ['id']) },
   { name: 'move_file', write: true, description: 'Mueve o cambia de nombre un archivo. Dice qué archivos lo nombran por su ruta. Nunca reemplaza otro.', input: obj({ pack: PACK, path: PATH, to: s('Ruta nueva'), force: b('Moverlo aunque otros archivos lo nombren por su ruta'), dry_run: DRY }, ['pack', 'path', 'to']) },
   { name: 'copy_file', write: true, description: 'Copia un archivo dentro del proyecto. Nunca reemplaza otro.', input: obj({ pack: PACK, path: PATH, to: s('Ruta de la copia'), to_pack: PACK }, ['pack', 'path', 'to']) },
@@ -25,9 +25,9 @@ export const FILE_TOOLS = [
   { name: 'history_restore', write: true, description: 'Recupera una versión anterior de un archivo. La actual queda también en el historial.', input: obj({ pack: PACK, path: PATH, version: n('Número que da history_list'), dry_run: DRY }, ['pack', 'path', 'version']) },
   { name: 'git_status', description: 'Estado de Git del pack: rama, archivos cambiados y últimas versiones.', input: obj({ pack: PACK, from: FROM }, ['pack']) },
   { name: 'git_diff', description: 'Qué cambió. Sin version compara lo de ahora con la última versión guardada; con ella, lo que cambió esa versión.', input: obj({ pack: PACK, path: s('Solo este archivo'), version: CODE }, ['pack']) },
-  { name: 'git_checkpoint', write: true, description: 'Guarda una versión del pack en Git, con todo lo cambiado o solo paths. Solo en packs que ya usan Git.', input: obj({ pack: PACK, message: s('Qué cambió, en una frase'), paths: arr(PATH, 'Solo estos archivos') }, ['pack', 'message']) },
-  { name: 'git_restore', write: true, description: 'Vuelve el pack a una versión de Git. Siempre pide confirmación al usuario en la ventana.', input: obj({ pack: PACK, version: CODE }, ['pack', 'version']) },
-  { name: 'backup_project', write: true, description: 'Copia completa del proyecto en un .zip, fuera de la carpeta de Minecraft. Hazla antes de cambios grandes.', input: obj({}) },
+  { name: 'git_checkpoint', write: true, description: 'Guarda una versión del pack en Git, con todo lo cambiado o solo paths. Solo en packs que ya usan Git.', input: obj({ pack: PACK, message: s('Qué cambió, en una frase'), paths: arr(PATH, 'Solo estos archivos'), dry_run: DRY }, ['pack', 'message']) },
+  { name: 'git_restore', write: true, description: 'Vuelve el pack a una versión de Git. Siempre pide confirmación al usuario en la ventana.', input: obj({ pack: PACK, version: CODE, dry_run: DRY }, ['pack', 'version']) },
+  { name: 'backup_project', write: true, description: 'Copia completa del proyecto en un .zip, fuera de la carpeta de Minecraft. Hazla antes de cambios grandes.', input: obj({ dry_run: DRY }) },
 ];
 
 /** @param host proyectos, papelera, Git, búsqueda y copias: lo pone main.js */
@@ -75,6 +75,8 @@ export function fileRun(kit, host) {
     async create_project(a, ctx) {
       const v = await host.targets(), l = await host.projects(), c = (() => { try { return need(); } catch { return null; } })(), mine = c && l.find((p) => [c.bp, c.rp].includes(p.id)), users = await host.users(), o = { name: a.name.trim(), namespace: a.namespace, description: (a.description ?? '').trim(), author: (a.author ?? '').trim(), target: a.minecraft ?? v[0]?.v, user: mine?.user ?? (users.includes('Shared') ? 'Shared' : users[0]), packs: ['BP', 'RP'], experiments: [], files: FILES.filter((f) => f.on && (a.scripts !== false || f.id !== 'main')).map((f) => f.id), world: null, icon: null, rpInBp: true, bpInRp: true, direct: false, bds: false };
       if (!v.some((t) => t.v === o.target)) throw new Error(`No conozco esa versión. Hay: ${v.map((t) => t.v).join(', ')}`);
+      const no = checkProject(o); if (no) throw new Error(no.message);
+      if (a.dry_run) return `Prueba: no se ha creado nada. Se crearía «${o.name}» (BP + RP) para Minecraft ${o.target}, prefijo «${o.namespace}», usuario ${o.user}.`;
       const id = await host.createProject(o);
       return `Creado: ${o.name}, para Minecraft ${o.target}, prefijo «${o.namespace}». ${ctx.self ? 'Pide al usuario que lo abra.' : `Ábrelo con open_project {id: "${id}"}.`}`;
     },
@@ -201,16 +203,18 @@ export function fileRun(kit, host) {
       if ((await dirty()).size) throw new Error('El usuario tiene cambios sin guardar. Pídele que los guarde antes.');
       const l = st.files.map((f) => f.rel).filter((f) => !a.paths || a.paths.some((p) => p.toLowerCase() === f.toLowerCase()));
       if (!l.length) return 'No hay cambios que guardar.';
+      if (a.dry_run) return `Prueba: no se ha guardado ninguna versión. Entrarían ${l.length} archivos:\n${more(l, 40, (x) => '- ' + x)}`;
       const h = await host.git.commit(id, l, a.message);
       return `Versión guardada: ${h.slice(0, 10)}, con ${l.length} archivos.`;
     },
     async git_restore(a) {
       const id = idOf(a.pack), v = await hashOf(id, a.version);
       if ((await dirty()).size) throw new Error('El usuario tiene cambios sin guardar. Pídele que los guarde antes.');
+      if (a.dry_run) { const l = await host.git.changes(id, v.hash); return `Prueba: no se ha cambiado nada. Al volver a «${v.message}» se comparan ${l.length} archivos de esa versión:\n${more(l, 40, (x) => '- ' + x.rel)}`; }
       if (!(await askUi('confirm', { kind: 'restore', pack: a.pack, message: v.message, time: v.time }, 180000))) throw new Error('El usuario no ha aceptado volver a esa versión. No lo intentes por otro camino.');
       const r = await host.git.restore(id, v.hash);
       return `El pack ha vuelto a «${v.message}»: ${r.files} archivos. Lo que había está en el historial de cada archivo (${r.kept}).`;
     },
-    async backup_project() { const r = await host.backup(); return `Copia hecha: ${r.file} (${r.files} archivos, ${(r.size / 1048576).toFixed(1)} MB), comprobada. Se guardan las ${r.keep} últimas.`; },
+    async backup_project(a) { if (a.dry_run) return `Prueba: no se ha hecho ninguna copia. Se guardarían ${packs().reduce((x, id) => x + files(id).length, 0)} archivos de ${packs().length} packs en un .zip.`; const r = await host.backup(); return `Copia hecha: ${r.file} (${r.files} archivos, ${(r.size / 1048576).toFixed(1)} MB), comprobada. Se guardan las ${r.keep} últimas.`; },
   };
 }

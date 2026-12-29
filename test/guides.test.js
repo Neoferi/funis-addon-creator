@@ -11,6 +11,7 @@ import '../src/shared/beziers.js';
 import '../src/main/tooltex.js';
 import { paintOps, newImage, PAINT_OPS } from '../src/shared/paint.js';
 import { PARTICLE_OPS, editParticle, newParticle } from '../src/shared/particleops.js';
+import { checkOps } from '../src/shared/opkeys.js';
 import * as U from '../src/shared/ui.js';
 import * as F from '../src/shared/uiforms.js';
 import { NEEDS } from '../src/shared/uineed.js';
@@ -31,12 +32,13 @@ function promised(text, ops) {
   return out;
 }
 /** Ejecuta cada receta con todo y otra vez sin cada parámetro: si da lo mismo, la guía promete algo que no existe. */
-function prove(topic, ops, recipes, run, { skip = {}, text = GUIDES[topic].text } = {}) {
+function prove(topic, ops, recipes, run, { skip = {}, text = GUIDES[topic].text, family = { estructura: 'estructura', modelado: 'modelo', textura: 'textura', animacion: 'animacion' }[topic] } = {}) {
   const bad = [];
   for (const [op, params] of promised(text, ops)) {
     const list = recipes[op]; if (!list) { bad.push(`${op}: sin receta`); continue; }
     const missing = new Set([...params].filter((p) => !(skip[op] ?? []).includes(p)));
     for (const { pre = [], ...o } of [].concat(list)) {
+      const odd = family && checkOps(family, [...pre, { op, ...o }].map(({ check, ...x }) => x)); if (odd) bad.push(odd);
       let full; try { full = run([...pre, { op, ...o }]); } catch (e) { bad.push(`${op} ${JSON.stringify(o).slice(0, 160)}: ${e.message}`); continue; }
       if (full === run(pre)) bad.push(`${op}: no cambia nada`);
       for (const p of Object.keys(o)) { if (!missing.has(p)) continue; const { [p]: _, ...rest } = o; let less = null; try { less = run([...pre, { op, ...rest }]); } catch { /* sin él no se puede: hace falta */ } if (less !== full) missing.delete(p); }
@@ -73,7 +75,7 @@ test('modelado: todas las operaciones de la guía funcionan con sus parámetros'
   prove('modelado', Object.keys(G.OPS), {
     add_bone: { name: 'tail', parent: 'body', pivot: [0, 1, 2], rotation: [5, 0, 0], cubes: [{ origin: [0, 0, 0], size: [1, 1, 1] }] }, set_bone: { bone, parent: 'left_hand' && null, pivot: [1, 2, 3], rotation: [0, 0, 5], rename: 'brazo' }, remove_bone: { bone, keep_children: true }, add_cube: [{ bone, origin: [0, 0, 0], size: [2, 3, 4], rotation: [0, 45, 0], pivot: [1, 1, 1], inflate: 0.2 }, { bone, center: [5, 5, 5], size: [2, 2, 2] }], set_cube: { bone, index: 1, size: [1, 1, 1] }, remove_cube: { bone, index: 1 }, move_cube: { bone, index: 1, to: 'body' }, clear_bone: { bone },
     shape: [{ bone: 'cono', parent: 'body', pivot: [1, 2, 3], type: 'cone', center: [0, 30, 0], radius: 3, length: 7, axis: 'x', tilt: [10, 0, 0] }, { bone: 'bola', type: 'sphere', center: [0, 30, 0], size: [6, 9, 6] }], duplicate: { bone, index: 1, count: 3, offset: [0, 3, 0] }, duplicate_bone: { bone, name: 'otro', offset: [0, 5, 0] }, mirror_bone: { bones: [bone] }, flip: { axis: 'y' }, move: { bone, by: [1, 0, 0] }, scale: { bone, factor: 2, around: [0, 5, 0] }, align: { pre: three, items: [{ bone: 'body', index: 1 }, { bone: 'body', index: 2 }], axis: 'y', to: 'max', at: 9 }, distribute: { pre: [...three, { op: 'add_cube', bone: 'body', origin: [22, 0, 9], size: [2, 2, 2] }], items: [1, 2, 3].map((i) => ({ bone: 'body', index: i })), axis: 'z' }, center: { ground: true }, center_pivot: { bone }, pivot: { bone, pivot: [1, 1, 1] },
-    display: { slot: 'gui', rotation: [30, 45, 0], translation: [0, 1, 0], scale: [0.5, 0.5, 0.5] }, face_uv: { bone }, set_uv: { pre: [{ op: 'face_uv', bone }], bone, index: 1, face: 'north', uv: [3, 4], uv_size: [5, 6], rotation: 90 }, auto_uv: [{ density: 2 }, { mode: 'face' }, { share: true, pre: [{ op: 'mirror_bone', bones: [bone] }, { op: 'uv_resize', width: 256, height: 128 }] }], texture_size: { width: 256, height: 128 }, uv_resize: { width: 256, height: 128, adjust: 'keep' }, locator: { bone, name: 'a', offset: [1, 2, 3] }, identifier: { id: 'geometry.y' }, visible_bounds: {},
+    display: { slot: 'gui', rotation: [30, 45, 0], translation: [0, 1, 0], scale: [0.5, 0.5, 0.5] }, face_uv: { bone }, set_uv: { pre: [{ op: 'face_uv', bone }], bone, index: 1, face: 'north', uv: [3, 4], uv_size: [5, 6], rotation: 90 }, auto_uv: [{ density: 2 }, { mode: 'face' }, { share: true, pre: [{ op: 'mirror_bone', bones: [bone] }, { op: 'uv_resize', width: 256, height: 128 }] }], texture_size: { width: 256, height: 128 }, uv_resize: { width: 256, height: 128, adjust: 'keep' }, locator: { bone, name: 'a', offset: [1, 2, 3] }, identifier: { id: 'geometry.y' }, visible_bounds: { width: 6, height: 7, offset: [0, 2, 0] },
     cut: [{ bone, index: 0, axis: 'x', at: 5 }, { bone: 'body', index: 0, axis: 'x', parts: 2 }], rename_all: [{ find: 'left', to: 'izq', prefix: 'p_', suffix: '_s', what: 'all', bones: [bone], pre: [{ op: 'locator', bone, name: 'left_a', offset: [1, 2, 3] }] }], texture_mesh: [{ bone, texture: 'x', position: [1, 2, 3], rotation: [0, 5, 0], scale: [2, 2, 2], local_pivot: [1, 1, 1] }],
     ...Object.fromEntries(['remove_locator', 'locators'].filter((k) => k in G.OPS).map((k) => [k, { pre: [loc], bone, name: 'a' }])),
   }, run);
@@ -91,7 +93,7 @@ test('textura: todas las operaciones de la guía funcionan con sus parámetros',
   prove('textura', [...PAINT_OPS], {
     fill: [{ bones, material: 'metal', color: '#446688', contrast: 0.9, tones: 6, shading: 0, edges: 0.8, gradient: 0.7, seed: 7, opacity: 0.5 }, { bones, material: 'stone', colors: ['#111111', '#888888', '#eeeeee'] }], pixels: { pre: [base], bones, faces, rows: ['..oo', '.xo.'], palette: pal, x: 1, y: 2, mirror: true }, rect: { pre: [base], bones, faces, x: 1, y: 1, w: 4, h: 5, color: '#00ff00', outline: '#ff00ff', opacity: 0.5 }, line: { pre: [base], bones, faces, from: [0, 0], to: [5, 7], color: '#ffffff' }, gradient: { bones, from: '#000000', to: '#ffffff', axis: 'x', dither: true },
     edges: { pre: [base], bones, strength: 0.9 }, shade: { pre: [base], bones, strength: 0.9 }, noise: { pre: [base], bones, strength: 0.9 }, spots: { pre: [base], bones, color: '#ffffff', density: 0.5, size: 3 }, clear: { pre: [base], bones }, replace: { pre: [base, { op: 'rect', bones, faces, x: 0, y: 0, w: 4, h: 4, color: '#404040' }], from: '#444444', to: '#00ffff', tolerance: 40 }, image: [{ rows: ['ox', 'xo'], palette: pal, scale: 2, x: 3, y: 4 }, { material: 'stone', color: '#777777' }, { color: '#ff0000', x: 1, y: 2, w: 3, h: 4 }],
-    adjust: [{ pre: [base], hue: 90, saturation: 40, brightness: 20, contrast: 30 }, { pre: [base], curve: [[0, 0], [128, 90], [255, 255]], channel: 'r' }, { pre: [base], invert: true }, { pre: [base], palette: ['#000000', '#aa7744', '#ffffff'], dither: 1 }], recolor: [{ pre: [base, { op: 'rect', bones, faces, x: 0, y: 0, w: 4, h: 4, color: '#404040' }], from: ['#404040'], to: ['#00ff00'], exact: true }, { pre: [base], pairs: [['#805030', '#305080']] }], clean: { pre: [{ op: 'image', color: '#ff0000', x: 0, y: 0, w: d.texture_width, h: d.texture_height }] },
+    adjust: [{ pre: [base], hue: 90, saturation: 40, brightness: 20, contrast: 30 }, { pre: [base], curve: [[0, 0], [128, 90], [255, 255]], channel: 'r' }, { pre: [base], invert: true }, { pre: [base], palette: ['#000000', '#aa7744', '#ffffff'], dither: 1 }], recolor: [{ pre: [base, { op: 'rect', bones, faces, x: 0, y: 0, w: 4, h: 4, color: '#404040' }], from: ['#404040'], to: ['#00ff00'], exact: true }, { pre: [base], pairs: [['#805030', '#305080']] }], resize: [{ pre: [{ op: 'image', color: '#ff0000', x: 0, y: 0, w: 8, h: 8 }], width: 256, height: 256, mode: 'canvas', anchor: [4, 4] }, { width: 16, height: 16, mode: 'scale' }], clean: { pre: [{ op: 'image', color: '#ff0000', x: 0, y: 0, w: d.texture_width, h: d.texture_height }] },
   }, run);
 });
 
@@ -137,7 +139,7 @@ test('interfaces: plantillas, piezas, acciones, condiciones y operaciones de la 
   // Operaciones del diseño libre
   const menu = U.uiOps(U.fromTemplate('menu', { ns: 'x', id: 'a' }), [{ op: 'add', type: 'box', id: 'caja', x: 4, y: 4, w: 100, h: 100 }]), form = U.fromTemplate('form', { ns: 'x', id: 'a' }), [, , T1, , B1, B2, B3] = menu.elements.map((e) => e.id), hud = U.fromTemplate('hud', { ns: 'x', id: 'a' });
   const recipes = { add: [{ type: 'text', id: 'z' }, { elements: [{ type: 'text', id: 'z' }], at: 0 }], set: [{ id: T1, text: 'Otra', rename: 'nuevo' }, { ids: [B1, B2], color: '#010203' }], remove: { ids: [T1] }, order: { ids: [T1], to: 'back' }, into: [{ pre: [{ op: 'into', ids: [B1, B2], box: 'caja' }], ids: [B3], box: 'caja', at: 0 }], move: { ids: [B1], dx: 3, dy: 4 }, duplicate: { ids: [B1], count: 3, dx: 9, dy: 5 }, align: { ids: [B1, T1], to: 'right' }, grid: { ids: [B1, B2, B3], columns: 2, gap: 9, x: 3, y: 5 }, template: { name: 'shop' }, screen: { title: 'Otro', size: [210, 170], dim: false, open: { items: ['minecraft:stick'] }, messages: { ok: 'Vale' } } };
-  prove(null, U.UI_OPS, recipes, run(menu), { text: free.slice(at), skip: { screen: ['auto', 'boss', 'fields', 'submit'] } });
+  prove(null, U.UI_OPS, recipes, run(menu), { family: 'interfaz', text: free.slice(at), skip: { screen: ['auto', 'boss', 'fields', 'submit'] } });
   for (const [d, o] of [[hud, { auto: false }], [hud, { boss: { type: 'x:rey', radius: 9 } }], [form, { fields: [{ id: 'q', type: 'toggle', label: 'x', value: true }] }], [form, { submit: { type: 'command', command: 'say {field:quien}' } }]]) assert.notEqual(run(d)([{ op: 'screen', ...o }]), run(d)([]), JSON.stringify(o));
   // Formularios oficiales
   const page = U.fromTemplate('official_menu', { ns: 'x', id: 'a' }), quiz = U.fromTemplate('official_form', { ns: 'x', id: 'a' }), sure = U.fromTemplate('official_confirm', { ns: 'x', id: 'a' }), live = U.fromTemplate('official_menu', { ns: 'x', id: 'a', live: true });

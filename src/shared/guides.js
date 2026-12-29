@@ -168,7 +168,7 @@ PROCESO
 2. Volúmenes grandes (blocaje): 5 a 12 cubos que ya se reconozcan en silueta. Fotografíalo. Si no se reconoce sin textura, ningún detalle lo arreglará.
 3. Formas secundarias: cuello, mandíbula, manos, pies, cuernos, dedos, armadura. Solo lo que cambia la silueta o se mueve.
 4. Lo pequeño (botones, cicatrices, ojos planos, vetas) va en la textura, no en cubos.
-5. auto_uv, textura y animación. Al final visible_bounds, o el modelo desaparecerá al mirarlo de lado.
+5. auto_uv, textura y animación. Al final visible_bounds {width, height, offset:[x,y,z]} en bloques, o el modelo desaparecerá al mirarlo de lado: lo que no pongas se calcula.
 
 LO QUE DISTINGUE UN BUEN MODELO
 - Silueta con contraste: partes gruesas y finas, no todo del mismo tamaño. Exagera un poco lo característico.
@@ -231,6 +231,7 @@ OPERACIONES. Todas admiten bones:[…] o bone, index o cubes:[…], y faces: nor
 - adjust {hue:-180…180, saturation, brightness, contrast: -100…100, curve:[[0,0],[128,90],[255,255]], channel:'rgb|r|g|b', invert, palette:['#…'], dither:0…1}: cambia lo que ya hay. Sin huesos ni zona, en toda la textura.
 - recolor {from:['#…'], to:['#…'], exact} o {pairs:[['#antes','#después']]}: cambia una paleta por otra y arrastra los tonos cercanos. Para variantes de una criatura.
 - clean: borra lo pintado que este modelo no usa. No la uses si otro modelo comparte la textura.
+- resize {width, height, mode:'scale|canvas|crop', anchor:[x,y]}: cambia el tamaño de la imagen. scale estira el dibujo, canvas amplía el lienzo y crop recorta. Es la única forma: width y height en la llamada solo valen al crear.
 Las coordenadas x, y se cuentan desde la esquina superior izquierda de cada cara, vista de frente.
 
 VARIANTES: add_variant {entity, name, spawn} copia la textura y la da de alta; después recolor o adjust sobre la copia.

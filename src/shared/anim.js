@@ -45,7 +45,7 @@ export function fromKeys(keys) {
 }
 const boneIn = (a, name) => { a.bones ??= {}; const k = Object.keys(a.bones).find((x) => x.toLowerCase() === name.toLowerCase()) ?? name; return a.bones[k] ??= {}; };
 function store(b, ch, keys) { const v = fromKeys(keys); if (v) b[ch] = v; else delete b[ch]; }
-const lengthOf = (a) => Math.max(+a.animation_length || 0, ...Object.values(a.bones ?? {}).flatMap((b) => CHANNELS.flatMap((c) => keysOf(b?.[c]).map((k) => k.t))), 0);
+export const lengthOf = (a) => Math.max(+a.animation_length || 0, ...Object.values(a.bones ?? {}).flatMap((b) => CHANNELS.flatMap((c) => keysOf(b?.[c]).map((k) => k.t))), 0);
 const chan = (c) => (CHANNELS.includes(c) ? c : bad(`Canal desconocido: ${c}. Usa rotation, position o scale`));
 const at = (t) => { const n = +t; return Number.isFinite(n) && n >= 0 && n <= 3600 ? round(n, 4) : bad('Tiempo no válido: ' + t); };
 
