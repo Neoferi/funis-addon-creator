@@ -21,7 +21,7 @@ export async function start(name, { users = S + 'Users', lang = 'es', size = [15
 }
 fs.mkdirSync(S + 'shots', { recursive: true });
 /** Llama a una herramienta como lo hace Claude: por HTTP y con clave. Devuelve { text, images, error, ms }. */
-const TOKEN = 'clave-solo-para-estas-pruebas-'.repeat(2);
+export const TOKEN = 'clave-solo-para-estas-pruebas-'.repeat(2);
 export const mcp = (port) => async (name, args = {}) => {
   const t = performance.now(), r = await fetch(`http://127.0.0.1:${port}/mcp`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) });
   const j = await r.json(), c = j.result?.content ?? [];
