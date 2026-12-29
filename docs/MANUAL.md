@@ -206,12 +206,18 @@ Un modelo de más de 10.000 cubos no se dibuja: se abre como texto.
 
 El panel **Interfaces** diseña menús, tiendas, diálogos, formularios y HUD sin programar.
 
-1. **Nueva** enseña las plantillas: menú, tienda, diálogo, confirmación, libro, ficha del jugador, formulario, HUD, objetivo de misión o en blanco. Elige la más parecida y ponle título.
+1. **Nueva** enseña las plantillas. Las de **formularios oficiales** son lo recomendado para menús, tiendas, misiones, clases, viajes o ajustes. Las de **diseño libre** sirven para HUD, barras de jefe o un aspecto propio. Elige la más parecida y ponle título.
 2. Arrastra elementos desde la izquierda (panel, texto, botón, imagen, barra) y colócalos. Se alinean solos; con Alt se mueven libres.
 3. Selecciona un botón y di **qué hace al pulsarlo**: cerrar, abrir otra interfaz, ejecutar un comando, comprar o vender, mostrar un HUD o avisar a tu script.
 4. Sin nada seleccionado, a la derecha eliges **cómo se abre**: al usar un objeto, al tocar una criatura o un bloque.
 5. **Guardar** crea todo lo que necesita el juego: la interfaz, sus texturas y el script. **Probar** enseña cómo responde antes de entrar al juego.
 
+- **¿Cuándo se puede usar?** Pide nivel, dinero, un objeto, una etiqueta, una misión y más. Escribe el motivo que verá quien no llegue, o haz que no salga. «Bloqueado» enseña cómo lo ve.
+- **Lista larga:** escribe las filas, o usa los jugadores, las misiones del addon o tu script. Si no caben, salen páginas, búsqueda y categorías.
+- **Contenedor:** en el diseño libre, arrastra piezas dentro y se colocan solas, con desplazamiento si hace falta.
+- **Pantallas:** mira la interfaz en teléfono, tableta o consola. «Zona segura» marca lo que puede quedar tapado y «Textos largos» descubre lo que no cabría en otro idioma.
+- **Varios idiomas:** un texto que empieza por `%`, como `%tienda.titulo`, sale en el idioma de cada jugador. Escríbelo en los archivos de `texts/`.
+- **JSON UI que ya tienes:** abre el archivo de la carpeta `ui/` y pulsa **Diseño**. La vista es aproximada: lo que hereda del propio juego se enseña como una caja.
 - **Datos que cambian:** en un texto puedes poner el nombre del jugador, su vida, su nivel, su posición o los puntos de un marcador.
 - **Imagen de guía:** pone una imagen medio transparente encima para calcarla. No se guarda en el addon.
 - **Con el asistente:** describe la interfaz o añade una imagen y la IA la diseña, la mira ya dibujada y la corrige.

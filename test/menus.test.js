@@ -138,3 +138,13 @@ test('revisión: avisa de sistemas que faltan, datos vacíos y pagos dobles; las
   const l = d.items.find((e) => e.type === 'list').entries; assert.deepEqual([l[0].id, l.length, l.some((x) => x.id === 'apple')], ['nueva', 11, false]); assert.match(p(d), /cobra dos veces/); assert.match(p(d), /fila «Pan[\s\S]*etiqueta/); assert.match(p(d), /nombre del aviso/);
   assert.throws(() => U.uiOps(d, [{ op: 'entry', list: 'objetos', id: 'no', remove: true }]), /No existe la fila/); assert.throws(() => U.normalize({ ...d, items: [{ type: 'button', need: [{ type: 'nada' }] }] }), /Condición desconocida/);
 });
+
+// Miraba «tick % 6» dentro de una tarea de cada 3 ticks: si empezaba desfasada, la barra no salía nunca
+test('la barra de jefe sale al acercarse, sigue su vida y se va al morir o al alejarse, empiece cuando empiece', async () => {
+  for (const wait of [0, 1, 2, 3, 4, 5]) {
+    const { g } = await boot([U.fromTemplate('boss', { ns: 'demo', id: 'jefe' })]), p = g.join('Ana'), said = () => p.titles.map(([t]) => t), last = (end) => said().filter((t) => /(ON|OFF)$/.test(t)).at(-1)?.endsWith(end) === true;
+    g.pass(80 + wait); assert.ok(!said().length, 'sin jefe no sale'); const b = g.mob('minecraft:wither', { ...p.location, x: p.location.x + 5 }); g.pass(40);
+    assert.ok(last('ON'), `espera ${wait}: sale`); assert.ok(said().some((t) => /wither$/i.test(t)), 'enseña el nombre'); p.titles.length = 0; b.hp = b.max / 2; g.pass(20); assert.ok(said().length > 0, 'la vida cambia');
+    b.location = { ...p.location, x: p.location.x + 200 }; g.pass(40); assert.ok(last('OFF'), 'se aleja'); b.location = { ...p.location }; g.pass(40); assert.ok(last('ON')); g.kill(b, p); g.pass(40); assert.ok(last('OFF'), 'muere'); assert.deepEqual(g.log, []);
+  }
+});

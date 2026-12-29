@@ -134,6 +134,12 @@ You see the list of files before anything is created. Your files are never overw
 - Try them before you enter the game.
 - Use Minecraft's official forms, which do not depend on JSON UI.
 - Turn a JSON UI menu into official forms.
+- Start from complete templates: big shop, missions, branching dialogue, skills, classes, bestiary, travel, settings, teams and admin panel. **New**
+- Require a level, money, an item or a mission to use a button, and say why it is locked. **New**
+- Make long lists with pages, search and categories. **New**
+- Add scrolling areas, animations and boss bars. **New**
+- See how it looks on phone, tablet and console, with long texts and in other languages. **New**
+- Open a hand-written JSON UI file and change it visually. **New**
 
 ## Code
 

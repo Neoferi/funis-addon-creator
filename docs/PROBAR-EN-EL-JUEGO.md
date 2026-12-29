@@ -43,6 +43,13 @@ Las pruebas automáticas comprueban los archivos. Lo que ocurre dentro del juego
 | Pregunta de dos respuestas | Contesta una vez cada cosa | El sí y el no no están cambiados | – |
 | Formulario | Mándalo mal y luego bien | Vuelve a pedirlo sin borrar lo escrito | – |
 | Menú con JSON UI | Ábrelo en PC y, si puedes, en móvil | No se sale de la pantalla | Sin `UI` ni `binding` |
+| Botón con condición | Ábrelo sin cumplirla y luego cumpliéndola | Primero enseña el motivo y no hace nada; después funciona | Sin errores de script |
+| Icono en un panel en vivo | Ábrelo con el resource pack puesto | Salen los iconos de Minecraft y los tuyos. Si faltan los tuyos, anótalo: es lo menos seguro | – |
+| Lista larga | Pasa de página, busca y elige | Hace lo de la fila elegida, no lo de otra | – |
+| Lista con desplazamiento (JSON UI) | Baja con rueda, dedo y mando, y pulsa el último botón | Baja y el botón hace lo suyo | Sin `UI` ni `binding` |
+| Barra de jefe | Acércate al jefe, bájale la vida y aléjate | Sale, baja con él y se va | Sin `UI` |
+| Animación e imagen con borde fijo | Abre la interfaz despacio | Entra una vez, acaba en su sitio y las esquinas no se estiran | Sin `UI` |
+| Textos en varios idiomas | Cambia el idioma del juego | Cambian los textos que empiezan por `%` en el editor | – |
 | Sistemas de juego | Añade uno, entra con otro jugador si puedes y prueba su comando o su objeto | Hace lo que dice su descripción; al salir y volver se conserva el progreso | Sin `[Scripting]` |
 | Jefe con fases | Bájale la vida poco a poco | Avisa antes de cada ataque y cambia de fase | – |
 | Mazmorra generada | Ábrela y sal a mitad | Se construye sin tirones y se borra al quedar vacía | Sin `watchdog` |

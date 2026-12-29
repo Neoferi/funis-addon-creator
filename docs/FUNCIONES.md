@@ -134,6 +134,12 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Probarlas antes de entrar al juego.
 - Usar los formularios oficiales de Minecraft, que no dependen del JSON UI.
 - Pasar un menú de JSON UI a formularios oficiales.
+- Empezar con plantillas completas: tienda grande, misiones, diálogo con ramas, habilidades, clases, bestiario, viajes, ajustes, equipos y administración. **Nuevo**
+- Pedir nivel, dinero, un objeto o una misión para usar un botón, y decir por qué está bloqueado. **Nuevo**
+- Hacer listas largas con páginas, búsqueda y categorías. **Nuevo**
+- Añadir zonas que se desplazan, animaciones y barras de jefe. **Nuevo**
+- Ver cómo queda en teléfono, tableta y consola, con textos largos y en otros idiomas. **Nuevo**
+- Abrir un JSON UI escrito a mano y cambiarlo viéndolo. **Nuevo**
 
 ## Código
 

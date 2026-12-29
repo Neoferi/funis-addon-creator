@@ -119,17 +119,17 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
-| Formularios oficiales nuevos y anteriores | ✅ | `shared/uiforms.js`: elige según el manifest. Falta que sea lo primero que se ofrece |
-| Datos en vivo; ocultar o desactivar | 🟡 | Datos observables sí. Condiciones no |
-| Cierre, `UserBusy` y doble apertura | ✅ | `shared/uiscript.js` |
-| Desconexión con el menú abierto | 🟡 | El error se recoge; no hay prueba |
-| El servidor vuelve a comprobar el dinero | ✅ | `shared/uiscript.js`. Permisos y requisitos no existen todavía |
-| Condiciones y motivo del bloqueo | ❌ | |
-| Páginas, búsqueda y categorías | ❌ | |
-| Plantillas completas | 🟡 | 4 oficiales y 9 de diseño libre. Faltan misiones, clases, bestiario, viajes, equipos y administración |
-| Paneles apilados, scroll, grid, animaciones, barras de jefe | ❌ | `shared/ui.js` usa posiciones fijas |
-| Importar JSON UI existente | ❌ | |
-| Vista en varias pantallas | 🟡 | Ordenador, teléfono y pequeña. Sin tableta, consola, zona segura ni mando |
+| Formularios oficiales nuevos y anteriores | ✅ | `shared/uiforms.js`: elige según el manifest y ofrece primero los paneles en vivo. `test/forms.test.js` |
+| Datos en vivo; ocultar o desactivar | ✅ | Datos, condiciones y listas. `test/menus.test.js` |
+| Cierre, `UserBusy` y doble apertura | ✅ | `shared/uiscript.js`, con pruebas |
+| Desconexión con el menú abierto | ✅ | `test/menus.test.js` |
+| El servidor vuelve a comprobar | ✅ | Dinero, permisos y requisitos, al pulsar |
+| Condiciones y motivo del bloqueo | ✅ | `shared/uineed.js`: 10 tipos |
+| Páginas, búsqueda y categorías | ✅ | En los formularios nuevos y en los clásicos |
+| Plantillas completas | ✅ | Las 10 pedidas, jugadas enteras en el juego simulado |
+| Paneles apilados, scroll, grid, animaciones, barras de jefe | ✅ | `shared/ui.js`. Falta verlo en el juego |
+| Importar JSON UI existente | ✅ | `shared/jsonui.js` y `renderer/jsonuiview.js`. Vista aproximada |
+| Vista en varias pantallas | ✅ | Cinco pantallas, zona segura, textos largos, idiomas y mando |
 
 ### H · Programación y addons
 
@@ -308,3 +308,17 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | Errores corregidos | Cámaras y piezas jigsaw no se validaban nunca. `check_scripts` contestaba con datos viejos justo después de un cambio. Los dos con prueba |
 
 **Sin comprobar en el juego:** ninguno de los 10 sistemas, y la fuerza de los empujones que convierte el asistente de actualización. Las pruebas con un servidor dedicado de verdad esperan a que el usuario indique su carpeta y acepte la EULA. La ayuda de los campos del formulario está en inglés, porque viene de los esquemas.
+
+## Fase G · Resultado (28/12/2026)
+
+| Qué | Resultado real |
+| --- | --- |
+| Pruebas | `npm test`: 342 de 342. Ventanas nuevas: `menus` y `jsonui`. Batería de ventanas: pasan las 33 |
+| Plantillas | Las 10 pasan los tipos oficiales y se juegan enteras en un Minecraft simulado, con formularios nuevos y clásicos |
+| Lo que se ve y lo que se genera | El JSON UI generado coloca cada pieza en la misma caja que el diseñador, en 12 combinaciones de contenedor y alineación |
+| JSON UI ajeno | 174 archivos reales de 14 packs: 1.488 pantallas sin fallos y 140 cambios sin tocar nada más. El más lento, 45 ms |
+| Addon grande | La copia no tiene JSON UI: no aporta nada a esta prueba |
+| Rendimiento con 5.000 archivos | Revisar todo 1.696 ms y 917 MB al final. En la fase H, unos 1.980 ms y 900 a 953 MB |
+| Errores corregidos | Barra de jefe que podía no salir nunca; imágenes de los paneles siempre a todo el ancho; el formulario heredaba el estilo de los menús del programa y se salía de la pantalla del teléfono; «Ir a archivo» no veía lo recién creado |
+
+**Sin comprobar en el juego:** iconos e imágenes de los paneles en vivo, textos `%clave`, barra de jefe, zonas que se desplazan, animaciones y bordes que no se estiran. El significado de `imagePackId` no está documentado: si un icono no sale, es lo primero que hay que mirar.

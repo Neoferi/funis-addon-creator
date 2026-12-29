@@ -8257,3 +8257,2236 @@ Testi
 文本
 テキスト
 Textos
+
+Contenedor
+Container
+Contenitore
+容器
+コンテナ
+Contêiner
+
+Uno debajo de otro
+One below another
+Uno sotto l'altro
+从上到下排列
+縦に並べる
+Um abaixo do outro
+
+Uno al lado de otro
+Side by side
+Uno accanto all'altro
+从左到右排列
+横に並べる
+Um ao lado do outro
+
+Lista con desplazamiento
+Scrolling list
+Elenco scorrevole
+滚动列表
+スクロールリスト
+Lista com rolagem
+
+Aparecer poco a poco
+Fade in
+Apparire gradualmente
+逐渐显现
+徐々に表示
+Aparecer aos poucos
+
+Entrar desde la izquierda
+Slide in from the left
+Entrare da sinistra
+从左侧进入
+左から入る
+Entrar pela esquerda
+
+Entrar desde la derecha
+Slide in from the right
+Entrare da destra
+从右侧进入
+右から入る
+Entrar pela direita
+
+Entrar desde abajo
+Slide in from below
+Entrare dal basso
+从下方进入
+下から入る
+Entrar por baixo
+
+Entrar desde arriba
+Slide in from above
+Entrare dall'alto
+从上方进入
+上から入る
+Entrar por cima
+
+Latir sin parar
+Keep pulsing
+Pulsare di continuo
+持续闪动
+点滅し続ける
+Pulsar sem parar
+
+Volver a la anterior
+Go back to the previous one
+Tornare alla precedente
+返回上一个
+前の画面に戻る
+Voltar à anterior
+
+Enseñar un texto
+Show a text
+Mostrare un testo
+显示一段文字
+テキストを表示
+Mostrar um texto
+
+Guardar las respuestas
+Save the answers
+Salvare le risposte
+保存回答
+回答を保存
+Salvar as respostas
+
+Empezar o entregar una misión
+Start or hand in a quest
+Iniziare o consegnare una missione
+开始或提交任务
+クエストを開始または報告
+Começar ou entregar uma missão
+
+Tableta
+Tablet
+Tablet
+平板
+タブレット
+Tablet
+
+Consola
+Console
+Console
+主机
+家庭用ゲーム機
+Console
+
+Todavía no puedes
+You can't yet
+Non puoi ancora
+你还不能这样做
+まだできません
+Você ainda não pode
+
+El identificador del jefe no es válido.
+The boss identifier is not valid.
+L'identificatore del boss non è valido.
+Boss 的标识符无效。
+ボスの識別子が無効です。
+O identificador do chefe não é válido.
+
+está vacío: arrastra algo dentro o quítalo.
+is empty: drag something in or remove it.
+è vuoto: trascina qualcosa dentro o rimuovilo.
+是空的：请拖入内容或将其删除。
+は空です。何かを中にドラッグするか、削除してください。
+está vazio: arraste algo para dentro ou remova-o.
+
+ Agrándalo o usa una lista con desplazamiento.
+ Make it bigger or use a scrolling list.
+ Ingrandiscilo o usa un elenco scorrevole.
+ 请放大它或使用滚动列表。
+ 大きくするか、スクロールリストを使ってください。
+ Aumente-o ou use uma lista com rolagem.
+
+lo que lleva dentro mide {0} × {1} y no cabe.{2}
+its contents measure {0} × {1} and don't fit.{2}
+il contenuto misura {0} × {1} e non ci sta.{2}
+其内容为 {0} × {1}，放不下。{2}
+中身が {0} × {1} で収まりません。{2}
+o conteúdo mede {0} × {1} e não cabe.{2}
+
+en un HUD no se puede desplazar.
+cannot scroll in a HUD.
+in un HUD non può scorrere.
+在 HUD 中无法滚动。
+は HUD ではスクロールできません。
+não pode rolar em um HUD.
+
+no puede llevar dentro otra zona que se desplace.
+cannot contain another scrolling area.
+non può contenere un'altra area scorrevole.
+不能包含另一个滚动区域。
+の中に別のスクロール領域は入れられません。
+não pode conter outra área com rolagem.
+
+«{0}» no es un contenedor
+“{0}” is not a container
+«{0}» non è un contenitore
+“{0}”不是容器
+「{0}」はコンテナではありません
+“{0}” não é um contêiner
+
+Un contenedor no puede ir dentro de sí mismo
+A container cannot go inside itself
+Un contenitore non può stare dentro sé stesso
+容器不能放进它自身
+コンテナを自分自身の中には入れられません
+Um contêiner não pode ficar dentro de si mesmo
+
+Barra de jefe
+Boss bar
+Barra del boss
+Boss 血条
+ボスバー
+Barra de chefe
+
+Nombre y vida del jefe al acercarse. Se va cuando muere o te alejas.
+Boss name and health when you get close. Goes away when it dies or you leave.
+Nome e vita del boss quando ti avvicini. Sparisce quando muore o ti allontani.
+靠近时显示 Boss 的名称和生命值；它死亡或你离开后消失。
+近づくとボスの名前と体力が出ます。倒すか離れると消えます。
+Nome e vida do chefe ao se aproximar. Some quando ele morre ou você se afasta.
+
+Muchos botones en una ventana pequeña: se baja con la rueda, el dedo o el mando.
+Many buttons in a small window: scroll with the wheel, a finger or the controller.
+Molti pulsanti in una finestra piccola: si scorre con la rotella, il dito o il controller.
+小窗口中放置许多按钮：可用滚轮、手指或手柄滚动。
+小さなウィンドウにたくさんのボタン。ホイール、指、コントローラーでスクロールできます。
+Muitos botões em uma janela pequena: role com a roda, o dedo ou o controle.
+
+Opción {0}
+Option {0}
+Opzione {0}
+选项 {0}
+オプション {0}
+Opção {0}
+
+Plantilla desconocida
+Unknown template
+Modello sconosciuto
+未知模板
+不明なテンプレート
+Modelo desconhecido
+
+Jugadores con una etiqueta
+Players with a tag
+Giocatori con un tag
+拥有某标签的玩家
+タグを持つプレイヤー
+Jogadores com uma tag
+
+Criaturas vencidas
+Creatures defeated
+Creature sconfitte
+击败的生物
+倒したモブ
+Criaturas derrotadas
+
+Jugador elegido en una lista
+Player chosen in a list
+Giocatore scelto in un elenco
+列表中选中的玩家
+リストで選んだプレイヤー
+Jogador escolhido em uma lista
+
+Dato guardado en una interfaz
+Data saved in an interface
+Dato salvato in un'interfaccia
+界面中保存的数据
+画面で保存したデータ
+Dado salvo em uma interface
+
+Vida del jefe
+Boss health
+Vita del boss
+Boss 生命值
+ボスの体力
+Vida do chefe
+
+Vida máxima del jefe
+Boss maximum health
+Vita massima del boss
+Boss 最大生命值
+ボスの最大体力
+Vida máxima do chefe
+
+Nombre del jefe
+Boss name
+Nome del boss
+Boss 名称
+ボスの名前
+Nome do chefe
+
+Guardián
+Guardian
+Guardiano
+守卫者
+ガーディアン
+Guardião
+
+Guardián de las profundidades
+Guardian of the Depths
+Guardiano delle profondità
+深渊守卫者
+深淵のガーディアン
+Guardião das profundezas
+
+Un dato bastante largo
+A rather long piece of data
+Un dato piuttosto lungo
+一段相当长的数据
+かなり長いデータ
+Um dado bastante longo
+
+Se ve, pero bloqueado
+Shown, but locked
+Visibile, ma bloccato
+可见但已锁定
+表示するがロックする
+Aparece, mas bloqueado
+
+No se ve
+Hidden
+Non si vede
+不显示
+表示しない
+Não aparece
+
+Hecha
+Done
+Completata
+已完成
+完了
+Concluída
+
+En curso
+In progress
+In corso
+进行中
+進行中
+Em andamento
+
+Sin empezar
+Not started
+Non iniziata
+未开始
+未開始
+Não iniciada
+
+Nivel del jugador
+Player level
+Livello del giocatore
+玩家等级
+プレイヤーのレベル
+Nível do jogador
+
+Dinero o marcador
+Money or score
+Denaro o punteggio
+金钱或计分板
+お金またはスコア
+Dinheiro ou placar
+
+Tener un objeto
+Have an item
+Avere un oggetto
+拥有某物品
+アイテムを持っている
+Ter um item
+
+Tener una etiqueta (tag)
+Have a tag
+Avere un tag
+拥有某标签 (tag)
+タグを持っている
+Ter uma tag
+
+Una misión
+A quest
+Una missione
+某个任务
+クエスト
+Uma missão
+
+Una propiedad guardada
+A saved property
+Una proprietà salvata
+已保存的属性
+保存されたプロパティ
+Uma propriedade salva
+
+Ser operador
+Be an operator
+Essere operatore
+是管理员
+オペレーターである
+Ser operador
+
+Lo decide mi script
+My script decides
+Lo decide il mio script
+由我的脚本决定
+自分のスクリプトで決める
+Meu script decide
+
+es igual a
+equals
+è uguale a
+等于
+が等しい
+é igual a
+
+es al menos
+is at least
+è almeno
+至少为
+以上
+é pelo menos
+
+es como mucho
+is at most
+è al massimo
+至多为
+以下
+é no máximo
+
+{0} {1} con {2}
+{0} {1} with {2}
+{0} {1} con {2}
+{0} {1}，标签 {2}
+{0} {1}（{2}）
+{0} {1} com {2}
+
+misión {0}
+quest {0}
+missione {0}
+任务 {0}
+クエスト {0}
+missão {0}
+
+falta la etiqueta de una condición.
+a condition is missing its tag.
+manca il tag di una condizione.
+某个条件缺少标签。
+条件のタグがありません。
+falta a tag de uma condição.
+
+falta el nombre de la propiedad de una condición.
+a condition is missing its property name.
+manca il nome della proprietà di una condizione.
+某个条件缺少属性名。
+条件のプロパティ名がありません。
+falta o nome da propriedade de uma condição.
+
+falta el nombre de una condición de tu script.
+the name of a script condition is missing.
+manca il nome di una condizione del tuo script.
+脚本条件缺少名称。
+スクリプトの条件名がありません。
+falta o nome de uma condição do seu script.
+
+falta el id de la misión de una condición.
+a condition is missing its quest id.
+manca l'id della missione di una condizione.
+某个条件缺少任务 id。
+条件のクエスト id がありません。
+falta o id da missão de uma condição.
+
+mira una misión, y el addon no tiene el sistema «Misiones».
+checks a quest, but the addon has no “Missions” system.
+controlla una missione, ma l'addon non ha il sistema «Missioni».
+检查任务，但附加包没有“任务”系统。
+クエストを調べますが、アドオンに「ミッション」システムがありません。
+verifica uma missão, mas o addon não tem o sistema “Missões”.
+
+usa el dinero del sistema «Economía», que el addon no tiene.
+uses money from the “Economy” system, which the addon doesn't have.
+usa il denaro del sistema «Economia», che l'addon non ha.
+使用“经济”系统的金钱，但附加包没有该系统。
+「経済」システムのお金を使いますが、アドオンにそのシステムがありません。
+usa o dinheiro do sistema “Economia”, que o addon não tem.
+
+el identificador del objeto de una condición no es válido.
+the item identifier in a condition is not valid.
+l'identificatore dell'oggetto di una condizione non è valido.
+某个条件中的物品标识符无效。
+条件のアイテム識別子が無効です。
+o identificador do item de uma condição não é válido.
+
+el identificador de la criatura de una condición no es válido.
+the creature identifier in a condition is not valid.
+l'identificatore della creatura di una condizione non è valido.
+某个条件中的生物标识符无效。
+条件のモブ識別子が無効です。
+o identificador da criatura de uma condição não é válido.
+
+Lista larga
+Long list
+Elenco lungo
+长列表
+長いリスト
+Lista longa
+
+Las escribo aquí
+I write them here
+Le scrivo qui
+在此编写
+ここに書く
+Escrevo aqui
+
+Misiones del addon
+Addon quests
+Missioni dell'addon
+附加包的任务
+アドオンのクエスト
+Missões do addon
+
+Las da mi script
+My script provides them
+Le fornisce il mio script
+由我的脚本提供
+スクリプトから渡す
+Meu script fornece
+
+Siguiente
+Next
+Successiva
+下一页
+次へ
+Próxima
+
+Anterior
+Previous
+Precedente
+上一页
+前へ
+Anterior
+
+Página {page} de {pages}
+Page {page} of {pages}
+Pagina {page} di {pages}
+第 {page} 页，共 {pages} 页
+{page} / {pages} ページ
+Página {page} de {pages}
+
+No hay nada
+Nothing here
+Non c'è niente
+没有内容
+何もありません
+Não há nada
+
+En un formulario las condiciones se ponen a toda la interfaz, no a un campo
+In a form, conditions apply to the whole interface, not to a field
+In un modulo le condizioni valgono per tutta l'interfaccia, non per un campo
+在表单中，条件应用于整个界面，而不是单个字段
+フォームでは条件は項目ではなく画面全体に付けます
+Em um formulário, as condições valem para toda a interface, não para um campo
+
+Una lista admite hasta 500 filas
+A list allows up to 500 rows
+Un elenco ammette fino a 500 righe
+列表最多 500 行
+リストは最大 500 行です
+Uma lista aceita até 500 linhas
+
+Fila
+Row
+Riga
+行
+行
+Linha
+
+{0} «{1}»{2}: {3}
+{0} “{1}”{2}: {3}
+{0} «{1}»{2}: {3}
+{0}“{1}”{2}：{3}
+{0}「{1}」{2}: {3}
+{0} “{1}”{2}: {3}
+
+, fila «{0}»
+, row “{0}”
+, riga «{0}»
+，行“{0}”
+、行「{0}」
+, linha “{0}”
+
+{0} «{1}»: {2}
+{0} “{1}”: {2}
+{0} «{1}»: {2}
+{0}“{1}”：{2}
+{0}「{1}」: {2}
+{0} “{1}”: {2}
+
+«{0}»: {1}
+“{0}”: {1}
+«{0}»: {1}
+“{0}”：{1}
+「{0}」: {1}
+“{0}”: {1}
+
+cobra dos veces: el precio y la condición que gasta.
+charges twice: the price and the condition that spends.
+addebita due volte: il prezzo e la condizione che spende.
+会收费两次：价格和消耗型条件。
+二重に支払います（価格と消費する条件）。
+cobra duas vezes: o preço e a condição que gasta.
+
+no hay ningún campo que guardar.
+there are no fields to save.
+non c'è nessun campo da salvare.
+没有可保存的字段。
+保存する項目がありません。
+não há nenhum campo para salvar.
+
+no tiene ninguna fila.
+has no rows.
+non ha nessuna riga.
+没有任何行。
+行がありません。
+não tem nenhuma linha.
+
+necesita el sistema de juego «Misiones», que el addon no tiene.
+needs the “Missions” game system, which the addon doesn't have.
+richiede il sistema di gioco «Missioni», che l'addon non ha.
+需要“任务”游戏系统，但附加包没有。
+「ミッション」ゲームシステムが必要ですが、アドオンにありません。
+precisa do sistema de jogo “Missões”, que o addon não tem.
+
+Este addon usa @minecraft/server-ui {0}, anterior a los paneles en vivo ({1}): se genera con los formularios clásicos y los datos no cambian mientras está abierto.
+This addon uses @minecraft/server-ui {0}, older than live panels ({1}): it is generated with classic forms and data doesn't change while it is open.
+Questo addon usa @minecraft/server-ui {0}, precedente ai pannelli dal vivo ({1}): viene generato con i moduli classici e i dati non cambiano mentre è aperta.
+此附加包使用 @minecraft/server-ui {0}，早于实时面板 ({1})：将用经典表单生成，打开期间数据不会变化。
+このアドオンは @minecraft/server-ui {0} を使っており、ライブパネル ({1}) より古いため、従来のフォームで生成され、開いている間はデータが変わりません。
+Este addon usa @minecraft/server-ui {0}, anterior aos painéis ao vivo ({1}): é gerado com os formulários clássicos e os dados não mudam enquanto está aberto.
+
+Los campos junto a varios botones necesitan @minecraft/server-ui {0} o posterior y este addon usa la {1}.
+Fields together with several buttons need @minecraft/server-ui {0} or later and this addon uses {1}.
+I campi insieme a più pulsanti richiedono @minecraft/server-ui {0} o successiva e questo addon usa la {1}.
+字段与多个按钮并存需要 @minecraft/server-ui {0} 或更高版本，而此附加包使用 {1}。
+項目と複数のボタンを一緒に使うには @minecraft/server-ui {0} 以降が必要ですが、このアドオンは {1} です。
+Campos junto com vários botões precisam de @minecraft/server-ui {0} ou posterior e este addon usa a {1}.
+
+Las imágenes sueltas necesitan @minecraft/server-ui {0} o posterior: con la {1} no salen.
+Standalone images need @minecraft/server-ui {0} or later: they don't show with {1}.
+Le immagini singole richiedono @minecraft/server-ui {0} o successiva: con la {1} non appaiono.
+独立图片需要 @minecraft/server-ui {0} 或更高版本：{1} 中不会显示。
+単独の画像には @minecraft/server-ui {0} 以降が必要です。{1} では表示されません。
+Imagens soltas precisam de @minecraft/server-ui {0} ou posterior: com a {1} não aparecem.
+
+Saber quién es operador necesita @minecraft/server 2.1.0 o posterior: con esta versión nadie lo cumple.
+Knowing who is an operator needs @minecraft/server 2.1.0 or later: with this version nobody meets it.
+Sapere chi è operatore richiede @minecraft/server 2.1.0 o successiva: con questa versione nessuno la soddisfa.
+判断管理员需要 @minecraft/server 2.1.0 或更高版本：当前版本下没有人满足。
+オペレーター判定には @minecraft/server 2.1.0 以降が必要です。このバージョンでは誰も満たしません。
+Saber quem é operador precisa de @minecraft/server 2.1.0 ou posterior: com esta versão ninguém cumpre.
+
+falta el texto que enseña.
+the text to show is missing.
+manca il testo da mostrare.
+缺少要显示的文字。
+表示するテキストがありません。
+falta o texto a mostrar.
+
+Con campos y varios botones no hay equivalente en los formularios clásicos
+With fields and several buttons there is no equivalent in classic forms
+Con campi e più pulsanti non c'è un equivalente nei moduli classici
+字段加多个按钮在经典表单中没有对应形式
+項目と複数のボタンの組み合わせは従来のフォームにありません
+Com campos e vários botões não há equivalente nos formulários clássicos
+
+Con campos y varios botones no hay equivalente en los formularios clásicos.
+With fields and several buttons there is no equivalent in classic forms.
+Con campi e più pulsanti non c'è un equivalente nei moduli classici.
+字段加多个按钮在经典表单中没有对应形式。
+項目と複数のボタンの組み合わせは従来のフォームにありません。
+Com campos e vários botões não há equivalente nos formulários clássicos.
+
+«{0}» junta campos con varios botones, y eso necesita @minecraft/server-ui {1} o posterior: este addon usa la {2}. Sube su versión o separa los campos en otra interfaz.
+“{0}” combines fields with several buttons, which needs @minecraft/server-ui {1} or later: this addon uses {2}. Raise its version or move the fields to another interface.
+«{0}» unisce campi e più pulsanti, e questo richiede @minecraft/server-ui {1} o successiva: questo addon usa la {2}. Aggiorna la versione o separa i campi in un'altra interfaccia.
+“{0}”同时包含字段和多个按钮，需要 @minecraft/server-ui {1} 或更高版本：此附加包使用 {2}。请提高版本或把字段放到另一个界面。
+「{0}」は項目と複数のボタンを含むため @minecraft/server-ui {1} 以降が必要ですが、このアドオンは {2} です。バージョンを上げるか、項目を別の画面に分けてください。
+“{0}” junta campos com vários botões, o que precisa de @minecraft/server-ui {1} ou posterior: este addon usa a {2}. Aumente a versão ou separe os campos em outra interface.
+
+Guerrero
+Warrior
+Guerriero
+战士
+戦士
+Guerreiro
+
+Más fuerza y una espada.
+More strength and a sword.
+Più forza e una spada.
+更强的力量和一把剑。
+力が上がり、剣をもらえます。
+Mais força e uma espada.
+
+Arquero
+Archer
+Arciere
+弓箭手
+弓使い
+Arqueiro
+
+Más velocidad, un arco y flechas.
+More speed, a bow and arrows.
+Più velocità, un arco e frecce.
+更快的速度、弓和箭。
+速さが上がり、弓と矢をもらえます。
+Mais velocidade, um arco e flechas.
+
+Mago
+Mage
+Mago
+法师
+魔法使い
+Mago
+
+Regeneración y dos manzanas doradas.
+Regeneration and two golden apples.
+Rigenerazione e due mele d'oro.
+生命恢复和两个金苹果。
+再生能力と金のリンゴ 2 個。
+Regeneração e duas maçãs douradas.
+
+De noche
+At night
+Di notte
+夜晚
+夜
+À noite
+
+Vida: 20. Quema a la luz del sol. Suelta carne podrida.
+Health: 20. Burns in sunlight. Drops rotten flesh.
+Vita: 20. Brucia alla luce del sole. Lascia carne marcia.
+生命：20。会在阳光下燃烧。掉落腐肉。
+体力: 20。日光で燃えます。腐った肉を落とします。
+Vida: 20. Queima à luz do sol. Solta carne podre.
+
+Vida: 16. Trepa paredes y de día no ataca.\nSuelta hilo.
+Health: 16. Climbs walls and doesn't attack by day.\nDrops string.
+Vita: 16. Scala i muri e di giorno non attacca.\nLascia filo.
+生命：16。会爬墙，白天不攻击。\n掉落线。
+体力: 16。壁を登り、昼は襲いません。\n糸を落とします。
+Vida: 16. Escala paredes e de dia não ataca.\nSolta linha.
+
+Vida: 20. Explota si te acercas. Huye de los gatos.\nSuelta pólvora.
+Health: 20. Explodes if you get close. Runs from cats.\nDrops gunpowder.
+Vita: 20. Esplode se ti avvicini. Scappa dai gatti.\nLascia polvere da sparo.
+生命：20。靠近会爆炸。害怕猫。\n掉落火药。
+体力: 20。近づくと爆発します。猫から逃げます。\n火薬を落とします。
+Vida: 20. Explode se você chegar perto. Foge de gatos.\nSolta pólvora.
+
+Ahogado
+Drowned
+Annegato
+溺尸
+ドラウンド
+Afogado
+
+Vida: 20. Lanza fuego. Las bolas de nieve le hacen daño.\nSuelta varas de blaze.
+Health: 20. Throws fire. Snowballs hurt it.\nDrops blaze rods.
+Vita: 20. Lancia fuoco. Le palle di neve lo feriscono.\nLascia verghe di blaze.
+生命：20。投掷火焰。雪球能伤害它。\n掉落烈焰棒。
+体力: 20。火を放ちます。雪玉が効きます。\nブレイズロッドを落とします。
+Vida: 20. Lança fogo. Bolas de neve o machucam.\nSolta varas de blaze.
+
+Aldea
+Village
+Villaggio
+村庄
+村
+Vila
+
+Mina
+Mine
+Miniera
+矿井
+鉱山
+Mina
+
+Mercado
+Market
+Mercato
+市场
+市場
+Mercado
+
+Tienda grande
+Big shop
+Negozio grande
+大型商店
+大きなお店
+Loja grande
+
+Muchos objetos por categorías, con páginas y búsqueda.
+Many items by category, with pages and search.
+Molti oggetti per categoria, con pagine e ricerca.
+按类别排列的大量物品，支持分页和搜索。
+カテゴリ別の多数のアイテム。ページと検索付き。
+Muitos itens por categoria, com páginas e busca.
+
+Galleta
+Cookie
+Biscotto
+曲奇
+クッキー
+Biscoito
+
+Filete
+Steak
+Bistecca
+牛排
+ステーキ
+Bife
+
+Minerales
+Ores
+Minerali
+矿物
+鉱石
+Minérios
+
+Necesitas nivel {0}
+You need level {0}
+Ti serve il livello {0}
+需要等级 {0}
+レベル {0} が必要です
+Você precisa do nível {0}
+
+Necesitas nivel 10
+You need level 10
+Ti serve il livello 10
+需要等级 10
+レベル 10 が必要です
+Você precisa do nível 10
+
+Necesitas nivel 15
+You need level 15
+Ti serve il livello 15
+需要等级 15
+レベル 15 が必要です
+Você precisa do nível 15
+
+Necesitas nivel 20
+You need level 20
+Ti serve il livello 20
+需要等级 20
+レベル 20 が必要です
+Você precisa do nível 20
+
+Trigo
+Wheat
+Grano
+小麦
+小麦
+Trigo
+
+Carbón
+Coal
+Carbone
+煤炭
+石炭
+Carvão
+
+{0}\n§e{1} monedas
+{0}\n§e{1} coins
+{0}\n§e{1} monete
+{0}\n§e{1} 金币
+{0}\n§e{1} コイン
+{0}\n§e{1} moedas
+
+{0} × {1}\n§a+{2} monedas
+{0} × {1}\n§a+{2} coins
+{0} × {1}\n§a+{2} monete
+{0} × {1}\n§a+{2} 金币
+{0} × {1}\n§a+{2} コイン
+{0} × {1}\n§a+{2} moedas
+
+{0} monedas
+{0} coins
+{0} monete
+{0} 金币
+{0} コイン
+{0} moedas
+
+Todas las misiones del addon: empezarlas, ver cuánto falta y entregarlas.
+All the addon's quests: start them, see what's left and hand them in.
+Tutte le missioni dell'addon: iniziarle, vedere quanto manca e consegnarle.
+附加包的所有任务：开始、查看进度并提交。
+アドオンの全クエスト。開始、進み具合の確認、報告ができます。
+Todas as missões do addon: começá-las, ver o que falta e entregá-las.
+
+§a¡Hecho!
+§aDone!
+§aFatto!
+§a完成！
+§a完了!
+§aFeito!
+
+Te falta hacer otra antes
+You must do another one first
+Prima devi farne un'altra
+你需要先完成另一个
+先に別のものを終える必要があります
+Você precisa fazer outra antes
+
+Pulsa una para empezarla o entregarla.
+Press one to start it or hand it in.
+Premine una per iniziarla o consegnarla.
+点击任务以开始或提交。
+押すと開始または報告します。
+Toque em uma para começá-la ou entregá-la.
+
+Diálogo con ramas
+Branching dialogue
+Dialogo ramificato
+分支对话
+分岐する会話
+Diálogo com ramificações
+
+Una conversación: cada respuesta lleva a otra parte y se puede volver.
+A conversation: each answer leads somewhere else and you can go back.
+Una conversazione: ogni risposta porta altrove e si può tornare indietro.
+一段对话：每个回答通向不同部分，并且可以返回。
+会話です。答えごとに別の場面へ進み、戻ることもできます。
+Uma conversa: cada resposta leva a outra parte e dá para voltar.
+
+Hola, {player}. Hace días que nadie pasa por aquí. ¿Qué quieres?
+Hi, {player}. Nobody has come by for days. What do you want?
+Ciao, {player}. Sono giorni che non passa nessuno. Cosa vuoi?
+你好，{player}。好几天没人来过了。你想要什么？
+やあ、{player}。何日も誰も来ていないよ。何の用だい?
+Olá, {player}. Faz dias que ninguém passa por aqui. O que você quer?
+
+¿Tienes trabajo?
+Do you have work?
+Hai del lavoro?
+有工作吗？
+仕事はある?
+Você tem trabalho?
+
+¿Y tu trabajo?
+And your job?
+E il tuo lavoro?
+那工作呢？
+それで仕事は?
+E o seu trabalho?
+
+Un secreto\n§7Solo para veteranos
+A secret\n§7Veterans only
+Un segreto\n§7Solo per veterani
+一个秘密\n§7仅限老手
+秘密\n§7ベテランだけ
+Um segredo\n§7Só para veteranos
+
+Bajo la vieja torre hay una sala cerrada. No digas que te lo he contado.
+Under the old tower there is a locked room. Don't say I told you.
+Sotto la vecchia torre c'è una stanza chiusa. Non dire che te l'ho detto.
+旧塔下面有一间上锁的房间。别说是我告诉你的。
+古い塔の下に閉ざされた部屋がある。私から聞いたとは言わないで。
+Embaixo da velha torre há uma sala trancada. Não diga que eu contei.
+
+Adiós
+Goodbye
+Addio
+再见
+さようなら
+Adeus
+
+Fui el guardián de esta tierra. Ahora solo cuido del huerto.
+I was the guardian of this land. Now I just look after the garden.
+Ero il guardiano di questa terra. Ora curo solo l'orto.
+我曾是这片土地的守护者。现在只照看菜园。
+かつてこの土地の守り手だった。今は畑の世話だけさ。
+Fui o guardião desta terra. Agora só cuido da horta.
+
+Tráeme 10 de trigo y te daré 20 monedas.
+Bring me 10 wheat and I'll give you 20 coins.
+Portami 10 di grano e ti darò 20 monete.
+给我带 10 个小麦，我就给你 20 金币。
+小麦を 10 個持ってきたら 20 コインあげよう。
+Traga-me 10 de trigo e lhe darei 20 moedas.
+
+Darle el trigo
+Give the wheat
+Dargli il grano
+交出小麦
+小麦を渡す
+Entregar o trigo
+
+Te falta trigo
+You need more wheat
+Ti manca del grano
+小麦不够
+小麦が足りません
+Falta trigo
+
+Poderes que se desbloquean por nivel, cuestan algo y tienen espera.
+Powers unlocked by level, with a cost and a cooldown.
+Poteri che si sbloccano col livello, hanno un costo e un'attesa.
+按等级解锁的能力，有消耗和冷却时间。
+レベルで解放される力。コストと待ち時間があります。
+Poderes que se desbloqueiam por nível, têm custo e espera.
+
+Curación\n§7Cuesta 1 nivel
+Healing\n§7Costs 1 level
+Cura\n§7Costa 1 livello
+治疗\n§7消耗 1 级
+回復\n§71 レベル消費
+Cura\n§7Custa 1 nível
+
+Piel de piedra\n§7Resistencia 60 s
+Stone skin\n§7Resistance 60 s
+Pelle di pietra\n§7Resistenza 60 s
+石肤\n§7抗性 60 秒
+石の肌\n§7耐性 60 秒
+Pele de pedra\n§7Resistência 60 s
+
+Se abre en el nivel 10
+Unlocks at level 10
+Si sblocca al livello 10
+10 级解锁
+レベル 10 で解放
+Libera no nível 10
+
+Visión nocturna\n§e15 monedas
+Night vision\n§e15 coins
+Visione notturna\n§e15 monete
+夜视\n§e15 金币
+暗視\n§e15 コイン
+Visão noturna\n§e15 moedas
+
+Clases
+Classes
+Classi
+职业
+クラス
+Classes
+
+Elegir una clase una sola vez, con su equipo. Cambiarla cuesta monedas.
+Pick a class once, with its gear. Changing it costs coins.
+Scegliere una classe una sola volta, con il suo equipaggiamento. Cambiarla costa monete.
+只能选择一次职业并获得装备，更换需要金币。
+クラスは一度だけ選べ、装備も付きます。変更にはコインが必要です。
+Escolher uma classe uma única vez, com seu equipamento. Trocá-la custa moedas.
+
+Elige tu clase. Piénsalo bien.
+Choose your class. Think it over.
+Scegli la tua classe. Pensaci bene.
+选择你的职业。请慎重考虑。
+クラスを選んでください。よく考えて。
+Escolha sua classe. Pense bem.
+
+¿Ser {0}? {1}
+Be a {0}? {1}
+Essere {0}? {1}
+成为{0}？{1}
+{0}になりますか? {1}
+Ser {0}? {1}
+
+Dejar mi clase\n§e50 monedas
+Leave my class\n§e50 coins
+Lasciare la mia classe\n§e50 monete
+放弃我的职业\n§e50 金币
+クラスをやめる\n§e50 コイン
+Deixar minha classe\n§e50 moedas
+
+¿Dejar tu clase por 50 monedas?
+Leave your class for 50 coins?
+Lasciare la tua classe per 50 monete?
+花费 50 金币放弃职业？
+50 コインでクラスをやめますか?
+Deixar sua classe por 50 moedas?
+
+Bestiario
+Bestiary
+Bestiario
+怪物图鉴
+モンスター図鑑
+Bestiário
+
+Fichas de criaturas que se abren al vencerlas, con cuántas llevas.
+Creature entries unlocked by defeating them, with your count.
+Schede delle creature che si aprono sconfiggendole, con il conteggio.
+击败生物后解锁其图鉴，并显示击败数量。
+倒すと開くモブの記録。倒した数も表示します。
+Fichas de criaturas que se abrem ao derrotá-las, com sua contagem.
+
+Vence a una para abrir su ficha
+Defeat one to unlock its entry
+Sconfiggine una per aprire la sua scheda
+击败一只以解锁图鉴
+1 体倒すと記録が開きます
+Derrote uma para abrir a ficha
+
+Viajes
+Travel
+Viaggi
+旅行
+旅行
+Viagens
+
+Sitios a los que ir, por precio o nivel, con espera entre viajes.
+Places to go, by price or level, with a wait between trips.
+Luoghi in cui andare, per prezzo o livello, con attesa tra i viaggi.
+按价格或等级前往的地点，旅行之间有等待时间。
+お金やレベルで行ける場所。移動の間に待ち時間があります。
+Lugares para ir, por preço ou nível, com espera entre viagens.
+
+Tienes §e{score:monedas}§r monedas. Estás en {x} {y} {z}.
+You have §e{score:monedas}§r coins. You are at {x} {y} {z}.
+Hai §e{score:monedas}§r monete. Sei a {x} {y} {z}.
+你有 §e{score:monedas}§r 金币。你在 {x} {y} {z}。
+§e{score:monedas}§r コイン所持。現在地 {x} {y} {z}。
+Você tem §e{score:monedas}§r moedas. Está em {x} {y} {z}.
+
+Gratis
+Free
+Gratis
+免费
+無料
+Grátis
+
+¿Viajar a {0} por {1} monedas?
+Travel to {0} for {1} coins?
+Viaggiare a {0} per {1} monete?
+花费 {1} 金币前往{0}？
+{1} コインで{0}へ行きますか?
+Viajar para {0} por {1} moedas?
+
+Otras dimensiones
+Other dimensions
+Altre dimensioni
+其他维度
+他のディメンション
+Outras dimensões
+
+¿Ir al Nether? Asegúrate de que el sitio de llegada es seguro.
+Go to the Nether? Make sure the arrival spot is safe.
+Andare nel Nether? Assicurati che il punto di arrivo sia sicuro.
+前往下界？请确保到达地点安全。
+ネザーへ行きますか? 到着地点が安全か確認してください。
+Ir ao Nether? Garanta que o local de chegada é seguro.
+
+Ajustes
+Settings
+Impostazioni
+设置
+設定
+Ajustes
+
+Opciones de cada jugador que se guardan y vuelven a salir puestas.
+Per-player options that are saved and shown again next time.
+Opzioni di ogni giocatore che si salvano e si ripresentano.
+每位玩家的选项，会保存并在下次显示。
+プレイヤーごとの設定。保存され、次回も反映されます。
+Opções de cada jogador que são salvas e voltam preenchidas.
+
+Ajustes guardados
+Settings saved
+Impostazioni salvate
+设置已保存
+設定を保存しました
+Ajustes salvos
+
+Recibir avisos
+Receive notices
+Ricevere avvisi
+接收通知
+お知らせを受け取る
+Receber avisos
+
+Mensajes del addon en el chat
+Addon messages in chat
+Messaggi dell'addon in chat
+聊天中的附加包消息
+チャットへのアドオンのメッセージ
+Mensagens do addon no chat
+
+Música
+Music
+Musica
+音乐
+音楽
+Música
+
+Volumen
+Volume
+Volume
+音量
+音量
+Volume
+
+Dificultad
+Difficulty
+Difficoltà
+难度
+難易度
+Dificuldade
+
+Tranquila
+Relaxed
+Tranquilla
+轻松
+のんびり
+Tranquila
+
+Difícil
+Hard
+Difficile
+困难
+難しい
+Difícil
+
+Apodo
+Nickname
+Soprannome
+昵称
+ニックネーム
+Apelido
+
+Cómo quieres que te llamen
+What you want to be called
+Come vuoi essere chiamato
+你希望别人怎么称呼你
+呼ばれたい名前
+Como você quer ser chamado
+
+Equipos
+Teams
+Squadre
+队伍
+チーム
+Equipes
+
+Entrar en un equipo con plazas, ver cuántos sois y salir.
+Join a team with limited slots, see how many you are and leave.
+Entrare in una squadra con posti limitati, vedere quanti siete e uscire.
+加入有名额的队伍、查看人数并退出。
+定員のあるチームに参加し、人数を見て、抜けることもできます。
+Entrar em uma equipe com vagas, ver quantos são e sair.
+
+Ese equipo está lleno
+That team is full
+Quella squadra è al completo
+该队伍已满
+そのチームは満員です
+Essa equipe está cheia
+
+Elige un equipo.
+Choose a team.
+Scegli una squadra.
+选择一个队伍。
+チームを選んでください。
+Escolha uma equipe.
+
+Salir de mi equipo
+Leave my team
+Lasciare la mia squadra
+退出我的队伍
+チームを抜ける
+Sair da minha equipe
+
+¿Salir de tu equipo?
+Leave your team?
+Lasciare la tua squadra?
+退出你的队伍？
+チームを抜けますか?
+Sair da sua equipe?
+
+Panel de administración
+Admin panel
+Pannello di amministrazione
+管理面板
+管理パネル
+Painel de administração
+
+Solo para operadores: elegir un jugador y ayudarlo, traerlo o cambiar su modo.
+Operators only: pick a player and help them, bring them or change their mode.
+Solo per operatori: scegliere un giocatore e aiutarlo, portarlo qui o cambiarne la modalità.
+仅限管理员：选择玩家并帮助、传送或更改其模式。
+オペレーター専用。プレイヤーを選んで助けたり、呼び寄せたり、モードを変えたりできます。
+Só para operadores: escolher um jogador e ajudá-lo, trazê-lo ou mudar seu modo.
+
+Solo para operadores
+Operators only
+Solo per operatori
+仅限管理员
+オペレーター専用
+Só para operadores
+
+Jugadores
+Players
+Giocatori
+玩家
+プレイヤー
+Jogadores
+
+Hacer de día
+Make it day
+Fare giorno
+切换到白天
+昼にする
+Fazer amanhecer
+
+Quitar la lluvia
+Stop the rain
+Fermare la pioggia
+停止下雨
+雨を止める
+Parar a chuva
+
+Ir con él
+Go to them
+Raggiungerlo
+前往其身边
+そこへ行く
+Ir até ele
+
+Traerlo
+Bring them here
+Portarlo qui
+传送过来
+呼び寄せる
+Trazê-lo
+
+Curarlo
+Heal them
+Curarlo
+治疗
+回復させる
+Curá-lo
+
+Modo supervivencia
+Survival mode
+Modalità sopravvivenza
+生存模式
+サバイバルモード
+Modo sobrevivência
+
+Modo creativo
+Creative mode
+Modalità creativa
+创造模式
+クリエイティブモード
+Modo criativo
+
+¿Poner a {target} en creativo?
+Put {target} in creative?
+Mettere {target} in creativa?
+将 {target} 设为创造模式？
+{target} をクリエイティブにしますか?
+Colocar {target} no criativo?
+
+¿Vaciar el inventario de {target}? No se puede deshacer.
+Clear {target}'s inventory? This can't be undone.
+Svuotare l'inventario di {target}? Non si può annullare.
+清空 {target} 的物品栏？此操作无法撤销。
+{target} のインベントリを空にしますか? 元に戻せません。
+Esvaziar o inventário de {target}? Não dá para desfazer.
+
+Los datos cambian mientras está abierto. Necesita Minecraft 1.26.30.
+Data changes while it is open. Needs Minecraft 1.26.30.
+I dati cambiano mentre è aperto. Richiede Minecraft 1.26.30.
+打开期间数据会变化。需要 Minecraft 1.26.30。
+開いている間もデータが変わります。Minecraft 1.26.30 が必要です。
+Os dados mudam enquanto está aberto. Precisa do Minecraft 1.26.30.
+
+Esa pieza ya no está en el archivo
+That piece is no longer in the file
+Quel pezzo non è più nel file
+该部件已不在文件中
+その部品はもうファイルにありません
+Essa peça não está mais no arquivo
+
+El nombre solo admite letras, números, _ y una herencia con @
+The name only allows letters, numbers, _ and an inheritance with @
+Il nome ammette solo lettere, numeri, _ e un'eredità con @
+名称只允许字母、数字、_ 和带 @ 的继承
+名前に使えるのは英数字、_、@ による継承だけです
+O nome só aceita letras, números, _ e uma herança com @
+
+Es la única pieza de una modificación: quítala desde el código
+It is the only piece in a modification: remove it from the code
+È l'unico pezzo di una modifica: rimuovilo dal codice
+这是修改中唯一的部件：请在代码中删除
+変更に含まれる唯一の部品です。コードから削除してください
+É a única peça de uma modificação: remova-a pelo código
+
+Esa pieza no se puede duplicar aquí
+That piece can't be duplicated here
+Quel pezzo non si può duplicare qui
+该部件无法在此复制
+その部品はここでは複製できません
+Essa peça não pode ser duplicada aqui
+
+Las piezas sueltas del archivo no tienen orden
+Top-level pieces have no order
+I pezzi sciolti del file non hanno un ordine
+文件中的独立部件没有顺序
+ファイル直下の部品に順番はありません
+As peças soltas do arquivo não têm ordem
+
+El archivo tiene errores de JSON. Corrígelos antes de cambiarlo.
+The file has JSON errors. Fix them before changing it.
+Il file ha errori JSON. Correggili prima di modificarlo.
+文件存在 JSON 错误。请先修正再更改。
+ファイルに JSON エラーがあります。直してから変更してください。
+O arquivo tem erros de JSON. Corrija-os antes de alterá-lo.
+
+El archivo no se puede leer: tiene errores de JSON.
+The file can't be read: it has JSON errors.
+Il file non si può leggere: ha errori JSON.
+无法读取文件：存在 JSON 错误。
+JSON エラーのためファイルを読めません。
+O arquivo não pode ser lido: tem erros de JSON.
+
+«{0}» usa «{1}», que no existe.
+“{0}” uses “{1}”, which doesn't exist.
+«{0}» usa «{1}», che non esiste.
+“{0}”使用了不存在的“{1}”。
+「{0}」が使う「{1}」は存在しません。
+“{0}” usa “{1}”, que não existe.
+
+«{0}»: no se encuentra «{1}».
+“{0}”: “{1}” was not found.
+«{0}»: non si trova «{1}».
+“{0}”：找不到“{1}”。
+「{0}」: 「{1}」が見つかりません。
+“{0}”: “{1}” não foi encontrado.
+
+Fila de ejemplo
+Sample row
+Riga di esempio
+示例行
+サンプルの行
+Linha de exemplo
+
+Id de la misión
+Quest id
+Id della missione
+任务 id
+クエスト id
+Id da missão
+
+Propiedad
+Property
+Proprietà
+属性
+プロパティ
+Propriedade
+
+Comparación
+Comparison
+Confronto
+比较
+比較
+Comparação
+
+Textos largos
+Long texts
+Testi lunghi
+长文本
+長いテキスト
+Textos longos
+
+Alarga los textos y los datos, como en los idiomas que ocupan más
+Makes texts and data longer, like languages that take more space
+Allunga testi e dati, come nelle lingue che occupano di più
+加长文本和数据，模拟占用更多空间的语言
+幅を取る言語のように、テキストとデータを長くします
+Alonga os textos e os dados, como nos idiomas que ocupam mais
+
+Idioma del addon
+Addon language
+Lingua dell'addon
+附加包语言
+アドオンの言語
+Idioma do addon
+
+Idioma con el que se leen los textos que empiezan por %
+Language used to read texts that start with %
+Lingua con cui si leggono i testi che iniziano con %
+用于读取以 % 开头的文本的语言
+% で始まるテキストを読む言語
+Idioma usado para ler os textos que começam com %
+
+Zona segura
+Safe zone
+Zona sicura
+安全区
+セーフゾーン
+Zona segura
+
+Marca lo que puede tapar la cámara del teléfono, los bordes del televisor o los controles
+Marks what the phone camera, TV edges or controls may cover
+Segna ciò che possono coprire la fotocamera del telefono, i bordi della TV o i controlli
+标出可能被手机摄像头、电视边缘或控件遮挡的区域
+スマホのカメラ、テレビの端、操作ボタンで隠れる範囲を示します
+Marca o que a câmera do telefone, as bordas da TV ou os controles podem cobrir
+
+Ver cómo responde al pasar el cursor, al pulsar y con las flechas, como un mando
+See how it reacts to hovering, pressing and the arrow keys, like a controller
+Vedere come risponde al passaggio del cursore, al clic e con le frecce, come un controller
+查看悬停、点击以及用方向键（如手柄）操作时的反应
+カーソル、クリック、矢印キー（コントローラー相当）への反応を確認
+Ver como responde ao passar o cursor, ao clicar e com as setas, como um controle
+
+Reparto
+Layout
+Disposizione
+布局
+並べ方
+Distribuição
+
+Arrastra piezas dentro y se colocan solas. Al borrarlo se va también lo que lleva.
+Drag pieces in and they arrange themselves. Deleting it also removes its contents.
+Trascina i pezzi dentro e si dispongono da soli. Eliminandolo si elimina anche il contenuto.
+将部件拖入后会自动排列。删除容器会同时删除其内容。
+部品を中にドラッグすると自動で並びます。削除すると中身も消えます。
+Arraste peças para dentro e elas se organizam sozinhas. Ao apagá-lo, o conteúdo também some.
+
+Borde que no se estira (nine-slice)
+Border that doesn't stretch (nine-slice)
+Bordo che non si allunga (nine-slice)
+不拉伸的边框（九宫格）
+伸びない縁（ナインスライス）
+Borda que não estica (nine-slice)
+
+En píxeles de la imagen: las esquinas conservan su tamaño y solo crece el centro. 0 estira toda la imagen.
+In image pixels: corners keep their size and only the centre grows. 0 stretches the whole image.
+In pixel dell'immagine: gli angoli mantengono la dimensione e cresce solo il centro. 0 allunga tutta l'immagine.
+以图片像素为单位：四角保持大小，仅中间拉伸。0 表示拉伸整张图片。
+画像のピクセル数です。角の大きさは変わらず、中央だけ伸びます。0 で全体を伸ばします。
+Em pixels da imagem: os cantos mantêm o tamanho e só o centro cresce. 0 estica a imagem inteira.
+
+Dentro de
+Inside
+Dentro
+位于
+入れる場所
+Dentro de
+
+Suelto en la ventana
+Loose in the window
+Libero nella finestra
+直接放在窗口中
+ウィンドウに直接置く
+Solto na janela
+
+Al abrirse
+On open
+All'apertura
+打开时
+開いたとき
+Ao abrir
+
+Ninguna
+None
+Nessuna
+无
+なし
+Nenhuma
+
+Segundos
+Seconds
+Secondi
+秒
+秒
+Segundos
+
+Empezar después de (s)
+Start after (s)
+Inizia dopo (s)
+延迟开始（秒）
+開始までの秒数
+Começar depois de (s)
+
+Pulsa «Probar» para verla.
+Press “Try” to see it.
+Premi «Prova» per vederla.
+点击“试用”查看。
+「試す」を押すと見られます。
+Clique em “Testar” para vê-la.
+
+Texto que enseña
+Text to show
+Testo da mostrare
+要显示的文字
+表示するテキスト
+Texto a mostrar
+
+Sale en una ventana con un botón para volver.
+Appears in a window with a back button.
+Appare in una finestra con un pulsante per tornare.
+显示在带返回按钮的窗口中。
+戻るボタン付きのウィンドウに表示されます。
+Aparece em uma janela com um botão para voltar.
+
+Se guardan por jugador y vuelven a salir puestas. En un texto: {saved:{0}.campo}. En tu script: ui.saved(player, "{1}")
+They are saved per player and shown again. In a text: {saved:{0}.campo}. In your script: ui.saved(player, "{1}")
+Si salvano per giocatore e si ripresentano. In un testo: {saved:{0}.campo}. Nel tuo script: ui.saved(player, "{1}")
+按玩家保存并再次显示。在文本中：{saved:{0}.campo}。在脚本中：ui.saved(player, "{1}")
+プレイヤーごとに保存され、次回も反映されます。テキスト内: {saved:{0}.campo}。スクリプト内: ui.saved(player, "{1}")
+São salvas por jogador e voltam preenchidas. Em um texto: {saved:{0}.campo}. No seu script: ui.saved(player, "{1}")
+
+La empieza si no la tiene y la entrega si ya está hecha. Usa el sistema de juego «Misiones».
+Starts it if the player doesn't have it and hands it in if done. Uses the “Missions” game system.
+La inizia se non ce l'ha e la consegna se è già fatta. Usa il sistema di gioco «Missioni».
+没有则开始，已完成则提交。使用“任务”游戏系统。
+未開始なら始め、完了していれば報告します。「ミッション」ゲームシステムを使います。
+Começa se o jogador não a tem e entrega se já está feita. Usa o sistema de jogo “Missões”.
+
+Dinero
+Money
+Denaro
+金钱
+お金
+Dinheiro
+
+Un marcador (scoreboard)
+A scoreboard
+Un tabellone (scoreboard)
+计分板 (scoreboard)
+スコアボード
+Um placar (scoreboard)
+
+El sistema «Economía» del addon
+The addon's “Economy” system
+Il sistema «Economia» dell'addon
+附加包的“经济”系统
+アドオンの「経済」システム
+O sistema “Economia” do addon
+
+¿Cuándo se puede usar?
+When can it be used?
+Quando si può usare?
+何时可用？
+いつ使える?
+Quando pode ser usado?
+
+Gastarlo al pulsar
+Spend it when pressed
+Spenderlo al clic
+点击时消耗
+押すと消費する
+Gastar ao clicar
+
+Siempre. Añade una condición para pedir nivel, dinero, un objeto, una etiqueta…
+Always. Add a condition to require a level, money, an item, a tag…
+Sempre. Aggiungi una condizione per chiedere livello, denaro, un oggetto, un tag…
+始终。可添加条件以要求等级、金钱、物品、标签……
+常に使えます。レベル、お金、アイテム、タグなどの条件を追加できます。
+Sempre. Adicione uma condição para pedir nível, dinheiro, um item, uma tag…
+
+Quitar la condición
+Remove the condition
+Rimuovere la condizione
+移除条件
+条件を削除
+Remover a condição
+
+Al revés: que no se cumpla
+Inverted: must not be met
+Al contrario: che non si verifichi
+反向：不满足时
+逆: 満たさないこと
+Ao contrário: que não se cumpra
+
+Añadir una condición
+Add a condition
+Aggiungere una condizione
+添加条件
+条件を追加
+Adicionar uma condição
+
+Si no se cumple
+If not met
+Se non si verifica
+如果不满足
+満たさないとき
+Se não for cumprida
+
+Motivo que se enseña
+Reason shown
+Motivo mostrato
+显示的原因
+表示する理由
+Motivo mostrado
+
+Segundos de espera entre usos
+Seconds to wait between uses
+Secondi di attesa tra gli usi
+两次使用之间的等待秒数
+次に使えるまでの秒数
+Segundos de espera entre usos
+
+El juego lo vuelve a comprobar al pulsar, aunque la pantalla enseñe otra cosa.
+The game checks it again when pressed, even if the screen shows otherwise.
+Il gioco lo ricontrolla al clic, anche se lo schermo mostra altro.
+点击时游戏会再次检查，即使屏幕显示的不同。
+画面の表示に関わらず、押したときにゲームがもう一度確認します。
+O jogo verifica de novo ao clicar, mesmo que a tela mostre outra coisa.
+
+Es la barra de un jefe
+It is a boss bar
+È la barra di un boss
+这是 Boss 血条
+ボスのバーです
+É a barra de um chefe
+
+Sale al acercarse y se va cuando muere. Vacío: la elige tu script con ui.boss(player, entity).
+Appears when close and goes away when it dies. Empty: your script picks it with ui.boss(player, entity).
+Appare quando ti avvicini e sparisce quando muore. Vuoto: la sceglie il tuo script con ui.boss(player, entity).
+靠近时出现，死亡后消失。留空：由脚本通过 ui.boss(player, entity) 选择。
+近づくと表示され、倒すと消えます。空欄ならスクリプトの ui.boss(player, entity) で選びます。
+Aparece ao se aproximar e some quando morre. Vazio: seu script a escolhe com ui.boss(player, entity).
+
+Distancia a la que sale
+Distance at which it appears
+Distanza a cui appare
+出现距离
+表示される距離
+Distância em que aparece
+
+{0} «{1}»: en esta pantalla queda fuera de la zona segura.
+{0} “{1}”: outside the safe zone on this screen.
+{0} «{1}»: in questo schermo resta fuori dalla zona sicura.
+{0}“{1}”：在此屏幕上超出安全区。
+{0}「{1}」: この画面ではセーフゾーンの外です。
+{0} “{1}”: nesta tela fica fora da zona segura.
+
+Si no cumple las condiciones
+If the conditions aren't met
+Se non soddisfa le condizioni
+如果不满足条件
+条件を満たさないとき
+Se não cumprir as condições
+
+Si hay que esperar
+If they must wait
+Se bisogna aspettare
+如果需要等待
+待つ必要があるとき
+Se for preciso esperar
+
+Botón de volver
+Back button
+Pulsante indietro
+返回按钮
+戻るボタン
+Botão de voltar
+
+Buscar en una lista
+Search a list
+Cercare in un elenco
+在列表中搜索
+リストを検索
+Buscar em uma lista
+
+Todas las categorías
+All categories
+Tutte le categorie
+所有类别
+すべてのカテゴリ
+Todas as categorias
+
+Página siguiente
+Next page
+Pagina successiva
+下一页
+次のページ
+Próxima página
+
+Página anterior
+Previous page
+Pagina precedente
+上一页
+前のページ
+Página anterior
+
+Número de página
+Page number
+Numero di pagina
+页码
+ページ番号
+Número da página
+
+Lista vacía
+Empty list
+Elenco vuoto
+空列表
+空のリスト
+Lista vazia
+
+Vista orientativa: el aspecto y el tamaño los decide Minecraft.
+Approximate view: Minecraft decides the look and the size.
+Vista indicativa: aspetto e dimensioni li decide Minecraft.
+仅供参考：外观和大小由 Minecraft 决定。
+目安の表示です。見た目と大きさは Minecraft が決めます。
+Vista orientativa: a aparência e o tamanho são decididos pelo Minecraft.
+
+Primeros pasos\n0 / 3
+First steps\n0 / 3
+Primi passi\n0 / 3
+第一步\n0 / 3
+はじめの一歩\n0 / 3
+Primeiros passos\n0 / 3
+
+Leñador\nDisponibles
+Lumberjack\nAvailable
+Boscaiolo\nDisponibili
+伐木工\n可接取
+きこり\n受けられます
+Lenhador\nDisponíveis
+
+Fila de tu script
+Row from your script
+Riga del tuo script
+来自脚本的行
+スクリプトの行
+Linha do seu script
+
+Sin pantalla
+No screen
+Senza schermo
+不显示屏幕
+画面枠なし
+Sem tela
+
+Al pulsar un botón dice qué haría. Con las flechas se pasa de uno a otro, como con un mando
+Pressing a button says what it would do. Arrow keys move between them, like a controller
+Premendo un pulsante dice cosa farebbe. Con le frecce si passa dall'uno all'altro, come con un controller
+点击按钮会说明其作用。方向键可像手柄一样切换
+ボタンを押すと動作を説明します。矢印キーでコントローラーのように移動できます
+Ao clicar em um botão, diz o que faria. Com as setas passa-se de um a outro, como com um controle
+
+Bloqueado
+Locked
+Bloccato
+已锁定
+ロック中
+Bloqueado
+
+Ver la interfaz como la ve quien no cumple las condiciones
+See the interface as someone who doesn't meet the conditions
+Vedere l'interfaccia come chi non soddisfa le condizioni
+以不满足条件者的视角查看界面
+条件を満たさない人の見え方で表示
+Ver a interface como quem não cumpre as condições
+
+Ancho (% de la ventana)
+Width (% of the window)
+Larghezza (% della finestra)
+宽度（窗口的 %）
+幅（ウィンドウの %）
+Largura (% da janela)
+
+Una explicación corta que sale junto a la pieza.
+A short explanation shown next to the piece.
+Una breve spiegazione che appare accanto al pezzo.
+显示在部件旁的简短说明。
+部品のそばに出る短い説明です。
+Uma explicação curta que aparece junto à peça.
+
+¿Cuándo se ve?
+When is it shown?
+Quando si vede?
+何时显示？
+いつ表示する?
+Quando aparece?
+
+¿Qué enseña?
+What does it show?
+Cosa mostra?
+显示什么？
+何を表示する?
+O que mostra?
+
+Filas por página
+Rows per page
+Righe per pagina
+每页行数
+1 ページの行数
+Linhas por página
+
+Con buscador si hay varias páginas
+With search if there are several pages
+Con ricerca se ci sono più pagine
+多页时显示搜索
+複数ページなら検索を付ける
+Com busca se houver várias páginas
+
+Incluir a quien mira
+Include the viewer
+Includere chi guarda
+包括查看者本人
+見ている本人も含める
+Incluir quem está vendo
+
+¿Qué hace al elegir uno?
+What happens when one is chosen?
+Cosa fa quando se ne sceglie uno?
+选择后做什么？
+選んだら何をする?
+O que faz ao escolher um?
+
+En los comandos y en las interfaces que se abran, {target} es el jugador elegido.
+In commands and in interfaces that open, {target} is the chosen player.
+Nei comandi e nelle interfacce che si aprono, {target} è il giocatore scelto.
+在命令和打开的界面中，{target} 是所选玩家。
+コマンドと開く画面では、{target} が選んだプレイヤーになります。
+Nos comandos e nas interfaces que se abrirem, {target} é o jogador escolhido.
+
+Enseña las misiones del sistema de juego «Misiones» y deja empezarlas y entregarlas.
+Shows the quests of the “Missions” game system and lets players start them and hand them in.
+Mostra le missioni del sistema di gioco «Missioni» e permette di iniziarle e consegnarle.
+显示“任务”游戏系统的任务，并可开始和提交。
+「ミッション」ゲームシステムのクエストを表示し、開始と報告ができます。
+Mostra as missões do sistema de jogo “Missões” e permite começá-las e entregá-las.
+
+Desde tu script:
+From your script:
+Dal tuo script:
+在脚本中：
+スクリプトから:
+Do seu script:
+
+Añadir fila
+Add row
+Aggiungi riga
+添加行
+行を追加
+Adicionar linha
+
+Volver a la lista
+Back to the list
+Torna all'elenco
+返回列表
+リストに戻る
+Voltar à lista
+
+Categoría
+Category
+Categoria
+类别
+カテゴリ
+Categoria
+
+¿Quién puede abrirla?
+Who can open it?
+Chi può aprirla?
+谁可以打开？
+誰が開ける?
+Quem pode abri-la?
+
+Tipo: formularios clásicos
+Type: classic forms
+Tipo: moduli classici
+类型：经典表单
+種類: 従来のフォーム
+Tipo: formulários clássicos
+
+Tipo: panel en vivo
+Type: live panel
+Tipo: pannello dal vivo
+类型：实时面板
+種類: ライブパネル
+Tipo: painel ao vivo
+
+Los datos, las condiciones y las listas cambian mientras está abierta.
+Data, conditions and lists change while it is open.
+Dati, condizioni ed elenchi cambiano mentre è aperta.
+打开期间数据、条件和列表会变化。
+開いている間もデータ、条件、リストが変わります。
+Os dados, as condições e as listas mudam enquanto está aberta.
+
+Lo que enseña se actualiza cada vez que se vuelve a abrir.
+What it shows is updated each time it is reopened.
+Ciò che mostra si aggiorna ogni volta che si riapre.
+每次重新打开时更新显示内容。
+表示内容は開き直すたびに更新されます。
+O que mostra é atualizado cada vez que é reaberta.
+
+Los paneles en vivo necesitan @minecraft/server-ui {0}: el addon usa la {1}.
+Live panels need @minecraft/server-ui {0}: the addon uses {1}.
+I pannelli dal vivo richiedono @minecraft/server-ui {0}: l'addon usa la {1}.
+实时面板需要 @minecraft/server-ui {0}：附加包使用 {1}。
+ライブパネルには @minecraft/server-ui {0} が必要です。アドオンは {1} です。
+Os painéis ao vivo precisam de @minecraft/server-ui {0}: o addon usa a {1}.
+
+Pasar a formularios clásicos
+Switch to classic forms
+Passa ai moduli classici
+切换为经典表单
+従来のフォームに切り替える
+Mudar para formulários clássicos
+
+Pasar a panel en vivo
+Switch to live panel
+Passa al pannello dal vivo
+切换为实时面板
+ライブパネルに切り替える
+Mudar para painel ao vivo
+
+{0} filas
+{0} rows
+{0} righe
+{0} 行
+{0} 行
+{0} linhas
+
+Usa los formularios nuevos de Minecraft: los datos cambian mientras está abierta y funciona en todos los dispositivos. El aspecto lo decide el juego.
+Uses Minecraft's new forms: data changes while it is open and it works on every device. The game decides the look.
+Usa i nuovi moduli di Minecraft: i dati cambiano mentre è aperta e funziona su tutti i dispositivi. L'aspetto lo decide il gioco.
+使用 Minecraft 的新表单：打开期间数据会变化，适用于所有设备。外观由游戏决定。
+Minecraft の新しいフォームを使います。開いている間もデータが変わり、すべての機器で動きます。見た目はゲームが決めます。
+Usa os novos formulários do Minecraft: os dados mudam enquanto está aberta e funciona em todos os dispositivos. A aparência é decidida pelo jogo.
+
+Añadir también el sistema de juego «{0}», que hace falta
+Also add the “{0}” game system, which is needed
+Aggiungere anche il sistema di gioco «{0}», che è necessario
+同时添加所需的“{0}”游戏系统
+必要なゲームシステム「{0}」も追加する
+Adicionar também o sistema de jogo “{0}”, que é necessário
+
+Ya existe la interfaz «{0}», que esta plantilla también crea. Usa otro identificador.
+The interface “{0}”, which this template also creates, already exists. Use another identifier.
+Esiste già l'interfaccia «{0}», che anche questo modello crea. Usa un altro identificatore.
+此模板也会创建的界面“{0}”已存在。请使用其他标识符。
+このテンプレートも作る画面「{0}」が既にあります。別の識別子を使ってください。
+Já existe a interface “{0}”, que este modelo também cria. Use outro identificador.
+
+{0} Puedes hacerlo en «Sistemas de juego», o quitar la marca y añadirlo después.
+{0} You can do it in “Game systems”, or clear the checkbox and add it later.
+{0} Puoi farlo in «Sistemi di gioco», oppure togliere la spunta e aggiungerlo dopo.
+{0} 可在“游戏系统”中操作，或取消勾选稍后添加。
+{0} 「ゲームシステム」で行うか、チェックを外して後から追加できます。
+{0} Você pode fazer isso em “Sistemas de jogo”, ou desmarcar e adicioná-lo depois.
+
+Pila
+Stack
+Pila
+堆叠
+スタック
+Pilha
+
+Pieza del archivo
+File piece
+Pezzo del file
+文件部件
+ファイルの部品
+Peça do arquivo
+
+Pieza del archivo que se enseña
+File piece being shown
+Pezzo del file mostrato
+当前显示的文件部件
+表示中のファイルの部品
+Peça do arquivo mostrada
+
+Pieza
+Piece
+Pezzo
+部件
+部品
+Peça
+
+El JSON tiene errores: la vista se actualizará cuando se pueda leer.
+The JSON has errors: the view will update when it can be read.
+Il JSON ha errori: la vista si aggiornerà quando sarà leggibile.
+JSON 有错误：可读取后视图会更新。
+JSON にエラーがあります。読めるようになると表示が更新されます。
+O JSON tem erros: a vista será atualizada quando puder ser lido.
+
+Este archivo lo escribe el programa a partir de un diseño: los cambios se hacen en Interfaces.
+The program writes this file from a design: make changes in Interfaces.
+Questo file lo scrive il programma a partire da un design: le modifiche si fanno in Interfacce.
+此文件由程序根据设计生成：请在“界面”中更改。
+このファイルはデザインから自動生成されます。変更は「画面」で行ってください。
+Este arquivo é escrito pelo programa a partir de um design: as mudanças são feitas em Interfaces.
+
+Su posición depende de una variable o de una animación: cámbiala en el código
+Its position depends on a variable or an animation: change it in the code
+La sua posizione dipende da una variabile o da un'animazione: cambiala nel codice
+其位置取决于变量或动画：请在代码中更改
+位置が変数またはアニメーションで決まります。コードで変更してください
+A posição depende de uma variável ou animação: altere-a no código
+
+Plegar
+Collapse
+Comprimi
+折叠
+折りたたむ
+Recolher
+
+No hay ninguna pieza.
+There are no pieces.
+Non c'è nessun pezzo.
+没有部件。
+部品がありません。
+Não há nenhuma peça.
+
+Elige una pieza en la lista o en la pantalla. Cada cambio toca solo esa propiedad: el resto del archivo, con sus comentarios, se queda igual.
+Pick a piece in the list or on the screen. Each change touches only that property: the rest of the file, comments included, stays the same.
+Scegli un pezzo nell'elenco o sullo schermo. Ogni modifica tocca solo quella proprietà: il resto del file, commenti compresi, resta uguale.
+在列表或屏幕中选择部件。每次更改只影响该属性：文件其余部分（含注释）保持不变。
+リストか画面で部品を選んでください。変更はその項目だけに及び、コメントを含む残りはそのままです。
+Escolha uma peça na lista ou na tela. Cada mudança afeta só aquela propriedade: o resto do arquivo, com seus comentários, fica igual.
+
+Vista orientativa: lo que se hereda de las pantallas del propio juego no está en el addon y se enseña como una caja.
+Approximate view: what is inherited from the game's own screens isn't in the addon and is shown as a box.
+Vista indicativa: ciò che si eredita dalle schermate del gioco non è nell'addon e appare come un riquadro.
+仅供参考：继承自游戏自带界面的内容不在附加包中，显示为方框。
+目安の表示です。ゲーム本体の画面から継承した部分はアドオンにないため、箱で表示します。
+Vista orientativa: o que é herdado das telas do próprio jogo não está no addon e aparece como uma caixa.
+
+Hereda de {0}
+Inherits from {0}
+Eredita da {0}
+继承自 {0}
+{0} を継承
+Herda de {0}
+
+Hereda de «{0}», que es del juego: aquí no se puede leer.
+Inherits from “{0}”, which belongs to the game: it can't be read here.
+Eredita da «{0}», che è del gioco: qui non si può leggere.
+继承自游戏的“{0}”：此处无法读取。
+ゲーム本体の「{0}」を継承しています。ここでは読めません。
+Herda de “{0}”, que é do jogo: aqui não pode ser lido.
+
+Está escrita en {0}.
+It is written in {0}.
+È scritto in {0}.
+它写在 {0} 中。
+{0} に書かれています。
+Está escrita em {0}.
+
+Abrir ese archivo
+Open that file
+Apri quel file
+打开该文件
+そのファイルを開く
+Abrir esse arquivo
+
+La usan otras piezas que la heredan: el cambio se notará en todas.
+Other pieces inherit it: the change will show in all of them.
+La usano altri pezzi che la ereditano: la modifica si vedrà in tutti.
+其他部件继承了它：更改会影响所有部件。
+他の部品も継承しています。変更はすべてに反映されます。
+Outras peças a herdam: a mudança aparecerá em todas.
+
+Según el anclaje
+Depends on the anchor
+In base all'ancoraggio
+取决于锚点
+アンカーに従う
+Conforme a âncora
+
+Capa y visibilidad
+Layer and visibility
+Livello e visibilità
+图层与可见性
+レイヤーと表示
+Camada e visibilidade
+
+Capa
+Layer
+Livello
+图层
+レイヤー
+Camada
+
+Visible
+Visible
+Visibile
+可见
+表示
+Visível
+
+Otras propiedades ({0})
+Other properties ({0})
+Altre proprietà ({0})
+其他属性 ({0})
+その他のプロパティ ({0})
+Outras propriedades ({0})
+
+Se conservan tal cual. Se cambian en el código.
+They are kept as they are. Change them in the code.
+Si conservano così come sono. Si cambiano nel codice.
+它们会原样保留。请在代码中更改。
+そのまま保持されます。変更はコードで行ってください。
+São mantidas como estão. São alteradas no código.
+
+Añadir dentro
+Add inside
+Aggiungi dentro
+在内部添加
+中に追加
+Adicionar dentro
+
+Ver en el código
+See in the code
+Vedi nel codice
+在代码中查看
+コードで見る
+Ver no código
+
+Ese proyecto ya no está
+That project is no longer there
+Quel progetto non c'è più
+该项目已不存在
+そのプロジェクトはもうありません
+Esse projeto não está mais lá
+
+El usuario tiene cambios sin guardar
+The user has unsaved changes
+L'utente ha modifiche non salvate
+用户有未保存的更改
+保存していない変更があります
+O usuário tem alterações não salvas
+
+No se pudo abrir el proyecto
+The project could not be opened
+Impossibile aprire il progetto
+无法打开项目
+プロジェクトを開けませんでした
+Não foi possível abrir o projeto
+
+Mira un JSON UI
+Looks at a JSON UI
+Guarda una JSON UI
+查看 JSON UI
+JSON UI を確認
+Olha um JSON UI
+
+Cambia un JSON UI
+Changes a JSON UI
+Modifica una JSON UI
+更改 JSON UI
+JSON UI を変更
+Altera um JSON UI
+
+Una pieza admite hasta 10 condiciones
+A piece allows up to 10 conditions
+Un pezzo ammette fino a 10 condizioni
+一个部件最多 10 个条件
+1 つの部品に付けられる条件は 10 個までです
+Uma peça aceita até 10 condições
+
+«{0}» no es una lista con filas escritas
+“{0}” is not a list with written rows
+«{0}» non è un elenco con righe scritte
+“{0}”不是包含手写行的列表
+「{0}」は行を書いたリストではありません
+“{0}” não é uma lista com linhas escritas
+
+No existe la fila «{0}»
+The row “{0}” doesn't exist
+La riga «{0}» non esiste
+行“{0}”不存在
+行「{0}」はありません
+A linha “{0}” não existe

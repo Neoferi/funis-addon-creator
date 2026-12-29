@@ -2,6 +2,19 @@
 
 ## Sin publicar
 
+**Interfaces**
+- **Condiciones** en botones, filas, textos o en toda la interfaz: nivel, dinero, objeto, etiqueta, misión, propiedad, criaturas vencidas, operador o lo que diga tu script. Lo que no se cumple sale bloqueado con su motivo o no sale. El juego lo comprueba otra vez al pulsar.
+- **Listas largas** con páginas, búsqueda y categorías; botón de volver; esperas entre usos y preguntas previas.
+- **Plantillas completas**: tienda grande, misiones, diálogo con ramas, habilidades, clases, bestiario, viajes, ajustes, equipos y panel de administración. Crean todas sus interfaces y, si hace falta, el sistema de juego.
+- Los formularios nuevos de Minecraft, que **cambian mientras están abiertos**, son lo primero cuando el addon los admite.
+- **Contenedores** en el diseño libre: apilado, en fila, en cuadrícula o con desplazamiento. Animaciones al abrirse, bordes que no se estiran y **barra de jefe**.
+- **Vista en ordenador, teléfono, tableta, consola y pantalla pequeña**, con zona segura, textos largos, los idiomas del addon y las flechas como un mando.
+- **Editar un JSON UI escrito a mano** viéndolo: árbol, pantalla aproximada y propiedades. Cada cambio toca solo su sitio.
+- «Ir a archivo» enseña al momento los archivos recién creados.
+- Corregido: las imágenes de los paneles en vivo salían siempre a todo el ancho.
+- Corregido: un HUD de jefe podía no aparecer nunca.
+- Para Claude: `read_json_ui`, `edit_json_ui`, foto orientativa de los formularios en `render_ui` y la guía `interfaz` puesta al día.
+
 **Programación y contenido**
 - **Sistemas de juego** listos para añadir y editar: guardado por jugador, economía, misiones, habilidades, armas, mascotas, oleadas, jefes con fases, mazmorras generadas y componentes propios. Cada uno en su carpeta, con sus ajustes aparte. Nuevo archivo › Sistemas de juego.
 - **Formulario**: criaturas, objetos, bloques, recetas, botín, aparición, biomas, features, dimensiones, diálogos, cámaras y más se rellenan sin escribir JSON. Los campos y su ayuda salen de los esquemas; lo que nombra otro archivo se abre o se crea desde ahí. El código sigue a la vista y conserva comentarios.
