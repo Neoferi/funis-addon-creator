@@ -5,8 +5,15 @@ import { jsonType } from '../shared/filetypes.js';
 import { refresh } from './explorer.js';
 import { grouped } from './recent.js';
 import { packs } from './core.js';
+import { WORLDGEN } from '../shared/worldcheck.js';
 
 const typeOf = (x) => jsonType(packOf(x.id)?.kind, x.rel)?.label ?? (/\.(js|ts)$/i.test(x.rel) ? 'Script' : /\.mcfunction$/i.test(x.rel) ? 'Función' : /\.mcstructure$/i.test(x.rel) ? 'Estructura' : /\.lang$/i.test(x.rel) ? 'Textos' : /\.(png|tga|jpe?g)$/i.test(x.rel) ? 'Textura' : /\.(ogg|wav|fsb)$/i.test(x.rel) ? 'Sonido' : 'Archivo');
+/** Lo que revisa Claude con check_entity y check_worldgen, a mano. Devuelve el archivo que se pulsa. */
+const reviewDialog = (title, list) => dialog(title, (close) => {
+  const rank = { error: 0, warning: 1, info: 2, ok: 3 }, l = list.toSorted((a, b) => rank[a.severity] - rank[b.severity]), bad = l.filter((x) => x.severity !== 'ok'), good = l.filter((x) => x.severity === 'ok'), item = (x) => h('li', { class: x.severity }, x.rel ? h('button.link', { type: 'button', onclick: () => close({ id: packs().find((p) => p.kind === 'BP')?.id, rel: x.rel }) }, x.rel + ':') : h('strong', {}, x.area + ':'), ' ' + x.message);
+  return [bad.length ? h('ul.uireview.long', {}, bad.slice(0, 300).map(item)) : h('p', {}, 'Sin problemas.'), good.length > 0 && h('details', {}, h('summary', {}, `Bien: ${good.length}`), h('ul.uireview.long.good', {}, good.map(item))), h('footer.sticky', {}, button('Cerrar', () => close()))];
+}, { wide: true });
+
 /** @param {{ id?: string, rel?: string, name?: string }} start */
 export async function relationsDialog(start) {
   const past = []; let cur = start;
@@ -26,10 +33,13 @@ export async function relationsDialog(start) {
       fillWith(box, h('section', {}, h('h4', {}, `Usa (${r.uses.length})`), r.uses.length ? r.uses.slice(0, 300).map((x) => card(x)) : h('p.empty', {}, 'Nada más del addon.')),
         h('section.relself', {}, h('h3', {}, main), files.map((f) => h('button.link', { type: 'button', onclick: () => close(f) }, `${packOf(f.id)?.kind}/${f.rel}`)),
           h('div.relwarn', {}, h('strong', {}, icon('warn', 15), ' Si lo borras'), h('p', {}, r.users.length ? (r.users.length === 1 ? '1 archivo se queda sin él.' : `${r.users.length} archivos se quedan sin él.`) : 'Ningún archivo del addon lo nombra. Puede estar en uso en un mundo o en un comando escrito a mano.'), r.users.length > 0 && lost.map((t) => h('p', {}, t))),
+          names.some(([l]) => l === 'entity' || l === 'clientEntity') && button('Revisar la criatura', () => review('Revisar la criatura', 'checkEntity', names.find(([l]) => l === 'entity' || l === 'clientEntity')[1]), { ic: 'check', title: 'Comprueba que su modelo, texturas, animaciones, sonidos, botín, nombre y comportamiento existen y encajan' }),
+          files.some((f) => WORLDGEN.test(f.rel)) && button('Revisar la generación del mundo', () => review('Generación del mundo', 'checkWorldgen'), { ic: 'check', title: 'Busca referencias rotas y piezas que el juego no generaría sin avisar' }),
           can && button('Cambiar el identificador en todo el addon…', () => rename(can, r.users.length + files.length), { ic: 'pencil' })),
         h('section', {}, h('h4', {}, `Lo usan (${r.users.length})`), r.users.length ? r.users.slice(0, 300).map((x) => card(x, x.lines[0] ? `línea ${x.lines.join(', ')}${x.n > x.lines.length ? '…' : ''}` : '')) : h('p.empty', {}, 'Nadie en el addon.')));
       back.disabled = !past.length;
     }
+    async function review(title, call, id) { try { const r = await api(call, ...(id === undefined ? [] : [id])), f = await reviewDialog(title, r?.list ?? []); if (f?.rel) close(f); } catch (e) { toast(e.message, 'error'); } }
     async function rename(from, n) {
       const next = await dialog('Cambiar el identificador', (done) => {
         const err = h('p.error', { role: 'alert' }), input = h('input', { value: from, spellcheck: false, autofocus: true });

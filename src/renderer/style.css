@@ -245,7 +245,7 @@ textarea { font: inherit; color: var(--text); background: #11141a; border: 1px s
 
 /* Exportar */
 .export { display: flex; flex-direction: column; gap: 11px; } .export p { margin: 0; } .exportto { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .exportto button { display: flex; align-items: center; gap: 11px; padding: 11px 13px; text-align: left; font: inherit; color: inherit; background: var(--raised); border: 1px solid transparent; border-radius: 8px; cursor: pointer; } .exportto button:hover:not(:disabled) { border-color: #ffffff30; } .exportto button[aria-checked=true] { border-color: var(--blue); background: #2f6bff26; } .exportto strong, .exportto small { display: block; } .exportto small { color: var(--dim); margin-top: 2px; } .exportto svg { flex: none; }
-.export .done { display: flex; align-items: center; gap: 7px; color: #7ee2a8; } .hint.path { user-select: text; overflow-wrap: anywhere; } .uireview li.error { color: #ff9a9a; } footer.status .link { color: var(--dim); }
+.export .done { display: flex; align-items: center; gap: 7px; color: #7ee2a8; } .hint.path { user-select: text; overflow-wrap: anywhere; } .uireview li.error { color: #ff9a9a; } .uireview.long { max-height: 55vh; overflow: auto; } .uireview.long li { padding: 2px 0; } .uireview li.info, .uireview.good { color: var(--dim); } footer.status .link { color: var(--dim); }
 
 /* Versión del programa */
 .appversion { color: var(--dim); } .appversion.new { color: #7ee2a8; } .appupdate .notes { max-height: 240px; overflow: auto; white-space: pre-wrap; padding: 10px 12px; border-radius: 8px; background: var(--raised); font: inherit; user-select: text; }

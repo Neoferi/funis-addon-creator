@@ -1,7 +1,7 @@
 /** Visor y editor de texturas PNG/TGA. Trabaja sobre los bytes RGBA, sin pasar por el lienzo, para no perder color. */
 import { h, api, button, icon, toast, dialog, fail, state } from './core.js';
 import { decodeImage, encodePng, encodeTga, isPng } from '../shared/image.js';
-import { compose, effective, packLayers, unpackLayers, MAX_LAYERS } from '../shared/layers.js';
+import { compose, effective, packLayers, unpackLayers, printOf, flatMark, MAX_LAYERS } from '../shared/layers.js';
 import { WORK } from '../shared/workfile.js';
 import { refresh } from './explorer.js';
 import { PixSel, SEL_TOOLS } from './pixsel.js';
@@ -14,18 +14,9 @@ const TOOLS = [
   ['pick', 'pick', 'Cuentagotas', 'Tomar color (I)', 'i'], ['line', 'line', 'Línea', 'Línea (L)', 'l'], ['rect', 'rect', 'Rectángulo', 'Rectángulo (R)', 'r'],
   ['area', 'marquee', 'Zona', 'Elegir una zona (M). Mayús suma y Alt resta', 'm'], ['lasso', 'lasso', 'Lazo', 'Elegir a mano alzada (O)', 'o'], ['wand', 'wand', 'Varita', 'Elegir por color (W)', 'w'],
 ];
-/** Huella de una imagen: con ella se encuentran sus capas. */
-async function printOf({ width, height, data }) {
-  const b = new Uint8Array(data.length + 8), v = new DataView(b.buffer);
-  v.setUint32(0, width); v.setUint32(4, height); b.set(data, 8);
-  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(hex).join('');
-}
-const hex = (n) => n.toString(16).padStart(2, '0');
 /** Archivo de trabajo con las capas de una textura. Va en funis_work/, viaja con el proyecto y nunca se exporta. */
 export const layerPath = (rel) => WORK + 'texturas/' + rel.replace(/^textures\//i, '').replace(/\.(png|tga)$/i, '').toLowerCase() + '.capas';
 const zip = async (b, S) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('deflate'))).arrayBuffer());
-/** Marca de «esta textura se dejó en una sola capa». El dibujo es el mismo, así que sin ella volverían las capas viejas. */
-const flatMark = async (rel, print) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(print + rel.toLowerCase())))].map(hex).join('');
 
 export class ImageEditor {
   constructor(host, { id = null, rel, bytes, onDirty, readOnly = false }) {

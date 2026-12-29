@@ -8,7 +8,7 @@ import { Structure, readNbt, writeNbt, T } from '../../src/shared/nbt.js';
 import { get } from '../../src/shared/structblock.js';
 
 const box = sandbox('estructuras'), put = (r, f, d) => { const p = r + f; fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d); }, js = (o) => JSON.stringify(o);
-let bad = 0; const ok = (c, m, x = '') => { console.log(c ? '  ✓' : '  ✖', m, x); if (!c) bad++; };
+let bad = 0, p = null; const failed = [], ok = (c, m, x = '') => { console.log(c ? '  ✓' : '  ✖', m, x); if (!c) { bad++; failed.push(p?.keepFail(`${m} ${x}`, [box.bp + E])); } };
 const E = 'structures/demo/sala.mcstructure', st = () => new Structure(readNbt(fs.readFileSync(box.bp + E))), name = (s, ...p) => s.palette[s.at(...p)]?.name.replace('minecraft:', '') ?? 'nada';
 put(box.bp, E, editStructure(null, [{ op: 'fill', from: [0, 0, 0], to: [15, 0, 15], block: 'stone' }, { op: 'set', at: [2, 1, 2], block: { name: 'chest', states: { 'minecraft:cardinal_direction': 'north' } } }, { op: 'set', at: [4, 1, 2], block: 'oak_planks' }, { op: 'set', at: [5, 1, 2], block: { name: 'oak_stairs', states: { weirdo_direction: 1 } } }, { op: 'set', at: [6, 1, 2], block: 'mob_spawner' }, { op: 'set', at: [8, 1, 2], block: 'standing_sign' }, { op: 'set', at: [10, 1, 2], block: 'trial_spawner' }, { op: 'set', at: [12, 1, 2], block: 'vault' }, { op: 'add_entity', id: 'zombie', at: [1, 1, 1] }], { size: [16, 8, 16] }).bytes);
 // Un pasillo jigsaw que se repite
@@ -21,12 +21,14 @@ const c = (o) => ({ t: T.Compound, v: new Map(Object.entries(o)) }), str = (v) =
 const casa = new Uint8Array(zlib.gzipSync(writeNbt({ name: '', root: new Map(Object.entries({ size: list(T.Int, [3, 2, 3]), palette: list(T.Compound, [c({ Name: str('minecraft:oak_stairs'), Properties: c({ facing: str('east'), half: str('bottom') }) }).v, c({ Name: str('otromod:cosa') }).v]), blocks: list(T.Compound, [c({ pos: list(T.Int, [0, 0, 0]), state: int(0) }).v, c({ pos: list(T.Int, [2, 1, 2]), state: int(1) }).v]), entities: list(T.Compound, []) })) }, { big: true })));
 const refs = S + 'U-estructuras/refs'; put(refs, '/casa.nbt', casa);
 
-const port = 47391, call = mcp(port), p = await start('estructuras', { users: box.users, claude: port }), { w } = p;
-w.setDefaultTimeout(6000); process.on('uncaughtException', async (e) => { console.log('  ✖', e.message.split('\n').slice(0, 4).join(' | ')); console.log(p.errors.slice(0, 4).join('\n'), await p.toasts().catch(() => '')); await p.shot('estructuras-fallo').catch(() => {}); await p.app.close().catch(() => {}); process.exit(1); });
+const port = Number(process.env.FUNIS_PUERTO || 47391), call = mcp(port); p = await start('estructuras', { users: box.users, claude: port }); const { w } = p;
+w.setDefaultTimeout(6000); process.on('uncaughtException', async (e) => { console.log('  ✖', e.message.split('\n').slice(0, 4).join(' | ')); console.log(p.errors.slice(0, 4).join('\n'), await p.toasts().catch(() => '')); await p.keepFail(e.stack ?? String(e), [box.bp + E]).catch(() => {}); await p.app.close().catch(() => {}); process.exit(1); });
 const cfg = S + 'data-estructuras/settings.json';
 await p.open('Demo');
 const go = async (rel) => { await w.keyboard.press('Control+p'); await w.locator('dialog[open] input').fill(rel); await w.waitForTimeout(250); await w.keyboard.press('Enter'); await w.locator('.zonepanel:visible').waitFor(); await w.waitForTimeout(700); };
-const save = async () => { await w.keyboard.press('Control+s'); await w.waitForTimeout(600); }, dlg = w.locator('dialog[open]'), side = w.locator('.side:visible'), btn = (n, r = side) => r.getByRole('button', { name: n, exact: true });
+/** Espera a que el archivo exista: se escribe entero y luego aparece, así que si está, está completo. */
+const made = async (rel) => { for (let t = Date.now(); !fs.existsSync(box.bp + rel) && Date.now() - t < 6000;) await w.waitForTimeout(50); };
+const save = p.save, dlg = w.locator('dialog[open]'), side = w.locator('.side:visible'), btn = (n, r = side) => r.getByRole('button', { name: n, exact: true });
 const canvas = w.locator('.stage canvas:visible').first(), blur = () => w.evaluate(() => document.activeElement?.blur());
 const zone = async (lo, hi) => { await blur(); if (!await side.getByLabel('Desde X').count()) await w.keyboard.press('Control+a'); for (const [k, v] of [['Hasta', hi], ['Desde', lo]]) for (let i = 0; i < 3; i++) { const f = side.getByLabel(`${k} ${'XYZ'[i]}`); await f.fill(String(v[i])); await f.press('Tab'); } await blur(); };
 const pick = async (n) => { await dlg.locator('input').fill(n); await w.waitForTimeout(150); await w.keyboard.press('Enter'); await w.waitForTimeout(200); };
@@ -82,16 +84,16 @@ await btn('Revisar').click(); await dlg.waitFor(); await p.shot('estructuras-rev
 await btn('¿Cabe una criatura?').click(); await dlg.locator('input').fill('zombie'); await w.keyboard.press('Enter'); await dlg.getByText(/Cabe en/).first().waitFor(); await btn('Ver dónde cabe', dlg).first().click(); await w.waitForTimeout(200); await p.shot('estructuras-cabe'); await blur(); await w.keyboard.press('Escape');
 
 // ---- Jigsaw
-await btn('Armar edificio jigsaw').click(); await dlg.getByText(/^\d+ piezas/).waitFor(); await w.waitForTimeout(500); await p.shot('estructuras-jigsaw'); const jt = await dlg.locator('.jiginfo').textContent(); ok(/^7 piezas/.test(jt), 'arma el edificio', jt.slice(0, 60)); await btn('Guardar como estructura', dlg).click(); await w.waitForTimeout(600); await w.keyboard.press('Escape');
+await btn('Armar edificio jigsaw').click(); await dlg.getByText(/^\d+ piezas/).waitFor(); await w.waitForTimeout(500); await p.shot('estructuras-jigsaw'); const jt = await dlg.locator('.jiginfo').textContent(); ok(/^7 piezas/.test(jt), 'arma el edificio', jt.slice(0, 60)); await btn('Guardar como estructura', dlg).click(); await made('structures/demo/mazmorra_completa.mcstructure'); await w.keyboard.press('Escape');
 ok(fs.existsSync(box.bp + 'structures/demo/mazmorra_completa.mcstructure'), 'lo guarda unido');
 
 // ---- Java, en la ventana
 await blur(); await w.keyboard.press('Control+n'); await dlg.getByPlaceholder('Buscar').fill('java'); await dlg.locator('.presetrow').first().click(); const [fc] = await Promise.all([w.waitForEvent('filechooser'), dlg.locator('button[type=submit]').click()]); await fc.setFiles(refs + '/casa.nbt');
-await dlg.getByText(/otromod:cosa/).waitFor(); await p.shot('estructuras-java'); await btn('Importar', dlg).click(); await w.waitForTimeout(900); const casaRel = box.bp + 'structures/demo/casa.mcstructure', q = new Structure(readNbt(fs.readFileSync(casaRel))); ok(name(q, 0, 0, 0) === 'oak_stairs', 'importa la construcción de Java');
+await dlg.getByText(/otromod:cosa/).waitFor(); await p.shot('estructuras-java'); await btn('Importar', dlg).click(); await made('structures/demo/casa.mcstructure'); const casaRel = box.bp + 'structures/demo/casa.mcstructure', q = new Structure(readNbt(fs.readFileSync(casaRel))); ok(name(q, 0, 0, 0) === 'oak_stairs', 'importa la construcción de Java');
 
 // ---- Lo mismo, como lo hace Claude
 let r = await call('import_structure', {}); ok(r.error && /carpeta de referencias/.test(r.text), 'sin carpeta elegida no lee nada'); r = await call('assemble_jigsaw', {}); ok(/demo:mazmorra/.test(r.text), 'lista lo que se puede armar'); r = await call('assemble_jigsaw', { id: 'demo:mazmorra', seed: 4 }); ok(!r.error && /7 piezas/.test(r.text) && r.images.length === 1, 'assemble_jigsaw lo dibuja', r.ms + ' ms'); if (r.images[0]) fs.writeFileSync(S + 'shots/estructuras-claude.png', r.images[0]);
-ok(!p.errors.length, 'sin errores en la consola', p.errors.slice(0, 3).join(' | ')); const te = await p.toasts(); ok(!te.length, 'sin avisos de error', te.join(' | '));
+ok(!p.errors.length, 'sin errores en la consola', p.errors.slice(0, 3).join(' | ')); const te = await p.toasts(); ok(!te.length, 'sin avisos de error', te.join(' | ')); await Promise.all(failed);
 await p.app.close();
 // Con la carpeta de referencias elegida
 fs.writeFileSync(cfg, js({ ...JSON.parse(fs.readFileSync(cfg, 'utf8')), refDir: refs })); const p2 = await start('estructuras', { users: box.users, claude: port, keep: true }); await p2.open('Demo');

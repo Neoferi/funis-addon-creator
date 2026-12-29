@@ -113,7 +113,7 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 | Importar `.nbt`, `.schem` y `.litematic` | ✅ | `shared/structimport.js`, con informe. **Falta verlo en el juego**: orientación de repetidores, pistones, campanas y parecidos |
 | Montar un edificio jigsaw completo | ✅ | `shared/jigsaw.js`. Sin terreno ni procesadores; el reparto por semilla no es el de Minecraft |
 | Ver si un mob cabe y puede salir | ✅ | `shared/structview.js`, en la ventana con las casillas pintadas |
-| Mundos enteros | ⏸ | Estudio en `docs/ESTUDIO-MUNDOS.md`. Espera la decisión del usuario |
+| Mundos enteros | Descartado | Decisión del usuario el 29/12/2026. Estudio en `docs/ESTUDIO-MUNDOS.md` |
 
 ### G · Interfaces
 
@@ -149,12 +149,13 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
-| Una herramienta por función visual | 🟡 | 50 o más en `main/tools.js`. En estructuras, Claude hace más que la ventana |
+| Una herramienta por función visual | ✅ | Tabla en `docs/VENTANA-Y-CLAUDE.md`. Lo importante que faltaba está hecho; el resto es a propósito |
 | `dry_run`, todo o nada, respuestas cortas | ✅ | `main/toolfiles.js`, `main/toolstruct.js` |
-| Deshacer el encargo entero | 🟡 | Todo lo hecho por Claude o el asistente se deshace en «Cambios recientes», llamada a llamada |
+| Deshacer el encargo entero | ✅ | `main/changes.js`, `test/changes.test.js`, `test/ui/deshacer.mjs` |
 | Fotos de comprobación | ✅ | `main/toollook.js` |
-| Antes y después | 🟡 | Solo estructuras |
-| Guías con ejemplos probados | 🟡 | `shared/guides.js`. Las pruebas no ejecutan todos los ejemplos |
+| Antes y después | ✅ | `compare` en ocho herramientas, `test/ui/guias.mjs` |
+| Guías con ejemplos probados | ✅ | `test/guides.test.js` y `test/ui/guias.mjs` los ejecutan todos |
+| Respuestas cortas y por páginas | ✅ | Tope de 48.000 letras en `main/toolkit.js`, `test/tools.test.js` |
 
 ### J · Producción
 

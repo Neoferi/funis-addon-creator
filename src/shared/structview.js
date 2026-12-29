@@ -32,7 +32,7 @@ export function dataSummary(be) {
 const PLAIN = new Set(['FlowerPot', 'Bed', 'Skull', 'Campfire', 'Banner', 'SporeBlossom', 'DaylightDetector', 'Bell', 'Comparator', 'Cauldron', 'Music', 'EnchantTable', 'Lodestone', 'PistonArm']);
 
 /** Resumen de una estructura. */
-export function structureInfo(s, { limit = 40 } = {}) {
+export function structureInfo(s, { limit = 40, from = 0 } = {}) {
   const n = s.layers[0].length, count = new Map(), layers = Array.from({ length: s.size[1] }, () => [0, 0]), [, sy, sz] = s.size;
   let empty = 0, water = 0;
   for (let i = 0; i < n; i++) {
@@ -49,8 +49,8 @@ export function structureInfo(s, { limit = 40 } = {}) {
   L.push('Capas: ' + rows.slice(0, 64).map(([a, b, t]) => `y ${a === b ? a : `${a}–${b}`}: ${t}`).join('; ') + (rows.length > 64 ? '…' : ''));
   const data = [...dataBlocks(s)].filter((d) => d.be), plain = new Map(), more = [];
   for (const d of data) { const q = dataSummary(d.be); if (PLAIN.has(q.id) || !q.text) plain.set(q.id, (plain.get(q.id) ?? 0) + 1); else more.push(`- ${q.id} en ${d.at.join(', ')}: ${q.text}`); }
-  if (data.length) L.push(`Bloques con datos: ${data.length}`, ...more.slice(0, limit), ...(more.length > limit ? [`… y ${more.length - limit} más; sube limit para verlos`] : []), ...(plain.size ? [`Sin nada destacable: ${[...plain].map(([k, v]) => `${k} ${v}`).join(', ')}`] : []));
-  L.push(`Entidades: ${s.entities.length}`, ...s.entities.slice(0, limit).map((e, i) => `- ${i}: ${get(e, 'identifier')} en ${(localPos(s, e) ?? []).map((v) => +v.toFixed(2)).join(', ')}${get(e, 'CustomName') ? ` «${one(get(e, 'CustomName'))}»` : ''}`), ...(s.entities.length > limit ? [`… y ${s.entities.length - limit} más`] : []));
+  if (data.length) L.push(`Bloques con datos: ${data.length}`, ...more.slice(from, from + limit), ...(more.length > from + limit ? [`… ${from + limit} de ${more.length}; sigue con from: ${from + limit}`] : []), ...(plain.size ? [`Sin nada destacable: ${[...plain].map(([k, v]) => `${k} ${v}`).join(', ')}`] : []));
+  L.push(`Entidades: ${s.entities.length}`, ...s.entities.slice(from, from + limit).map((e, i) => `- ${from + i}: ${get(e, 'identifier')} en ${(localPos(s, e) ?? []).map((v) => +v.toFixed(2)).join(', ')}${get(e, 'CustomName') ? ` «${one(get(e, 'CustomName'))}»` : ''}`), ...(s.entities.length > from + limit ? [`… ${from + limit} de ${s.entities.length}; sigue con from: ${from + limit}`] : []));
   if (tooWide(s.size)) L.push('Mide más de 64 de ancho o de fondo: como pieza jigsaw no se genera, y el juego no avisa. Para eso, divídela. El alto no cuenta.');
   return L.join('\n');
 }

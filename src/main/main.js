@@ -28,6 +28,7 @@ import { createServerTester } from './bds.js';
 import { writeZip, readZipDirectory } from './archive.js';
 import { createDrafts, readSafe, writeSafe } from './drafts.js';
 import { createLayers } from './layers.js';
+import { printOf, flatMark, unpackLayers } from '../shared/layers.js';
 import { createAppUpdate } from './appupdate.js';
 import { spawn } from 'node:child_process';
 import realFs from 'original-fs';
@@ -306,6 +307,8 @@ const tools = createTools({
   search: (o, ids) => work('find', { ...o, packs: searchArgs('', ids).packs }),
   allowed: (k) => settings.allow?.[k] === true,
   host: {
+    layers: async (img, rel) => { const k = await printOf(img), b = await layers.read(k); return b && !await layers.read(await flatMark(rel, k)) ? unpackLayers(b)?.layers.length ?? 0 : 0; },
+    past: (which) => recent.past(which), createProject: (o) => createProject(o), users: async () => (await P.scanPacks()).users,
     projects: async () => (await P.scanPacks()).projects, trash: (id, rel) => trashIn(id, rel), git: { available: () => git.available(), status: (id) => git.status(id), log: (id) => git.log(id), changes: (id, h) => git.changes(id, h), file: (...a) => git.file(...a), commit: (...a) => git.commit(...a), restore: (id, h) => git.restore(id, h) },
     touch: (id, rel) => fresh.set(id + '/' + rel, Date.now()), log: () => gamelog.recent(),
     serverTest: async (plan, o) => { if (!settings.mcEula) throw new Error('El usuario no ha aceptado la EULA de Minecraft. Puede hacerlo en el botón Claude de la aplicación.'); return bds.run(settings.testServer, await packList(), plan, o); }, refDir: () => settings.refDir || null, addRef: (png, label) => assistant.addRef(png, label),
@@ -320,6 +323,17 @@ const tools = createTools({
     set: (l) => { if (l.length) settings.ignored[current.ids[0]] = l; else delete settings.ignored[current.ids[0]]; saveSettings(); },
   },
 });
+
+async function createProject(o) {
+  const bad = checkProject(o);
+  if (bad) throw new Error(bad.message);
+  const meta = await refreshLibs(), types = tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''));
+  const api = targets(meta, types).find((t) => t.v === o.target);
+  if (!api) throw new Error('Versión del juego desconocida');
+  const own = o.icon instanceof Uint8Array ? o.icon : null;
+  if (own && (own.length > 2 * 1024 * 1024 || Buffer.from(own.subarray(0, 8)).toString('hex') !== '89504e470d0a1a0a')) throw new Error('El icono no es un PNG válido');
+  return P.createProject(o, { api, version: app.getVersion(), icon: own ?? await fsp.readFile(path.join(DIST, 'ui', 'icon.png')), lib: (rel) => fsp.readFile(path.join(libsDir, rel)).catch(() => null) });
+}
 
 // ---------- Copia completa del proyecto, fuera de la carpeta de Minecraft ----------
 const BACKUPS = path.join(dataDir, 'copias'), KEEP_BACKUPS = 10;
@@ -350,7 +364,8 @@ const claude = createClaudeServer({
   canWrite: () => settings.claudeWrite, allowed: (k) => settings.allow?.[k] === true,
   onEvent: (e) => send('claude', { ...e, time: Date.now() }),
   canAsk: () => !!settings.ai.fromClaude && assistant.ready(),
-  call: async (tool, a) => (tool === 'ask_assistant' ? { text: await recent.run(`Asistente: ${a.task}`, () => assistant.run(a.task, { auto: true, from: 'claude' })), images: [] } : recent.run(`Claude: ${tool}`, () => tools.call(tool, a, { vision: true, refs: assistant.refs })).catch((e) => { if (unexpected(e)) errors.add('herramienta ' + tool, e); throw e; })),
+  onSession: (who) => recent.startTask(who),
+  call: async (tool, a, who) => (tool === 'start_task' ? (recent.startTask(who, a.title), { text: `Encargo «${a.title.trim().slice(0, 120)}» empezado. Lo que cambies desde ahora se podrá deshacer junto.`, images: [] }) : tool === 'ask_assistant' ? { text: await recent.run(`Asistente: ${a.task}`, () => assistant.run(a.task, { auto: true, from: 'claude' })), images: [] } : recent.runTask(who, `Claude: ${tool}`, () => tools.call(tool, a, { vision: true, refs: assistant.refs })).catch((e) => { if (unexpected(e)) errors.add('herramienta ' + tool, e); throw e; })),
 });
 
 // ---------- Asistente ----------
@@ -533,18 +548,11 @@ function registerIpc() {
   handle('changeBegin', (label) => recent.begin(label));
   handle('changeEnd', (n) => recent.end(n));
   handle('changeList', () => recent.list());
-  handle('changeUndo', (n, later, label) => { if (assistant.busy) throw new Error('Detén antes al asistente'); return recent.undo(n, later, label); });
+  handle('changeUndo', (n, later, label) => { if (typeof later !== 'boolean' && later !== 'task') throw new Error('Argumentos no válidos'); if (assistant.busy) throw new Error('Detén antes al asistente'); return recent.undo(n, later, label); });
   handle('reveal', async (id, rel) => shell.showItemInFolder(await P.resolveIn(id, rel, { allowEmpty: true })));
-  handle('createProject', async (o) => {
-    const bad = checkProject(o);
-    if (bad) throw new Error(bad.message);
-    const meta = await refreshLibs(), types = tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''));
-    const api = targets(meta, types).find((t) => t.v === o.target);
-    if (!api) throw new Error('Versión del juego desconocida');
-    const own = o.icon instanceof Uint8Array ? o.icon : null;
-    if (own && (own.length > 2 * 1024 * 1024 || Buffer.from(own.subarray(0, 8)).toString('hex') !== '89504e470d0a1a0a')) throw new Error('El icono no es un PNG válido');
-    return P.createProject(o, { api, version: app.getVersion(), icon: own ?? await fsp.readFile(path.join(DIST, 'ui', 'icon.png')), lib: (rel) => fsp.readFile(path.join(libsDir, rel)).catch(() => null) });
-  });
+  handle('createProject', createProject);
+  handle('checkEntity', async (id) => { await settle(); return tools.review.entity(String(id)); });
+  handle('checkWorldgen', async () => { await settle(); return tools.review.worldgen(); });
   handle('worlds', () => P.listWorlds());
   handle('search', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o?.exact, word: o?.word })));
   handle('searchFiles', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));

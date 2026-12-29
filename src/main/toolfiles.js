@@ -2,17 +2,19 @@
 import path from 'node:path';
 import * as P from './packs.js';
 import { renameText, renameNbt, editJson, diffText } from '../shared/bulk.js';
+import { FILES } from '../shared/project.js';
 import { TEXTUAL } from '../shared/scripts.js';
-import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH } from './toolkit.js';
+import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, FROM, page } from './toolkit.js';
 
 const DRY = b('Solo decir qué cambiaría, sin guardar'), CODE = s('Código de la versión, entero o sus primeras letras');
 export const FILE_TOOLS = [
   { name: 'list_projects', description: 'Proyectos que el programa encuentra en Minecraft, y cuál está abierto.', input: obj({}) },
+  { name: 'create_project', write: true, description: 'Crea un addon nuevo en Minecraft: behavior pack y resource pack enlazados, con su manifest, idiomas, archivos iniciales y, si se pide, script. No toca los que ya hay. Después ábrelo con open_project.', input: obj({ name: s('Nombre visible, hasta 60 letras'), namespace: s('Prefijo: de 2 a 32 minúsculas, números o _'), description: s('Qué hace el addon'), author: s('Autor'), minecraft: s('Versión mínima. Ejemplo: 1.26.70. Por defecto, la más nueva que conoce el programa'), scripts: b('Con script de entrada; por defecto sí') }, ['name', 'namespace']) },
   { name: 'open_project', description: 'Abre otro proyecto de list_projects. No funciona si el usuario tiene cambios sin guardar.', input: obj({ id: s('Identificador que da list_projects') }, ['id']) },
   { name: 'move_file', write: true, description: 'Mueve o cambia de nombre un archivo. Dice qué archivos lo nombran por su ruta. Nunca reemplaza otro.', input: obj({ pack: PACK, path: PATH, to: s('Ruta nueva'), force: b('Moverlo aunque otros archivos lo nombren por su ruta'), dry_run: DRY }, ['pack', 'path', 'to']) },
   { name: 'copy_file', write: true, description: 'Copia un archivo dentro del proyecto. Nunca reemplaza otro.', input: obj({ pack: PACK, path: PATH, to: s('Ruta de la copia'), to_pack: PACK }, ['pack', 'path', 'to']) },
   { name: 'trash_file', write: true, allow: 'trash', description: 'Envía archivos a la papelera de Windows, nunca los borra del todo. Si otros los usan, primero lo dice y no hace nada.', input: obj({ pack: PACK, paths: arr(PATH, 'Archivos, hasta 200'), force: b('Enviarlos aunque se usen. Solo si el usuario lo confirma'), dry_run: DRY }, ['pack', 'paths']) },
-  { name: 'find_usages', description: 'Dónde se usa un archivo o un identificador: BP, RP, scripts, funciones, textos, estructuras y botines, con sus líneas.', input: obj({ id: s('Identificador. Ejemplo: miaddon:trol, animation.trol.walk o textures/entity/trol'), pack: PACK, path: s('O un archivo: busca todo lo que define'), limit: n('Cuántos archivos; por defecto 60') }) },
+  { name: 'find_usages', description: 'Dónde se usa un archivo o un identificador: BP, RP, scripts, funciones, textos, estructuras y botines, con sus líneas.', input: obj({ id: s('Identificador. Ejemplo: miaddon:trol, animation.trol.walk o textures/entity/trol'), pack: PACK, path: s('O un archivo: busca todo lo que define'), limit: n('Cuántos archivos; por defecto 60'), from: FROM }) },
   { name: 'rename_id', write: true, description: 'Cambia un identificador en todo el addon: BP, RP, scripts, funciones, textos y estructuras. Usa antes dry_run. No cambia nombres de archivo.', input: obj({ from: s('Identificador actual'), to: s('Identificador nuevo'), dry_run: DRY }, ['from', 'to']) },
   { name: 'edit_files', write: true, description: 'Hace el mismo cambio en muchos archivos; o se guardan todos o ninguno. Con json cambia valores por ruta y conserva comentarios; con text reemplaza texto. Usa antes dry_run.', input: obj({
     pack: PACK, folder: s('Carpeta. Ejemplo: entities/'), filter: s('Texto que debe contener la ruta'), paths: arr(PATH, 'O la lista exacta de archivos'),
@@ -21,7 +23,7 @@ export const FILE_TOOLS = [
     text: arr(obj({ find: s('Texto o expresión'), replace: s('Texto nuevo; con regex admite $1'), regex: b('find es una expresión regular') }, ['find', 'replace']), 'Reemplazos de texto'), dry_run: DRY }, ['pack']) },
   { name: 'history_list', description: 'Versiones anteriores de un archivo que el programa guardó antes de cada cambio.', input: obj({ pack: PACK, path: PATH }, ['pack', 'path']) },
   { name: 'history_restore', write: true, description: 'Recupera una versión anterior de un archivo. La actual queda también en el historial.', input: obj({ pack: PACK, path: PATH, version: n('Número que da history_list'), dry_run: DRY }, ['pack', 'path', 'version']) },
-  { name: 'git_status', description: 'Estado de Git del pack: rama, archivos cambiados y últimas versiones.', input: obj({ pack: PACK }, ['pack']) },
+  { name: 'git_status', description: 'Estado de Git del pack: rama, archivos cambiados y últimas versiones.', input: obj({ pack: PACK, from: FROM }, ['pack']) },
   { name: 'git_diff', description: 'Qué cambió. Sin version compara lo de ahora con la última versión guardada; con ella, lo que cambió esa versión.', input: obj({ pack: PACK, path: s('Solo este archivo'), version: CODE }, ['pack']) },
   { name: 'git_checkpoint', write: true, description: 'Guarda una versión del pack en Git, con todo lo cambiado o solo paths. Solo en packs que ya usan Git.', input: obj({ pack: PACK, message: s('Qué cambió, en una frase'), paths: arr(PATH, 'Solo estos archivos') }, ['pack', 'message']) },
   { name: 'git_restore', write: true, description: 'Vuelve el pack a una versión de Git. Siempre pide confirmación al usuario en la ventana.', input: obj({ pack: PACK, version: CODE }, ['pack', 'version']) },
@@ -59,7 +61,7 @@ export function fileRun(kit, host) {
     if (/^scripts\/.+\.(js|ts)$/i.test(rel)) { const base = path.posix.basename(rel).replace(/\.(js|ts)$/i, ''); for (const x of await host.find({ query: `(from|import)\\s*\\(?\\s*['"][^'"]*\\b${base.replace(/\W/g, '\\$&')}(\\.js)?['"]`, regex: true, limit: 40, folder: 'scripts/' }, [id])) if (x.rel !== rel) out.push({ id, rel: x.rel, lines: [x.line] }); }
     return { defs, out };
   }
-  const showUse = (l, k = 20) => more(l, k, (x) => `- ${kindOf(x.id)}/${x.rel}${x.lines.length ? `: línea ${x.lines.slice(0, 5).join(', ')}` : ''}${x.n > 5 ? ` (${x.n} veces)` : ''}`);
+  const showUse = (l, k = 20, from = 0) => page(l, { from, limit: k }, 20, 500, (x) => `- ${kindOf(x.id)}/${x.rel}${x.lines.length ? `: línea ${x.lines.slice(0, 5).join(', ')}` : ''}${x.n > 5 ? ` (${x.n} veces)` : ''}`);
   const free = (id, rel) => { P.checkRel(rel); if (files(id).some((f) => f.toLowerCase() === rel.toLowerCase())) throw new Error(`Ya existe «${rel}»`); };
   const here = (id, rel) => { const f = real(id, P.checkRel(rel)); if (!files(id).includes(f)) throw new Error(`No existe «${rel}»`); if (/^manifest\.json$/i.test(f)) throw new Error('manifest.json no se puede mover ni quitar: sin él el pack no existe'); return f; };
   const clean = async (id, rels) => { const d = await dirty(), bad = rels.filter((r) => d.has(id + '|' + r.toLowerCase())); if (bad.length) throw new Error(`El usuario tiene cambios sin guardar en: ${bad.join(', ')}`); };
@@ -69,6 +71,12 @@ export function fileRun(kit, host) {
     async list_projects() {
       const l = await host.projects(), c = (() => { try { return need(); } catch { return null; } })();
       return l.length ? more(l, 200, (p) => `${p.id}: ${p.name} (${['bp', 'rp', 'sp', 'wt'].filter((k) => p[k]).map((k) => k.toUpperCase()).join(' + ')}, usuario ${p.user}, ${when(p.mtime)})${c && [c.bp, c.rp].includes(p.id) ? ' ← abierto' : ''}`) : 'No se encontró ningún proyecto en Minecraft';
+    },
+    async create_project(a, ctx) {
+      const v = await host.targets(), l = await host.projects(), c = (() => { try { return need(); } catch { return null; } })(), mine = c && l.find((p) => [c.bp, c.rp].includes(p.id)), users = await host.users(), o = { name: a.name.trim(), namespace: a.namespace, description: (a.description ?? '').trim(), author: (a.author ?? '').trim(), target: a.minecraft ?? v[0]?.v, user: mine?.user ?? (users.includes('Shared') ? 'Shared' : users[0]), packs: ['BP', 'RP'], experiments: [], files: FILES.filter((f) => f.on && (a.scripts !== false || f.id !== 'main')).map((f) => f.id), world: null, icon: null, rpInBp: true, bpInRp: true, direct: false, bds: false };
+      if (!v.some((t) => t.v === o.target)) throw new Error(`No conozco esa versión. Hay: ${v.map((t) => t.v).join(', ')}`);
+      const id = await host.createProject(o);
+      return `Creado: ${o.name}, para Minecraft ${o.target}, prefijo «${o.namespace}». ${ctx.self ? 'Pide al usuario que lo abra.' : `Ábrelo con open_project {id: "${id}"}.`}`;
     },
     async open_project(a, ctx) {
       if (ctx.self) throw new Error('Cambiar de proyecto cierra esta conversación. Pide al usuario que lo abra él.');
@@ -111,9 +119,9 @@ export function fileRun(kit, host) {
     async find_usages(a) {
       const k = Math.max(1, Math.min(500, Math.round(a.limit ?? 60)));
       if (!a.id && !(a.path && a.pack)) throw new Error('Indica id, o pack y path');
-      if (a.path) { const id = idOf(a.pack), rel = real(id, P.checkRel(a.path)); if (!files(id).includes(rel)) throw new Error(`No existe «${a.path}»`); const { defs, out } = await users(id, rel, false); return `«${rel}» define: ${defs.slice(0, 20).map(([l, x]) => `${x} (${l})`).join(', ') || 'nada que se pueda nombrar'}${defs.length > 20 ? '…' : ''}\n${out.length ? `Lo usan ${out.length} archivos:\n${showUse(out, k)}` : 'Ningún otro archivo lo usa.'}`; }
+      if (a.path) { const id = idOf(a.pack), rel = real(id, P.checkRel(a.path)); if (!files(id).includes(rel)) throw new Error(`No existe «${a.path}»`); const { defs, out } = await users(id, rel, false); return `«${rel}» define: ${defs.slice(0, 20).map(([l, x]) => `${x} (${l})`).join(', ') || 'nada que se pueda nombrar'}${defs.length > 20 ? '…' : ''}\n${out.length ? `Lo usan ${out.length} archivos:\n${showUse(out, k, a.from)}` : 'Ningún otro archivo lo usa.'}`; }
       const def = await host.whereDefined(a.id), out = await host.usages([{ list: def[0]?.list ?? '', name: a.id }], [], 6);
-      return `${def.length ? `Se define en: ${def.slice(0, 6).map((d) => `${kindOf(d.id)}/${d.rel} (${d.list})`).join(', ')}` : 'No se define en este addon'}\n${out.length ? `Aparece en ${out.length} archivos:\n${showUse(out, k)}` : 'No aparece en ningún archivo.'}`;
+      return `${def.length ? `Se define en: ${def.slice(0, 6).map((d) => `${kindOf(d.id)}/${d.rel} (${d.list})`).join(', ')}` : 'No se define en este addon'}\n${out.length ? `Aparece en ${out.length} archivos:\n${showUse(out, k, a.from)}` : 'No aparece en ningún archivo.'}`;
     },
     async rename_id(a, ctx) {
       const { from, to } = a, ns = /^[a-z0-9_.-]+:[\w./-]+$/i, dots = /^[\w]+(\.[\w-]+)+$/;
@@ -172,7 +180,7 @@ export function fileRun(kit, host) {
       const st = await host.git.status(id);
       if (!st.repo) return 'Este pack no usa Git. El usuario puede empezar desde el panel de versiones del programa; no lo hagas tú.';
       const l = await host.git.log(id), names = { new: 'nuevo', modified: 'cambiado', deleted: 'borrado', conflict: 'en conflicto' };
-      return `Rama ${st.branch ?? 'sin nombre'}. ${st.files.length ? `${st.files.length} archivos con cambios:\n${more(st.files, 40, (f) => `- ${names[f.state] ?? f.state}: ${f.rel}`)}` : 'Sin cambios desde la última versión.'}\nÚltimas versiones:\n${more(l, 10, (x) => `- ${x.hash.slice(0, 10)} ${when(x.time)}: ${x.message}`) || 'ninguna'}`;
+      return `Rama ${st.branch ?? 'sin nombre'}. ${st.files.length ? `${st.files.length} archivos con cambios:\n${page(st.files, a, 60, 60, (f) => `- ${names[f.state] ?? f.state}: ${f.rel}`)}` : 'Sin cambios desde la última versión.'}\nÚltimas versiones:\n${more(l, 10, (x) => `- ${x.hash.slice(0, 10)} ${when(x.time)}: ${x.message}`) || 'ninguna'}`;
     },
     async git_diff(a) {
       const id = idOf(a.pack), v = a.version ? await hashOf(id, a.version) : null, all = v ? await host.git.changes(id, v.hash) : (await host.git.status(id)).files ?? (() => { throw new Error('Este pack no usa Git'); })();

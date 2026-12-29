@@ -1,6 +1,6 @@
 # Editar mundos enteros: estudio de riesgos
 
-Estado: **sin programar**. Falta la decisión del usuario.
+Estado: **descartado** por decisión del usuario el 29/12/2026. No se programa. El estudio queda como referencia.
 
 ## Cómo se guarda un mundo de Bedrock
 

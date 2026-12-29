@@ -71,7 +71,7 @@ Construcciones de Java: import_structure las trae de la carpeta de referencias d
 Edificios jigsaw: assemble_jigsaw los arma y los dibuja; prueba varias semillas y mira las salidas sin cerrar. Ejemplo: assemble_jigsaw { id: "miaddon:mazmorra", seed: 3 }` },
   generacion: { title: 'que salgan en el mundo: features, reglas, jigsaw, pools y biomas', text: `GENERACIÓN DE MUNDO (behavior pack)
 PROCESO
-1. check_worldgen antes de empezar: así sabes qué fallaba ya. Copia las costumbres del addon con search {folder: "features/"}.
+1. check_worldgen antes de empezar: así sabes qué fallaba ya. Copia las costumbres del addon con search {query: "places_feature", folder: "feature_rules/"}.
 2. Crea los archivos con write_file. Mira un ejemplo real con list_vanilla {filter: "features"} y los campos con search_docs.
 3. Repite check_worldgen. Los errores de referencias rotas no los dice el juego.
 4. Falta probarlo en un mundo nuevo: lo ya generado no cambia. /place feature prefijo:nombre y /place structure prefijo:nombre lo enseñan al momento; /locate structure lo busca.
@@ -389,7 +389,7 @@ Estructura: description {identifier, basic_render_parameters {material, texture}
 CRITERIOS: un efecto se compone de 2 o 3 capas con ritmos distintos (destello breve, cuerpo, restos). El tamaño y la opacidad cambian con la vida: v.particle_age / v.particle_lifetime. Varía con v.particle_random_1. Menos de 100 vivas por efecto habitual.
 Créala y cámbiala con edit_particle: una operación por cosa (rate, life, shape, motion, size, color, texture, frames, curve…) y se conserva el resto. Mírala con render_particle en varios momentos.
 Textura: create_particle_texture {preset: fuego|humo|rayo|tajo|circulo|onda|polvo|chispa|runa, path, particle} la dibuja, la guarda y la pone con sus fotogramas. Con seeds: [1,2,3,4] enseña variaciones antes de elegir.
-EJEMPLO de golpe mágico: create_particle_texture {preset:"tajo", path:"textures/particle/tajo.png", particle:"particles/tajo.json"} y después edit_particle {path:"particles/tajo.json", ops:[{op:"rate",type:"instant",num_particles:1},{op:"emitter_life",type:"once",active_time:0.4},{op:"life",seconds:0.4},{op:"size",value:0.9},{op:"event",name:"estallido",value:{sequence:[{particle_effect:{effect:"miaddon:chispa",type:"emitter"}},{sound_effect:{event_name:"random.orb"}}]}},{op:"when",on:"emitter",creation:"estallido"}]}
+EJEMPLO de golpe mágico: crea la partícula con edit_particle {path:"particles/tajo.json", id:"miaddon:tajo", ops:[{op:"life",seconds:0.4}]}, después create_particle_texture {preset:"tajo", path:"textures/particle/tajo.png", particle:"particles/tajo.json"} y después edit_particle {path:"particles/tajo.json", ops:[{op:"rate",type:"instant",num_particles:1},{op:"emitter_life",type:"once",active_time:0.4},{op:"life",seconds:0.4},{op:"size",value:0.9},{op:"event",name:"estallido",value:{sequence:[{particle_effect:{effect:"miaddon:chispa",type:"emitter"}},{sound_effect:{event_name:"random.orb"}}]}},{op:"when",on:"emitter",creation:"estallido"}]}
 EVENTOS: sequence hace todos los pasos; randomize [{weight, …}] hace uno; se enganchan con when o al chocar con collision {events:[{event, min_speed}]}.
 CURVAS: curve {name:"variable.t", type:"catmull_rom", nodes:[0,0,1,0,0]} y usa v.t en size. bezier_chain lleva tiempo, valor y pendiente por punto.
 CHOQUE: collision {radius:0.1, bounce:0.4} y míralo con render_particle {scene:"escalon"}. light: 3 enseña cómo queda a oscuras si tiene la operación light.

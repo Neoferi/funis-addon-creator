@@ -11652,3 +11652,759 @@ La struttura è troppo grande
 结构过大
 構造物が大きすぎます
 A estrutura é grande demais
+
+Encargo sin título
+Untitled task
+Incarico senza titolo
+未命名的任务
+名前のない依頼
+Pedido sem título
+
+Deshacer el encargo
+Undo the task
+Annulla l'incarico
+撤销整个任务
+依頼全体を元に戻す
+Desfazer o pedido
+
+{0} · {1} cambios
+{0} · {1} changes
+{0} · {1} modifiche
+{0} · {1} 处更改
+{0} · {1} 件の変更
+{0} · {1} alterações
+
+Empieza un encargo
+Starts a task
+Inizia un incarico
+开始一项任务
+依頼を始める
+Começa um pedido
+
+Antes no se podía dibujar: {0}\n{1}
+Before, it could not be drawn: {0}\n{1}
+Prima non si poteva disegnare: {0}\n{1}
+之前无法绘制：{0}\n{1}
+以前は描画できませんでした: {0}\n{1}
+Antes não era possível desenhar: {0}\n{1}
+
+No hay archivo en entities/ con ese identificador: la criatura no existe en el juego.
+No file in entities/ has that identifier: the mob does not exist in the game.
+Nessun file in entities/ ha quell'identificatore: la creatura non esiste nel gioco.
+entities/ 中没有使用该标识符的文件：游戏中不存在这个生物。
+entities/ にその識別子のファイルがありません。ゲームにこのモブは存在しません。
+Não há arquivo em entities/ com esse identificador: a criatura não existe no jogo.
+
+Sin «minecraft:health».
+No «minecraft:health».
+Senza «minecraft:health».
+缺少“minecraft:health”。
+「minecraft:health」がありません。
+Sem «minecraft:health».
+
+Sin «minecraft:physics»: no cae ni choca con el suelo.
+No «minecraft:physics»: it does not fall or touch the ground.
+Senza «minecraft:physics»: non cade né tocca il suolo.
+缺少“minecraft:physics”：不会下落，也不会与地面碰撞。
+「minecraft:physics」がありません。落下せず、地面にも当たりません。
+Sem «minecraft:physics»: não cai nem encosta no chão.
+
+Sin «minecraft:collision_box»: usa el tamaño por defecto.
+No «minecraft:collision_box»: it uses the default size.
+Senza «minecraft:collision_box»: usa la misura predefinita.
+缺少“minecraft:collision_box”：使用默认大小。
+「minecraft:collision_box」がありません。既定の大きさになります。
+Sem «minecraft:collision_box»: usa o tamanho padrão.
+
+Sin «minecraft:type_family»: otras criaturas no podrán reconocerla.
+No «minecraft:type_family»: other mobs cannot recognise it.
+Senza «minecraft:type_family»: le altre creature non potranno riconoscerla.
+缺少“minecraft:type_family”：其他生物无法识别它。
+「minecraft:type_family」がありません。ほかのモブが見分けられません。
+Sem «minecraft:type_family»: outras criaturas não poderão reconhecê-la.
+
+Tiene comportamientos, pero no «minecraft:navigation.*»: no sabrá moverse hacia nada.
+It has behaviours but no «minecraft:navigation.*»: it cannot walk towards anything.
+Ha comportamenti ma non «minecraft:navigation.*»: non saprà muoversi verso nulla.
+有行为，但没有“minecraft:navigation.*”：无法走向任何目标。
+行動はありますが「minecraft:navigation.*」がありません。どこにも移動できません。
+Tem comportamentos, mas não «minecraft:navigation.*»: não saberá ir até nada.
+
+Tiene navegación, pero no «minecraft:movement.*» (por ejemplo movement.basic).
+It has navigation but no «minecraft:movement.*» (for example movement.basic).
+Ha la navigazione ma non «minecraft:movement.*» (per esempio movement.basic).
+有导航，但没有“minecraft:movement.*”（例如 movement.basic）。
+ナビゲーションはありますが「minecraft:movement.*」がありません（例: movement.basic）。
+Tem navegação, mas não «minecraft:movement.*» (por exemplo movement.basic).
+
+Sin «minecraft:movement»: su velocidad es la de por defecto.
+No «minecraft:movement»: it uses the default speed.
+Senza «minecraft:movement»: la velocità è quella predefinita.
+缺少“minecraft:movement”：使用默认速度。
+「minecraft:movement」がありません。既定の速さになります。
+Sem «minecraft:movement»: a velocidade é a padrão.
+
+Ataca, pero no tiene «minecraft:attack»: no hará daño.
+It attacks but has no «minecraft:attack»: it will do no damage.
+Attacca ma non ha «minecraft:attack»: non farà danni.
+会攻击，但没有“minecraft:attack”：不会造成伤害。
+攻撃しますが「minecraft:attack」がないため、ダメージを与えません。
+Ataca, mas não tem «minecraft:attack»: não causará dano.
+
+Sabe atacar, pero no elige objetivo: falta un comportamiento como nearest_attackable_target o hurt_by_target.
+It can attack but never picks a target: it needs a behaviour such as nearest_attackable_target or hurt_by_target.
+Sa attaccare ma non sceglie un bersaglio: manca un comportamento come nearest_attackable_target o hurt_by_target.
+会攻击但不会选择目标：缺少 nearest_attackable_target 或 hurt_by_target 之类的行为。
+攻撃はできますが標的を選びません。nearest_attackable_target や hurt_by_target のような行動が必要です。
+Sabe atacar, mas não escolhe alvo: falta um comportamento como nearest_attackable_target ou hurt_by_target.
+
+El evento «{0}» {1} el grupo «{2}», que no existe.
+The event «{0}» {1} the group «{2}», which does not exist.
+L'evento «{0}» {1} il gruppo «{2}», che non esiste.
+事件“{0}”{1}组“{2}”，但该组不存在。
+イベント「{0}」が存在しないグループ「{2}」を{1}。
+O evento «{0}» {1} o grupo «{2}», que não existe.
+
+añade
+adds
+aggiunge
+添加了
+追加します
+adiciona
+
+El evento «{0}» lanza «{1}», que no existe.
+The event «{0}» triggers «{1}», which does not exist.
+L'evento «{0}» lancia «{1}», che non esiste.
+事件“{0}”触发了“{1}”，但它不存在。
+イベント「{0}」が存在しない「{1}」を呼び出します。
+O evento «{0}» dispara «{1}», que não existe.
+
+Ningún evento añade el grupo «{0}».
+No event adds the group «{0}».
+Nessun evento aggiunge il gruppo «{0}».
+没有任何事件添加组“{0}”。
+グループ「{0}」を追加するイベントがありません。
+Nenhum evento adiciona o grupo «{0}».
+
+Un componente lanza el evento «{0}», que no existe.
+A component triggers the event «{0}», which does not exist.
+Un componente lancia l'evento «{0}», che non esiste.
+某个组件触发了不存在的事件“{0}”。
+コンポーネントが存在しないイベント「{0}」を呼び出します。
+Um componente dispara o evento «{0}», que não existe.
+
+Botín
+Loot
+Bottino
+战利品
+戦利品
+Saque
+
+No suelta nada: no tiene «minecraft:loot».
+It drops nothing: it has no «minecraft:loot».
+Non lascia nulla: non ha «minecraft:loot».
+不会掉落任何东西：没有“minecraft:loot”。
+何も落としません。「minecraft:loot」がありません。
+Não solta nada: não tem «minecraft:loot».
+
+No existe la tabla «{0}».
+The table «{0}» does not exist.
+La tabella «{0}» non esiste.
+战利品表“{0}”不存在。
+テーブル「{0}」はありません。
+Não existe a tabela «{0}».
+
+No existe la tabla de comercio «{0}».
+The trade table «{0}» does not exist.
+La tabella degli scambi «{0}» non esiste.
+交易表“{0}”不存在。
+取引テーブル「{0}」はありません。
+Não existe a tabela de comércio «{0}».
+
+Aparición
+Spawning
+Comparsa
+生成
+出現
+Aparecimento
+
+Sus reglas de aparición no tienen condiciones: no aparecerá nunca.
+Its spawn rules have no conditions: it will never spawn.
+Le sue regole di comparsa non hanno condizioni: non comparirà mai.
+生成规则没有条件：永远不会生成。
+出現ルールに条件がないため、決して出現しません。
+As regras de aparecimento não têm condições: nunca aparecerá.
+
+Ninguna condición tiene «minecraft:weight»: no aparecerá sola.
+No condition has «minecraft:weight»: it will not spawn on its own.
+Nessuna condizione ha «minecraft:weight»: non comparirà da sola.
+没有任何条件包含“minecraft:weight”：不会自然生成。
+「minecraft:weight」のある条件がないため、自然には出現しません。
+Nenhuma condição tem «minecraft:weight»: não aparecerá sozinha.
+
+{0} condiciones de aparición natural.
+{0} natural spawn conditions.
+{0} condizioni di comparsa naturale.
+{0} 个自然生成条件。
+自然出現の条件: {0} 件。
+{0} condições de aparecimento natural.
+
+Sin reglas en spawn_rules: solo aparece con huevo, comandos, spawners o scripts.
+No rules in spawn_rules: it only appears with an egg, commands, spawners or scripts.
+Nessuna regola in spawn_rules: compare solo con uovo, comandi, generatori o script.
+spawn_rules 中没有规则：只能通过刷怪蛋、命令、刷怪笼或脚本出现。
+spawn_rules にルールがありません。スポーンエッグ、コマンド、スポナー、スクリプトでのみ出現します。
+Sem regras em spawn_rules: só aparece com ovo, comandos, geradores ou scripts.
+
+Huevo
+Spawn egg
+Uovo
+刷怪蛋
+スポーンエッグ
+Ovo
+
+is_spawnable es true, pero el RP no tiene «spawn_egg»: sale un huevo sin color propio.
+is_spawnable is true but the RP has no «spawn_egg»: the egg has no colour of its own.
+is_spawnable è true ma l'RP non ha «spawn_egg»: l'uovo non ha un colore proprio.
+is_spawnable 为 true，但 RP 中没有“spawn_egg”：刷怪蛋没有自己的颜色。
+is_spawnable は true ですが RP に「spawn_egg」がなく、独自の色がない卵になります。
+is_spawnable é true, mas o RP não tem «spawn_egg»: sai um ovo sem cor própria.
+
+La textura «{0}» no está en item_texture.json.
+The texture «{0}» is not in item_texture.json.
+La texture «{0}» non è in item_texture.json.
+纹理“{0}”不在 item_texture.json 中。
+テクスチャ「{0}」が item_texture.json にありません。
+A textura «{0}» não está em item_texture.json.
+
+No hay archivo en entity/ con ese identificador: en el juego será invisible.
+No file in entity/ has that identifier: it will be invisible in the game.
+Nessun file in entity/ ha quell'identificatore: nel gioco sarà invisibile.
+entity/ 中没有使用该标识符的文件：在游戏中将不可见。
+entity/ にその識別子のファイルがありません。ゲームでは見えません。
+Não há arquivo em entity/ com esse identificador: no jogo ficará invisível.
+
+Falta «format_version».
+«format_version» is missing.
+Manca «format_version».
+缺少“format_version”。
+「format_version」がありません。
+Falta «format_version».
+
+No indica ningún modelo en «geometry».
+It names no model in «geometry».
+Non indica nessun modello in «geometry».
+“geometry”中没有指定模型。
+「geometry」にモデルが指定されていません。
+Não indica nenhum modelo em «geometry».
+
+No existe «{0}» ({1}).
+«{0}» ({1}) does not exist.
+«{0}» ({1}) non esiste.
+“{0}”（{1}）不存在。
+「{0}」（{1}）はありません。
+Não existe «{0}» ({1}).
+
+Texturas
+Textures
+Texture
+纹理
+テクスチャ
+Texturas
+
+No indica ninguna textura.
+It names no texture.
+Non indica nessuna texture.
+没有指定任何纹理。
+テクスチャが指定されていません。
+Não indica nenhuma textura.
+
+«{0}» mide {1}×{2} y el modelo espera {3}×{4}: se verá deformada.
+«{0}» is {1}×{2} but the model expects {3}×{4}: it will look distorted.
+«{0}» misura {1}×{2} e il modello si aspetta {3}×{4}: si vedrà deformata.
+“{0}”为 {1}×{2}，而模型需要 {3}×{4}：会变形。
+「{0}」は {1}×{2} ですが、モデルは {3}×{4} を想定しています。ゆがんで見えます。
+«{0}» mede {1}×{2} e o modelo espera {3}×{4}: ficará deformada.
+
+Materiales
+Materials
+Materiali
+材质
+マテリアル
+Materiais
+
+No indica ningún material.
+It names no material.
+Non indica nessun materiale.
+没有指定任何材质。
+マテリアルが指定されていません。
+Não indica nenhum material.
+
+«{0}» ({1}) no está en el addon y ninguna criatura de Minecraft lo usa: comprueba que está bien escrito.
+«{0}» ({1}) is not in the addon and no Minecraft mob uses it: check the spelling.
+«{0}» ({1}) non è nell'addon e nessuna creatura di Minecraft lo usa: controlla che sia scritto bene.
+“{0}”（{1}）不在附加包中，也没有 Minecraft 生物使用它：请检查拼写。
+「{0}」（{1}）はアドオンになく、Minecraft のどのモブも使っていません。つづりを確認してください。
+«{0}» ({1}) não está no addon e nenhuma criatura do Minecraft o usa: confira se está bem escrito.
+
+Render
+Render
+Render
+渲染
+描画
+Render
+
+No tiene «render_controllers»: será invisible.
+It has no «render_controllers»: it will be invisible.
+Non ha «render_controllers»: sarà invisibile.
+没有“render_controllers”：将不可见。
+「render_controllers」がないため見えません。
+Não tem «render_controllers»: ficará invisível.
+
+No existe «{0}».
+«{0}» does not exist.
+«{0}» non esiste.
+“{0}”不存在。
+「{0}」はありません。
+Não existe «{0}».
+
+«{0}» ({1}) no existe, pero las criaturas de Minecraft también la nombran: no pasa nada.
+«{0}» ({1}) does not exist, but Minecraft's own mobs name it too: no harm done.
+«{0}» ({1}) non esiste, ma la nominano anche le creature di Minecraft: nessun problema.
+“{0}”（{1}）不存在，但 Minecraft 自带的生物也引用它：没有影响。
+「{0}」（{1}）はありませんが、Minecraft のモブも同じ名前を使っています。問題ありません。
+«{0}» ({1}) não existe, mas as criaturas do Minecraft também a citam: não há problema.
+
+«{0}» mueve huesos que el modelo no tiene: {1}{2}.
+«{0}» moves bones the model does not have: {1}{2}.
+«{0}» muove ossa che il modello non ha: {1}{2}.
+“{0}”驱动了模型中没有的骨骼：{1}{2}。
+「{0}」はモデルにないボーンを動かします: {1}{2}。
+«{0}» move ossos que o modelo não tem: {1}{2}.
+
+scripts.animate usa «{0}», que no está en «animations».
+scripts.animate uses «{0}», which is not in «animations».
+scripts.animate usa «{0}», che non è in «animations».
+scripts.animate 使用了“{0}”，但它不在“animations”中。
+scripts.animate が「animations」にない「{0}」を使っています。
+scripts.animate usa «{0}», que não está em «animations».
+
+Tiene animaciones, pero «scripts.animate» está vacío: no se moverá.
+It has animations but «scripts.animate» is empty: it will not move.
+Ha animazioni ma «scripts.animate» è vuoto: non si muoverà.
+有动画，但“scripts.animate”为空：不会动。
+アニメーションはありますが「scripts.animate」が空のため動きません。
+Tem animações, mas «scripts.animate» está vazio: não se moverá.
+
+No tiene animaciones.
+It has no animations.
+Non ha animazioni.
+没有动画。
+アニメーションがありません。
+Não tem animações.
+
+sounds.json no le da sonidos (vivir, daño, muerte): usará los de por defecto o ninguno.
+sounds.json gives it no sounds (ambient, hurt, death): it will use the default ones or none.
+sounds.json non le dà suoni (ambiente, danno, morte): userà quelli predefiniti o nessuno.
+sounds.json 没有为它设置声音（环境、受伤、死亡）：将使用默认声音或没有声音。
+sounds.json に音（待機・被ダメージ・死亡）がありません。既定の音か無音になります。
+sounds.json não lhe dá sons (ambiente, dano, morte): usará os padrão ou nenhum.
+
+El sonido «{0}» de «{1}» no existe.
+The sound «{0}» of «{1}» does not exist.
+Il suono «{0}» di «{1}» non esiste.
+“{1}”的声音“{0}”不存在。
+「{1}」の音「{0}」はありません。
+O som «{0}» de «{1}» não existe.
+
+Sin sonido de «{0}».
+No sound for «{0}».
+Nessun suono per «{0}».
+“{0}”没有声音。
+「{0}」の音がありません。
+Sem som de «{0}».
+
+Nombres
+Names
+Nomi
+名称
+名前
+Nomes
+
+El RP no tiene archivos de idioma en texts/: se verá el nombre interno.
+The RP has no language files in texts/: the internal name will show.
+L'RP non ha file di lingua in texts/: si vedrà il nome interno.
+RP 的 texts/ 中没有语言文件：将显示内部名称。
+RP の texts/ に言語ファイルがなく、内部名が表示されます。
+O RP não tem arquivos de idioma em texts/: aparecerá o nome interno.
+
+Falta «{0}» en {1}.
+«{0}» is missing in {1}.
+Manca «{0}» in {1}.
+{1} 中缺少“{0}”。
+{1} に「{0}」がありません。
+Falta «{0}» em {1}.
+
+ ¿Querías decir «{0}»?
+ Did you mean «{0}»?
+ Volevi dire «{0}»?
+ 你是不是想写“{0}”？
+ 「{0}」のことですか？
+ Você quis dizer «{0}»?
+
+Falta «description.identifier»: el juego no lo cargará.
+«description.identifier» is missing: the game will not load it.
+Manca «description.identifier»: il gioco non lo caricherà.
+缺少“description.identifier”：游戏不会加载它。
+「description.identifier」がないため、ゲームは読み込みません。
+Falta «description.identifier»: o jogo não o carregará.
+
+«{0}» también está en «{1}»: el juego solo usará uno.
+«{0}» is also in «{1}»: the game will only use one.
+«{0}» è anche in «{1}»: il gioco ne userà solo uno.
+“{0}”也在“{1}”中：游戏只会使用其中一个。
+「{0}」は「{1}」にもあります。ゲームは片方しか使いません。
+«{0}» também está em «{1}»: o jogo usará só um.
+
+: esta condición no quita nada.
+: this condition excludes nothing.
+: questa condizione non esclude nulla.
+：该条件不排除任何内容。
+: この条件は何も除外しません。
+: esta condição não exclui nada.
+
+: esta condición no se cumple nunca.
+: this condition is never met.
+: questa condizione non si verifica mai.
+：该条件永远不会成立。
+: この条件は決して満たされません。
+: esta condição nunca se cumpre.
+
+Ningún bioma tiene la etiqueta «{0}»{1}{2}
+No biome has the tag «{0}»{1}{2}
+Nessun bioma ha il tag «{0}»{1}{2}
+没有生物群系带有标签“{0}”{1}{2}
+タグ「{0}」を持つバイオームはありません{1}{2}
+Nenhum bioma tem a etiqueta «{0}»{1}{2}
+
+No existe el bioma «{0}».{1}
+The biome «{0}» does not exist.{1}
+Il bioma «{0}» non esiste.{1}
+生物群系“{0}”不存在。{1}
+バイオーム「{0}」はありません。{1}
+Não existe o bioma «{0}».{1}
+
+Coloca «{0}», que no existe.{1}
+It places «{0}», which does not exist.{1}
+Colloca «{0}», che non esiste.{1}
+它放置“{0}”，但该内容不存在。{1}
+存在しない「{0}」を配置します。{1}
+Coloca «{0}», que não existe.{1}
+
+La estructura tiene más de {0} de ancho o de fondo: puede no generarse, y el juego no avisa. Ábrela con structure_info.
+The structure is more than {0} wide or deep: it may not generate, and the game gives no warning. Open it with structure_info.
+La struttura supera {0} di larghezza o profondità: potrebbe non generarsi, e il gioco non avvisa. Aprila con structure_info.
+该结构的宽或深超过 {0}：可能不会生成，而且游戏不会提示。请用 structure_info 打开它。
+構造物の幅か奥行きが {0} を超えています。生成されないことがあり、ゲームは警告しません。structure_info で開いてください。
+A estrutura tem mais de {0} de largura ou de profundidade: pode não ser gerada, e o jogo não avisa. Abra-a com structure_info.
+
+No existe la estructura «{0}».
+The structure «{0}» does not exist.
+La struttura «{0}» non esiste.
+结构“{0}”不存在。
+構造物「{0}」はありません。
+Não existe a estrutura «{0}».
+
+El archivo debe llamarse «{0}.json», igual que su identificador.
+The file must be called «{0}.json», the same as its identifier.
+Il file deve chiamarsi «{0}.json», come il suo identificatore.
+文件名必须为“{0}.json”，与标识符一致。
+ファイル名は識別子と同じ「{0}.json」にする必要があります。
+O arquivo deve se chamar «{0}.json», igual ao identificador.
+
+Falta «places_feature»: la regla no coloca nada.
+«places_feature» is missing: the rule places nothing.
+Manca «places_feature»: la regola non colloca nulla.
+缺少“places_feature”：该规则不会放置任何内容。
+「places_feature」がないため、このルールは何も配置しません。
+Falta «places_feature»: a regra não coloca nada.
+
+Sin «minecraft:biome_filter» se intenta en todos los biomas.
+Without «minecraft:biome_filter» it is tried in every biome.
+Senza «minecraft:biome_filter» si prova in tutti i biomi.
+没有“minecraft:biome_filter”时，会在所有生物群系中尝试。
+「minecraft:biome_filter」がないと、すべてのバイオームで試されます。
+Sem «minecraft:biome_filter» tenta em todos os biomas.
+
+Ninguna regla ni feature coloca «{0}». Puede sobrar, salvo que la uses con /place o scripts.
+No rule or feature places «{0}». It may be unused, unless you use it with /place or scripts.
+Nessuna regola o feature colloca «{0}». Potrebbe essere di troppo, a meno che tu non la usi con /place o script.
+没有规则或地物放置“{0}”。除非通过 /place 或脚本使用，否则可能是多余的。
+「{0}」を配置するルールや feature がありません。/place やスクリプトで使わないなら不要かもしれません。
+Nenhuma regra nem feature coloca «{0}». Pode sobrar, a menos que a use com /place ou scripts.
+
+No existe la lista de procesadores «{0}».
+The processor list «{0}» does not exist.
+La lista di processori «{0}» non esiste.
+处理器列表“{0}”不存在。
+プロセッサーリスト「{0}」はありません。
+Não existe a lista de processadores «{0}».
+
+La lista «elements» está vacía: no coloca nada.
+The «elements» list is empty: it places nothing.
+La lista «elements» è vuota: non colloca nulla.
+“elements”列表为空：不会放置任何内容。
+「elements」リストが空で、何も配置しません。
+A lista «elements» está vazia: não coloca nada.
+
+Coloca «{0}», que no existe.
+It places «{0}», which does not exist.
+Colloca «{0}», che non esiste.
+它放置“{0}”，但该内容不存在。
+存在しない「{0}」を配置します。
+Coloca «{0}», que não existe.
+
+Una pieza no tiene «location».
+A piece has no «location».
+Un pezzo non ha «location».
+有一个部件没有“location”。
+「location」のないピースがあります。
+Uma peça não tem «location».
+
+No existe la pieza «structures/{0}.mcstructure».{1}
+The piece «structures/{0}.mcstructure» does not exist.{1}
+Il pezzo «structures/{0}.mcstructure» non esiste.{1}
+部件“structures/{0}.mcstructure”不存在。{1}
+ピース「structures/{0}.mcstructure」はありません。{1}
+Não existe a peça «structures/{0}.mcstructure».{1}
+
+La pieza «{0}» mide {1}. El juego no genera piezas de más de {2} de ancho o de fondo y no avisa: divídela.
+The piece «{0}» is {1}. The game does not generate pieces more than {2} wide or deep and gives no warning: split it.
+Il pezzo «{0}» misura {1}. Il gioco non genera pezzi oltre {2} di larghezza o profondità e non avvisa: dividilo.
+部件“{0}”的大小为 {1}。游戏不会生成宽或深超过 {2} 的部件，也不会提示：请拆分它。
+ピース「{0}」は {1} です。幅か奥行きが {2} を超えるピースは生成されず、警告もありません。分割してください。
+A peça «{0}» mede {1}. O jogo não gera peças com mais de {2} de largura ou de profundidade e não avisa: divida-a.
+
+Peso {0}: debe ser 1 o más.
+Weight {0}: it must be 1 or more.
+Peso {0}: deve essere 1 o più.
+权重 {0}：必须大于等于 1。
+重み {0}: 1 以上にしてください。
+Peso {0}: deve ser 1 ou mais.
+
+No existe el pool de reserva «{0}».
+The fallback pool «{0}» does not exist.
+Il pool di riserva «{0}» non esiste.
+后备池“{0}”不存在。
+予備のプール「{0}」はありません。
+Não existe o pool de reserva «{0}».
+
+El jigsaw de {0} busca el pool «{1}», que no existe.
+The jigsaw at {0} looks for the pool «{1}», which does not exist.
+Il jigsaw in {0} cerca il pool «{1}», che non esiste.
+位于 {0} 的拼图方块查找池“{1}”，但它不存在。
+{0} のジグソーが存在しないプール「{1}」を探しています。
+O jigsaw em {0} procura o pool «{1}», que não existe.
+
+El jigsaw de {0} busca «{1}» en el pool «{2}», pero ninguna de sus piezas tiene un jigsaw con ese nombre: no se unirá nada.
+The jigsaw at {0} looks for «{1}» in the pool «{2}», but none of its pieces has a jigsaw with that name: nothing will join.
+Il jigsaw in {0} cerca «{1}» nel pool «{2}», ma nessuno dei suoi pezzi ha un jigsaw con quel nome: non si unirà nulla.
+位于 {0} 的拼图方块在池“{2}”中查找“{1}”，但其中没有部件带有该名称的拼图方块：不会连接任何内容。
+{0} のジグソーがプール「{2}」で「{1}」を探しますが、その名前のジグソーを持つピースがなく、何もつながりません。
+O jigsaw em {0} procura «{1}» no pool «{2}», mas nenhuma de suas peças tem um jigsaw com esse nome: nada se unirá.
+
+El jigsaw de {0} se convierte en «{1}», que no existe.
+The jigsaw at {0} turns into «{1}», which does not exist.
+Il jigsaw in {0} diventa «{1}», che non esiste.
+位于 {0} 的拼图方块会变成“{1}”，但它不存在。
+{0} のジグソーは存在しない「{1}」に変わります。
+O jigsaw em {0} vira «{1}», que não existe.
+
+Falta «start_pool».
+«start_pool» is missing.
+Manca «start_pool».
+缺少“start_pool”。
+「start_pool」がありません。
+Falta «start_pool».
+
+No existe el pool «{0}».{1}
+The pool «{0}» does not exist.{1}
+Il pool «{0}» non esiste.{1}
+池“{0}”不存在。{1}
+プール「{0}」はありません。{1}
+Não existe o pool «{0}».{1}
+
+Ninguna pieza de «{0}» tiene el jigsaw «{1}».
+No piece in «{0}» has the jigsaw «{1}».
+Nessun pezzo di «{0}» ha il jigsaw «{1}».
+“{0}”中没有部件带有拼图方块“{1}”。
+「{0}」にジグソー「{1}」を持つピースがありません。
+Nenhuma peça de «{0}» tem o jigsaw «{1}».
+
+El máximo de «max_distance_from_center» es 128.
+The maximum for «max_distance_from_center» is 128.
+Il massimo di «max_distance_from_center» è 128.
+“max_distance_from_center”的最大值为 128。
+「max_distance_from_center」の最大は 128 です。
+O máximo de «max_distance_from_center» é 128.
+
+«max_depth» va de 0 a 20.
+«max_depth» goes from 0 to 20.
+«max_depth» va da 0 a 20.
+“max_depth”的范围是 0 到 20。
+「max_depth」は 0 から 20 です。
+«max_depth» vai de 0 a 20.
+
+La primera pieza mide {0} y no cabe en {1} bloques desde el centro.
+The first piece is {0} and does not fit within {1} blocks of the centre.
+Il primo pezzo misura {0} e non entra in {1} blocchi dal centro.
+第一个部件为 {0}，超出了距中心 {1} 格的范围。
+最初のピースは {0} で、中心から {1} ブロックに収まりません。
+A primeira peça mede {0} e não cabe em {1} blocos a partir do centro.
+
+Sin «biome_filters» puede salir en cualquier bioma.
+Without «biome_filters» it can appear in any biome.
+Senza «biome_filters» può comparire in qualsiasi bioma.
+没有“biome_filters”时，可能出现在任何生物群系。
+「biome_filters」がないと、どのバイオームにも出ます。
+Sem «biome_filters» pode sair em qualquer bioma.
+
+El conjunto no tiene estructuras.
+The set has no structures.
+L'insieme non ha strutture.
+该集合没有结构。
+セットに構造物がありません。
+O conjunto não tem estruturas.
+
+No existe la estructura «{0}» en worldgen/structures.{1}
+The structure «{0}» does not exist in worldgen/structures.{1}
+La struttura «{0}» non esiste in worldgen/structures.{1}
+worldgen/structures 中不存在结构“{0}”。{1}
+worldgen/structures に構造物「{0}」がありません。{1}
+Não existe a estrutura «{0}» em worldgen/structures.{1}
+
+«separation» ({0}) debe ser menor que «spacing» ({1}): si no, no se genera.
+«separation» ({0}) must be less than «spacing» ({1}): otherwise it does not generate.
+«separation» ({0}) deve essere minore di «spacing» ({1}): altrimenti non si genera.
+“separation”（{0}）必须小于“spacing”（{1}），否则不会生成。
+「separation」（{0}）は「spacing」（{1}）より小さくないと生成されません。
+«separation» ({0}) deve ser menor que «spacing» ({1}): senão, não é gerada.
+
+Tiene el mismo «salt» y separación que «{0}»: saldrán en los mismos sitios, una encima de otra.
+It has the same «salt» and spacing as «{0}»: they will appear in the same places, on top of each other.
+Ha lo stesso «salt» e la stessa separazione di «{0}»: compariranno negli stessi punti, una sopra l'altra.
+与“{0}”的“salt”和间隔相同：会生成在相同位置并重叠。
+「{0}」と「salt」や間隔が同じなので、同じ場所に重なって出ます。
+Tem o mesmo «salt» e separação que «{0}»: sairão nos mesmos lugares, uma em cima da outra.
+
+Ningún conjunto usa «{0}»: no se generará sola, solo con /place.
+No set uses «{0}»: it will not generate on its own, only with /place.
+Nessun insieme usa «{0}»: non si genererà da sola, solo con /place.
+没有集合使用“{0}”：不会自动生成，只能通过 /place。
+「{0}」を使うセットがなく、自然には生成されません（/place のみ）。
+Nenhum conjunto usa «{0}»: não será gerada sozinha, só com /place.
+
+Nada usa el pool «{0}».
+Nothing uses the pool «{0}».
+Nulla usa il pool «{0}».
+没有任何内容使用池“{0}”。
+プール「{0}」はどこでも使われていません。
+Nada usa o pool «{0}».
+
+Sustituye a «{0}», que es un bioma propio: solo se puede sustituir a los de Minecraft.
+It replaces «{0}», which is a custom biome: only Minecraft's own can be replaced.
+Sostituisce «{0}», che è un bioma personalizzato: si possono sostituire solo quelli di Minecraft.
+它替换“{0}”，但那是自定义生物群系：只能替换 Minecraft 自带的。
+独自のバイオーム「{0}」を置き換えています。置き換えられるのは Minecraft のものだけです。
+Substitui «{0}», que é um bioma próprio: só se podem substituir os do Minecraft.
+
+«amount» es 0: el bioma no aparecerá.
+«amount» is 0: the biome will not appear.
+«amount» è 0: il bioma non comparirà.
+“amount”为 0：该生物群系不会出现。
+「amount」が 0 のため、このバイオームは出ません。
+«amount» é 0: o bioma não aparecerá.
+
+«{0}» no sustituye a ningún bioma: solo aparecerá si una dimensión lo usa.
+«{0}» replaces no biome: it will only appear if a dimension uses it.
+«{0}» non sostituisce nessun bioma: comparirà solo se una dimensione lo usa.
+“{0}”没有替换任何生物群系：只有在某个维度使用时才会出现。
+「{0}」はどのバイオームも置き換えません。ディメンションで使う場合だけ出ます。
+«{0}» não substitui nenhum bioma: só aparecerá se uma dimensão o usar.
+
+Sin etiquetas, los filtros por etiqueta no lo encontrarán (criaturas, features y estructuras).
+Without tags, tag filters will not find it (mobs, features and structures).
+Senza tag, i filtri per tag non lo troveranno (creature, feature e strutture).
+没有标签时，按标签筛选（生物、地物和结构）找不到它。
+タグがないと、タグによる絞り込み（モブ・feature・構造物）で見つかりません。
+Sem etiquetas, os filtros por etiqueta não o encontrarão (criaturas, features e estruturas).
+
+Revisar la criatura
+Check the mob
+Controlla la creatura
+检查生物
+モブを点検
+Revisar a criatura
+
+Comprueba que su modelo, texturas, animaciones, sonidos, botín, nombre y comportamiento existen y encajan
+Checks that its model, textures, animations, sounds, loot, name and behaviour exist and fit together
+Controlla che modello, texture, animazioni, suoni, bottino, nome e comportamento esistano e combacino
+检查模型、纹理、动画、声音、战利品、名称和行为是否存在且匹配
+モデル、テクスチャ、アニメーション、音、戦利品、名前、行動がそろって合っているか調べます
+Confere se o modelo, texturas, animações, sons, saque, nome e comportamento existem e combinam
+
+Revisar la generación del mundo
+Check world generation
+Controlla la generazione del mondo
+检查世界生成
+ワールド生成を点検
+Revisar a geração do mundo
+
+Generación del mundo
+World generation
+Generazione del mondo
+世界生成
+ワールド生成
+Geração do mundo
+
+Busca referencias rotas y piezas que el juego no generaría sin avisar
+Finds broken references and pieces the game would skip without warning
+Cerca riferimenti rotti e pezzi che il gioco salterebbe senza avvisare
+查找损坏的引用，以及游戏会悄悄跳过的部件
+壊れた参照や、ゲームが警告なしに飛ばすピースを探します
+Procura referências quebradas e peças que o jogo pularia sem avisar
+
+Bien: {0}
+Fine: {0}
+Bene: {0}
+正常：{0}
+問題なし: {0}
+Bem: {0}
+
+El JSON tiene errores: el juego no lo cargará.
+The JSON has errors: the game will not load it.
+Il JSON ha errori: il gioco non lo caricherà.
+JSON 有错误：游戏不会加载它。
+JSON に誤りがあり、ゲームは読み込みません。
+O JSON tem erros: o jogo não o carregará.
+
+No se puede leer como estructura: {0}
+It cannot be read as a structure: {0}
+Non si può leggere come struttura: {0}
+无法作为结构读取：{0}
+構造物として読み込めません: {0}
+Não se pode ler como estrutura: {0}
+
+No existe «{0}». Hay: {1}
+«{0}» does not exist. Available: {1}
+«{0}» non esiste. Ci sono: {1}
+“{0}”不存在。现有：{1}
+「{0}」はありません。あるもの: {1}
+Não existe «{0}». Há: {1}
+
+ninguna criatura en el addon
+no mobs in the addon
+nessuna creatura nell'addon
+附加包中没有生物
+アドオンにモブはありません
+nenhuma criatura no addon

@@ -254,7 +254,7 @@ export const OPS = {
   tunnel(e, o) {
     const l = route(o.points), w = num(o.width, 'width', 3, 1, 64), h = num(o.height, 'height', 3, 1, 64), air = e.pick(o.block ?? 'air', rng(o.seed)), lo = -Math.floor((w - 1) / 2), hi = lo + w - 1, open = new Set(), cells = [];
     const add = (x, y, z) => { const k = x + ',' + y + ',' + z; if (!open.has(k)) { open.add(k); cells.push([x, y, z]); } };
-    for (const [x, y, z] of l) for (let a = lo; a <= hi; a++) for (let b = lo; b <= hi; b++) for (let c = 0; c < h; c++) if (!o.round || w < 3 || ((a - (lo + hi) / 2) / (w / 2)) ** 2 + ((c - 0.5) / (h - 0.2)) ** 2 <= 1.05 || c === 0) add(x + a, y + c, z + b);
+    for (const [x, y, z] of l) for (let a = lo; a <= hi; a++) for (let b = lo; b <= hi; b++) for (let c = 0; c < h; c++) if (!o.round || w < 3 || ((a - (lo + hi) / 2) / (w / 2)) ** 2 + ((b - (lo + hi) / 2) / (w / 2)) ** 2 + ((c - 0.5) / (h - 0.2)) ** 2 <= 1.05 || c === 0) add(x + a, y + c, z + b);
     if (o.wall !== undefined || o.floor !== undefined) {
       const wall = o.wall !== undefined && e.pick(o.wall, rng(o.seed), 'wall'), floor = o.floor !== undefined ? e.pick(o.floor, rng(o.seed), 'floor') : wall, was = e.match(['air', 'decor']);
       for (const [x, y, z] of cells) for (const [a, b, c] of N6) { const p = [x + a, y + b, z + c]; if (open.has(p.join()) || !e.s.inside(...p) || was(e.s.index(...p))) continue; const f = b < 0 ? floor : wall; if (f) e.put(...p, f()); }

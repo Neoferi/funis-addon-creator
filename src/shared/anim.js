@@ -131,6 +131,7 @@ export const ANIM_OPS = {
   /** Lleva la punta de una cadena de huesos a un sitio y guarda las rotaciones. */
   ik(j, o) {
     const a = need(j, o.id), g = o.geo ?? bad('Falta el modelo'), t = at(o.time ?? 0);
+    if (!Array.isArray(o.target)) bad('Falta «target»: el punto [x, y, z] al que tiene que llegar');
     const r = solveIk(g, { bone: String(o.bone ?? bad('Falta «bone»')), chain: Math.max(1, Math.min(8, Math.round(+o.chain || 2))), target: val(o.target), bend: o.bend, pole: Array.isArray(o.pole) ? val(o.pole) : null }, (name) => poseOf(a, name, t));
     for (const x of r) ANIM_OPS.keys(j, { id: o.id, bone: x.bone, channel: 'rotation', keys: [[t, x.rotation, o.ease ?? 'smooth']] });
     return r.map((x) => x.bone).join(', ');

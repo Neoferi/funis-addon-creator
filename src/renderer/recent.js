@@ -8,6 +8,9 @@ export async function grouped(label, fn) {
   try { return await fn(); } finally { if (n) await api('changeEnd', n).catch(() => {}); }
 }
 
+const when = (n) => new Date(n).toLocaleString(window.funis.lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+/** Nombre de un encargo: el que le puso Claude o, si no le puso ninguno, uno general. */
+const taskName = (g) => `Claude: ${g.task.label || 'Encargo sin título'}`;
 /** Deshacer lo deshecho es rehacer: así el nombre no crece cada vez. */
 function undoName(label) {
   const un = `Deshacer: ${''}`, re = `Rehacer: ${''}`;
@@ -18,7 +21,7 @@ const nameOf = (label) => label.replace(/: ([a-z]+(?:_[a-z]+)+)$/, (m, t) => (Ob
 const count = (n) => (n === 1 ? '1 archivo' : `${n} archivos`);
 
 async function undo(g, later) {
-  const r = await api('changeUndo', g.n, later, undoName(g.label)), ids = new Set();
+  const r = await api('changeUndo', g.n, later, undoName(later === 'task' ? taskName(g) : g.label)), ids = new Set();
   for (const m of r.moved) { if (m.id === m.toId) emit('renamed', { id: m.id, from: m.from, to: m.to }); else emit('removed', { id: m.id, rel: m.from }); ids.add(m.id).add(m.toId); }
   for (const x of r.removed) { emit('removed', x); ids.add(x.id); }
   for (const id of ids) if (packOf(id)) { state.files.set(id, await api('list', id)); emit('files', id); }
@@ -32,7 +35,7 @@ export function recentDialog() {
     let note = null, busy = false;
     const go = async (g, later, count) => {
       if (busy) return;
-      if (later && !(await confirmBox('Deshacer desde aquí', `Se deshacen este cambio y los ${count} que vinieron después. Los archivos que hayas editado luego no se tocan.`, 'Deshacer'))) return;
+      if (later === true && !(await confirmBox('Deshacer desde aquí', `Se deshacen este cambio y los ${count} que vinieron después. Los archivos que hayas editado luego no se tocan.`, 'Deshacer'))) return;
       busy = true;
       try {
         const r = await undo(g, later);
@@ -44,13 +47,23 @@ export function recentDialog() {
     };
     async function draw() {
       const l = await api('changeList');
-      box.replaceChildren(...[note, !l.length && h('p.empty', {}, 'Todavía no hay cambios de varios archivos ni de Claude en este proyecto.'), ...l.map((g, i) => {
-        const after = l.slice(0, i).filter((x) => !x.undone).length;
-        return h('details.fold', {}, h('summary', {}, h('span.grow', {}, h('strong', {}, nameOf(g.label)), h('small', {}, `${new Date(g.n).toLocaleString(window.funis.lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${count(g.files)}`)),
+      const line = (g) => {
+        const i = l.indexOf(g), after = l.slice(0, i).filter((x) => !x.undone).length;
+        return h('details.fold', {}, h('summary', {}, h('span.grow', {}, h('strong', {}, nameOf(g.label)), h('small', {}, `${when(g.n)} · ${count(g.files)}`)),
           g.undone ? h('span.dim', {}, 'Deshecho') : button('Deshacer', (e) => { e.preventDefault(); go(g, false); }, { cls: 'small' })),
         h('div.foldbody', {}, h('ul', {}, g.some.map((f) => h('li', {}, `${packOf(f.id)?.kind ?? ''}/${f.rel} (${KIND[f.kind]})`)), g.files > g.some.length && h('li', {}, `… y ${g.files - g.some.length} más`)),
           !g.undone && after > 0 && button('Deshacer desde aquí', () => go(g, true, after), { cls: 'small' })));
-      })].filter(Boolean));
+      };
+      /** Un encargo de Claude: sus llamadas van dentro y se deshacen todas de una vez. */
+      const whole = (some) => {
+        const left = some.filter((g) => !g.undone), g = some[0];
+        return h('details.fold.task', {}, h('summary', {}, h('span.grow', {}, h('strong', {}, taskName(g)), h('small', {}, `${when(some.at(-1).n)} · ${some.length} cambios`)),
+          left.length ? button('Deshacer el encargo', (e) => { e.preventDefault(); go(left[0], 'task'); }, { cls: 'small' }) : h('span.dim', {}, 'Deshecho')),
+        h('div.foldbody', {}, some.map(line)));
+      };
+      const by = Map.groupBy(l.filter((g) => g.task), (g) => g.task.n), done = new Set(), rows = [];
+      for (const g of l) { const some = g.task && by.get(g.task.n); if (!some || (some.length === 1 && !g.task.label)) rows.push(line(g)); else if (!done.has(g.task.n)) { done.add(g.task.n); rows.push(whole(some)); } }
+      box.replaceChildren(...[note, !l.length && h('p.empty', {}, 'Todavía no hay cambios de varios archivos ni de Claude en este proyecto.'), ...rows].filter(Boolean));
     }
     draw().catch(fail);
     return [h('p.hint', {}, 'Cada línea es una acción que cambió uno o más archivos. Se guardan 14 días.'), box, h('footer', {}, button('Cerrar', () => close()))];

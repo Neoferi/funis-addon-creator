@@ -1,11 +1,11 @@
 /** Fotos como las dibuja el juego: criaturas con su controlador de renderizado, objetos en la mano y partículas. */
-import { h, state, lib, readText } from './core.js';
+import { h, state, lib } from './core.js';
 import { Scene3D, THREE, makeTexture, missingTexture } from './scene.js';
 import { still, settle, advance, lower, dressPlayer } from './heldscene.js';
 import { Stage } from './material.js';
 import { pixelGeometry } from './model.js';
 import { DIRS } from './snapshot.js';
-import { jsonOf, locate, texture } from './assets.js';
+import { jsonOf, locate, texture, textAt, withPast } from './assets.js';
 import { Batch, givenVars } from './particles.js';
 import { ParticleSystem, compileEffect, childEffects } from '../shared/particles.js';
 import { particleCost } from '../shared/particlecost.js';
@@ -41,6 +41,24 @@ function camera(box, v) {
   return cam;
 }
 const visibleBox = (root) => { const b = new THREE.Box3(); root.updateMatrixWorld(true); root.traverseVisible((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } }); return b; };
+
+/** Une varias fotos con su nombre encima: las anchas, una debajo de otra; las demás, lado a lado. @param {{image:Uint8Array,label:string}[]} list */
+export async function pair(list) {
+  const l = await Promise.all(list.map(async (x) => ({ label: x.label, b: await createImageBitmap(new Blob([x.image], { type: 'image/png' })) }))), down = l[0].b.width > l[0].b.height * 1.2, H = 26, gap = 6, sum = (k) => l.reduce((a, x) => a + x.b[k], 0), top = (k) => Math.max(...l.map((x) => x.b[k]));
+  const out = h('canvas', { width: down ? top('width') : sum('width') + gap * (l.length - 1), height: down ? sum('height') + H * l.length : top('height') + H }), x = out.getContext('2d'); let at = 0;
+  x.fillStyle = '#0b0e14'; x.fillRect(0, 0, out.width, out.height); x.font = 'bold 15px sans-serif'; x.textBaseline = 'middle';
+  for (const { label, b } of l) { const X = down ? 0 : at, Y = down ? at : 0; x.fillStyle = '#ffd866'; x.fillText(label, X + 8, Y + H / 2); x.drawImage(b, X, Y + H); at += down ? b.height + H : b.width + gap; b.close(); }
+  const b = await new Promise((y) => out.toBlob(y, 'image/png')); if (!b) throw new Error('No se pudo crear la imagen');
+  return new Uint8Array(await b.arrayBuffer());
+}
+/** La misma foto antes y ahora. past: archivos como estaban; first: datos que solo cambian en la de antes. */
+export async function beforeAfter(shot, { past, first, labels = ['Antes', 'Ahora'], ...a }) {
+  let old = null, why = '';
+  try { old = await withPast(past, () => shot({ ...a, ...first })); } catch (e) { why = e.message; }
+  const now = await shot(a);
+  if (!old) return { ...now, text: `Antes no se podía dibujar: ${why}\n${now.text}` };
+  return { image: await pair([{ image: old.image, label: labels[0] }, { image: now.image, label: labels[1] }]), text: old.text === now.text ? now.text : `${labels[0]}: ${old.text}\n${labels[1]}: ${now.text}` };
+}
 
 // ---------- Criaturas ----------
 const FROM = { 'minecraft:variant': 'variant', 'minecraft:mark_variant': 'mark_variant', 'minecraft:skin_id': 'skin_id', 'minecraft:color': 'color', 'minecraft:color2': 'color2' };
@@ -88,7 +106,7 @@ function describe(p, t) {
 async function iconOf(id) {
   const j = await jsonOf('item', id), c = j?.['minecraft:item']?.components ?? {}, i = c['minecraft:icon'], key = (typeof i === 'string' ? i : i?.texture ?? i?.textures?.default) ?? (id.startsWith('minecraft:') ? id.slice(10) : null);
   if (!key) return { item: j, why: j ? 'El objeto no tiene «minecraft:icon».' : `No existe el objeto «${id}» en el addon.` };
-  const rp = state.project?.rp, own = rp && state.files.get(rp.id)?.files.includes('textures/item_texture.json') ? tryJsonc(await readText(rp.id, 'textures/item_texture.json').catch(() => '')) : null, van = await lib('vanilla/resource_pack/textures/item_texture.json').catch(() => null), e = own?.texture_data?.[key] ?? van?.texture_data?.[key], t = [].concat(e?.textures ?? [])[0], path = typeof t === 'string' ? t : t?.path;
+  const rp = state.project?.rp, own = rp && state.files.get(rp.id)?.files.includes('textures/item_texture.json') ? tryJsonc(await textAt(rp.id, 'textures/item_texture.json').catch(() => '')) : null, van = await lib('vanilla/resource_pack/textures/item_texture.json').catch(() => null), e = own?.texture_data?.[key] ?? van?.texture_data?.[key], t = [].concat(e?.textures ?? [])[0], path = typeof t === 'string' ? t : t?.path;
   if (!path) {
     // Los objetos de Minecraft no siempre se llaman igual que su textura
     if (id.startsWith('minecraft:')) for (const p of [key, key + '_standby', key.replace(/^golden_/, 'gold_').replace(/^wooden_/, 'wood_')]) { const img = await texture('textures/items/' + p); if (img) return { item: j, key, path: 'textures/items/' + p, img, why: '' }; }

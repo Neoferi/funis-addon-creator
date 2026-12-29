@@ -67,3 +67,13 @@ export function unpackLayers(bytes) {
     return { width: h.width, height: h.height, groups, print: typeof h.print === 'string' ? h.print : null, active: Math.min(l.length - 1, Math.max(0, Math.trunc(+h.active) || 0)), layers: l.map((x, k) => ({ id: k + 1, name: String(x.name ?? '').slice(0, 60), visible: x.visible !== false, opacity: unit(x.opacity), mode: MODES.includes(x.mode) ? x.mode : 'normal', lock: x.lock === true, group: groups.some((g) => g.id === x.group) ? x.group : null, data: new Uint8ClampedArray(bytes.slice(i + 1 + n * k, i + 1 + n * (k + 1)).buffer) })) };
   } catch { return null; }
 }
+
+/** Huella de una imagen: con ella se encuentran sus capas. */
+export async function printOf({ width, height, data }) {
+  const b = new Uint8Array(data.length + 8), v = new DataView(b.buffer);
+  v.setUint32(0, width); v.setUint32(4, height); b.set(data, 8);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(hex).join('');
+}
+const hex = (n) => n.toString(16).padStart(2, '0');
+/** Marca de «esta textura se dejó en una sola capa». El dibujo es el mismo, así que sin ella volverían las capas viejas. */
+export const flatMark = async (rel, print) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(print + rel.toLowerCase())))].map(hex).join('');

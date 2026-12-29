@@ -16,14 +16,16 @@ const PER_MINUTE = 600, AT_ONCE = 16;
 
 const ASK = { name: 'ask_assistant', write: true, description: 'Encarga una tarea al asistente integrado del programa, que usa la IA configurada por el usuario (puede tener coste). Trabaja solo sobre el proyecto abierto y devuelve su respuesta. Útil para repartir trabajo sencillo.', input: { type: 'object', properties: { task: { type: 'string', description: 'Tarea completa, con todo el contexto necesario' } }, required: ['task'] } };
 
+const TASK = { name: 'start_task', description: 'Llámala al empezar cada petición del usuario, con un título corto. Todo lo que cambies después queda junto en «Cambios recientes» y el usuario puede deshacerlo en un solo paso.', input: { type: 'object', properties: { title: { type: 'string', description: 'Qué ha pedido el usuario. Ejemplo: Jefe de hielo con su espada' } }, required: ['title'] } };
+
 const same = (a, b) => {
   const h = (x) => crypto.createHash('sha256').update(x).digest();
   return crypto.timingSafeEqual(h(a), h(b));
 };
 
 /** @param {{version:string, call:(tool:string,args:object)=>Promise<any>, canWrite:()=>boolean, canAsk:()=>boolean, onEvent:(e:object)=>void}} opts */
-export function createClaudeServer({ version, call, canWrite, canAsk = () => false, allowed = () => false, onEvent }) {
-  const list = () => [...TOOLS, ...(canAsk() ? [ASK] : [])].filter((t) => (!t.write || canWrite()) && (!t.allow || allowed(t.allow)));
+export function createClaudeServer({ version, call, canWrite, canAsk = () => false, allowed = () => false, onSession = () => {}, onEvent }) {
+  const list = () => [TASK, ...TOOLS, ...(canAsk() ? [ASK] : [])].filter((t) => (!t.write || canWrite()) && (!t.allow || allowed(t.allow)));
   let server = null, token = '', port = 0, running = 0, recent = [];
   /** Mensaje si hay demasiadas llamadas, o null. */
   function busy() {
@@ -35,24 +37,25 @@ export function createClaudeServer({ version, call, canWrite, canAsk = () => fal
     return null;
   }
 
-  async function handle(msg) {
+  async function handle(msg, who) {
     if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return { jsonrpc: '2.0', id: msg?.id ?? null, error: { code: -32600, message: 'Petición no válida' } };
     if (msg.id === undefined) return null;
     const ok = (result) => ({ jsonrpc: '2.0', id: msg.id, result });
     switch (msg.method) {
       case 'initialize': {
         const v = msg.params?.protocolVersion;
+        onSession(who);
         onEvent({ type: 'connect', client: String(msg.params?.clientInfo?.name ?? 'cliente').slice(0, 60) });
         return ok({
           protocolVersion: VERSIONS.includes(v) ? v : VERSIONS[0], capabilities: { tools: {} },
           serverInfo: { name: 'funis-addon-creator', version },
-          instructions: 'Editor de addons de Minecraft Bedrock con modelado 3D, texturas y animaciones. Empieza por project_info. Antes de modelar, pintar o animar lee get_guide. Después de cada cambio visual, compruébalo con render_model. Las imágenes de referencia que el usuario pone en el panel Asistente se ven con analyze_reference.',
+          instructions: 'Editor de addons de Minecraft Bedrock con modelado 3D, texturas y animaciones. Empieza cada petición del usuario con start_task y sigue con project_info. Antes de modelar, pintar o animar lee get_guide. Después de cada cambio visual, compruébalo con render_model. Las imágenes de referencia que el usuario pone en el panel Asistente se ven con analyze_reference.',
         });
       }
       case 'ping': return ok({});
       case 'tools/list': return ok({ tools: list().map((t) => ({ name: t.name, description: t.description, inputSchema: t.input, annotations: { readOnlyHint: !t.write, destructiveHint: false } })) });
       case 'tools/call': {
-        const tool = [...TOOLS, ASK].find((t) => t.name === msg.params?.name);
+        const tool = [TASK, ...TOOLS, ASK].find((t) => t.name === msg.params?.name);
         if (!tool) return { jsonrpc: '2.0', id: msg.id, error: { code: -32602, message: 'Herramienta desconocida' } };
         const args = msg.params.arguments && typeof msg.params.arguments === 'object' ? msg.params.arguments : {}, label = labelOf(tool.name, args);
         try {
@@ -63,7 +66,7 @@ export function createClaudeServer({ version, call, canWrite, canAsk = () => fal
           const wait = busy();
           if (wait) throw new Error(wait);
           running++;
-          let r; try { r = await call(tool.name, args); } finally { running--; }
+          let r; try { r = await call(tool.name, args, who); } finally { running--; }
           onEvent({ type: 'call', label, ok: true });
           return ok({ content: [{ type: 'text', text: r.text }, ...r.images.map((x) => ({ type: 'image', data: Buffer.from(x).toString('base64'), mimeType: 'image/png' }))] });
         } catch (e) {
@@ -76,8 +79,10 @@ export function createClaudeServer({ version, call, canWrite, canAsk = () => fal
   }
 
   function onRequest(req, res) {
-    const end = (code, body) => {
-      res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    // Cada conexión de Claude lleva su propio encargo. La que no mande identificador usa uno común
+    const sent = req.headers['mcp-session-id'], who = typeof sent === 'string' && /^[\w-]{8,80}$/.test(sent) ? sent : 'común';
+    const end = (code, body, more) => {
+      res.writeHead(code, { ...more, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
       res.end(body ? JSON.stringify(body) : '');
     };
     const host = req.headers.host ?? '';
@@ -104,11 +109,11 @@ export function createClaudeServer({ version, call, canWrite, canAsk = () => fal
       try {
         if (Array.isArray(msg)) {
           const out = [];
-          for (const m of msg.slice(0, 50)) { const r = await handle(m); if (r) out.push(r); }
+          for (const m of msg.slice(0, 50)) { const r = await handle(m, who); if (r) out.push(r); }
           return out.length ? end(200, out) : end(202);
         }
-        const r = await handle(msg);
-        return r ? end(200, r) : end(202);
+        const first = msg?.method === 'initialize', id = first ? crypto.randomUUID() : who, r = await handle(msg, id);
+        return r ? end(200, r, first ? { 'Mcp-Session-Id': id } : undefined) : end(202);
       } catch { return end(500); }
     });
     req.on('error', () => { dead = true; });

@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+**Cierre: Claude y la ventana a la par**
+- **Deshacer un encargo entero de Claude** de una vez, en «Cambios recientes». Lo que tú editaste después no se toca.
+- **Fotos de antes y después** también de modelos, texturas, animaciones, objetos en la mano, criaturas, partículas e interfaces.
+- **Revisar la criatura** y **Revisar la generación del mundo**, desde Relaciones: lo que antes solo podía comprobar Claude.
+- Claude puede crear un proyecto nuevo y avisa si va a pintar una textura que tenía capas.
+- Las listas largas llegan a Claude por páginas y ninguna respuesta pasa de un tope.
+- Corregido: los túneles redondos excavados de este a oeste salían cuadrados.
+- Corregido: `ik` sin destino apuntaba al origen sin avisar.
+- Corregido: las piezas jigsaw de 64 bloques justos ya no dan una falsa alarma.
+
 **Para todos**
 - **Ayuda dentro del programa** (F1), con buscador, y una **guía del primer addon** que acompaña desde crear el proyecto hasta probarlo.
 - **Ajustes** (Ctrl+,): tamaño de texto de 80 a 175 %, más contraste y **atajos configurables**, con aviso si dos chocan.

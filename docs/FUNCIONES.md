@@ -179,7 +179,8 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 ## Guardar y volver atrás
 
 - Deshacer y rehacer en todos los editores.
-- Deshacer de una vez un cambio de muchos archivos, también los de Claude. **Nuevo**
+- Deshacer de una vez un cambio de muchos archivos, o un encargo entero de Claude. **Nuevo**
+- Revisar una criatura completa o toda la generación del mundo. **Nuevo**
 - El botón del reloj guarda versiones de cada archivo durante 14 días.
 - Lo que eliminas va a la papelera de Windows.
 - Recuperar lo que no habías guardado si el programa se cierra de golpe.

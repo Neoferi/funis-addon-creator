@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createJsonService } from '../src/shared/jsonservice.js';
 import { groupProblems, printGroups, trimLists } from '../src/shared/report.js';
+import { page, chunk, short, MAX_ANSWER } from '../src/main/toolkit.js';
 
 const skip = !fs.existsSync('libs/schemas/known.json') && 'Faltan las librerías (npm run libs)';
 const service = () => {
@@ -55,4 +56,16 @@ test('listas largas de valores: se recortan sin tocar el resto', () => {
   assert.ok(t.length < 300, String(t.length)); assert.match(t, /y 288 más/); assert.match(t, /Fin$/);
   assert.equal(trimLists('`a`, `b`, `c`'), '`a`, `b`, `c`');
   const s = performance.now(); trimLists("'a', ".repeat(50000)); assert.ok(performance.now() - s < 1500);
+});
+test('respuestas largas: por páginas, con el total y cómo seguir, y siempre con un tope', () => {
+  const l = Array.from({ length: 950 }, (_, i) => 'archivo' + i), a = page(l, {}, 400, 1000);
+  assert.equal(a.split('\n').length, 401); assert.match(a, /del 1 al 400 de 950; sigue con from: 400$/);
+  // Siguiendo lo que dice cada página se recorre todo, sin repetir ni saltar nada
+  const all = []; for (let from = 0, n = 0; from !== undefined && n < 9; n++) { const t = page(l, { from }, 400, 1000).split('\n'), end = t.at(-1).startsWith('…') ? t.pop() : ''; all.push(...t); from = /from: (\d+)/.exec(end)?.[1]; if (from) from = +from; }
+  assert.deepEqual(all, l);
+  assert.equal(page(l, { limit: 99999 }, 400, 1000).split('\n').length, 950, 'el máximo manda'); assert.equal(page([], {}), ''); assert.match(page(l, { from: 5000 }), /son 950/); assert.equal(page(['a', 'b'], {}), 'a\nb');
+  const text = Array.from({ length: 5000 }, (_, i) => `línea ${i} ` + 'x'.repeat(30)).join('\n'); let got = [], at = 1;
+  for (let n = 0; at && n < 20; n++) { const t = chunk(text, { from_line: at, lines: 9999 }); assert.ok(t.length <= MAX_ANSWER, String(t.length)); const m = /\n… del .*from_line: (\d+)$/.exec(t); got.push(m ? t.slice(0, m.index) : t); at = m && +m[1]; }
+  assert.equal(got.join('\n'), text); assert.ok(chunk('x'.repeat(200000)).length <= MAX_ANSWER, 'también con una sola línea enorme'); assert.equal(chunk('a\nb'), 'a\nb'); assert.equal(chunk('a\nb\nc', { from_line: 2, lines: 1 }).split('\n')[0], 'b');
+  assert.ok(short('y\n'.repeat(100000)).length <= MAX_ANSWER); assert.match(short('y'.repeat(100000)), /100000 letras/); assert.equal(short('hola'), 'hola');
 });

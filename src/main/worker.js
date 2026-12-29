@@ -111,7 +111,7 @@ const ops = {
     return out.sort((a, b) => a.rel.localeCompare(b.rel));
   },
   /** Búsqueda con expresión regular, carpeta, contexto y límite. Una expresión que no termina se corta. */
-  async find({ packs, query, regex, exact, word, folder, context, limit }) {
+  async find({ packs, query, regex, exact, word, folder, context, limit, skip = 0 }) {
     const re = regex ? new RegExp(query, exact ? 'u' : 'iu') : new RegExp(finder(query, { exact, word }).source, exact ? 'u' : 'iu'), out = [], dir = folder?.toLowerCase(), k = Math.max(0, Math.min(10, context ?? 0)), box = vm.createContext({ re, lines: null }), test = new vm.Script('lines.map((l, i) => (re.test(l.length > 4000 ? l.slice(0, 4000) : l) ? i : -1)).filter((i) => i >= 0)');
     let total = 0, slow = 0;
     for (const p of packs) for (const rel of p.files) {
@@ -121,7 +121,7 @@ const ops = {
         if ((await fsp.stat(full)).size > MAX) continue;
         const lines = (await fsp.readFile(full, 'utf8')).split(/\r?\n/);
         box.lines = lines;
-        for (const i of test.runInContext(box, { timeout: 1500 })) { total++; if (out.length < limit) out.push({ id: p.id, rel, line: i + 1, text: lines[i].trim().slice(0, 240), ...(k ? { around: lines.slice(Math.max(0, i - k), i + k + 1).map((l, q) => [Math.max(0, i - k) + q + 1, l.slice(0, 240)]) } : {}) }); }
+        for (const i of test.runInContext(box, { timeout: 1500 })) { if (++total > skip && out.length < limit) out.push({ id: p.id, rel, line: i + 1, text: lines[i].trim().slice(0, 240), ...(k ? { around: lines.slice(Math.max(0, i - k), i + k + 1).map((l, q) => [Math.max(0, i - k) + q + 1, l.slice(0, 240)]) } : {}) }); }
       } catch (e) { if (e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT' && ++slow > 2) throw new Error('La expresión regular tarda demasiado. Hazla más concreta'); }
     }
     return Object.assign({ list: out, total });

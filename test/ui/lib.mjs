@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 /** Abre el programa y lo maneja como una persona, siempre con proyectos de prueba en la carpeta temporal. */
-export const S = path.join(os.tmpdir(), 'funis-pruebas').replaceAll('\\', '/') + '/', R = fileURLToPath(new URL('../../', import.meta.url)).replaceAll('\\', '/');
+export const S = path.join(process.env.FUNIS_PRUEBAS || path.join(os.tmpdir(), 'funis-pruebas')).replaceAll('\\', '/') + '/', R = fileURLToPath(new URL('../../', import.meta.url)).replaceAll('\\', '/');
 const { _electron } = createRequire(R)('playwright-core');
 export async function start(name, { users = S + 'Users', lang = 'es', size = [1500, 940], keep = false, claude = 0 } = {}) {
   const data = S + 'data-' + name;
@@ -16,7 +16,16 @@ export async function start(name, { users = S + 'Users', lang = 'es', size = [15
   await app.evaluate(({ BrowserWindow }, [a, b]) => { const x = BrowserWindow.getAllWindows()[0]; x.unmaximize(); x.setSize(a, b); }, size);
   await w.waitForSelector('body.ready'); await w.waitForSelector('.cardp, .empty');
   w.setDefaultTimeout(12000);
-  return { app, w, errors, data, shot: (n) => w.screenshot({ path: S + 'shots/' + n + '.png' }), toasts: () => w.locator('.toast.error').allTextContents(),
+  /** Guarda y espera a que el programa diga que ha terminado: la pestaña deja de estar pendiente. Sin adivinar cuánto tarda. */
+  const save = async () => { await w.keyboard.press('Control+s'); await w.waitForFunction(() => !document.querySelector('.tab .mod')); };
+  /** Lo que hace falta para investigar un fallo suelto: foto, mensajes y copia de los archivos. No borra lo de otras veces. */
+  const keepFail = async (why, copy = []) => {
+    const d = `${S}fallos/${name}-${new Date().toISOString().replace(/[:.]/g, '-')}/`; fs.mkdirSync(d, { recursive: true }); await w.screenshot({ path: d + 'ventana.png' }).catch(() => {});
+    const tabs = await w.locator('.tab').evaluateAll((l) => l.map((x) => (x.querySelector('.mod') ? 'sin guardar ' : '') + x.textContent)).catch(() => []), toasts = await w.locator('.toast').allTextContents().catch(() => []);
+    fs.writeFileSync(d + 'informe.json', JSON.stringify({ why, at: Date.now(), tabs, toasts, errors, files: copy.map((f) => { const s = fs.statSync(f, { throwIfNoEntry: false }); return { f, size: s?.size, mtime: s?.mtimeMs }; }) }, null, 1)); copy.forEach((f, i) => { if (fs.existsSync(f)) fs.copyFileSync(f, `${d}${i}-${path.basename(f)}`); }); if (fs.existsSync(data + '/errores.json')) fs.copyFileSync(data + '/errores.json', d + 'errores.json');
+    console.log('  Pruebas del fallo en ' + d);
+  };
+  return { app, w, errors, data, save, keepFail, shot: (n) => w.screenshot({ path: S + 'shots/' + n + '.png' }), toasts: () => w.locator('.toast.error').allTextContents(),
     async open(n) { await w.locator('.homefilter input').fill(n); await w.locator('.cardp', { hasText: n }).first().click(); await w.waitForSelector('main.work:not([hidden])'); await w.waitForTimeout(700); } };
 }
 fs.mkdirSync(S + 'shots', { recursive: true });

@@ -22,14 +22,23 @@ try {
   put('functions/f7.mcfunction', 'say mío\n'); put('functions/f9.mcfunction', 'say mío también\n'); const mine = all();
   await undoFirst(); const now = all(); ok(!same(zero, now, ['functions/f7.mcfunction', 'functions/f9.mcfunction']).length && !same(mine, now).filter((x) => /f[79]\./.test(x)).length, 'respeta los editados después');
   ok(/f7\.mcfunction[\s\S]*f9|f9\.mcfunction[\s\S]*f7/.test(await w.locator('.recent .notice').textContent()), 'y dice cuáles son'); await shut();
+  // Un encargo de varias llamadas: una sola línea y un solo «Deshacer», que respeta lo editado después
+  await call('start_task', { title: 'Tres cosas' }); const cero = all();
+  for (const [n, a] of [['write_file', { path: 'functions/t/uno.mcfunction', content: 'say uno\n' }], ['write_file', { path: 'functions/t/dos.mcfunction', content: 'say dos\n' }], ['edit_file', { path: 'functions/f20.mcfunction', edits: [{ old: 'hola', new: 'eh' }] }]]) { r = await call(n, { pack: 'BP', ...a }); if (r.error) console.log(r.text); }
+  put('functions/t/dos.mcfunction', 'say lo cambié yo\n'); const hecho = all();
+  await open(); const T = w.locator('.recent > .task').first(); ok(/Tres cosas/.test(await T.locator('summary').first().textContent()) && await T.locator('.fold').count() === 3, 'el encargo es una línea con sus 3 cambios dentro');
+  const antes = await w.locator('.recent > .fold').count(); await T.getByRole('button', { name: 'Deshacer el encargo' }).click(); await w.locator('.recent .notice').waitFor();
+  ok(!same(cero, all(), ['functions/t/dos.mcfunction']).length && fs.readFileSync(box.bp + 'functions/t/dos.mcfunction', 'utf8') === 'say lo cambié yo\n', 'se deshace entero de una vez y conserva lo que edité después', same(cero, all()).join());
+  ok(/dos\.mcfunction/.test(await w.locator('.recent .notice').textContent()) && await w.locator('.recent > .fold').count() === antes + 1, 'dice qué no tocó');
+  await undoFirst(); ok(!same(hecho, all()).length, 'y se puede rehacer', same(hecho, all()).join()); await shut();
   // Crear, mover y varias acciones a la vez
-  const base = all(); r = await call('write_file', { pack: 'BP', path: 'functions/n/uno.mcfunction', content: 'say uno\n' }); r = await call('edit_file', { pack: 'BP', path: 'functions/n/uno.mcfunction', edits: [{ old: 'uno', new: 'dos' }] }); if (r.error) console.log(r.text);
+  await call('start_task', { title: 'Otra' }); const base = all(); r = await call('write_file', { pack: 'BP', path: 'functions/n/uno.mcfunction', content: 'say uno\n' }); r = await call('edit_file', { pack: 'BP', path: 'functions/n/uno.mcfunction', edits: [{ old: 'uno', new: 'dos' }] }); if (r.error) console.log(r.text);
   r = await call('move_file', { pack: 'BP', path: 'functions/f1.mcfunction', to: 'functions/m/f1.mcfunction', force: true }); ok(!r.error, 'crear, editar y mover', r.text.split('\n')[0]);
-  await open(); const f = w.locator('.recent .fold').nth(2); await f.locator('summary').click({ position: { x: 5, y: 8 } }); await f.locator('button', { hasText: 'Deshacer desde aquí' }).click(); await w.locator('dialog[open]').last().locator('button', { hasText: 'Deshacer' }).last().click(); await w.waitForTimeout(1500);
+  await open(); const O = w.locator('.recent > .task').first(); await O.locator('summary').first().click({ position: { x: 5, y: 8 } }); const f = O.locator('.fold').nth(2); await f.locator('summary').click({ position: { x: 5, y: 8 } }); await f.locator('button', { hasText: 'Deshacer desde aquí' }).click(); await w.locator('dialog[open]').last().locator('button', { hasText: 'Deshacer' }).last().click(); await w.waitForTimeout(1500);
   ok(!same(base, all()).length, '«Deshacer desde aquí» deshace las tres', same(base, all()).join()); await shut();
   // Papelera y copia desde el explorador: el registro sigue al reabrir el programa
   ok(JSON.parse(fs.readFileSync(S + 'data-deshacer/cambios.json', 'utf8')).length > 5, 'el registro se guarda en el disco');
   await open(); await w.screenshot({ path: S + 'shots/deshacer.png' }).catch(() => {}); await shut();
   ok(!t.errors.length, 'sin errores en la ventana', t.errors.join(' | '));
-} catch (e) { bad.push(e.message); console.log('✖', e.message); } finally { await t.app.close(); }
+} catch (e) { await t.shot('deshacer-fallo').catch(() => {}); console.log(await t.toasts().catch(() => ''), t.errors.slice(0, 4).join(' | ')); bad.push(e.message); console.log('✖', e.message); } finally { await t.app.close(); }
 console.log(bad.length ? 'FALLOS: ' + bad.join(' | ') : 'TODO BIEN'); process.exit(bad.length ? 1 : 0);

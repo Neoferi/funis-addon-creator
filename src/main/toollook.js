@@ -18,15 +18,15 @@ import { groupProblems, printGroups } from '../shared/report.js';
 import { parseLog, refIndex, refsIn } from '../shared/gamelog.js';
 import { COMMON } from '../shared/materials.js';
 import { diffText } from '../shared/bulk.js';
-import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PATH, OPSLIST } from './toolkit.js';
+import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PATH, OPSLIST, COMPARE } from './toolkit.js';
 
 const VIEWS = ['front', 'back', 'left', 'right', 'top', 'bottom', 'three_quarter', 'three_quarter_back'], SIZE = n('Lado de cada foto, de 128 a 768'), MAP = (d) => ({ type: 'object', description: d, additionalProperties: true }), ENV = s('Ambiente', { enum: ['day', 'sunset', 'night', 'cave', 'studio'] }), TIMES = arr(n('Segundo'), 'Momentos, hasta 12');
 const LEVEL = s('Hasta qué gravedad detallar; por defecto warning', { enum: ['error', 'warning', 'info'] });
 const POSES = ['idle', 'use', 'bow', 'block', 'attack', 'sneak', 'walk'];
 export const LOOK_TOOLS = [
-  { name: 'render_item', description: 'Fotografía un objeto como en el juego: primera y tercera persona con el attachable y las posturas del jugador de Minecraft, en el suelo e icono.', input: obj({ id: s('Identificador del objeto'), views: arr(s('Vista', { enum: ['first', 'third', 'ground', 'icon'] }), 'Por defecto las cuatro'), hand: s('Mano', { enum: ['main_hand', 'off_hand'] }), pose: s('Postura: use mientras se usa, bow tensando un arco, block cubriéndose con el escudo', { enum: POSES }), charge: n('Con bow, tensión de 0 a 1'), angles: arr(s('Ángulo', { enum: VIEWS }), 'Desde dónde ver la tercera persona, hasta 4'), time: n('Segundo de la animación'), queries: MAP('Consultas Molang a la fuerza. Ejemplo: {"is_sneaking": 1}'), env: ENV, size: SIZE }, ['id']) },
-  { name: 'render_entity', description: 'Fotografía una criatura como la dibuja el juego: controlador de renderizado, capas, materiales, texturas y animaciones activas según su estado, variante y propiedades. Dice qué capas y animaciones están activas.', input: obj({ id: s('Identificador de la criatura'), views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8'), times: TIMES, moving: b('Caminando'), groups: arr(s('Grupo'), 'Grupos de componentes activos (variante, cría, escala)'), properties: MAP('Propiedades de la entidad. Ejemplo: {"miaddon:enfadado": true}'), queries: MAP('Consultas Molang a la fuerza. Ejemplo: {"is_angry": 1, "variant": 2}'), animations: arr(s('Nombre corto o identificador'), 'Solo estas animaciones, en vez de scripts.animate'), hurt: b('Recibiendo daño'), on_fire: b('En llamas'), env: ENV, size: SIZE }, ['id']) },
-  { name: 'render_particle', description: 'Fotografía una partícula en varios momentos y dice cuántas hay, cuánto ocupan y lo que cuestan en un móvil. Con ops enseña cómo quedaría un cambio sin guardarlo.', input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('O su identificador, también de Minecraft'), times: TIMES, ops: OPSLIST('Cambios de prueba, como en edit_particle'), variables: MAP('Variables que da un script. Ejemplo: {"color_r": 1}'), queries: MAP('Consultas Molang'), moving: b('El emisor se mueve'), ground: b('Con suelo; por defecto sí'), scene: s('Bloques con los que choca', { enum: SCENES.map(([k]) => k) }), light: n('Luz del sitio, de 0 a 15'), background: s('Fondo', { enum: ['dark', 'sky', 'light'] }), size: SIZE }) },
+  { name: 'render_item', description: 'Fotografía un objeto como en el juego: primera y tercera persona con el attachable y las posturas del jugador de Minecraft, en el suelo e icono.', input: obj({ id: s('Identificador del objeto'), views: arr(s('Vista', { enum: ['first', 'third', 'ground', 'icon'] }), 'Por defecto las cuatro'), hand: s('Mano', { enum: ['main_hand', 'off_hand'] }), pose: s('Postura: use mientras se usa, bow tensando un arco, block cubriéndose con el escudo', { enum: POSES }), charge: n('Con bow, tensión de 0 a 1'), angles: arr(s('Ángulo', { enum: VIEWS }), 'Desde dónde ver la tercera persona, hasta 4'), time: n('Segundo de la animación'), queries: MAP('Consultas Molang a la fuerza. Ejemplo: {"is_sneaking": 1}'), env: ENV, size: SIZE, compare: COMPARE }, ['id']) },
+  { name: 'render_entity', description: 'Fotografía una criatura como la dibuja el juego: controlador de renderizado, capas, materiales, texturas y animaciones activas según su estado, variante y propiedades. Dice qué capas y animaciones están activas.', input: obj({ id: s('Identificador de la criatura'), views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8'), times: TIMES, moving: b('Caminando'), groups: arr(s('Grupo'), 'Grupos de componentes activos (variante, cría, escala)'), properties: MAP('Propiedades de la entidad. Ejemplo: {"miaddon:enfadado": true}'), queries: MAP('Consultas Molang a la fuerza. Ejemplo: {"is_angry": 1, "variant": 2}'), animations: arr(s('Nombre corto o identificador'), 'Solo estas animaciones, en vez de scripts.animate'), hurt: b('Recibiendo daño'), on_fire: b('En llamas'), env: ENV, size: SIZE, compare: COMPARE }, ['id']) },
+  { name: 'render_particle', description: 'Fotografía una partícula en varios momentos y dice cuántas hay, cuánto ocupan y lo que cuestan en un móvil. Con ops enseña, al lado de como está, cómo quedaría un cambio sin guardarlo.', input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('O su identificador, también de Minecraft'), times: TIMES, ops: OPSLIST('Cambios de prueba, como en edit_particle'), variables: MAP('Variables que da un script. Ejemplo: {"color_r": 1}'), queries: MAP('Consultas Molang'), moving: b('El emisor se mueve'), ground: b('Con suelo; por defecto sí'), scene: s('Bloques con los que choca', { enum: SCENES.map(([k]) => k) }), light: n('Luz del sitio, de 0 a 15'), background: s('Fondo', { enum: ['dark', 'sky', 'light'] }), size: SIZE, compare: COMPARE }) },
   { name: 'edit_particle', write: true, description: `Crea o cambia una partícula con operaciones en orden; si una falla no se guarda nada. Operaciones: ${Object.keys(PARTICLE_OPS).join(', ')}. Lee get_guide particula para los parámetros. Revísala con render_particle.`, input: obj({ path: s('Ruta en el RP. Ejemplo: particles/chispa.json'), id: s('Identificador, al crearla'), ops: OPSLIST('Operaciones {op, …}'), dry_run: b('Solo decir qué cambiaría') }, ['path', 'ops']) },
   { name: 'create_particle_texture', write: true, description: `Dibuja una textura de partícula por capas (formas, ruido y máscaras), también animada en bucle sin salto, y la guarda en PNG. Parte de un preajuste (${FX_PRESETS.map((p) => p.id).join(', ')}) y cambia lo que quieras. Con particle, la partícula la usa ya con sus fotogramas. seeds enseña variaciones sin guardar.`, input: obj({ path: s('Ruta en el RP. Ejemplo: textures/particle/fuego.png'), preset: s('Preajuste', { enum: FX_PRESETS.map((p) => p.id) }), size: n('Lado de un fotograma: 16, 32, 64 o 128'), frames: n('Fotogramas, de 1 a 32'), fps: n('Fotogramas por segundo'), loop: b('En bucle sin salto; por defecto lo del preajuste'), levels: n('Tonos para estilo píxel; 0, suave'), seed: n('Semilla'), layers: arr(MAP('Capa'), `Capas de abajo arriba, hasta ${MAX_LAYERS}; sustituyen a las del preajuste. shape: ${FX_SHAPES.map(([k]) => k).join('|')}; how: ${HOWS.map(([k]) => k).join('|')}; move: ${MOVES.map(([k]) => k).join('|')}; inner y outer (#RRGGBB), scale, tall, x, y (−1 a 1), turn, thick, soft, noise, grain, opacity, times, phase, seed`), particle: s('Partícula que la usará. Ejemplo: particles/fuego.json'), replace: b('Cambiar una textura que ya existe'), seeds: arr(n('Semilla'), 'Solo enseñar estas variaciones, hasta 8'), dry_run: b('Enseñarla sin guardar') }) },
   { name: 'check_entity', description: 'Revisa una criatura de punta a punta: BP, RP, modelo, texturas, materiales, animaciones, sonidos, botín, aparición, huevo y nombres en cada idioma.', input: obj({ id: s('Identificador de la criatura') }, ['id']) },
@@ -73,14 +73,46 @@ export function lookRun(kit, host) {
   }
   const tablesOf = async () => { const id = idOf('BP'), l = files(id).filter((f) => /^loot_tables\/.+\.json$/i.test(f)), m = new Map(); await pool(l, 24, async (rel) => { const j = tryJsonc(text8(await load(id, rel).catch(() => ({ data: [] })))); if (j) m.set(rel.toLowerCase(), j); }); return m; };
 
+  /** Revisión completa de una criatura. */
+  async function entityList(id) {
+    const a = { id }, c = need(), L = await names(['entity', 'clientEntity', 'geometry', 'texture', 'material', 'animation', 'animationController', 'renderController', 'particle', 'sound', 'lootTable', 'tradeTable', 'itemTexture']), sv = L.entity.get(a.id), cl = L.clientEntity.get(a.id);
+    if (!sv && !cl) throw new Error(`No existe «${a.id}». Hay: ${[...L.entity].filter(([, f]) => f[0] === c.bp).map(([k]) => k).slice(0, 40).join(', ') || 'ninguna criatura en el addon'}`);
+    const mats = await vanillaMaterials(), low = new Map(Object.entries(L).map(([k, m]) => [k, new Set([...m.keys()].map((x) => x.toLowerCase()))])), has = (list, x) => low.get(list).has(String(x).toLowerCase()) || (list === 'material' && (!mats.size || COMMON.test(String(x).toLowerCase()) || mats.has(String(x).toLowerCase()))) || (list === 'lootTable' && low.get(list).has(String(x).toLowerCase() + '.json'));
+    const rules = c.bp ? files(c.bp).filter((f) => /^spawn_rules\/.+\.json$/i.test(f)) : [], langs = c.rp ? files(c.rp).filter((f) => /^texts\/[a-z]{2}_[A-Z]{2}\.lang$/i.test(f)) : [];
+    const spawn = (await pool(rules, 24, (r) => jsonOf([c.bp, r]))).filter((j) => j?.['minecraft:spawn_rules']?.description?.identifier === a.id);
+    const l = await checkEntity(a.id, {
+      server: sv && await jsonOf(sv), client: cl && await jsonOf(cl), has, game: (x) => mat.links.has(x.toLowerCase()), spawn, sounds: c.rp && files(c.rp).includes('sounds.json') ? await jsonOf([c.rp, 'sounds.json']) : null,
+      json: async (list, x) => { const f = L[list].get(x), j = f && await jsonOf(f); if (!j) return null; if (list === 'geometry') { const g = j['minecraft:geometry']?.find((q) => q?.description?.identifier === x); return g ? { bones: g.bones, tw: +g.description.texture_width, th: +g.description.texture_height } : { bones: Object.entries(j).filter(([k]) => k.startsWith('geometry.')).flatMap(([, v]) => v?.bones ?? []) }; } return j.animations?.[x] ?? null; },
+      image: async (t) => { const f = L.texture.get(t.replace(/\.(png|tga)$/i, '')); return f ? fileOf(f).then((d) => decodeImage(d, f[1])).catch(() => null) : null; },
+      langs: await pool(langs, 8, async (rel) => ({ rel, keys: new Set(text8(await load(c.rp, rel)).split(/\r?\n/).filter((x) => x.includes('=') && x[0] !== '#').map((x) => x.slice(0, x.indexOf('=')))) })),
+    });
+    return { files: [sv, cl].filter(Boolean), list: l };
+  }
+  /** Revisión de la generación del mundo; null si el addon no la cambia. */
+  async function worldList(filter) {
+    const id = idOf('BP'), all = files(id), rels = all.filter((f) => WORLDGEN.test(f)), bad = [];
+    if (!rels.length) return null;
+    const docs = (await pool(rels, 24, async (rel) => { const text = text8(await load(id, rel).catch(() => ({ data: [] }))), json = tryJsonc(text); if (!json || typeof json !== 'object') { bad.push({ rel, line: 1, severity: 'error', message: 'El JSON tiene errores: el juego no lo cargará.' }); return null; } return { rel, text, json }; })).filter(Boolean);
+    const pieces = new Map(all.filter((f) => /^structures\/.+\.mcstructure$/i.test(f)).map((rel) => [pieceKey(rel), { rel, size: [0, 0, 0], jigsaws: [] }])), want = new Set();
+    (function go(o) { if (Array.isArray(o)) o.forEach(go); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if ((k === 'location' || k === 'structure_name') && typeof v === 'string') want.add(pieceKey(v)); else go(v); })(docs.map((d) => d.json));
+    await pool([...want].map((k) => pieces.get(k)).filter(Boolean), 8, async (p) => { try { const st = new Structure(readNbt((await load(id, p.rel, 64 * 1024 * 1024)).data)); p.size = [...st.size]; for (const d of dataBlocks(st)) if (get(d.be, 'id') === 'JigsawBlock') p.jigsaws.push({ at: d.at, name: get(d.be, 'name'), target: get(d.be, 'target'), pool: get(d.be, 'target_pool'), final: get(d.be, 'final_state') }); } catch (e) { bad.push({ rel: p.rel, line: 1, severity: 'error', message: 'No se puede leer como estructura: ' + e.message }); } });
+    const v = await vanillaBiomes(), own = await names(['block']), q = filter?.toLowerCase(), l = [...bad, ...checkWorld(docs, { pieces, tags: v.tags, biomes: v.ids, features: v.feats, blocks: v.blocks.size ? new Set([...v.blocks, ...own.block.keys()]) : new Set() })].filter((x) => !q || x.rel.toLowerCase().includes(q)).map((x) => ({ ...x, file: x.rel }));
+    const n0 = Map.groupBy(docs, (d) => d.rel.split('/').slice(0, d.rel.startsWith('worldgen/') ? 2 : 1).join('/'));
+    return { kinds: [...n0].map(([k, x]) => [k, x.length]), pieces: want.size, list: l };
+  }
+  kit.review = { entity: entityList, worldgen: () => worldList() };
+
   return {
-    render_item: (a, ctx) => shot('itemshot', a, ctx),
-    render_entity: (a, ctx) => shot('entityshot', a, ctx),
+    render_item: async (a, ctx) => shot('itemshot', { ...a, ...(await kit.pastOf(a.compare)) }, ctx),
+    render_entity: async (a, ctx) => shot('entityshot', { ...a, ...(await kit.pastOf(a.compare)) }, ctx),
     async render_particle(a, ctx) {
       if (!a.path === !a.id) throw new Error('Indica path o id');
-      let json = null;
-      if (a.path || a.ops) { let text; if (a.path) text = text8(await load(idOf('RP'), ext(a.path, /\.json$/i, '.json'))); else { const f = (await names(['particle'])).particle.get(a.id); if (!f) throw new Error(`No existe la partícula «${a.id}»`); text = Buffer.from(await fileOf(f)).toString('utf8'); } json = parseJsonc(a.ops ? editParticle(text, a.ops).text : text); }
-      return shot('particleshot', { ...a, ops: undefined, json }, ctx);
+      if (a.ops && a.compare) throw new Error('Usa ops o compare, no los dos');
+      let json = null, more = await kit.pastOf(a.compare);
+      if (a.path || a.ops) { let text; if (a.path) text = text8(await load(idOf('RP'), ext(a.path, /\.json$/i, '.json'))); else { const f = (await names(['particle'])).particle.get(a.id); if (!f) throw new Error(`No existe la partícula «${a.id}»`); text = Buffer.from(await fileOf(f)).toString('utf8'); } json = parseJsonc(a.ops ? editParticle(text, a.ops).text : text);
+        if (a.ops) more = { past: [], first: { json: parseJsonc(text) }, labels: ['Ahora', 'Con los cambios'] };
+        const old = a.path && more?.past.find((f) => f.id === idOf('RP') && f.rel.toLowerCase() === a.path.toLowerCase()); if (old) more.first = { json: old.data ? tryJsonc(Buffer.from(old.data).toString('utf8').replace(/^\uFEFF/, '')) ?? {} : {} }; }
+      return shot('particleshot', { ...a, ops: undefined, json, ...more }, ctx);
     },
     async edit_particle(a, ctx) {
       const id = idOf('RP'), rel = ext(a.path, /\.json$/i, '.json');
@@ -112,20 +144,7 @@ export function lookRun(kit, host) {
       const done = await save(ctx, id, rel, await encodePng(t), old); if (next) await save(ctx, id, pr, next.text, po);
       return { text: `Guardado: ${done}. ${about}.${next ? ` ${pr} ya la usa.` : ` Para usarla: operación texture {path: "${name}"} y uv ${JSON.stringify(uv)}`}`, images };
     },
-    async check_entity(a) {
-      const c = need(), L = await names(['entity', 'clientEntity', 'geometry', 'texture', 'material', 'animation', 'animationController', 'renderController', 'particle', 'sound', 'lootTable', 'tradeTable', 'itemTexture']), sv = L.entity.get(a.id), cl = L.clientEntity.get(a.id);
-      if (!sv && !cl) throw new Error(`No existe «${a.id}». Hay: ${[...L.entity].filter(([, f]) => f[0] === c.bp).map(([k]) => k).slice(0, 40).join(', ') || 'ninguna criatura en el addon'}`);
-      const mats = await vanillaMaterials(), low = new Map(Object.entries(L).map(([k, m]) => [k, new Set([...m.keys()].map((x) => x.toLowerCase()))])), has = (list, x) => low.get(list).has(String(x).toLowerCase()) || (list === 'material' && (!mats.size || COMMON.test(String(x).toLowerCase()) || mats.has(String(x).toLowerCase()))) || (list === 'lootTable' && low.get(list).has(String(x).toLowerCase() + '.json'));
-      const rules = c.bp ? files(c.bp).filter((f) => /^spawn_rules\/.+\.json$/i.test(f)) : [], langs = c.rp ? files(c.rp).filter((f) => /^texts\/[a-z]{2}_[A-Z]{2}\.lang$/i.test(f)) : [];
-      const spawn = (await pool(rules, 24, (r) => jsonOf([c.bp, r]))).filter((j) => j?.['minecraft:spawn_rules']?.description?.identifier === a.id);
-      const l = await checkEntity(a.id, {
-        server: sv && await jsonOf(sv), client: cl && await jsonOf(cl), has, game: (x) => mat.links.has(x.toLowerCase()), spawn, sounds: c.rp && files(c.rp).includes('sounds.json') ? await jsonOf([c.rp, 'sounds.json']) : null,
-        json: async (list, x) => { const f = L[list].get(x), j = f && await jsonOf(f); if (!j) return null; if (list === 'geometry') { const g = j['minecraft:geometry']?.find((q) => q?.description?.identifier === x); return g ? { bones: g.bones, tw: +g.description.texture_width, th: +g.description.texture_height } : { bones: Object.entries(j).filter(([k]) => k.startsWith('geometry.')).flatMap(([, v]) => v?.bones ?? []) }; } return j.animations?.[x] ?? null; },
-        image: async (t) => { const f = L.texture.get(t.replace(/\.(png|tga)$/i, '')); return f ? fileOf(f).then((d) => decodeImage(d, f[1])).catch(() => null) : null; },
-        langs: await pool(langs, 8, async (rel) => ({ rel, keys: new Set(text8(await load(c.rp, rel)).split(/\r?\n/).filter((x) => x.includes('=') && x[0] !== '#').map((x) => x.slice(0, x.indexOf('=')))) })),
-      });
-      return `${[sv, cl].filter(Boolean).map((f) => f[1]).join(' y ')}\n${printEntity(a.id, l)}`;
-    },
+    async check_entity(a) { const { files: f, list } = await entityList(a.id); return `${f.map((x) => x[1]).join(' y ')}\n${printEntity(a.id, list)}`; },
     async check_scripts(a) {
       const id = idOf('BP'), rel = a.path && real(id, P.checkRel(a.path)); if (rel && !files(id).includes(rel)) throw new Error(`No existe «${a.path}»`);
       const r = await askUi('scripts', { rel }, 120000);
@@ -133,15 +152,8 @@ export function lookRun(kit, host) {
       return `${r.scripts} scripts. ${r.work} ${r.modules.length ? `Módulos del manifest: ${r.modules.map(([m, v]) => `${m} ${v}${/beta/.test(v) ? ' (beta: hace falta activar «API beta» en el mundo y puede romperse con cada versión)' : ''}`).join(', ')}` : 'El manifest no pide ningún módulo de scripts.'}\n${r.list.length ? print(r.list.map((x) => ({ ...x, file: x.rel })), a.severity) : 'Sin problemas.'}`;
     },
     async check_worldgen(a) {
-      const id = idOf('BP'), all = files(id), rels = all.filter((f) => WORLDGEN.test(f)), bad = [];
-      if (!rels.length) return 'Este addon no cambia la generación del mundo.';
-      const docs = (await pool(rels, 24, async (rel) => { const text = text8(await load(id, rel).catch(() => ({ data: [] }))), json = tryJsonc(text); if (!json || typeof json !== 'object') { bad.push({ rel, line: 1, severity: 'error', message: 'El JSON tiene errores: el juego no lo cargará.' }); return null; } return { rel, text, json }; })).filter(Boolean);
-      const pieces = new Map(all.filter((f) => /^structures\/.+\.mcstructure$/i.test(f)).map((rel) => [pieceKey(rel), { rel, size: [0, 0, 0], jigsaws: [] }])), want = new Set();
-      (function go(o) { if (Array.isArray(o)) o.forEach(go); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if ((k === 'location' || k === 'structure_name') && typeof v === 'string') want.add(pieceKey(v)); else go(v); })(docs.map((d) => d.json));
-      await pool([...want].map((k) => pieces.get(k)).filter(Boolean), 8, async (p) => { try { const st = new Structure(readNbt((await load(id, p.rel, 64 * 1024 * 1024)).data)); p.size = [...st.size]; for (const d of dataBlocks(st)) if (get(d.be, 'id') === 'JigsawBlock') p.jigsaws.push({ at: d.at, name: get(d.be, 'name'), target: get(d.be, 'target'), pool: get(d.be, 'target_pool'), final: get(d.be, 'final_state') }); } catch (e) { bad.push({ rel: p.rel, line: 1, severity: 'error', message: 'No se puede leer como estructura: ' + e.message }); } });
-      const v = await vanillaBiomes(), own = await names(['block']), q = a.filter?.toLowerCase(), l = [...bad, ...checkWorld(docs, { pieces, tags: v.tags, biomes: v.ids, features: v.feats, blocks: v.blocks.size ? new Set([...v.blocks, ...own.block.keys()]) : new Set() })].filter((x) => !q || x.rel.toLowerCase().includes(q)).map((x) => ({ ...x, file: x.rel }));
-      const n0 = Map.groupBy(docs, (d) => d.rel.split('/').slice(0, d.rel.startsWith('worldgen/') ? 2 : 1).join('/'));
-      return `Revisado: ${[...n0].map(([k, x]) => `${x.length} de ${k}`).join(', ')} y ${want.size} piezas.\n${l.length ? print(l, a.severity) : 'Sin problemas.'}`;
+      const r = await worldList(a.filter); if (!r) return 'Este addon no cambia la generación del mundo.';
+      return `Revisado: ${r.kinds.map(([k, n]) => `${n} de ${k}`).join(', ')} y ${r.pieces} piezas.\n${r.list.length ? print(r.list, a.severity) : 'Sin problemas.'}`;
     },
     async simulate_loot(a) {
       if (!a.path === !a.entity) throw new Error('Indica path o entity');

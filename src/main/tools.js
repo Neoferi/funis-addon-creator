@@ -18,7 +18,7 @@ import { rewriteJson } from '../shared/jsonpatch.js';
 import { GUIDES } from '../shared/guides.js';
 import * as U from '../shared/ui.js';
 import { groupProblems, printGroups, LEVELS } from '../shared/report.js';
-import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, OPSLIST } from './toolkit.js';
+import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, OPSLIST, COMPARE, FROM, page, chunk, short } from './toolkit.js';
 import { STRUCT_TOOLS, structRun } from './toolstruct.js';
 import { FILE_TOOLS, fileRun } from './toolfiles.js';
 import { MODEL_TOOLS, modelRun } from './toolmodel.js';
@@ -37,17 +37,17 @@ const GEOID = s('Identificador, si el archivo tiene varios modelos');
 
 export const TOOLS = [
   { name: 'project_info', description: 'Proyecto abierto: packs, manifests, archivo activo, prefijo que usa y versión de las librerías. Llámala primero.', input: obj({}) },
-  { name: 'list_files', description: 'Lista los archivos de un pack, con filtro opcional.', input: obj({ pack: PACK, filter: s('Texto que debe contener la ruta') }, ['pack']) },
+  { name: 'list_files', description: 'Lista los archivos de un pack, con filtro opcional.', input: obj({ pack: PACK, filter: s('Texto que debe contener la ruta'), limit: n('Cuántos; por defecto 400, hasta 1000'), from: FROM }, ['pack']) },
   { name: 'read_file', description: 'Lee un archivo de texto del proyecto. Para modelos usa model_info, que resume.', input: obj({ pack: PACK, path: PATH, from_line: n('Primera línea, si es largo'), lines: n('Cuántas líneas') }, ['pack', 'path']) },
-  { name: 'search', description: 'Busca texto o una expresión regular en los archivos del proyecto.', input: obj({ query: s('Texto que se busca'), pack: PACK, regex: b('query es una expresión regular'), exact: b('Distinguir mayúsculas'), folder: s('Solo en esta carpeta. Ejemplo: scripts/'), context: n('Líneas de alrededor, hasta 10'), limit: n('Máximo de resultados; por defecto 100, hasta 500') }, ['query']) },
+  { name: 'search', description: 'Busca texto o una expresión regular en los archivos del proyecto.', input: obj({ query: s('Texto que se busca'), pack: PACK, regex: b('query es una expresión regular'), exact: b('Distinguir mayúsculas'), folder: s('Solo en esta carpeta. Ejemplo: scripts/'), context: n('Líneas de alrededor, hasta 10'), limit: n('Máximo de resultados; por defecto 100, hasta 500'), from: FROM }, ['query']) },
   { name: 'validate_file', description: 'Valida un JSON con los esquemas de Bedrock, sus referencias y su Molang. Con content valida ese texto sin guardarlo.', input: obj({ pack: PACK, path: PATH, content: s('Contenido opcional') }, ['pack', 'path']) },
   { name: 'check_project', description: 'Valida todos los JSON del proyecto (o los que contengan filter). Agrupa los avisos iguales con su número y los separa por gravedad. Si el addon es muy grande responde por partes y dice cómo seguir.', input: obj({ filter: s('Texto que debe contener la ruta'), severity: s('Hasta qué gravedad se detalla: error, warning (por defecto) o info', { enum: LEVELS }), ignore: arr(s('Texto del aviso'), 'Avisos que no quieres ver esta vez'), from: n('Archivo por el que seguir, si la respuesta anterior quedó a medias') }) },
   { name: 'ignore_problem', write: true, description: 'Deja de mostrar un aviso concreto en check_project para este proyecto, o vuelve a mostrarlo con remove. Úsala solo si el usuario confirma que el aviso no aplica. Sin message dice cuáles están ignorados.', input: obj({ message: s('Texto del aviso, o una parte'), file: s('Solo en las rutas que contengan este texto'), remove: b('Volver a mostrarlo') }) },
   { name: 'open_file', description: 'Muestra un archivo en el editor del usuario.', input: obj({ pack: PACK, path: PATH }, ['pack', 'path']) },
   { name: 'get_guide', description: 'Lee una guía de trabajo antes de empezar. Temas: ' + Object.entries(GUIDES).map(([k, g]) => `${k} (${g.title})`).join(', '), input: obj({ topic: s('Tema', { enum: Object.keys(GUIDES) }) }, ['topic']) },
   { name: 'search_docs', description: 'Busca en la documentación oficial instalada: componentes, API de scripts, Molang y comandos. La API de scripts se responde según la versión que pide el manifest y se marca lo que es más nuevo. Úsala en vez de fiarte de la memoria.', input: obj({ query: s('Componente, clase, consulta o comando') }, ['query']) },
-  { name: 'list_vanilla', description: 'Lista archivos originales de Minecraft para tomarlos como ejemplo.', input: obj({ filter: s('Texto que debe contener la ruta. Ejemplo: entities/wolf') }, ['filter']) },
-  { name: 'read_vanilla', description: 'Lee un archivo de texto original de Minecraft.', input: obj({ path: s('Ruta tal como la da list_vanilla') }, ['path']) },
+  { name: 'list_vanilla', description: 'Lista archivos originales de Minecraft para tomarlos como ejemplo.', input: obj({ filter: s('Texto que debe contener la ruta. Ejemplo: entities/wolf'), limit: n('Cuántos; por defecto 200, hasta 1000'), from: FROM }, ['filter']) },
+  { name: 'read_vanilla', description: 'Lee un archivo de texto original de Minecraft.', input: obj({ path: s('Ruta tal como la da list_vanilla'), from_line: n('Primera línea, si es largo'), lines: n('Cuántas líneas') }, ['path']) },
   { name: 'list_presets', description: 'Preajustes para crear entidades, ítems, bloques y archivos completos. Sin id da la lista corta; con id, el detalle y las opciones de ese.', input: obj({ id: s('Identificador del preajuste') }) },
   { name: 'create_from_preset', write: true, description: 'Crea de una vez todos los archivos de una entidad, ítem o bloque (comportamiento, recursos, textos, texturas y animaciones enlazadas). Es el mejor punto de partida: después se retoca. Bases de modelo: ' + Object.entries(BASES).map(([k, v]) => `${k} (${v.kind})`).join(', '), input: obj({ preset: s('Identificador que da list_presets, como e_blank, i_model o b_geometry'), id: s('Identificador en minúsculas, sin prefijo'), name: s('Nombre visible en el juego'), namespace: s('Prefijo; si falta se usa el del proyecto'), folder: s('Subcarpeta opcional'), options: { type: 'object', description: 'Opciones del preajuste: base, behavior, colors (lista de #RRGGBB), damage…', additionalProperties: true } }, ['preset', 'id']) },
   { name: 'write_file', write: true, description: 'Crea o reemplaza un archivo de texto. Se guarda copia del original. Devuelve los problemas que encuentre.', input: obj({ pack: PACK, path: PATH, content: s('Contenido completo') }, ['pack', 'path', 'content']) },
@@ -56,13 +56,13 @@ export const TOOLS = [
   { name: 'edit_model', write: true, description: `Modela con operaciones; crea el archivo si no existe. 16 unidades = 1 bloque; frente en -Z, arriba +Y, izquierda de la criatura +X. Operaciones: ${Object.keys(G.OPS).join(', ')}. Formas para «shape»: ${G.SHAPES.join(', ')}. Lee get_guide modelado para los parámetros. Si pasas texture y cambia el reparto UV, la pintura se conserva.`, input: obj({ path: MODEL, geometry: GEOID, identifier: s('geometry.algo, solo al crear'), ops: OPSLIST('Operaciones en orden'), texture: TEX, animations: arr(s('Ruta del .animation.json en el RP'), 'Animaciones donde también se cambian los nombres de los huesos renombrados') }, ['path', 'ops']) },
   { name: 'edit_texture', write: true, description: `Pinta una textura; la crea si no existe. Con model pinta por huesos y caras. Operaciones: ${PAINT_OPS.join(', ')}. Materiales: ${Object.keys(MATERIALS).join(', ')}. Lee get_guide textura.`, input: obj({ path: TEX, model: MODEL, geometry: GEOID, width: n('Ancho al crear sin modelo'), height: n('Alto al crear sin modelo'), density: n('Píxeles por unidad al crear con modelo (1 a 4)'), ops: OPSLIST('Operaciones en orden') }, ['path', 'ops']) },
   { name: 'edit_animation', write: true, description: `Crea o cambia animaciones con fotogramas clave. Operaciones: ${Object.keys(A.ANIM_OPS).join(', ')}. Movimientos para «preset»: ${Object.keys(A.PRESETS).join(', ')}. link la añade a la entidad. Lee get_guide animacion.`, input: obj({ path: s('Ruta del .animation.json en el RP'), model: MODEL, geometry: GEOID, ops: OPSLIST('Operaciones en orden; cada una lleva id: animation.algo'), link: obj({ entity: s('Ruta del .entity.json (o attachable) en el RP'), id: s('Identificador de la animación'), when: s('Condición Molang opcional, como query.is_on_fire') }, ['entity', 'id'], 'Enlazar la animación') }, ['path', 'ops']) },
-  { name: 'render_model', description: 'Fotografía el modelo desde varios lados, o en varios momentos de una animación. Úsala siempre para revisar tu trabajo.', input: obj({ model: MODEL, geometry: GEOID, texture: TEX, views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8 vistas'), animation: obj({ path: s('Ruta del .animation.json'), id: s('Identificador'), times: arr(n('Segundo'), 'Hasta 16 momentos') }, ['path', 'id', 'times']), size: n('Lado de cada foto, de 128 a 768') }, ['model']) },
-  { name: 'view_image', description: 'Muestra una textura del proyecto ampliada.', input: obj({ path: TEX }, ['path']) },
+  { name: 'render_model', description: 'Fotografía el modelo desde varios lados, o en varios momentos de una animación. Úsala siempre para revisar tu trabajo.', input: obj({ model: MODEL, geometry: GEOID, texture: TEX, views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8 vistas'), animation: obj({ path: s('Ruta del .animation.json'), id: s('Identificador'), times: arr(n('Segundo'), 'Hasta 16 momentos') }, ['path', 'id', 'times']), size: n('Lado de cada foto, de 128 a 768'), compare: COMPARE }, ['model']) },
+  { name: 'view_image', description: 'Muestra una textura del proyecto ampliada.', input: obj({ path: TEX, compare: COMPARE }, ['path']) },
   { name: 'analyze_reference', description: 'Mide una imagen de referencia del usuario: colores reales, proporción y anchura de la silueta por alturas. area recorta una zona para medirla aparte.', input: obj({ index: n('Número de la imagen, desde 1'), area: arr(n('0 a 1'), 'Zona [x0, y0, x1, y1] en fracciones') }, ['index']) },
   { name: 'compare_reference', description: 'Compara el modelo con una imagen de referencia: parecido de silueta y de colores, e imagen de las dos juntas. Úsala tras cada cambio importante.', input: obj({ index: n('Número de la imagen, desde 1'), model: MODEL, geometry: GEOID, texture: TEX, view: s('Vista equivalente a la imagen', { enum: VIEWS }) }, ['index', 'model', 'view']) },
   { name: 'ui_info', description: 'Interfaces diseñadas en el proyecto (menús, tiendas, formularios, HUD). Con id devuelve su diseño completo.', input: obj({ id: s('Identificador de la interfaz') }) },
   { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template. Con los formularios oficiales de Minecraft, lo recomendado para menús, tiendas y formularios: ${Object.entries(FORM_TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. De diseño libre, con JSON UI, para HUD o un aspecto propio: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: [...Object.keys(FORM_TEMPLATES), ...Object.keys(U.TEMPLATES)] }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
-  { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1'), long: b('Con textos y datos largos, para ver si algo se sale'), locked: b('Como la ve quien no cumple las condiciones (formularios oficiales)') }, ['id']) },
+  { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1'), long: b('Con textos y datos largos, para ver si algo se sale'), compare: COMPARE, locked: b('Como la ve quien no cumple las condiciones (formularios oficiales)') }, ['id']) },
   ...UI_TOOLS, ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS, ...CODE_TOOLS, ...MODEL_TOOLS, ...TEX_TOOLS, ...SERVER_TOOLS,
 ];
 /** Permisos aparte: apagados hasta que el usuario los enciende. */
@@ -124,6 +124,15 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   const imageFile = async (rel) => { const id = idOf('RP'), old = await load(id, ext(rel, /\.(png|tga)$/i, '.png')); return { id, old, img: await decodeImage(old.data, rel) }; };
   const animFile = async (rel) => { const id = idOf('RP'), old = await load(id, ext(rel, /\.json$/i, '.json')); return { id, old, json: parseJsonc(Buffer.from(old.data).toString('utf8').replace(/^\uFEFF/, '')) }; };
   const shoot = (args) => askUi('snapshot', args, 60000);
+  /** Archivos como estaban antes del último cambio o de todo el encargo, con su contenido. Sin compare, null. */
+  async function pastOf(which) {
+    if (!which) return null;
+    const l = await host.past(which); if (!l.length) throw new Error('Todavía no hay cambios que comparar: haz la foto sin compare');
+    return { past: await Promise.all(l.map(async (f) => ({ id: f.id, rel: f.rel, data: f.time === null ? null : await P.historyRead(f.id, f.rel, f.time) }))) };
+  }
+  const oldOf = (p, id, rel) => p?.past.find((f) => f.id === id && f.rel.toLowerCase() === rel.toLowerCase());
+  /** Une la foto de antes y la de ahora. */
+  const pair = async (before, after) => Buffer.from(await askUi('pair', { list: [{ image: before, label: 'Antes' }, { image: after, label: 'Ahora' }] }, 30000));
   const refOf = async (ctx, i) => { const r = ctx.refs?.[Math.round(i) - 1]; if (!r) throw new Error(ctx.refs?.length ? `Solo hay ${ctx.refs.length} imágenes de referencia` : 'El usuario no ha añadido imágenes de referencia'); r.img ??= await decodePng(r.png); return r; };
   const guard = (g) => { const p = [...new Set([...G.check(g), ...inspect(g).filter((x) => x.level !== 'info').map((x) => x.text)])].slice(0, 12); return p.length ? 'Revisa: ' + p.join(' ') : 'Sin problemas de estructura.'; };
 
@@ -162,7 +171,15 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       return `Guardado: ${rel} y ${writes.length} archivos del juego. ${sizeOf(d)} elementos: ${(d.items ?? d.elements).map((e) => e.id).join(', ')}.${more.length ? ` También se han creado ${more.map((x) => x.id).join(', ')}.` : ''} ${r ? uiReport(r.problems) : ''}${c.bp ? ` Para probarla: /scriptevent ${d.ns}:${d.id}` : ' El proyecto no tiene BP: falta el script que la abre.'}`;
     },
     async render_ui(a, ctx) {
-      const id = uiHome(), rel = uiRel(a.id), d = U.parseDesign(text8(await load(id, rel))), ref = a.reference === undefined || a.reference === null ? null : await refOf(ctx, a.reference);
+      const id = uiHome(), rel = uiRel(a.id), d = U.parseDesign(text8(await load(id, rel)));
+      if (a.compare) {
+        const was = oldOf(await pastOf(a.compare), id, rel), one = async (x) => { const r = await askUi('ui', { design: x, shot: true, screen: U.SCREENS[a.screen ?? 'pc'].slice(1, 3), long: a.long === true, locked: a.locked === true }, 60000); return { png: r.png, text: uiReport(r.problems) }; }, now = await one(d);
+        ctx.onRender?.(rel);
+        if (!was?.data) return { text: `${was ? 'Antes no existía esta interfaz.' : 'No ha cambiado.'} ${now.text}`, images: ctx.vision && now.png ? [now.png] : [] };
+        const o = U.parseDesign(Buffer.from(was.data).toString('utf8').replace(/^\uFEFF/, '')), old = await one(o), ids = (x) => new Set((x.items ?? x.elements).map((e) => e.id)), A = ids(o), B = ids(d);
+        return { text: `Elementos nuevos: ${[...B].filter((x) => !A.has(x)).slice(0, 30).join(', ') || 'ninguno'}. Quitados: ${[...A].filter((x) => !B.has(x)).slice(0, 30).join(', ') || 'ninguno'}. ${now.text}`, images: ctx.vision && now.png && old.png ? [await pair(old.png, now.png)] : [] };
+      }
+      const ref = a.reference === undefined || a.reference === null ? null : await refOf(ctx, a.reference);
       const r = await askUi('ui', { design: d, shot: true, screen: U.SCREENS[a.screen ?? 'pc'].slice(1, 3), long: a.long === true, locked: a.locked === true }, 60000);
       if (isOfficial(d) && ctx.vision && r.png) { ctx.onRender?.(rel); return { text: `Vista orientativa: los formularios oficiales los dibuja Minecraft y el aspecto final será otro. ${uiReport(r.problems)}`, images: [ref ? await encodePng(sideBySide(ref.img, await decodePng(r.png))) : r.png] }; }
       if (isOfficial(d)) return `Es una interfaz con formularios oficiales: su aspecto lo decide el juego. Contenido, de arriba abajo: ${d.items.map((e) => `${e.id} (${e.type})`).join(', ')}. ${uiReport(r.problems)}`;
@@ -177,17 +194,15 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       const ui = await askUi('active', {});
       return { bp: await info(c.bp), rp: await info(c.rp), active: ui?.file ?? null, namespace: ui?.namespace, full_backup: (await host.lastBackup?.()) ?? 'ninguna: antes de cambios grandes usa backup_project', libraries: (await libs()).versions };
     },
-    list_files(a) { const all = files(idOf(a.pack)).filter((f) => !a.filter || f.toLowerCase().includes(a.filter.toLowerCase())); return all.slice(0, 1500).join('\n') + (all.length > 1500 ? `\n… ${all.length - 1500} más; usa filter` : '') || 'Ninguno'; },
+    list_files(a) { const all = files(idOf(a.pack)).filter((f) => !a.filter || f.toLowerCase().includes(a.filter.toLowerCase())); return page(all, a, 400, 1000) || 'Ninguno'; },
     async read_file(a) {
       if (!TEXT.test(a.path)) throw new Error('Solo se pueden leer archivos de texto. Para imágenes usa view_image.');
-      const t = Buffer.from((await load(idOf(a.pack), a.path, 4 * 1024 * 1024)).data).toString('utf8'), l = t.split('\n');
-      const from = Math.max(1, Math.round(a.from_line ?? 1)), out = a.from_line || a.lines ? l.slice(from - 1, from - 1 + Math.max(1, Math.round(a.lines ?? 400))).join('\n') : t;
-      return out.length > 60000 ? out.slice(0, 60000) + `\n… cortado: el archivo tiene ${l.length} líneas; pide el resto con from_line` : out;
+      return chunk(Buffer.from((await load(idOf(a.pack), a.path, 4 * 1024 * 1024)).data).toString('utf8'), a);
     },
     async search(a) {
-      const c = need(), r = await search({ query: a.query, regex: a.regex === true, exact: a.exact === true, folder: a.folder, context: a.context, limit: Math.max(1, Math.min(500, Math.round(a.limit ?? 100))) }, a.pack ? [idOf(a.pack)] : [c.bp, c.rp].filter(Boolean)), at = (x) => `${x.id === c.bp ? 'BP' : 'RP'}/${x.rel}`;
-      if (!r.list.length) return 'Sin resultados';
-      return r.list.map((x) => (x.around ? `${at(x)}\n${x.around.map(([i, l]) => `${i === x.line ? '>' : ' '} ${i}: ${l}`).join('\n')}` : `${at(x)}:${x.line}: ${x.text}`)).join('\n') + (r.total > r.list.length ? `\n… ${r.total - r.list.length} resultados más; usa folder, pack o limit` : '');
+      const c = need(), r = await search({ query: a.query, regex: a.regex === true, exact: a.exact === true, folder: a.folder, context: a.context, skip: Math.max(0, Math.round(a.from ?? 0)), limit: Math.max(1, Math.min(500, Math.round(a.limit ?? 100))) }, a.pack ? [idOf(a.pack)] : [c.bp, c.rp].filter(Boolean)), at = (x) => `${x.id === c.bp ? 'BP' : 'RP'}/${x.rel}`;
+      const end = Math.max(0, Math.round(a.from ?? 0)) + r.list.length; if (!r.list.length) return r.total ? `No hay más: son ${r.total}` : 'Sin resultados';
+      return r.list.map((x) => (x.around ? `${at(x)}\n${x.around.map(([i, l]) => `${i === x.line ? '>' : ' '} ${i}: ${l}`).join('\n')}` : `${at(x)}:${x.line}: ${x.text}`)).join('\n') + (r.total > end ? `\n… ${end} de ${r.total}; sigue con from: ${end}, o acota con folder o pack` : '');
     },
     async validate_file(a) { const id = idOf(a.pack); return askUi('validate', { id, rel: P.checkRel(a.path), text: a.content ?? Buffer.from((await load(id, a.path)).data).toString('utf8') }); },
     async check_project(a) {
@@ -219,8 +234,8 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     async open_file(a) { const id = idOf(a.pack); await load(id, a.path); return askUi('open', { id, rel: real(id, a.path) }); },
     get_guide: (a) => GUIDES[a.topic].text,
     search_docs: (a) => askUi('docs', { query: a.query }, 60000),
-    async list_vanilla(a) { const l = (tryJsonc(await fsp.readFile(path.join((await libs()).dir, 'vanilla/index.json'), 'utf8')) ?? []).filter((f) => f.toLowerCase().includes(a.filter.toLowerCase())); return l.slice(0, 300).join('\n') + (l.length > 300 ? `\n… ${l.length - 300} más` : '') || 'Ninguno'; },
-    async read_vanilla(a) { const rel = P.checkRel(a.path); if (!TEXT.test(rel)) throw new Error('Solo se pueden leer archivos de texto'); const t = await fsp.readFile(path.join((await libs()).dir, 'vanilla', rel), 'utf8').catch(() => { throw new Error('Ese archivo no está entre los de Minecraft instalados; usa list_vanilla'); }); return t.length > 60000 ? t.slice(0, 60000) + '\n… cortado' : t; },
+    async list_vanilla(a) { const l = (tryJsonc(await fsp.readFile(path.join((await libs()).dir, 'vanilla/index.json'), 'utf8')) ?? []).filter((f) => f.toLowerCase().includes(a.filter.toLowerCase())); return page(l, a, 200, 1000) || 'Ninguno'; },
+    async read_vanilla(a) { const rel = P.checkRel(a.path); if (!TEXT.test(rel)) throw new Error('Solo se pueden leer archivos de texto'); const t = await fsp.readFile(path.join((await libs()).dir, 'vanilla', rel), 'utf8').catch(() => { throw new Error('Ese archivo no está entre los de Minecraft instalados; usa list_vanilla'); }); return chunk(t, a); },
     async list_presets(a) {
       const all = await askUi('presets', {});
       if (!a.id) return 'Pide el detalle de uno con id.\n' + Object.entries(Object.groupBy(all, (p) => p.group)).map(([g, l]) => `${g}: ${l.map((p) => `${p.id} (${p.label})`).join(', ')}`).join('\n');
@@ -263,9 +278,10 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       ext(a.path, /\.png$/i, '.png');
       const f = await imageFile(a.path).catch(absent), side = (v, d) => Math.max(1, Math.min(4096, Math.round(v ?? d))), k = Math.max(1, Math.min(4, Math.round(a.density ?? 1)));
       const img = f?.img ?? (g ? newImage(side(g.description.texture_width * k), side(g.description.texture_height * k)) : newImage(side(a.width, 16), side(a.height ?? a.width, 16)));
+      const had = f ? await host.layers?.(img, a.path).catch(() => 0) ?? 0 : 0;
       paintOps(img, g, a.ops);
       const rel = await save(ctx, id, a.path, await encodePng(img), f?.old);
-      return { text: `Guardado: ${rel} (${img.width} × ${img.height}).`, images: ctx.vision ? [await zoom(img)] : [] };
+      return { text: `Guardado: ${rel} (${img.width} × ${img.height}).${had > 1 ? ` Aviso para el usuario: esta textura tenía ${had} capas. Has pintado sobre la imagen ya unida y ahora se abre en una sola. Si deshace el cambio, vuelven.` : ''}`, images: ctx.vision ? [await zoom(img)] : [] };
     },
     async edit_animation(a, ctx) {
       const id = idOf('RP'), f = await animFile(ext(a.path, /\.json$/i, '.animation.json')).catch(absent), json = f?.json ?? A.newAnimations(), geo = a.model ? (await geoFile(a.model, a.geometry)).g : null, rig = geo ? geo.bones.map((x) => ({ name: x.name, parent: x.parent, pivot: x.pivot, rotation: x.rotation })) : null;
@@ -298,13 +314,21 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       const views = a.views?.length ? a.views : anim ? ['three_quarter'] : ['three_quarter', 'front', 'right', 'back'];
       const png = await shoot({ g, img, views, anim, times: a.animation?.times, size: Math.max(128, Math.min(768, a.size ?? 384)) });
       ctx.onRender?.(a.model);
-      const text = `Fotos: ${views.join(', ')}${anim ? ` en ${a.animation.times.join(', ')} s` : ''}. Medidas ${G.bounds(g)?.size.join(' × ')}.`;
+      const text = `Fotos: ${views.join(', ')}${anim ? ` en ${a.animation.times.join(', ')} s` : ''}. Medidas ${G.bounds(g)?.size.join(' × ')}.`, was = await pastOf(a.compare);
+      if (was) {
+        const id = idOf('RP'), json = (d) => tryJsonc(Buffer.from(d).toString('utf8').replace(/^\uFEFF/, '')), m = oldOf(was, id, a.model), t = a.texture && oldOf(was, id, a.texture), n = a.animation && oldOf(was, id, a.animation.path);
+        if (!m && !t && !n) return { text: `${text} ${a.compare === 'task' ? 'El encargo' : 'El último cambio'} no ha tocado estos archivos: no hay nada que comparar.`, images: ctx.vision ? [png] : [] };
+        if (m && !m.data) return { text: `${text} Antes no existía este modelo.`, images: ctx.vision ? [png] : [] };
+        const og = m ? G.pickGeo(G.upgrade(json(m.data)), a.geometry) : g, oi = t ? (t.data ? await decodeImage(t.data, a.texture) : null) : img, oa = n ? (n.data ? json(n.data)?.animations?.[a.animation.id] : null) ?? null : anim;
+        const old = await shoot({ g: og, img: oi, views, anim: oa, times: oa ? a.animation?.times : undefined, size: Math.max(128, Math.min(768, a.size ?? 384)) }), more = `${text} Antes medía ${G.bounds(og)?.size.join(' × ')}.${t && !t.data ? ' Antes no tenía esa textura.' : ''}${n && !oa ? ' Antes no existía esa animación: se ve en reposo.' : ''}`;
+        return { text: more, images: ctx.vision ? [await pair(old, png)] : [] };
+      }
       if (ctx.vision) return { text, images: [png] };
       // Sin visión: la silueta en números permite revisar proporciones y piezas sueltas
       const one = await decodePng(await shoot({ g, img, views: [a.views?.[0] ?? 'front'], size: 256, clear: true, labels: false }));
       return { text: `${text} El modelo de IA no ve imágenes; estas son las medidas de la vista ${a.views?.[0] ?? 'front'}: ${JSON.stringify(silhouette(one, 12))}`, images: [] };
     },
-    async view_image(a, ctx) { const { img } = await imageFile(a.path); return { text: `${img.width} × ${img.height}. Colores: ${palette(img, 12).map((c) => `${c.color} ${c.percent}%`).join(', ')}`, images: ctx.vision ? [await zoom(img)] : [] }; },
+    async view_image(a, ctx) { const { id, img } = await imageFile(a.path), was = await pastOf(a.compare), old = oldOf(was, id, a.path); if (was) { const now = ctx.vision ? await zoom(img) : null; if (!old?.data) return { text: old ? 'Antes no existía esta textura.' : `${a.compare === 'task' ? 'El encargo' : 'El último cambio'} no ha tocado esta textura.`, images: now ? [now] : [] }; const o = await decodeImage(old.data, a.path); let n = 0; const same = o.width === img.width && o.height === img.height; if (same) for (let i = 0; i < img.data.length; i += 4) if (img.data[i] !== o.data[i] || img.data[i + 1] !== o.data[i + 1] || img.data[i + 2] !== o.data[i + 2] || img.data[i + 3] !== o.data[i + 3]) n++; return { text: same ? `Han cambiado ${n} de ${img.width * img.height} píxeles.` : `Antes ${o.width} × ${o.height}; ahora ${img.width} × ${img.height}.`, images: now ? [await pair(await zoom(o), now)] : [] }; } return { text: `${img.width} × ${img.height}. Colores: ${palette(img, 12).map((c) => `${c.color} ${c.percent}%`).join(', ')}`, images: ctx.vision ? [await zoom(img)] : [] }; },
     async analyze_reference(a, ctx) {
       const r = await refOf(ctx, a.index), area = a.area?.length === 4 ? a.area : [0, 0, 1, 1], q = crop(r.img, area);
       return { text: JSON.stringify({ image: a.index, label: r.label, colors: palette(q, 12), silhouette: silhouette(q, 20) }), images: ctx.vision ? [await zoom(q, 640)] : [] };
@@ -329,10 +353,11 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     if ((await fsp.stat(p)).size > max) throw new Error(`El archivo pesa más de ${max >> 20} MB`);
     return fsp.readFile(p);
   }
-  const kit = { refFiles, refFile, need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
+  const kit = { pastOf, oldOf, refFiles, refFile, need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
   Object.assign(RUN, uiRun(kit), structRun(kit), fileRun(kit, host), lookRun(kit, host), codeRun(kit, host), modelRun(kit), texRun(kit), serverRun(kit, host));
 
   return {
+    review: kit.review,
     /** @returns {Promise<{text:string, images:Uint8Array[]}>} */
     async call(name, args, ctx = {}) {
       const t = BY.get(name);
@@ -342,8 +367,8 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       if (t.allow && !allowed(t.allow)) throw new Error(DENIED[t.allow]);
       try {
         const r = await RUN[name](args ?? {}, ctx);
-        if (r && typeof r === 'object' && Array.isArray(r.images)) return { text: r.text, images: r.images.map((x) => new Uint8Array(x)) };
-        return { text: typeof r === 'string' ? r : JSON.stringify(r, null, 1), images: [] };
+        if (r && typeof r === 'object' && Array.isArray(r.images)) return { text: short(r.text), images: r.images.map((x) => new Uint8Array(x)) };
+        return { text: short(typeof r === 'string' ? r : JSON.stringify(r, null, 1)), images: [] };
       } catch (e) { throw P.friendly(e); }
     },
   };

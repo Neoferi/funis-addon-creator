@@ -5,20 +5,24 @@
  * - packs.js avisa de cada escritura; aquí solo se anota. Lo que había queda en el historial de cada archivo.
  * - Al deshacer se compara el contenido: un archivo editado después no se toca y se dice cuál es.
  * - Deshacer es otra acción más, así que también se puede deshacer.
+ * - Un encargo reúne las llamadas que Claude hace para una misma petición: se deshace entero, en un paso.
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import crypto from 'node:crypto';
 import fsp from 'node:fs/promises';
 import * as P from './packs.js';
 
-const MAX_GROUPS = 200, DAYS = 14, MAX_OPS = 20000;
+/** Sin actividad durante este rato, lo siguiente que haga Claude ya es otro encargo. */
+const PAUSE = 20 * 60000;
+const MAX_GROUPS = 400, DAYS = 14, MAX_OPS = 20000;
 const hash = (d) => crypto.createHash('sha1').update(d).digest('base64');
 const low = (o) => o.id + '|' + o.rel.toLowerCase();
 
 /** @param {{ file: string, trash: (id, rel) => Promise, dirty: () => Promise<{id,rel}[]>, ids: () => string[] }} host */
 export function createChanges(host) {
   const als = new AsyncLocalStorage();
-  let groups = null, window_ = null, saving = Promise.resolve(), timer = null;
+  let groups = null, window_ = null, saving = Promise.resolve(), timer = null, lastTask = 0;
+  const tasks = new Map(); // conexión → encargo en marcha
 
   const load = async () => {
     if (groups) return groups;
@@ -53,18 +57,28 @@ export function createChanges(host) {
   async function close(g) {
     if (!g.ops.length) return null;
     await load();
-    groups.push({ n: g.n, label: g.label, ops: g.ops.map(({ mtime, ...o }) => o), ...(g.of ? { of: g.of } : {}) });
-    groups.splice(0, Math.max(0, groups.length - MAX_GROUPS));
+    groups.push({ n: g.n, label: g.label, ops: g.ops.map(({ mtime, ...o }) => o), ...(g.of ? { of: g.of } : {}), ...(g.task ? { task: { n: g.task.n, label: g.task.label } } : {}) });
+    // Al llegar al máximo se quitan los más antiguos, sin dejar un encargo a medias
+    let cut = Math.max(0, groups.length - MAX_GROUPS); const id = cut && groups[cut - 1].task?.n; while (id && groups[cut]?.task?.n === id && cut < groups.length - 1) cut++;
+    groups.splice(0, cut);
     await store();
     return g.n;
   }
   const make = (label, of) => { const last = groups?.at(-1)?.n ?? 0; return { n: Math.max(Date.now(), last + 1), label: String(label).slice(0, 120), ops: [], of }; };
   /** Ejecuta algo y anota todo lo que escriba, también si falla a medias. */
-  async function run(label, fn, of) {
+  async function run(label, fn, of, task) {
     if (als.getStore()) return fn(); // ya dentro de una acción mayor
     await load();
-    const g = make(label, of);
+    const g = make(label, of); g.task = task;
     try { return await als.run(g, fn); } finally { await close(g); }
+  }
+  /** Empieza un encargo nuevo en esa conexión. Sin nombre, se le pone la hora. */
+  function startTask(who, label = '') { lastTask = Math.max(Date.now(), lastTask + 1); const t = { n: lastTask, label: String(label).trim().slice(0, 120), at: Date.now(), home: host.ids()[0] }; tasks.delete(who); tasks.set(who, t); if (tasks.size > 40) tasks.delete(tasks.keys().next().value); return t; }
+  /** Una llamada de Claude: se suma al encargo en marcha, o empieza otro si hubo una pausa larga o se cambió de proyecto. */
+  async function runTask(who, label, fn) {
+    let t = tasks.get(who); if (!t || Date.now() - t.at > PAUSE || t.home !== host.ids()[0]) t = startTask(who);
+    t.at = Date.now();
+    try { return await run(label, fn, undefined, t); } finally { t.at = Date.now(); }
   }
   const files = (g) => [...new Map(g.ops.map((o) => [low(o), o])).values()];
 
@@ -99,7 +113,18 @@ export function createChanges(host) {
   }
 
   return {
-    run,
+    run, startTask, runTask,
+    /**
+     * Cómo estaban los archivos antes del último cambio de Claude o del asistente, o antes de todo el encargo.
+     * @param {'previous'|'task'} which @returns {Promise<{id,rel,time:number|null}[]>} time null: no existía
+     */
+    async past(which) {
+      await load();
+      const ids = host.ids(), now = als.getStore(), l = groups.filter((g) => !g.undone && !g.of && /^(Claude|Asistente|Complemento): /.test(g.label) && g.ops.some((o) => o.k === 'w' && ids.includes(o.id))), last = l.at(-1);
+      const some = now?.ops.some((o) => o.k === 'w') ? [now] : !last ? [] : which === 'task' && last.task ? l.filter((g) => g.task?.n === last.task.n) : [last], out = new Map();
+      for (const g of some) for (const o of g.ops) if (o.k === 'w' && ids.includes(o.id) && !out.has(low(o))) out.set(low(o), { id: o.id, rel: o.rel, time: o.time });
+      return [...out.values()];
+    },
     /** La ventana escribe con varias peticiones sueltas: begin y end marcan dónde empieza y acaba la acción. */
     async begin(label) { await load(); if (window_ || als.getStore()) return 0; window_ = make(label); arm(); return window_.n; },
     async end(n) { if (!window_ || window_.n !== n) return null; const g = window_; window_ = null; clearTimeout(timer); return close(g); },
@@ -108,13 +133,13 @@ export function createChanges(host) {
     async list() {
       await load();
       const ids = host.ids();
-      return groups.filter((g) => g.ops.some((o) => ids.includes(o.id))).reverse().map((g) => { const l = files(g); return { n: g.n, label: g.label, undone: !!g.undone, files: l.length, some: l.slice(0, 200).map((o) => ({ id: o.id, rel: o.k === 'm' ? `${o.rel} → ${o.to}` : o.rel, kind: o.k === 'w' ? (o.time === null ? 'new' : 'edit') : o.k === 'm' ? 'move' : 'gone' })) }; });
+      return groups.filter((g) => g.ops.some((o) => ids.includes(o.id))).reverse().map((g) => { const l = files(g); return { n: g.n, label: g.label, undone: !!g.undone, ...(g.task ? { task: g.task } : {}), files: l.length, some: l.slice(0, 200).map((o) => ({ id: o.id, rel: o.k === 'm' ? `${o.rel} → ${o.to}` : o.rel, kind: o.k === 'w' ? (o.time === null ? 'new' : 'edit') : o.k === 'm' ? 'move' : 'gone' })) }; });
     },
-    /** Deshace una acción. later: también todas las que vinieron después. */
+    /** Deshace una acción. later: true, también todas las que vinieron después; 'task', el encargo entero al que pertenece. */
     async undo(n, later, label) {
       if (window_) throw new Error('Espera a que termine el cambio en curso');
       await load();
-      const ids = host.ids(), list = groups.filter((g) => !g.undone && (later ? g.n >= n : g.n === n) && g.ops.some((o) => ids.includes(o.id)));
+      const ids = host.ids(), whole = later === 'task' ? groups.find((g) => g.n === n)?.task?.n : null, list = groups.filter((g) => !g.undone && (whole ? g.task?.n === whole : later === true ? g.n >= n : g.n === n) && g.ops.some((o) => ids.includes(o.id)));
       if (!list.length) throw new Error('Ese cambio ya no se puede deshacer');
       const dirty = new Set((await host.dirty()).map(low)), out = { done: 0, left: [], moved: [], removed: [] }, fine = new Set();
       await run(label, async () => {
