@@ -1,9 +1,9 @@
 /** Revisa la generación de mundo: features, reglas, jigsaw, pools, conjuntos, biomas y dimensiones. */
 import { featureLinks, cycles } from './chains.js';
+import { MAX_PIECE, tooWide } from './structblock.js';
 
 const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
 export const WORLDGEN = /^(features|feature_rules|worldgen|biomes|dimensions|spawn_rules)\/.+\.json$/i;
-export const MAX_PIECE = 64;
 /** «funiworld/casa», «structures/funiworld/casa» y «funiworld:casa» son el mismo archivo. */
 export const pieceKey = (s) => String(s).toLowerCase().replace(/^structures\//, '').replace(/\.mcstructure$/, '').replace(':', '/').replace(/^mystructure\//, '');
 /** Recorre los filtros: cada prueba { test, operator, value }. */
@@ -22,7 +22,7 @@ export function checkWorld(docs, { pieces, tags, biomes, features, blocks }) {
   const F = own('features'), R = own('feature_rules', 'minecraft:feature_rules'), POOL = own('worldgen/template_pools', 'minecraft:template_pool'), JIG = own('worldgen/structures', 'minecraft:jigsaw'), SET = own('worldgen/structure_sets', 'minecraft:structure_set'), PROC = own('worldgen/processors', 'minecraft:processor_list'), BIO = own('biomes', 'minecraft:biome');
   const allBiomes = new Set([...biomes, ...BIO.keys()]), allTags = new Set(tags);
   for (const { d } of BIO.values()) for (const t of arr(d.components?.['minecraft:tags']?.tags)) allTags.add(t);
-  const big = (p) => (p.size.some((n) => n > MAX_PIECE) ? p.size.join(' × ') : null);
+  const big = (p) => (tooWide(p.size) ? p.size.join(' × ') : null);
 
   // Etiquetas y biomas de los filtros
   for (const f of docs) {
@@ -41,7 +41,7 @@ export function checkWorld(docs, { pieces, tags, biomes, features, blocks }) {
   const placed = new Set();
   for (const [id, { f, d }] of F) {
     for (const n of new Set(featureLinks(d))) { placed.add(n); if (!known(n)) add(f, n, 'error', `Coloca «${n}», que no existe.${close(n, F.keys())}`); }
-    if (typeof d.structure_name === 'string') { const p = pieces.get(pieceKey(d.structure_name)); if (!p && !d.structure_name.startsWith('minecraft:')) add(f, d.structure_name, 'error', `No existe la estructura «${d.structure_name}».`); else if (p && big(p)) add(f, d.structure_name, 'warning', `La estructura pasa de ${MAX_PIECE} bloques en algún lado: puede no generarse, y el juego no avisa. Ábrela con structure_info.`); }
+    if (typeof d.structure_name === 'string') { const p = pieces.get(pieceKey(d.structure_name)); if (!p && !d.structure_name.startsWith('minecraft:')) add(f, d.structure_name, 'error', `No existe la estructura «${d.structure_name}».`); else if (p && big(p)) add(f, d.structure_name, 'warning', `La estructura tiene más de ${MAX_PIECE} de ancho o de fondo: puede no generarse, y el juego no avisa. Ábrela con structure_info.`); }
     const file = f.rel.split('/').pop().replace(/\.json$/i, ''), want = id.split(':').pop().split('/').pop();
     if (want.toLowerCase() !== file.toLowerCase()) add(f, id, 'error', `El archivo debe llamarse «${want}.json», igual que su identificador.`);
   }
@@ -63,7 +63,7 @@ export function checkWorld(docs, { pieces, tags, biomes, features, blocks }) {
       if (typeof x.location !== 'string') { add(f, '', 'error', 'Una pieza no tiene «location».'); return; }
       const k = pieceKey(x.location), p = pieces.get(k); mine.add(k); useProc(f, x.processors);
       if (!p) add(f, x.location, 'error', `No existe la pieza «structures/${k}.mcstructure».${close(k, pieces.keys())}`);
-      else { p.used = true; if (big(p)) add(f, x.location, 'error', `La pieza «${x.location}» mide ${big(p)}. El juego no genera piezas de más de ${MAX_PIECE} por lado y no avisa: divídela.`); }
+      else { p.used = true; if (big(p)) add(f, x.location, 'error', `La pieza «${x.location}» mide ${big(p)}. El juego no genera piezas de más de ${MAX_PIECE} de ancho o de fondo y no avisa: divídela.`); }
       if (e.weight !== undefined && !(e.weight >= 1)) add(f, x.location, 'warning', `Peso ${e.weight}: debe ser 1 o más.`);
     });
     if (typeof d.fallback === 'string' && d.fallback !== 'minecraft:empty') { poolUsed.add(d.fallback); if (!POOL.has(d.fallback) && !d.fallback.startsWith('minecraft:')) add(f, d.fallback, 'error', `No existe el pool de reserva «${d.fallback}».`); }

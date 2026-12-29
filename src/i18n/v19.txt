@@ -2098,12 +2098,12 @@ Il pezzo «{0}» non esiste
 部品「{0}」は存在しません
 A peça “{0}” não existe
 
-«{0}» mide {1}: el juego no genera piezas de más de 64
-“{0}” measures {1}: the game does not generate pieces over 64
-«{0}» misura {1}: il gioco non genera pezzi oltre 64
-“{0}”尺寸为 {1}：游戏不会生成超过 64 的部件
-「{0}」は {1} です。64 を超える部品は生成されません
-“{0}” mede {1}: o jogo não gera peças com mais de 64
+«{0}» mide {1}: el juego no genera piezas de más de 64 de ancho o de fondo
+“{0}” measures {1}: the game does not generate pieces over 64 wide or deep
+«{0}» misura {1}: il gioco non genera pezzi oltre 64 di larghezza o profondità
+“{0}”尺寸为 {1}：游戏不会生成宽或深超过 64 的部件
+「{0}」は {1} です。幅か奥行きが 64 を超える部品は生成されません
+“{0}” mede {1}: o jogo não gera peças com mais de 64 de largura ou profundidade
 
 No existe el pool «{0}»
 Pool “{0}” does not exist
@@ -2392,12 +2392,12 @@ Spazio chiuso senza uscita, di {0} caselle
 出口のない閉じた空間 ({0} マス)
 Vão fechado sem saída, de {0} casas
 
-Mide {0}: con más de 64 por lado puede no generarse, y el juego no avisa
-It measures {0}: over 64 per side it may not generate, and the game gives no warning
-Misura {0}: oltre 64 per lato può non generarsi, e il gioco non avvisa
-尺寸为 {0}：单边超过 64 可能无法生成，且游戏不会提示
-{0} です。1 辺が 64 を超えると生成されないことがあり、ゲームは知らせません
-Mede {0}: com mais de 64 por lado pode não ser gerada, e o jogo não avisa
+Mide {0}: con más de 64 de ancho o de fondo no se genera como pieza jigsaw, y el juego no avisa
+It measures {0}: over 64 wide or deep it does not generate as a jigsaw piece, and the game gives no warning
+Misura {0}: oltre 64 di larghezza o profondità non si genera come pezzo jigsaw, e il gioco non avvisa
+尺寸为 {0}：宽或深超过 64 时无法作为拼图部件生成，且游戏不会提示
+{0} です。幅か奥行きが 64 を超えると、ジグソーの部品として生成されず、ゲームは知らせません
+Mede {0}: com mais de 64 de largura ou profundidade não é gerada como peça jigsaw, e o jogo não avisa
 
 solo existe mientras se mueve
 it only exists while moving

@@ -137,3 +137,19 @@ test('la guía de estructuras nombra todas las operaciones', async () => {
   const { GUIDES } = await import('../src/shared/guides.js');
   for (const k of Object.keys(OPS)) assert.ok(new RegExp(`\\b${k}\\b`).test(GUIDES.estructura.text), k);
 });
+
+test('el límite de 64 bloques cuenta el ancho y el fondo, nunca el alto', async () => {
+  const { assemble } = await import('../src/shared/jigsaw.js'), { checkWorld } = await import('../src/shared/worldcheck.js'), { GUIDES } = await import('../src/shared/guides.js');
+  const el = { element: { element_type: 'minecraft:single_pool_element', location: 'x/grande', projection: 'rigid' }, weight: 1 }, json = (rel, j) => ({ rel, text: JSON.stringify(j), json: j });
+  const docs = [json('worldgen/template_pools/a.json', { format_version: '1.21.20', 'minecraft:template_pool': { description: { identifier: 'x:inicio' }, elements: [el] } }), json('features/a.json', { format_version: '1.13.0', 'minecraft:structure_template_feature': { description: { identifier: 'x:a' }, structure_name: 'x:grande' } })];
+  const known = (size) => ({ pieces: new Map([['x/grande', { rel: 'structures/x/grande.mcstructure', size, jigsaws: [] }]]), tags: new Set(), biomes: new Set(), features: new Set(), blocks: new Set() });
+  for (const [size, wide] of [[[64, 70, 64], false], [[41, 79, 41], false], [[64, 64, 64], false], [[65, 40, 64], true], [[64, 40, 65], true], [[68, 45, 67], true]]) {
+    const s = make(size, [{ op: 'set', at: [0, 0, 0], block: 'stone' }]).structure, big = /64 de ancho o de fondo/, t = size.join('×');
+    assert.equal(big.test(structureInfo(s)), wide, 'structure_info ' + t);
+    assert.equal(checkStructure(s).some((x) => big.test(x.message)), wide, 'check_structure ' + t);
+    assert.equal(big.test(assemble({ start: 'x:inicio', seed: 1, pools: new Map([['x:inicio', { elements: [el] }]]), piece: () => s }).problems.join()), wide, 'jigsaw ' + t);
+    const found = checkWorld(docs, known(size)).filter((x) => big.test(x.message)); assert.equal(found.length, wide ? 2 : 0, 'check_worldgen ' + t);
+    if (!wide) assert.doesNotMatch(structureInfo(s) + checkStructure(s).map((x) => x.message).join(), /más de 64/, 'sin aviso ' + t);
+  }
+  assert.doesNotMatch(JSON.stringify(GUIDES), /64 × 64 × 64 como máximo|64 bloques por lado/, 'las guías dicen lo mismo');
+});

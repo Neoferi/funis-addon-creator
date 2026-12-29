@@ -1,6 +1,10 @@
 /** Bloques de una estructura: nombres, estados, y cómo cambian al girar o reflejar. */
 import { T } from './nbt.js';
 
+/** Ancho y fondo máximos de una pieza generada. El alto no cuenta: comprobado en el juego, 64 × 70 × 64 sale y 65 de fondo no. */
+export const MAX_PIECE = 64;
+export const tooWide = (size) => size[0] > MAX_PIECE || size[2] > MAX_PIECE;
+
 // ---------- NBT ----------
 export const get = (m, k) => m?.get?.(k)?.v;
 /** Copia independiente de un valor NBT. */

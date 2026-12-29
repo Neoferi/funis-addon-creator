@@ -48,7 +48,7 @@ test('la generación de mundo: encuentra lo roto', () => {
   const has = (re, severity) => assert.ok(l.some((x) => re.test(x.message) && x.severity === severity), `${severity} ${re}\n${l.map((x) => x.severity + ' ' + x.message).join('\n')}`);
   has(/x\/no\.mcstructure/, 'error'); has(/mide 65 × 10 × 10/, 'error'); has(/reserva «x:nada»/, 'error'); has(/pool «x:inii».*¿Querías decir «x:ini»/, 'error'); has(/es 128/, 'error'); has(/de 0 a 20/, 'error');
   has(/«separation» \(10\)/, 'error'); has(/mismo «salt»/, 'warning'); has(/«x:csa».*«x:casa»/, 'error'); has(/etiqueta «plain».*«plains»/, 'warning'); has(/Ningún conjunto usa «x:sola»/, 'warning');
-  has(/ninguna de sus piezas tiene un jigsaw/, 'error'); has(/«x:falta», que no existe/, 'error'); has(/debe llamarse «f3\.json»/, 'error'); has(/pasa de 64/, 'warning');
+  has(/ninguna de sus piezas tiene un jigsaw/, 'error'); has(/«x:falta», que no existe/, 'error'); has(/debe llamarse «f3\.json»/, 'error'); has(/64 de ancho o de fondo/, 'warning');
   assert.ok(l.find((x) => /x\/no/.test(x.message)).line > 1, 'da la línea');
   assert.ok(WORLDGEN.test('biomes/a.json') && !WORLDGEN.test('entities/a.json'));
 });

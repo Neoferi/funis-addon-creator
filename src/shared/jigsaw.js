@@ -3,7 +3,7 @@
  * No conoce el terreno: todas las piezas se colocan como «rigid». El reparto exacto por semilla no es el de Minecraft.
  */
 import { T, Structure } from './nbt.js';
-import { get, makeTurn, splitBlock } from './structblock.js';
+import { get, makeTurn, splitBlock, tooWide } from './structblock.js';
 import { Clip, rng, StructEditor } from './structops.js';
 import { dataBlocks } from './structview.js';
 import { pieceKey } from './worldcheck.js';
@@ -30,7 +30,7 @@ export function poolEntries(def) {
 export function assemble({ start, startName = '', depth = 7, distance = 80, height = 512, seed = 1, pools, piece, max = 400 }) {
   const rand = rng(seed), problems = new Set(), open = [], placed = [], cache = new Map(), turns = [0, 90, 180, 270].map((d) => makeTurn(d));
   const shuffle = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const load = (key) => { if (!cache.has(key)) { const s = piece(key); if (!s) problems.add(`No existe la pieza «${key}»`); else if (s.size.some((v) => v > 64)) problems.add(`«${key}» mide ${s.size.join(' × ')}: el juego no genera piezas de más de 64`); cache.set(key, s ? { size: s.size, jig: jigsawsOf(s) } : null); } return cache.get(key); };
+  const load = (key) => { if (!cache.has(key)) { const s = piece(key); if (!s) problems.add(`No existe la pieza «${key}»`); else if (tooWide(s.size)) problems.add(`«${key}» mide ${s.size.join(' × ')}: el juego no genera piezas de más de 64 de ancho o de fondo`); cache.set(key, s ? { size: s.size, jig: jigsawsOf(s) } : null); } return cache.get(key); };
   const pool = (id) => { const d = pools.get(id); if (!d) { if (id && id !== 'minecraft:empty') problems.add(`No existe el pool «${id}»`); return null; } return d; };
   /** Candidatas en orden de sorteo, con peso. */
   const draw = (d) => { const l = []; for (const e of poolEntries(d)) for (let i = 0; i < Math.min(e.weight, 150); i++) l.push(e); const seen = new Set(); return shuffle(l).filter((e) => !seen.has(e) && seen.add(e)); };

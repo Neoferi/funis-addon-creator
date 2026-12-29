@@ -62,7 +62,7 @@ OPERACIONES
 - add_entity {id, at, yaw, name}, move_entity {index, to, yaw}, set_entity_data {index, data o snbt}, remove_entity {index, id o zona}. index es el de structure_info.
 
 QUE FUNCIONE EN EL JUEGO
-- 64 × 64 × 64 como máximo por pieza: con más puede no generarse y el juego no avisa. Parte lo grande con copy y piezas aparte.
+- Una pieza jigsaw, 64 de ancho y 64 de fondo como máximo: con más no se genera y el juego no avisa. El alto no cuenta. Parte lo grande con copy y piezas aparte.
 - Una criatura necesita su ancho y alto redondeados hacia arriba, libres. Si no cabe alrededor del generador, no aparece: check_mob_space lo dice.
 - Una sala natural no es una caja: después de expand_room usa replace con mezcla, scatter y algún carve en las esquinas.
 - En un trial spawner, spawn_range es la distancia a la que aparecen; en un vault, el botín y la llave van con set_block_data.
@@ -89,7 +89,7 @@ DOS CAMINOS
   4. worldgen/structure_sets/: placement random_spread {spacing, separation, salt}. separation siempre menor que spacing. salt distinto en cada conjunto o saldrán en los mismos sitios.
 
 LÍMITES
-- Ninguna pieza de más de 64 bloques por lado: no se genera y el juego no avisa. Divídela con edit_structure (copy y crop) y únela con jigsaw.
+- Ninguna pieza de más de 64 bloques de ancho o de fondo (el alto no cuenta): no se genera y el juego no avisa. Divídela con edit_structure (copy y crop) y únela con jigsaw.
 - Las etiquetas de bioma deben existir: check_worldgen compara con las de la versión instalada.
 - Biomas propios (biomes/): description.identifier, minecraft:tags para que los filtros los encuentren y minecraft:replace_biomes {replacements: [{dimension, targets, amount, noise_frequency_scale}]} para que aparezcan. Solo se sustituyen biomas de Minecraft.
 - La aparición de criaturas va aparte, en spawn_rules/. En una sala concreta es mejor un generador colocado con set_block_data; mira que quepan con check_mob_space.` },

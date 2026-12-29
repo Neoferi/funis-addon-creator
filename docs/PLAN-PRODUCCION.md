@@ -333,7 +333,7 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | Accesibilidad | Contraste medido en paneles, editores y diálogos: 4,5 o más, y 7 o más con «Más contraste». Todo control tiene nombre |
 | Actualizar y volver atrás | Desde la 1.6.0 y la 1.7.0 reales: se conservan ajustes, clave, proyecto e historial; una versión rota vuelve sola a la anterior |
 | Tres addons completos | Jefe con objetos 3D, misiones con tienda y cripta generada. Creados desde cero con la ventana y las herramientas, sin errores ni advertencias, y exportados |
-| Addon grande | Copia de 5.007 archivos: abre en 1,3 s y se revisa sin fallos del programa. Encuentra 3 piezas de más de 64 bloques, que Minecraft no genera |
+| Addon grande | Copia de 5.007 archivos: abre en 1,3 s y se revisa sin fallos del programa. Avisó de 3 piezas de más de 64 bloques: dos eran falsas alarmas por el alto (corregido en la rama `cierre`) y la otra sí es demasiado ancha y larga |
 | Rendimiento con 5.000 archivos | Medidas alternadas en el mismo momento: fase G, 2.776 y 2.812 ms; fase J, 2.849 y 2.909. RAM final, 916 a 951 MB |
 | Vulnerabilidades | `npm audit`: 0 |
 

@@ -1,5 +1,5 @@
 /** Lectura y revisión de estructuras: resumen, mapa en texto, fallos y espacio para las criaturas. */
-import { AIR, get, label, passable, fullBlock, isWater } from './structblock.js';
+import { AIR, get, label, passable, fullBlock, isWater, tooWide } from './structblock.js';
 import { localPos } from './structops.js';
 
 const N6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -51,7 +51,7 @@ export function structureInfo(s, { limit = 40 } = {}) {
   for (const d of data) { const q = dataSummary(d.be); if (PLAIN.has(q.id) || !q.text) plain.set(q.id, (plain.get(q.id) ?? 0) + 1); else more.push(`- ${q.id} en ${d.at.join(', ')}: ${q.text}`); }
   if (data.length) L.push(`Bloques con datos: ${data.length}`, ...more.slice(0, limit), ...(more.length > limit ? [`… y ${more.length - limit} más; sube limit para verlos`] : []), ...(plain.size ? [`Sin nada destacable: ${[...plain].map(([k, v]) => `${k} ${v}`).join(', ')}`] : []));
   L.push(`Entidades: ${s.entities.length}`, ...s.entities.slice(0, limit).map((e, i) => `- ${i}: ${get(e, 'identifier')} en ${(localPos(s, e) ?? []).map((v) => +v.toFixed(2)).join(', ')}${get(e, 'CustomName') ? ` «${one(get(e, 'CustomName'))}»` : ''}`), ...(s.entities.length > limit ? [`… y ${s.entities.length - limit} más`] : []));
-  if (s.size.some((v) => v > 64)) L.push('Mide más de 64 bloques en algún lado: colocada con /structure load o por jigsaw puede no salir. Pártela en piezas de 64 como mucho.');
+  if (tooWide(s.size)) L.push('Mide más de 64 de ancho o de fondo: como pieza jigsaw no se genera, y el juego no avisa. Para eso, divídela. El alto no cuenta.');
   return L.join('\n');
 }
 
@@ -120,7 +120,7 @@ export function checkStructure(s, { blocks = null, own, known = null } = {}) {
     for (let k = 0; k < q.length; k += 3) { n++; for (const [a, b, c] of N6) { const X = q[k] + a, Y = q[k + 1] + b, Z = q[k + 2] + c; if (edge(X, Y, Z)) { exit = true; continue; } const j = s.index(X, Y, Z); if (!seen[j] && pass[s.layers[0][j]]) { seen[j] = 1; q.push(X, Y, Z); } } }
     if (!exit && n >= 12) add('info', `Hueco cerrado sin salida, de ${n} casillas`, [x, y, z]);
   }
-  if (s.size.some((v) => v > 64)) add('warning', `Mide ${s.size.join(' × ')}: con más de 64 por lado puede no generarse, y el juego no avisa`, null);
+  if (tooWide(s.size)) add('warning', `Mide ${s.size.join(' × ')}: con más de 64 de ancho o de fondo no se genera como pieza jigsaw, y el juego no avisa`, null);
   return out;
 }
 
