@@ -2,8 +2,8 @@
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { h, button, state, toast, fail, listen } from './core.js';
 import { Scene3D, THREE } from './scene.js';
-import { dressPlayer } from './heldscene.js';
-import { jsonOf, live, fresh } from './assets.js';
+import { dressPlayer, worstBack, backwards, backText, POINTING } from './heldscene.js';
+import { jsonOf, jsonAt, live, fresh } from './assets.js';
 import { create } from './newfile.js';
 import { section } from './studio.js';
 import { tryJsonc } from '../shared/jsonc.js';
@@ -13,7 +13,9 @@ import { SLOTS, clipsOf, addHold, splitSlot, shiftPose, fixedOf } from '../share
 const D = Math.PI / 180, key = (t) => t.id + '/' + t.rel;
 const SLOT = { main_hand: 'Mano principal', off_hand: 'Mano secundaria', head: 'Cabeza', chest: 'Pecho', legs: 'Piernas', feet: 'Pies' };
 const POSES = [['idle', 'Quieto'], ['walk', 'Andando'], ['attack', 'Golpeando'], ['use', 'Usándolo'], ['block', 'Cubriéndose (escudo)'], ['bow', 'Tensando (arco)'], ['sneak', 'Agachado']];
-const keep = { first: false, slot: null, pose: 'idle', tool: 'translate', env: 'day' };
+const keep = { first: false, slot: null, pose: 'idle', tool: 'translate', env: 'day', anim: null };
+/** Huesos del jugador: una animación que mueve alguno se puede ver sobre él. */
+const BODY = /^(root|waist|body|head|(left|right)(arm|leg|item))$/i;
 
 export class HandPose {
   constructor(m, users) {
@@ -33,7 +35,7 @@ export class HandPose {
     this.tabs = [...new Set([this.att, this.geo, ...this.anims.values()].filter((t) => t?.model))];
     for (const t of this.tabs) { let good = null; live.set(key(t), () => { good = tryJsonc(t.model.getValue()) ?? good; return good; }); }
     if (!keep.slot || !this.fitsSlot(keep.slot)) keep.slot = await this.slotOf();
-    await this.build(true);
+    await this.build(true); this.playerAnims().catch(fail);
   }
   fitsSlot(s) { return s === 'main_hand' || s === 'off_hand' ? !this.wear : s === this.wear; }
   /** Una armadura va en su sitio; lo demás, en la mano. */
@@ -45,6 +47,28 @@ export class HandPose {
   /** Animación donde se guarda: la que está activa en esta vista y mueve el hueso elegido. */
   get clip() { const l = this.clips.filter((c) => this.anims.has(c.id)), on = l.filter((c) => c.on), has = (c) => Object.keys(this.json(this.anims.get(c.id))?.animations?.[c.id]?.bones ?? {}).some((b) => b.toLowerCase() === this.bone?.toLowerCase()); return l.find((c) => c.id === this.want && c.on) ?? on.find(has) ?? on[0] ?? null; }
   get geoJson() { return this.m.g; }
+  /** Animaciones del resource pack que mueven al jugador. Se leen una vez, después de enseñar la vista. */
+  async playerAnims() {
+    const rp = state.project?.rp?.id, own = new Set([...this.anims.keys()]), files = new Map(), out = [];
+    for (const [id, f] of state.index.get('animation') ?? []) if (f[0] === rp && !own.has(id)) files.set(f[1], f);
+    for (const f of [...files.values()].slice(0, 400)) { const j = await jsonAt(f).catch(() => null); for (const [id, a] of Object.entries(j?.animations ?? {})) if (Object.keys(a?.bones ?? {}).some((b) => BODY.test(b))) out.push(id); }
+    if (this.dead) return; this.player = out.sort(); if (out.length) this.m.panels(true);
+  }
+  /** Pone una animación del jugador encima de la postura, como /playanimation en el juego. */
+  async playOn(on) {
+    this.stop(); this.length = 0; if (!keep.anim) return;
+    const j = await jsonOf('animation', keep.anim), def = j?.animations?.[keep.anim]; if (!def) { keep.anim = null; return; }
+    await on.play(def); this.length = on.pl.overlay.length || 1; this.at = Math.min(this.at ?? 0, this.length); await on.seek(this.at);
+  }
+  async seek(t) { this.at = t; const on = this.on; if (!on?.pl.overlay) return; await on.seek(t); if (on !== this.on || this.dead) return; if (this.bar) { this.bar.value = t; this.clock.textContent = t.toFixed(2) + ' s'; } this.lean(); this.view.draw(); }
+  /** Aviso de punta hacia atrás en el momento que se ve. */
+  lean() { const g = !keep.first && this.on?.at ? backwards(this.on) : null; if (this.leanEl) { this.leanEl.textContent = g === null ? '' : backText(`En ${this.at.toFixed(2)} s`, g); this.leanEl.hidden = g === null; } }
+  stop() { cancelAnimationFrame(this.running); this.running = 0; }
+  toggle() {
+    if (this.running) { this.stop(); this.m.panels(true); return; }
+    let last = performance.now(); const step = async (now) => { const d = (now - last) / 1000; last = now; await this.seek((this.at + Math.min(d, 0.1)) % this.length); if (this.running && !this.dead) this.running = requestAnimationFrame(step); };
+    this.running = requestAnimationFrame(step); this.m.panels(true);
+  }
 
   async build(first = false) {
     const gen = this.gen = (this.gen ?? 0) + 1; this.gizmo.detach();
@@ -53,6 +77,9 @@ export class HandPose {
     Object.assign(view, { dispose() {}, play() {}, draw() {}, fit() {} });
     const notes = []; let on;
     try { on = await dressPlayer({ view, id: this.user.id, worn, first: keep.first, hand: keep.slot, pose: keep.pose, env: keep.first ? 'studio' : keep.env, notes }); } catch (e) { if (gen === this.gen) this.say(e.message); return; }
+    // Si en alguna postura del juego la punta queda detrás, se dice aquí igual que a Claude
+    if (on.at && !keep.first && !this.wear) { const l = POINTING.find((x) => x[0] === keep.pose), g = l && await worstBack(on, l[0]); if (g) notes.unshift(backText(l[1], g)); }
+    await this.playOn(on);
     if (gen !== this.gen || this.dead) { on.dispose(); clear(scene); return; }
     this.on?.dispose(); if (this.sc) clear(this.sc);
     this.on = on; this.sc = scene; this.view.scene = scene; this.notes = [...new Set(notes)]; scene.add(this.helper);
@@ -108,6 +135,9 @@ export class HandPose {
       this.users.length > 1 && sel('Objeto', this.users.map((u) => [u, u.id]), this.user, (u) => { this.user = u; keep.slot = null; this.release(); this.start().catch(fail); }),
       h('div.seg', { role: 'group', 'aria-label': 'Vista' }, [[false, 'Tercera persona'], [true, 'Primera persona']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(keep.first === v), onclick: () => redo({ first: v }) }, l))),
       sel('Dónde', SLOTS.filter((s) => this.fitsSlot(s)).map((s) => [s, SLOT[s]]), keep.slot, (slot) => redo({ slot }, true)), !this.wear && sel('Postura del cuerpo', POSES, keep.pose, (pose) => redo({ pose })),
+      this.player?.length && sel('Animación del jugador', [[null, 'Ninguna'], ...this.player.map((x) => [x, x])], keep.anim, (anim) => { this.at = 0; redo({ anim }); }),
+      keep.anim && this.length > 0 && h('div.row', {}, button('', () => this.toggle(), { ic: this.running ? 'pause' : 'play', cls: 'small', title: this.running ? 'Parar' : 'Reproducir' }), this.bar = h('input', { type: 'range', min: 0, max: this.length, step: 0.01, value: this.at ?? 0, 'aria-label': 'Momento de la animación', oninput: (e) => { this.stop(); this.seek(+e.target.value).catch(fail); } }), this.clock = h('output', { style: { whiteSpace: 'nowrap' } }, (this.at ?? 0).toFixed(2) + ' s')),
+      keep.anim && (this.leanEl = h('p.hint.warnline', { hidden: true })),
       this.bones?.size > 1 && sel('Hueso', [...this.bones.keys()].map((k) => [k, this.m.g.bones.find((b) => b.name.toLowerCase() === k)?.name ?? k]), this.bone?.toLowerCase(), (k) => { this.bone = this.m.g.bones.find((b) => b.name.toLowerCase() === k)?.name ?? k; this.attach(); this.m.panels(true); this.view.draw(); }),
     ].filter(Boolean)), section('handpose', 'Postura', [
       !off && h('div.seg', { role: 'group', 'aria-label': 'Flechas' }, [['translate', 'Mover'], ['rotate', 'Girar'], ['scale', 'Tamaño']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(keep.tool === v), onclick: () => { keep.tool = v; this.attach(); this.m.panels(true); this.view.draw(); } }, l))),
@@ -120,6 +150,6 @@ export class HandPose {
     ].filter(Boolean)));
   }
   release() { for (const k of this.made ?? []) fresh.delete(k); this.made = []; for (const t of this.tabs) live.delete(key(t)); this.tabs = []; }
-  dispose() { this.dead = true; this.gen = -1; this.off(); this.release(); this.gizmo.detach(); this.gizmo.dispose(); this.on?.dispose(); this.view.dispose(); this.el.remove(); }
+  dispose() { this.dead = true; this.stop(); this.gen = -1; this.off(); this.release(); this.gizmo.detach(); this.gizmo.dispose(); this.on?.dispose(); this.view.dispose(); this.el.remove(); }
 }
 function clear(scene) { scene.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.uniforms?.map?.value?.dispose?.(); m.dispose(); } }); }

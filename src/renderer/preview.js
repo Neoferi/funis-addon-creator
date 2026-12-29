@@ -385,6 +385,8 @@ export class Preview {
       clip.advance(dt, this.ctx);
       for (const m of this.models) clip.apply(m, this.ctx, w);
     }
+    // Una animación lanzada aparte (/playanimation, playAnimation) va encima de todo lo demás
+    if (this.overlay) { this.overlay.advance(dt, this.ctx); for (const m of this.models) this.overlay.apply(m, this.ctx, 1); }
     if (this.data.scale) this.root.scale.setScalar((+this.data.scale(this.ctx) || 1) * (this.data.base ?? 1));
     this.root.updateMatrixWorld(true); if (this.held?.length) this.helpers.updateMatrixWorld(true);
     if (this.flames) this.flicker();

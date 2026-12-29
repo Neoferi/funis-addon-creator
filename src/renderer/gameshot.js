@@ -1,10 +1,11 @@
 /** Fotos como las dibuja el juego: criaturas con su controlador de renderizado, objetos en la mano y partículas. */
 import { h, state, lib } from './core.js';
 import { Scene3D, THREE, makeTexture, missingTexture } from './scene.js';
-import { still, settle, advance, lower, dressPlayer } from './heldscene.js';
+import { still, settle, advance, lower, dressPlayer, worstBack, backwards, backText, POINTING, SWING } from './heldscene.js';
 import { Stage } from './material.js';
 import { pixelGeometry } from './model.js';
 import { DIRS } from './snapshot.js';
+import { Clip } from './model.js';
 import { jsonOf, locate, texture, textAt, withPast } from './assets.js';
 import { Batch, givenVars } from './particles.js';
 import { ParticleSystem, compileEffect, childEffects } from '../shared/particles.js';
@@ -128,37 +129,60 @@ const chain = (...l) => l.reduce((a, b) => a.multiply(b), M());
 const show = (off, tool, first) => { const k = off ? -1 : 1, [r, t, s] = first ? [[0, -90 * k, 25 * k], [1.13 * k, 3.2, 1.13], 0.68] : tool ? [[0, -90 * k, 55 * k], [0, 4, 0.5], 0.85] : [[0, 0, 0], [0, 3, 1], 0.55]; return chain(move(...t.map((v) => v / 16)), turn(...r), grow(s)); };
 const place = (o, m) => { o.matrixAutoUpdate = false; o.matrix.copy(m); };
 
+/** Animación del jugador del resource pack (o de Minecraft), por identificador. */
+async function playerAnim(id) {
+  const j = await jsonOf('animation', id), def = j?.animations?.[id];
+  if (!def) throw new Error(`No existe la animación «${id}». Debe estar en animations/ del resource pack`);
+  return def;
+}
 export async function itemShot(a) {
-  const id = a.id, hand = a.hand === 'off_hand' ? 'off_hand' : 'main_hand', off = hand === 'off_hand', pose = a.pose ?? 'idle', size = clampSize(a.size), views = (a.views?.length ? a.views : ['first', 'third', 'ground', 'icon']).slice(0, 8), notes = [], ic = await iconOf(id), worn = locate('attachable', id) ? await jsonOf('attachable', id) : null, comps = ic.item?.['minecraft:item']?.components ?? {};
+  const id = a.id, hand = a.hand === 'off_hand' ? 'off_hand' : 'main_hand', off = hand === 'off_hand', anim = a.player_animation ? await playerAnim(a.player_animation) : null, pose = a.pose ?? a.base ?? 'idle', size = clampSize(a.size), views = (a.views?.length ? a.views : ['first', 'third', 'ground', 'icon']).slice(0, 8), notes = [], ic = await iconOf(id), worn = locate('attachable', id) ? await jsonOf('attachable', id) : null, comps = ic.item?.['minecraft:item']?.components ?? {};
+  if (a.pose && a.base && a.pose !== a.base) throw new Error('pose y base son lo mismo: pon solo una');
+  if ((a.times?.length || a.look) && !views.some((v) => v === 'first' || v === 'third')) throw new Error('times y look son para las vistas first y third');
   if (!worn && !ic.img) throw new Error(ic.why);
+  const long = anim && (+anim.animation_length || new Clip(anim).length || 1), when = (a.times?.length ? a.times : anim ? [a.time ?? null].filter((x) => x !== null) : []).slice(0, 12).map((x) => Math.max(0, Math.min(60, +x || 0))).sort((x, y) => x - y);
+  if (anim && !when.length) when.push(...[0, 0.25, 0.5, 0.75, 1].map((k) => Math.round(k * long * 100) / 100));
+  const said = new Map(), say = (label, g) => { if (g !== null && !(said.get(label) >= g)) said.set(label, g); }, NAME = Object.fromEntries(POINTING);
   if (ic.why) notes.push(ic.why);
   const tool = comps['minecraft:hand_equipped'] === true || comps['minecraft:hand_equipped']?.value === true || (id.startsWith('minecraft:') && /sword|pickaxe|_axe|shovel|hoe|stick|rod|mace|trident/.test(id)), name = id.split(':').at(-1), shots = [];
-  const person = async (first) => {
-    const view = hidden(size), on = await dressPlayer({ view, id, worn, first, hand, pose, charge: a.charge, env: first ? 'studio' : a.env ?? 'day', queries: a.queries, time: a.time, notes }), { pl, at, body } = on;
+  const person = async (first, pose, multi = false) => {
+    const view = hidden(size), on = await dressPlayer({ view, id, worn, first, hand, pose, charge: a.charge, env: first ? 'studio' : a.env ?? 'day', queries: a.queries, look: a.look, anim, time: anim || when.length ? undefined : a.time, notes }), { pl, at, body } = on, out = [];
+    /** Cada momento pedido, sobre la misma postura. Sin momentos, una sola foto. */
+    const each = async (draw) => { if (!when.length) { await draw(''); return; } let t = 0; for (const to of when) { if (anim) await on.seek(to); else { if (pose === 'attack') pl.ctx.vars.set('variable.attack_time', to < SWING ? to / SWING : 0); if (to === when[0]) t = to; if (to > t) { if (at?.data) await advance(at, at.queries.life_time + to - t); await advance(pl, pl.queries.life_time + to - t); t = to; } else pl.tick(0); pl.root.updateMatrixWorld(true); } if (!first) say(`${anim ? 'Con la animación' : NAME[pose] ?? pose} en ${to} s`, backwards(on)); await draw(` · ${to} s`); } };
     try {
       const spr = !at && ic.img && sprite(ic.img);
       if (!first) {
         if (spr) { const arm = body.bones.get(off ? 'leftarm' : 'rightarm'), k = off ? -1 : 1; place(spr, chain(grow(16), M().makeScale(-1, -1, 1), turn(-90, 0, 0), turn(0, 180, 0), move(k / 16, 0.125, -0.625), show(off, tool, false))); arm.node.add(spr); }
-        const box = visibleBox(pl.root), list = (a.angles?.length ? a.angles : ['three_quarter']).slice(0, 4);
-        return list.map((v) => { const c = h('canvas', { width: size, height: size }); shoot(view, camera(box, v), c.getContext('2d'), 0, 0); return [TITLES.third + (list.length > 1 ? ' · ' + TITLES[v] : ''), c]; });
+        const list = (a.angles?.length ? a.angles : ['three_quarter']).slice(0, 4); if (at && !anim && !when.length && NAME[pose]) say(NAME[pose], await worstBack(on, pose));
+        // Todos los momentos con el mismo encuadre, para que se puedan comparar
+        const box = new THREE.Box3(); if (when.length) { const keep = [...said]; await each(async () => box.union(visibleBox(pl.root))); said.clear(); for (const x of keep) said.set(...x); if (anim) await on.seek(0); } else box.copy(visibleBox(pl.root));
+        await each(async (t) => { for (const v of list) { const c = h('canvas', { width: size, height: size }); shoot(view, camera(box, v), c.getContext('2d'), 0, 0); out.push([(multi ? NAME[pose] : TITLES.third) + t + (list.length > 1 ? ' · ' + TITLES[v] : ''), c]); } });
+        return out;
       }
       const W = 16 / 9, cam = new THREE.PerspectiveCamera(70, W, 0.01, 200), eye = 1.62; cam.position.set(0, eye, 0); cam.lookAt(0, eye, 10); cam.updateMatrixWorld(true);
       if (spr) { const k = off ? -1 : 1, rig = new THREE.Group(); place(rig, cam.matrixWorld.clone()); place(spr, chain(move(0.56 * k, -0.52, -0.72), show(off, tool, true))); rig.add(spr); view.scene.add(rig); for (const m of pl.models) m.group.visible = false; }
       pl.world.grid.visible = false; if (at) at.world.grid.visible = false; view.scene.background = new THREE.Color(0x86a9d8);
       // Con la forma de una pantalla normal: en un cuadrado la mano quedaría fuera
-      const c = h('canvas', { width: size, height: size }), high = Math.round(size / W); view.resize({ clientWidth: size, clientHeight: high }); cam.aspect = W; cam.updateProjectionMatrix(); const x = c.getContext('2d'); x.fillStyle = '#141820'; x.fillRect(0, 0, size, size); shoot(view, cam, x, 0, Math.round((size - high) / 2));
-      return [[TITLES.first, c]];
+      const high = Math.round(size / W); view.resize({ clientWidth: size, clientHeight: high }); cam.aspect = W; cam.updateProjectionMatrix();
+      await each(async (t) => { const c = h('canvas', { width: size, height: size }), x = c.getContext('2d'); x.fillStyle = '#141820'; x.fillRect(0, 0, size, size); shoot(view, cam, x, 0, Math.round((size - high) / 2)); out.push([TITLES.first + t, c]); });
+      return out;
     } finally { on.dispose(); }
   };
+  // Sin pedir postura, la tercera persona enseña las tres en las que un objeto mal puesto se nota
+  const three = !a.pose && !a.base && !anim && !when.length;
   for (const v of views) {
-    if (v === 'first' || v === 'third') for (const [t, c] of await person(v === 'first')) shots.push({ title: t, draw: (x, X, Y) => x.drawImage(c, X, Y) });
+    if (v === 'first' || v === 'third') for (const p of v === 'third' && three ? POINTING.map((x) => x[0]) : [pose]) for (const [t, c] of await person(v === 'first', p, v === 'third' && three)) shots.push({ title: t, draw: (x, X, Y) => x.drawImage(c, X, Y) });
     else if (!ic.img) notes.push(`Sin icono no se puede dibujar «${TITLES[v] ?? v}».`);
     else if (v === 'icon') shots.push({ title: TITLES.icon, draw: async (x, X, Y, s) => { x.fillStyle = '#8b8b8b'; x.fillRect(X, Y, s, s); x.imageSmoothingEnabled = false; const k = Math.floor((s * 0.7) / ic.img.width) || 1, w = ic.img.width * k, b = await createImageBitmap(new ImageData(new Uint8ClampedArray(ic.img.data), ic.img.width, ic.img.height)); x.drawImage(b, X + (s - w) / 2, Y + (s - ic.img.height * k) / 2, w, ic.img.height * k); b.close(); } });
     else if (v === 'ground') { const view = hidden(size), world = new Stage(view), spr = sprite(ic.img), c = h('canvas', { width: size, height: size }); try { await world.set(a.env ?? 'day', 0.6, 0.2); spr.scale.setScalar(0.5); spr.position.set(0, 0.32, 0); spr.rotation.y = 0.6; view.scene.add(spr); shoot(view, camera(new THREE.Box3(new THREE.Vector3(-0.4, 0, -0.4), new THREE.Vector3(0.4, 0.7, 0.4)), 'three_quarter'), c.getContext('2d'), 0, 0); } finally { world.dispose(); view.dispose(); } shots.push({ title: TITLES.ground, draw: (x, X, Y) => x.drawImage(c, X, Y) }); } else throw new Error(`Vista desconocida: ${v}. Usa first, third, ground o icon`);
   }
+  if (worn && !three && !anim && views.includes('third') && !NAME[pose]) notes.push('La postura pedida no se revisa por si apunta hacia atrás: se mira en idle, walk y attack.');
+  if (anim) notes.push(`Animación del jugador «${a.player_animation}» (${long} s) encima de la postura «${pose}», como hace el juego: sus giros se suman. Para sustituir la postura usa (objetivo - this) * mezcla.`);
+  if (pose === 'attack' && when.some((t) => t >= SWING)) notes.push(`El golpe del juego dura ${String(SWING).replace('.', ',')} s: después el brazo vuelve al reposo.`);
+  for (const [k, g] of said) notes.unshift('Aviso: ' + backText(k, g));
   if (!shots.length) throw new Error(notes.join(' ') || 'No hay nada que dibujar');
   if (!worn && views.some((v) => v === 'first' || v === 'third')) notes.push('Sin attachable: el juego coloca el dibujo en la mano a su manera; la posición de aquí es aproximada.');
-  return { image: await sheet(shots, size), text: [`${worn ? 'Con attachable' : 'Sin attachable: se ve el icono con grosor'}; icono: ${ic.path ?? 'ninguno'}; ${tool ? 'se sujeta como herramienta' : 'se sujeta como objeto corriente'}; mano ${off ? 'secundaria' : 'principal'}; postura ${pose}`, ...new Set(notes)].join('\n') };
+  return { image: await sheet(shots, size), text: [`${worn ? 'Con attachable' : 'Sin attachable: se ve el icono con grosor'}; icono: ${ic.path ?? 'ninguno'}; ${tool ? 'se sujeta como herramienta' : 'se sujeta como objeto corriente'}; mano ${off ? 'secundaria' : 'principal'}; postura ${three && views.includes('third') ? 'quieto, andando y golpeando' : pose}`, ...new Set(notes)].join('\n') };
 }
 
 // ---------- Partículas ----------
