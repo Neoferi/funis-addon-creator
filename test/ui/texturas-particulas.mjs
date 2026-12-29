@@ -5,7 +5,7 @@ import { encodePng, decodePng } from '../../src/shared/image.js';
 let bad = 0; const ok = (c, m) => { console.log(c ? 'ok   ' : 'FALLO', m); if (!c) bad++; };
 const box = sandbox('ptex'), t = await start('ptex', { users: box.users }), { w } = t;
 const json = () => JSON.parse(fs.readFileSync(box.rp + 'particles/fuego.particle.json', 'utf8')).particle_effect, tex = async (p) => decodePng(new Uint8Array(fs.readFileSync(box.rp + p + '.png')));
-const save = async () => { await w.keyboard.press('Control+s'); await w.waitForTimeout(500); };
+const save = async () => { await w.keyboard.press('Control+s'); await w.waitForTimeout(500); await w.waitForFunction(() => !document.querySelector('.tab[aria-selected=true] .mod')); };
 const set = (k, v) => w.locator(`.ptmaker [data-k=${k}]`).evaluate((e, x) => { if (e.type === 'checkbox') { if (e.checked !== x) e.click(); return; } e.value = x; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input')); }, v);
 const lit = (sel) => w.locator(sel).evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
 try {

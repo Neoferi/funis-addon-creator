@@ -5,7 +5,7 @@ const mf = js(box.bp + 'manifest.json'); mf.header.min_engine_version = [1, 26, 
 const t = await start('menus', { users: box.users, claude: PORT }), { app, w } = t, call = mcp(PORT); let bad = 0;
 const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALLO ') + m); if (!c) bad++; }, wait = (n) => w.waitForTimeout(n), ui = (n) => box.rp + 'funis_ui/' + n + '.json', script = box.bp + 'scripts/funis_ui.js';
 const make = async (tpl, name) => { await w.click('.rail [data-p=ui]'); await w.click('.panelhead [title="Nueva interfaz"]'); await w.locator('dialog .basecard', { hasText: new RegExp('^' + tpl + '$') }).click(); await w.locator('dialog input').first().fill(name); await w.click('dialog .btn.primary'); await w.waitForSelector('dialog', { state: 'detached' }); await w.waitForSelector(`.tab[aria-selected=true] >> text=${name}.json`); await wait(900); };
-const side = (k) => w.locator(`.designer .side [data-k="${k}"]:visible`).first(), set = async (k, v) => { await side(k).fill(v); await side(k).press('Tab'); }, row = (s) => w.locator('.designer .uileft .uilayer button', { hasText: s }).first(), save = async () => { await w.keyboard.press('Control+s'); await wait(900); };
+const side = (k) => w.locator(`.designer .side [data-k="${k}"]:visible`).first(), set = async (k, v) => { await side(k).fill(v); await side(k).press('Tab'); }, row = (s) => w.locator('.designer .uileft .uilayer button', { hasText: s }).first(), save = async () => { await w.keyboard.press('Control+s'); await wait(900); await w.waitForFunction(() => !document.querySelector('.tab[aria-selected=true] .mod')); };
 try {
   await t.open('Demo');
   await make('Tienda grande', 'mercado');

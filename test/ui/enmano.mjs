@@ -12,7 +12,7 @@ put(box.bp + 'items/hacha.json', { format_version: '1.21.40', 'minecraft:item': 
 const img = (w, h, f) => { const data = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) data.set(f(i % w, Math.floor(i / w)), i * 4); return encodePng({ width: w, height: h, data }); };
 put(box.rp + 'textures/entity/hacha.png', await img(32, 32, (x, y) => [120 + x * 3, 100 + y * 3, 90, 255])); const CROSS = await img(8, 8, (x, y) => (x === 3 || x === 4 || y === 2 ? [200, 60, 60, 255] : [0, 0, 0, 0])); put(box.rp + 'textures/items/cruz.png', CROSS); const PIC = S + 'cruz-mano.png'; put(PIC, CROSS);
 
-const t = await start('enmano', { users: box.users, size: [1600, 960], claude: PORT }), { app, w } = t, wait = (n) => w.waitForTimeout(n), call = mcp(PORT), save = async () => { await w.keyboard.press('Control+s'); await wait(900); };
+const t = await start('enmano', { users: box.users, size: [1600, 960], claude: PORT }), { app, w } = t, wait = (n) => w.waitForTimeout(n), call = mcp(PORT), save = async () => { await w.keyboard.press('Control+s'); await wait(900); await w.waitForFunction(() => !document.querySelector('.tab[aria-selected=true] .mod')); };
 const open = async (n) => { await w.keyboard.press('Control+p'); await wait(300); await w.keyboard.type(n); await wait(500); await w.keyboard.press('Enter'); await wait(1300); }, mode = async (n) => { await w.click(`.modes .tool:has-text("${n}")`); await wait(500); };
 w.setDefaultTimeout(5000); await t.open('Demo'); await open('hacha.geo'); await w.waitForSelector('canvas.view3d'); 
 // En la mano

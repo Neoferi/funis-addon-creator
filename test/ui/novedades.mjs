@@ -13,7 +13,7 @@ const PALO = box.rp + 'models/entity/palo.geo.json'; put(PALO, { format_version:
 put(box.rp + 'attachables/palo.json', client('minecraft:attachable', 'demo:palo', { geometry: { default: 'geometry.palo' } }));
 put(box.rp + 'textures/blocks/brasa.png', await img(16, 16, (x, y) => [200, x * 9, y * 9, 255]));
 const t = await start('novedades', { users: box.users, size: [1600, 960] }), { app, w } = t, wait = (n) => w.waitForTimeout(n);
-const go = async (n) => { await w.keyboard.press('Control+p'); await wait(300); await w.keyboard.type(n); await wait(400); await w.keyboard.press('Enter'); await wait(1200); }, save = async () => { await w.keyboard.press('Control+s'); await wait(800); };
+const go = async (n) => { await w.keyboard.press('Control+p'); await wait(300); await w.keyboard.type(n); await wait(400); await w.keyboard.press('Enter'); await wait(1200); }, save = async () => { await w.keyboard.press('Control+s'); await wait(800); await w.waitForFunction(() => !document.querySelector('.tab[aria-selected=true] .mod')); };
 await t.open('Demo');
 
 // ---------- UV ----------

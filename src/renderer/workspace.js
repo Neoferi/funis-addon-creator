@@ -155,7 +155,10 @@ export class Workspace {
     return { data: await lib(`vanilla/${id === 'vanilla-BP' ? 'behavior_pack' : 'resource_pack'}/${rel}`, 'bytes'), mtime: 0 };
   }
 
+  /** Guardados que siguen en marcha tras cerrar su pestaña: volver a abrir el archivo los espera. */
+  ending = new Map();
   async load(id, rel) {
+    await this.ending.get(id + '/' + rel);
     const kind = viewKind(rel), vanilla = id.startsWith('vanilla-');
     const t = { id, rel, kind, vanilla, dirty: false, readOnly: vanilla, name: rel.split('/').pop(), packKind: vanilla ? id.slice(8) : packOf(id)?.kind };
     const { data, mtime, big } = await this.read(id, rel, kind === 'text' ? MAX_TEXT : undefined).catch((e) => { if (e.code !== 'TOOBIG') throw e; return { big: e.message, mtime: null }; });
@@ -441,9 +444,10 @@ export class Workspace {
     if (a === 'yes') { for (const t of d) if (!(await this.save(t))) return false; return true; }
     return a === 'no';
   }
-  async close(list) { if (!(await this.askClose(list))) return false; await Promise.all(list.map((t) => t.saving)); for (const t of list) this.drop(t); return true; }
+  async close(list) { if (!(await this.askClose(list))) return false; for (const t of list) this.drop(t); return true; }
   drop(t) {
     if (!this.tabs.includes(t)) return;
+    const k = t.id + '/' + t.rel, end = t.saving; if (end) { this.ending.set(k, end); end.finally(() => { if (this.ending.get(k) === end) this.ending.delete(k); }); }
     // La textura y las animaciones que abrió este modelo se cierran con él, salvo que tengan cambios o las use el que se está viendo
     const using = this.previewTab === t ? [] : this.companions;
     for (const x of this.tabs.filter((y) => y.by === t)) { x.by = null; if (using.includes(x)) x.by = this.previewTab; else if (!x.dirty && !x.saving && x !== this.active) { x.by = t; this.drop(x); } }
