@@ -44,7 +44,7 @@ test('la generación de mundo: encuentra lo roto', () => {
   const l = world([pool('x:ini', ['x/a', 'x/no']), pool('x:sala', ['x/b'], { fallback: 'x:nada' }), jig('x:casa', { start_pool: 'x:inii', max_distance_from_center: 300, max_depth: 40 }), set('x:s1', 'x:casa', { separation: 10 }), set('x:s2', 'x:csa', { separation: 10 }),
     jig('x:sola', { start_pool: 'x:ini', biome_filters: [{ test: 'has_biome_tag', value: 'plain' }] }),
     doc('features/f1.json', { a: { description: { identifier: 'x:f1' }, features: ['x:f2'] } }), doc('features/otro.json', { a: { description: { identifier: 'x:f3' } } }), feature('x:grande', { structure_name: 'x:g' })],
-  { 'x/a': [[65, 10, 10], [J('x:p', 'x:noexiste', 'x:sala'), J('x:p', 'x:q', 'x:falta')]], 'x/b': [[3, 3, 3], [J('x:q', '', '')]], 'x/g': [[10, 90, 10]] });
+  { 'x/a': [[65, 10, 10], [J('x:p', 'x:noexiste', 'x:sala'), J('x:p', 'x:q', 'x:falta')]], 'x/b': [[3, 3, 3], [J('x:q', '', '')]], 'x/g': [[70, 90, 10]] });
   const has = (re, severity) => assert.ok(l.some((x) => re.test(x.message) && x.severity === severity), `${severity} ${re}\n${l.map((x) => x.severity + ' ' + x.message).join('\n')}`);
   has(/x\/no\.mcstructure/, 'error'); has(/mide 65 × 10 × 10/, 'error'); has(/reserva «x:nada»/, 'error'); has(/pool «x:inii».*¿Querías decir «x:ini»/, 'error'); has(/es 128/, 'error'); has(/de 0 a 20/, 'error');
   has(/«separation» \(10\)/, 'error'); has(/mismo «salt»/, 'warning'); has(/«x:csa».*«x:casa»/, 'error'); has(/etiqueta «plain».*«plains»/, 'warning'); has(/Ningún conjunto usa «x:sola»/, 'warning');
