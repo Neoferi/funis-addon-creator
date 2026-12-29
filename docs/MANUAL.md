@@ -175,7 +175,7 @@ Abre el modelo del objeto y elige **Mostrar**. Hace falta que tenga su attachabl
 2. Mueve, gira o cambia de tamaño con las flechas, o escribe los números.
 3. Guarda. El cambio va a la animación de esa vista. Si no había, se crea y se enlaza sola.
 
-Las dos manos suelen compartir postura. **Separar la mano secundaria** le da la suya, en espejo. El brazo lo mueve el jugador de Minecraft: aquí solo se mueve el objeto. La postura de cubrirse o de tensar el arco solo sale en el juego con el escudo y el arco originales.
+Las dos manos suelen compartir postura. **Separar la mano secundaria** le da la suya, en espejo. El brazo lo mueve el jugador de Minecraft: aquí solo se mueve el objeto. En **Animación del jugador** eliges una tuya y la ves con su barra de tiempo. Si la punta de un objeto largo queda detrás del jugador, sale un aviso. La postura de cubrirse o de tensar el arco solo sale en el juego con el escudo y el arco originales.
 
 ### Ayudas para modelar
 
@@ -188,6 +188,9 @@ Las dos manos suelen compartir postura. **Separar la mano secundaria** le da la 
 - **Imágenes de referencia:** varias, cada una en su vista.
 - **Avisos:** arriba a la izquierda. Al pulsar uno se eligen las piezas que lo causan.
 - **Dibujos con grosor:** una textura con un píxel de grosor dentro de un hueso. Las mallas libres (`poly_mesh`) se ven pero no se ofrecen: Minecraft las tiene como experimentales.
+- **Crear icono** (menú Más): dibuja el icono del objeto en diagonal, con los tonos de los iconos de tu addon. Es un punto de partida para retocarlo.
+- **Repartir sobre una esfera** (menú Más): repite la pieza elegida mirando hacia fuera. Con 12, 42, 92 o 162 piezas encajan los hexágonos.
+- **Sección redonda:** en Forma, para anillos y espirales. Usa cuatro cubos por tramo.
 - **Desde una imagen:** en Modelos 3D crea un objeto completo; en el menú Más lo añade al modelo abierto y copia su dibujo debajo de la textura.
 
 Grupos, candados, colores, cámaras y referencias se guardan solos en la carpeta `funis_work/` del RP. No se exportan con el addon.
@@ -294,7 +297,7 @@ Lo que dejes en blanco toma el color del apartado **Color** de la partícula.
 ### Vista previa
 
 - **Valores de prueba:** variables y consultas que en el juego da un script, una animación o la entidad.
-- **Vista:** velocidad, suelo, bloques con los que choca, luz, altura y movimiento del emisor. También se une a una criatura animada, en su localizador, y se añaden otros efectos. No cambian el archivo.
+- **Vista:** velocidad, suelo, bloques con los que choca, luz, altura y movimiento del emisor. También se une a una criatura animada, en su localizador, y se añaden otros efectos, cada uno con su momento, su altura y cada cuánto se repite. **Fondo de bloque** enseña si se distingue delante de una pared. No cambian el archivo.
 
 La vista es una aproximación: la luz se calcula con el nivel que elijas y los materiales propios se muestran como transparentes. La orientación en un localizador no se ha comprobado en el juego. Comprueba el resultado final en el juego.
 
@@ -314,9 +317,9 @@ Encendida, Claude puede leer, buscar, validar y abrir archivos del proyecto abie
 Qué puede hacer, además de modelos, texturas y animaciones:
 
 - **Estructuras:** leer, construir, girar, unir y fotografiar archivos `.mcstructure`, y comprobar que una criatura cabe.
-- **Archivos:** mover, copiar, buscar dónde se usa algo, cambiar un identificador en todo el addon y editar muchos archivos a la vez. Si algo falla, no se guarda nada.
+- **Archivos:** mover, copiar, buscar dónde se usa algo, cambiar un identificador en todo el addon y editar o crear muchos archivos a la vez. Si algo falla, no se guarda nada. Todo lo que escribe se puede **probar sin guardar**, y un dato que no existe se rechaza.
 - **Volver atrás:** historial de cada archivo y versiones de Git. Volver a una versión de Git siempre te pregunta en la ventana.
-- **Ver:** objetos en primera y tercera persona, criaturas con sus capas y animaciones activas, y partículas en varios momentos.
+- **Ver:** objetos en primera y tercera persona, criaturas con sus capas y animaciones activas, partículas en varios momentos y un efecto completo con el jugador al lado.
 - **Programar:** añadir sistemas de juego, consultar qué campos admite un archivo, ver qué usa y quién usa algo, y actualizar el addon de versión.
 - **Revisar:** criaturas completas, scripts, generación de mundo, probabilidades del botín y registro del juego.
 
@@ -324,7 +327,7 @@ Permisos aparte, apagados al principio:
 
 - **Permitir enviar archivos a la papelera de Windows.** Nunca se borra nada del todo.
 - **Imágenes de referencia.** Elige una carpeta; solo se ven las imágenes de esa carpeta.
-- **Servidor de pruebas.** Descarga tú el servidor dedicado de minecraft.net, elige su carpeta y acepta la EULA. El programa trabaja en una copia, con un mundo nuevo que borra al terminar, y solo cierra el servidor que él abrió. Mide si una criatura aparece, si llega a un jugador simulado, el daño y los errores de carga. Windows puede preguntar si permites que el servidor use la red: para las pruebas no hace falta.
+- **Servidor de pruebas.** Descarga tú el servidor dedicado de minecraft.net, elige su carpeta y acepta la EULA. El programa trabaja en una copia, con un mundo nuevo que borra al terminar, y solo cierra el servidor que él abrió. Mide si una criatura aparece, si llega a un jugador simulado, el daño y los errores de carga. El jugador simulado también puede coger, mirar, usar y golpear paso a paso. Windows puede preguntar si permites que el servidor use la red: para las pruebas no hace falta.
 
 **Hacer copia completa del proyecto** guarda un .zip con todo el addon en `data/copias`, fuera de la carpeta de Minecraft. Se conservan las 10 últimas.
 

@@ -1,7 +1,7 @@
 // Nunca otra cosa sin avisar, con el programa de verdad: un dato inventado en cada herramienta y dry_run en todas las que escriben.
 import { start, sandbox, mcp, S } from './lib.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
-const box = sandbox('estricto'), PORT = 47941, bad = [], ok = (c, m, x = '') => { console.log(c ? '✔' : '✖', m, c ? '' : x); if (!c) bad.push(m); };
+const box = sandbox('estricto'), PORT = 47958, bad = [], ok = (c, m, x = '') => { console.log(c ? '✔' : '✖', m, c ? '' : x); if (!c) bad.push(m); };
 const t = await start('estricto', { users: box.users, claude: PORT }), call = mcp(PORT);
 /** Huella de los dos packs y de los datos del programa que cambian con las herramientas. */
 const all = () => { const h = createHash('sha256'); for (const d of [box.bp, box.rp]) for (const f of fs.readdirSync(d, { recursive: true }).map(String).sort()) { const p = path.join(d, f), s = fs.statSync(p); if (s.isFile()) h.update(f + '|' + s.mtimeMs + '|').update(fs.readFileSync(p)); } return h.digest('hex'); };

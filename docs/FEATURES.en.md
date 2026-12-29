@@ -197,7 +197,9 @@ It is optional, and off until you set it up.
 - Rename an identifier across the whole addon, edit many files at once and go back to earlier versions.
 - See held items, creatures and particles as in the game.
 - Check creatures, scripts, world generation and loot.
-- Test the addon on a dedicated server, if you allow it.
+- Test the addon on a dedicated server, if you allow it, with a player that picks up, uses and hits step by step.
+- See a whole effect, with several particles and the player next to it. **New**
+- Try any change without saving it. **New**
 - Back up the whole project.
 
 ## Plugins and updates

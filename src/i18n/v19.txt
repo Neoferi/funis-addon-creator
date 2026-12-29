@@ -12471,3 +12471,500 @@ il blocco
 该方块
 ブロック
 o bloco
+
+Escribe varios archivos
+Writes several files
+Scrive più file
+写入多个文件
+複数のファイルを書き込み
+Escreve vários arquivos
+
+Dibuja el icono
+Draws the icon
+Disegna l’icona
+绘制图标
+アイコンを描画
+Desenha o ícone
+
+Fotografía el efecto completo
+Photographs the whole effect
+Fotografa l’effetto completo
+拍摄完整特效
+エフェクト全体を撮影
+Fotografa o efeito completo
+
+Importa una estructura
+Imports a structure
+Importa una struttura
+导入结构
+構造物を読み込み
+Importa uma estrutura
+
+Monta el jigsaw
+Assembles the jigsaw
+Assembla il jigsaw
+拼装 jigsaw
+ジグソーを組み立て
+Monta o jigsaw
+
+Crea un proyecto
+Creates a project
+Crea un progetto
+创建项目
+プロジェクトを作成
+Cria um projeto
+
+Animación del jugador
+Player animation
+Animazione del giocatore
+玩家动画
+プレイヤーのアニメーション
+Animação do jogador
+
+Parar
+Stop
+Ferma
+停止
+停止
+Parar
+
+Momento de la animación
+Moment of the animation
+Momento dell’animazione
+动画时刻
+アニメーションの時点
+Momento da animação
+
+{0}: la punta queda por detrás del jugador, inclinada {1}° hacia atrás desde la vertical{2}. Inclina el objeto hacia delante con pose_item, o corrige la animación del jugador.
+{0}: the tip ends up behind the player, leaning {1}° back from vertical{2}. Tilt the item forward with pose_item, or fix the player animation.
+{0}: la punta finisce dietro il giocatore, inclinata di {1}° all’indietro rispetto alla verticale{2}. Inclina l’oggetto in avanti con pose_item o correggi l’animazione del giocatore.
+{0}：尖端位于玩家身后，从竖直方向向后倾斜 {1}°{2}。请用 pose_item 将物品向前倾斜，或修正玩家动画。
+{0}：先端がプレイヤーの後ろにあり、垂直から後方へ {1}° 傾いています{2}。pose_item でアイテムを前に傾けるか、プレイヤーのアニメーションを直してください。
+{0}: a ponta fica atrás do jogador, inclinada {1}° para trás em relação à vertical{2}. Incline o objeto para a frente com pose_item ou corrija a animação do jogador.
+
+\s(apunta hacia abajo)
+\s(it points down)
+\s(punta verso il basso)
+（朝下）
+（下を向いています）
+\s(aponta para baixo)
+
+Cuánto se pisan los tramos
+How much the segments overlap
+Quanto si sovrappongono i tratti
+各段重叠量
+区間の重なり
+Quanto os trechos se sobrepõem
+
+Sección redonda
+Round section
+Sezione rotonda
+圆形截面
+丸い断面
+Seção redonda
+
+Repartir sobre una esfera
+Spread over a sphere
+Distribuisci su una sfera
+分布在球面上
+球面に並べる
+Distribuir sobre uma esfera
+
+Repartir sobre una esfera…
+Spread over a sphere…
+Distribuisci su una sfera…
+分布在球面上…
+球面に並べる…
+Distribuir sobre uma esfera…
+
+Piezas (12, 42, 92 y 162 encajan hexágonos)
+Pieces (12, 42, 92 and 162 fit hexagons)
+Pezzi (12, 42, 92 e 162 incastrano esagoni)
+数量（12、42、92 和 162 适合六边形）
+個数（12、42、92、162 は六角形が合います）
+Peças (12, 42, 92 e 162 encaixam hexágonos)
+
+Qué parte
+Which part
+Quale parte
+哪一部分
+どの部分
+Qual parte
+
+Toda la esfera
+Whole sphere
+Tutta la sfera
+整个球面
+球全体
+Toda a esfera
+
+Media, hacia arriba
+Half, facing up
+Metà, verso l’alto
+半球，朝上
+半球、上向き
+Metade, para cima
+
+Media, hacia delante
+Half, facing forward
+Metà, in avanti
+半球，朝前
+半球、前向き
+Metade, para a frente
+
+La parte de arriba de la pieza queda hacia fuera.
+The top of the piece faces outwards.
+La parte superiore del pezzo resta verso l’esterno.
+部件的顶部朝外。
+パーツの上側が外を向きます。
+A parte de cima da peça fica para fora.
+
+Hace falta un resource pack y la textura del modelo
+A resource pack and the model’s texture are needed
+Servono un resource pack e la texture del modello
+需要资源包和模型纹理
+リソースパックとモデルのテクスチャが必要です
+É preciso um resource pack e a textura do modelo
+
+Crear icono
+Create icon
+Crea icona
+创建图标
+アイコンを作成
+Criar ícone
+
+Crear icono…
+Create icon…
+Crea icona…
+创建图标…
+アイコンを作成…
+Criar ícone…
+
+Estilo tomado de los iconos del addon: {0}
+Style taken from the addon’s icons: {0}
+Stile preso dalle icone dell’addon: {0}
+风格取自附加包的图标：{0}
+アドオンのアイコンの画風を使用：{0}
+Estilo tirado dos ícones do addon: {0}
+
+«{0}» ya existe: escribe otro nombre
+“{0}” already exists: type another name
+«{0}» esiste già: scrivi un altro nome
+“{0}”已存在：请输入其他名称
+「{0}」は既にあります。別の名前を入力してください
+«{0}» já existe: escreva outro nome
+
+Icono creado:\s
+Icon created:\s
+Icona creata:\s
+已创建图标：
+アイコンを作成しました：
+Ícone criado:\s
+
+Lado izquierdo
+Left side
+Lato sinistro
+左侧
+左側
+Lado esquerdo
+
+Lado derecho
+Right side
+Lato destro
+右侧
+右側
+Lado direito
+
+Tonos
+Tones
+Toni
+色调数
+色数
+Tons
+
+Borde oscuro
+Dark outline
+Bordo scuro
+深色描边
+暗い縁取り
+Contorno escuro
+
+Fondo de bloque
+Block background
+Sfondo di blocco
+方块背景
+ブロックの背景
+Fundo de bloco
+
+Empieza a los segundos
+Starts at second
+Inizia al secondo
+开始秒数
+開始する秒
+Começa no segundo
+
+Se repite cada tantos segundos; 0 es una vez
+Repeats every so many seconds; 0 is once
+Si ripete ogni tanti secondi; 0 è una volta
+每隔几秒重复；0 表示一次
+何秒ごとに繰り返すか。0 は一回
+Repete a cada tantos segundos; 0 é uma vez
+
+Bloques más arriba
+Blocks higher up
+Blocchi più in alto
+向上几格
+何ブロック上か
+Blocos mais acima
+
+hacen falta {0} de ancho y {1} de alto
+{0} wide and {1} high are needed
+servono {0} di larghezza e {1} di altezza
+需要宽 {0}、高 {1}
+幅 {0}、高さ {1} が必要です
+são necessários {0} de largura e {1} de altura
+
+los límites visibles son más pequeños que el modelo: puede desaparecer al mirarlo desde un lado
+the visible bounds are smaller than the model: it may disappear when seen from the side
+i limiti visibili sono più piccoli del modello: può sparire guardandolo di lato
+可见边界小于模型：从侧面看时可能消失
+表示範囲がモデルより小さいため、横から見ると消えることがあります
+os limites visíveis são menores que o modelo: pode desaparecer ao olhar de lado
+
+«widths» son grosores mayores que 0
+“widths” are thicknesses above 0
+«widths» sono spessori maggiori di 0
+“widths”是大于 0 的粗细
+「widths」は 0 より大きい太さです
+«widths» são espessuras maiores que 0
+
+round, widths y overlap son para curve, spiral y ring
+round, widths and overlap are for curve, spiral and ring
+round, widths e overlap sono per curve, spiral e ring
+round、widths 和 overlap 用于 curve、spiral 和 ring
+round、widths、overlap は curve、spiral、ring 用です
+round, widths e overlap são para curve, spiral e ring
+
+«widths» lleva un grosor por punto: hay {0} puntos y {1} grosores
+“widths” takes one thickness per point: there are {0} points and {1} thicknesses
+«widths» vuole uno spessore per punto: ci sono {0} punti e {1} spessori
+“widths”每个点一个粗细：有 {0} 个点和 {1} 个粗细
+「widths」は点ごとに一つです。点が {0}、太さが {1} あります
+«widths» leva uma espessura por ponto: há {0} pontos e {1} espessuras
+
+«groups» son dos o más nombres, para curve, spiral o ring
+“groups” is two or more names, for curve, spiral or ring
+«groups» sono due o più nomi, per curve, spiral o ring
+“groups”是两个或更多名称，用于 curve、spiral 或 ring
+「groups」は二つ以上の名前で、curve、spiral、ring 用です
+«groups» são dois ou mais nomes, para curve, spiral ou ring
+
+Modela antes la pieza en ese hueso: su +Y mirará hacia fuera
+Model the piece in that bone first: its +Y will face outwards
+Modella prima il pezzo in quell’osso: il suo +Y guarderà verso l’esterno
+请先在该骨骼中建好部件：其 +Y 将朝外
+先にそのボーンでパーツを作ってください。+Y が外を向きます
+Modele antes a peça nesse osso: o seu +Y ficará para fora
+
+Falta «radius»
+“radius” is missing
+Manca «radius»
+缺少“radius”
+「radius」がありません
+Falta «radius»
+
+«count» va de 2 a 642
+“count” goes from 2 to 642
+«count» va da 2 a 642
+“count”范围为 2 到 642
+「count」は 2 から 642 です
+«count» vai de 2 a 642
+
+Saldrían {0} cubos; el tope es {1}. Simplifica la pieza o baja count
+That would make {0} cubes; the limit is {1}. Simplify the piece or lower count
+Verrebbero {0} cubi; il limite è {1}. Semplifica il pezzo o riduci count
+将产生 {0} 个方块；上限为 {1}。请简化部件或减小 count
+{0} 個のキューブになります。上限は {1} です。パーツを簡単にするか count を減らしてください
+Sairiam {0} cubos; o limite é {1}. Simplifique a peça ou reduza count
+
+{0} piezas sobre la esfera, {1} cubos en {2}
+{0} pieces on the sphere, {1} cubes in {2}
+{0} pezzi sulla sfera, {1} cubi in {2}
+球面上 {0} 个部件，{2} 中有 {1} 个方块
+球面に {0} 個、{2} にキューブ {1} 個
+{0} peças sobre a esfera, {1} cubos em {2}
+
+«{0}» es una medida en bloques mayor que 0
+“{0}” is a size in blocks above 0
+«{0}» è una misura in blocchi maggiore di 0
+“{0}”是大于 0 的方块尺寸
+「{0}」は 0 より大きいブロック単位の大きさです
+«{0}» é uma medida em blocos maior que 0
+
+«offset» es [x, y, z] en bloques
+“offset” is [x, y, z] in blocks
+«offset» è [x, y, z] in blocchi
+“offset”为方块单位的 [x, y, z]
+「offset」はブロック単位の [x, y, z] です
+«offset» é [x, y, z] em blocos
+
+El modelo no se ve desde ese lado
+The model can’t be seen from that side
+Il modello non si vede da quel lato
+从该侧看不到模型
+その方向からはモデルが見えません
+O modelo não se vê desse lado
+
+El modelo es demasiado fino para un icono de ese tamaño
+The model is too thin for an icon of that size
+Il modello è troppo sottile per un’icona di quella dimensione
+模型太细，不适合该尺寸的图标
+モデルが細すぎて、この大きさのアイコンにできません
+O modelo é fino demais para um ícone desse tamanho
+
+formas de emisor
+emitter shapes
+forme di emettitore
+发射器形状
+エミッター形状
+formas de emissor
+
+ritmos de salida
+emission rates
+ritmi di emissione
+发射速率
+放出レート
+ritmos de saída
+
+duraciones de emisor
+emitter lifetimes
+durate di emettitore
+发射器时长
+エミッター持続時間
+durações de emissor
+
+Hay {0} {1} a la vez ({2}): el juego no las combina y no está documentado cuál usa. Deja una.
+There are {0} {1} at once ({2}): the game doesn’t combine them and which one it uses isn’t documented. Leave one.
+Ci sono {0} {1} insieme ({2}): il gioco non le combina e non è documentato quale usa. Lasciane una.
+同时有 {0} 个{1}（{2}）：游戏不会合并它们，文档也未说明使用哪一个。请只保留一个。
+{1}が同時に {0} 個あります（{2}）。ゲームは組み合わせず、どれを使うかは文書にありません。一つだけ残してください。
+Há {0} {1} ao mesmo tempo ({2}): o jogo não as combina e não está documentado qual usa. Deixe uma.
+
+«particle_motion_parametric» fija la posición y «particle_motion_dynamic» la mueve: no hacen las dos cosas. Deja uno, o usa parametric solo para girar.
+“particle_motion_parametric” sets the position and “particle_motion_dynamic” moves it: they don’t do both. Leave one, or use parametric only to rotate.
+«particle_motion_parametric» fissa la posizione e «particle_motion_dynamic» la muove: non fanno entrambe le cose. Lasciane uno, o usa parametric solo per ruotare.
+“particle_motion_parametric”固定位置，而“particle_motion_dynamic”移动位置：二者不能同时生效。请只保留一个，或仅用 parametric 旋转。
+「particle_motion_parametric」は位置を固定し、「particle_motion_dynamic」は動かします。両方は働きません。一つだけ残すか、parametric は回転だけに使ってください。
+«particle_motion_parametric» fixa a posição e «particle_motion_dynamic» a move: não fazem as duas coisas. Deixe um, ou use parametric só para girar.
+
+«particle_motion_parametric» y «particle_motion_dynamic» deciden los dos el giro. Deja uno.
+“particle_motion_parametric” and “particle_motion_dynamic” both decide the rotation. Leave one.
+«particle_motion_parametric» e «particle_motion_dynamic» decidono entrambi la rotazione. Lasciane uno.
+“particle_motion_parametric”和“particle_motion_dynamic”都在决定旋转。请只保留一个。
+「particle_motion_parametric」と「particle_motion_dynamic」の両方が回転を決めています。一つだけ残してください。
+«particle_motion_parametric» e «particle_motion_dynamic» decidem os dois o giro. Deixe um.
+
+«{0}» es {1} veces más {2} y {3} de golpe: puede verse como un palo o una lámina. Difumina las puntas de la textura hasta transparente.
+“{0}” is {1} times more {2} and {3} abruptly: it may look like a stick or a flat sheet. Fade the ends of the texture to transparent.
+«{0}» è {1} volte più {2} e {3} di colpo: può sembrare un bastone o una lamina. Sfuma le punte della texture fino al trasparente.
+“{0}”{2}达 {1} 倍，而且{3}得很突然：可能看起来像棍子或薄片。请让纹理两端渐变为透明。
+「{0}」は {1} 倍{2}で、急に{3}ています。棒や板のように見えることがあります。テクスチャの端を透明までぼかしてください。
+«{0}» é {1} vezes mais {2} e {3} de repente: pode parecer um pau ou uma lâmina. Esfume as pontas da textura até ficar transparente.
+
+ancha que alta
+wide than tall
+larga che alta
+宽大于高
+横長
+larga que alta
+
+alta que ancha
+tall than wide
+alta che larga
+高大于宽
+縦長
+alta que larga
+
+sus dos puntas se cortan
+both of its ends cut off
+le sue due punte si tagliano
+两端截断
+両端が切れ
+as duas pontas se cortam
+
+una de sus puntas se corta
+one of its ends cuts off
+una delle sue punte si taglia
+一端截断
+片方の端が切れ
+uma das pontas se corta
+
+Un animal ya domesticado pierde minecraft:tameable, así que isTamed no llega a valer true. Mira getComponent('minecraft:is_tamed').
+A tamed animal loses minecraft:tameable, so isTamed never becomes true. Check getComponent('minecraft:is_tamed').
+Un animale già addomesticato perde minecraft:tameable, quindi isTamed non diventa mai true. Controlla getComponent('minecraft:is_tamed').
+已驯服的动物会失去 minecraft:tameable，因此 isTamed 不会为 true。请检查 getComponent('minecraft:is_tamed')。
+懐いた動物は minecraft:tameable を失うため、isTamed は true になりません。getComponent('minecraft:is_tamed') を確認してください。
+Um animal já domesticado perde minecraft:tameable, então isTamed nunca chega a valer true. Veja getComponent('minecraft:is_tamed').
+
+floor_y y floor son lo mismo: pon solo floor_y
+floor_y and floor are the same: use only floor_y
+floor_y e floor sono la stessa cosa: metti solo floor_y
+floor_y 与 floor 相同：只写 floor_y
+floor_y と floor は同じです。floor_y だけを書いてください
+floor_y e floor são a mesma coisa: coloque só floor_y
+
+Aquí el suelo es una altura: floor_y es un número{0}
+Here the floor is a height: floor_y is a number{0}
+Qui il pavimento è un’altezza: floor_y è un numero{0}
+此处地面是高度：floor_y 是数字{0}
+ここでは床は高さです。floor_y は数値です{0}
+Aqui o chão é uma altura: floor_y é um número{0}
+
+. Para cambiar el bloque del suelo usa después replace o fill con «{0}»
+. To change the floor block, use replace or fill with “{0}” afterwards
+. Per cambiare il blocco del pavimento usa poi replace o fill con «{0}»
+。要更换地面方块，请随后用“{0}”执行 replace 或 fill
+。床のブロックを変えるには、後で「{0}」を使って replace か fill を行ってください
+. Para trocar o bloco do chão, use depois replace ou fill com «{0}»
+
+«width» y «height» van de 1 a 4096 píxeles
+“width” and “height” go from 1 to 4096 pixels
+«width» e «height» vanno da 1 a 4096 pixel
+“width”和“height”范围为 1 到 4096 像素
+「width」と「height」は 1 から 4096 ピクセルです
+«width» e «height» vão de 1 a 4096 pixels
+
+Falta «mode»: scale (estira el dibujo), canvas (amplía el lienzo sin estirar) o crop (recorta)
+“mode” is missing: scale (stretches the drawing), canvas (enlarges the canvas without stretching) or crop (cuts)
+Manca «mode»: scale (allunga il disegno), canvas (amplia la tela senza allungare) o crop (ritaglia)
+缺少“mode”：scale（拉伸图像）、canvas（扩大画布而不拉伸）或 crop（裁剪）
+「mode」がありません：scale（絵を伸ばす）、canvas（伸ばさずキャンバスを広げる）、crop（切り抜く）
+Falta «mode»: scale (estica o desenho), canvas (amplia a tela sem esticar) ou crop (recorta)
+
+«anchor» es [x, y] en píxeles, desde 0
+“anchor” is [x, y] in pixels, from 0
+«anchor» è [x, y] in pixel, da 0
+“anchor”为像素 [x, y]，从 0 开始
+「anchor」は 0 から始まるピクセルの [x, y] です
+«anchor» é [x, y] em pixels, a partir de 0
+
+no se puede recortar a {0} × {1}{2}: la imagen mide {3} × {4}
+can’t crop to {0} × {1}{2}: the image is {3} × {4}
+non si può ritagliare a {0} × {1}{2}: l’immagine misura {3} × {4}
+无法裁剪为 {0} × {1}{2}：图像为 {3} × {4}
+{0} × {1}{2} に切り抜けません。画像は {3} × {4} です
+não dá para recortar para {0} × {1}{2}: a imagem mede {3} × {4}
+
+\sdesde [{0}, {1}]
+\sfrom [{0}, {1}]
+\sda [{0}, {1}]
+（从 [{0}, {1}]）
+（[{0}, {1}] から）
+\sa partir de [{0}, {1}]
+
+en un lienzo de {0} × {1} no cabe la imagen de {2} × {3}: usa crop o scale
+a {0} × {1} canvas can’t hold the {2} × {3} image: use crop or scale
+in una tela di {0} × {1} non ci sta l’immagine di {2} × {3}: usa crop o scale
+{0} × {1} 的画布放不下 {2} × {3} 的图像：请用 crop 或 scale
+{0} × {1} のキャンバスに {2} × {3} の画像は入りません。crop か scale を使ってください
+em uma tela de {0} × {1} não cabe a imagem de {2} × {3}: use crop ou scale

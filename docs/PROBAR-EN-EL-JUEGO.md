@@ -74,6 +74,16 @@ Están en `ejemplos/para-probar`. Si no los tienes, créalos con `node test/ui/t
 
 Apunta también cualquier línea roja del panel **Juego**.
 
+## El bastón: comparar el juego con el programa
+
+Está en `ejemplos/para-probar/baston-rayo`, con las fotos del programa. Hazte una captura con F2 en cada caso, en **tercera persona** (F5):
+
+1. `/give @s prueba18:baston_rayo` y quédate **quieto**.
+2. **Golpea** al aire con el botón izquierdo y captura a mitad del golpe.
+3. `/summon cow`, mírala a unos 6 bloques y **usa** el bastón (botón derecho).
+
+Compara la inclinación del bastón, la postura del brazo y el rayo. La vaca pierde 8 de vida (4 corazones). Si algo no coincide, guarda la captura: es lo que falta por confirmar.
+
 ## Partículas y Blockbench, al lado de Funis
 
 - `ejemplos/para-probar/particulas`: ocho efectos con su foto y los pasos en `LEEME.md`.

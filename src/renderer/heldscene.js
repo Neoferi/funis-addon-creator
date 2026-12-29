@@ -5,7 +5,8 @@ import { THREE } from './scene.js';
 import { Clip } from './model.js';
 import { jsonOf } from './assets.js';
 
-export const lower = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k.toLowerCase(), typeof v === 'boolean' ? +v : v]));
+/** Consultas o variables dadas a mano. Valen con prefijo o sin él: «variable.x», «v.x» y «x» son la misma. */
+export const lower = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k.toLowerCase().replace(/^(variable|query|v|q)\./, ''), typeof v === 'boolean' ? +v : v]));
 /** Avanza la vista hasta un momento, a pasos de un tick, y espera a que cambien texturas o modelos. */
 export async function advance(p, to) {
   while (p.queries.life_time < to - 1e-6) { p.tick(Math.min(0.05, to - p.queries.life_time)); if (p.again || p.wait) await settle(p); }

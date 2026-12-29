@@ -9,6 +9,9 @@ test('curve redonda: ocho lados, cuatro cajas por tramo', () => {
   const sq = G.shape({ type: 'curve', points: [[0, 0, 0], [0, 10, 0]], width: 4 }), oct = G.shape({ type: 'curve', points: [[0, 0, 0], [0, 10, 0]], width: 4, round: true }); assert.deepEqual([sq.length, oct.length], [1, 4]);
   for (let i = 0; i < 360; i += 5) { const a = (i * Math.PI) / 180, at = (r) => [Math.cos(a) * r, 5, Math.sin(a) * r]; assert.ok(inside(oct, at(1.98)), 'lleno a ' + i); assert.ok(!inside(oct, at(2.2)), 'hueco fuera a ' + i); }
 });
+test('los tramos que se pisan no comparten caras', async () => {
+  const { inspect } = await import('../src/shared/geotools.js'); for (const o of [{ type: 'curve', points: [[0, 4, 0], [0.4, 16, 0], [-0.3, 28, 0], [0, 42, 0]], widths: [1.6, 2, 2.2, 2.6], steps: 3, overlap: 0.4 }, { type: 'curve', points: [[0, 0, 0], [0, 10, 0], [4, 20, 0]], width: 2 }, { type: 'ring', radius: 6, thickness: 1.4, sides: 12, axis: 'z' }]) { const [g] = make({ op: 'shape', bone: 'a', round: true, ...o }, { op: 'auto_uv' }); assert.deepEqual(inspect(g, {}).filter((x) => /mismo sitio/.test(x.text)), [], o.type); }
+});
 test('grosor por punto: el del punto que se pidió, y uno por punto', () => {
   const l = G.shape({ type: 'curve', points: [[0, 0, 0], [0, 10, 0], [0, 20, 0]], widths: [2, 8, 2], smooth: false }); assert.deepEqual(l.map((c) => c.size[0]), [5, 5]); const s = G.shape({ type: 'curve', points: [[0, 0, 0], [0, 10, 0], [0, 20, 0]], widths: [2, 8, 2], steps: 6 }); assert.ok(Math.max(...s.map((c) => c.size[0])) > 7);
   assert.throws(() => G.shape({ type: 'curve', points: L, widths: [1, 2] }), /3 puntos y 2 grosores/); assert.throws(() => G.shape({ type: 'sphere', round: true }), /son para curve/);

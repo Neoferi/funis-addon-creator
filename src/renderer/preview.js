@@ -27,6 +27,8 @@ const FIRE_TINT = [0.82, 0.2, 0, 0.75];
 const textMap = (o) => new Map(Object.entries(o ?? {}).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.toLowerCase(), v]));
 const lowerMap = (o) => new Map(Object.entries(o ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
 
+/** El brillo de encantado de Minecraft va con su propio material y solo en lo encantado: no es una capa del dibujo. */
+const skins = (paths) => paths.filter((p, i) => !i || !/(^|\/)enchanted_(item|actor)_glint(\.\w+)?$/i.test(p));
 /** Superpone varias texturas del mismo tamaño, como los materiales de varias capas. */
 function layered(list) {
   const [base, ...rest] = list;
@@ -134,7 +136,7 @@ export class Preview {
       if (!g) { if (l.active !== false) notes.push(`No se encontró el modelo «${l.geo ?? '?'}».`); continue; }
       if (l.active !== false && g.loose && g.bones?.some((b) => b.binding)) notes.push('El juego no une este modelo a la mano: su «format_version» debe ser 1.16.0 o superior.');
       const flats = (await Promise.all((g.bones ?? []).flatMap((b) => arr(b.texture_meshes).filter((d) => typeof d?.texture === 'string').map(async (d) => ({ bone: b.name.toLowerCase(), pivot: b.pivot, def: d, img: await texture(textures.get(d.texture.toLowerCase()) ?? d.texture) }))))).filter((x) => x.img);
-      const all = await Promise.all(l.tex.map(texture)), imgs = all[0] ? all.filter(Boolean) : []; // sin la principal, las que van encima (brillos, adornos) no valen por sí solas
+      const all = await Promise.all(skins(l.tex).map(texture)), imgs = all[0] ? all.filter(Boolean) : []; // sin la principal, las que van encima (brillos, adornos) no valen por sí solas
       if (!imgs.length && l.active !== false) notes.push(l.tex.length ? `No se encontró la textura «${l.tex[0]}».` : 'No hay textura definida.');
       parts.push({ name: l.name, tex: l.tex, flats, geo: g, img: imgs.length ? layered(imgs) : null, vis: l.vis, ctx: l.ctx, kinds: l.kinds, rc: l.rc, when: l.when, look: l.look, seen: l.look?.().join('|') });
     }
@@ -409,7 +411,7 @@ export class Preview {
       if (key !== m.part.seen) {
         const old = m.part.seen; m.part.seen = key;
         if (old.split('|')[0] !== l[0]) { this.refresh(); return; }
-        this.wait = Promise.all(l.slice(1).map((t) => this.data.textures.get(t)).filter(Boolean).map(texture)).then((x) => {
+        this.wait = Promise.all(skins(l.slice(1).map((t) => this.data.textures.get(t)).filter(Boolean)).map(texture)).then((x) => {
           const imgs = x.filter(Boolean);
           if (!imgs.length || m.part.seen !== key || this.dead || !this.models.includes(m)) return;
           m.map.dispose(); m.map = makeTexture(layered(imgs)); for (const y of m.mats) y.uniforms.map.value = m.map;

@@ -29,7 +29,7 @@ export function particleCost(json, { resolve = () => null, images = new Map(), s
     if (n % 3) continue;
     for (const { sys } of on) sys.prepare();
     let a = 0;
-    for (const e of live) if (e.fx.billboard) for (const p of e.particles) { const x = Math.abs(p.size[0]), y = Math.abs(p.size[1]), k = Math.max(x, y) / Math.max(1e-4, Math.min(x, y)); if (k >= LONG && Math.max(x, y) >= 0.1 && !(long.get(e.fx)?.k >= k)) long.set(e.fx, { k, wide: x > y, uv: [...p.uv] }); }
+    for (const e of live) if (e.fx.billboard) for (const p of e.particles) { const x = Math.abs(p.size[0]), y = Math.abs(p.size[1]), k = Math.max(x, y) / Math.max(1e-4, Math.min(x, y)); if (k >= LONG && Math.max(x, y) >= 0.1 && !(long.get(e.fx)?.area >= x * y)) long.set(e.fx, { k, area: x * y, wide: x > y, uv: [...p.uv] }); }
     for (const e of live) if (e.fx.billboard && clear(e.fx)) for (const p of e.particles) { const w = Math.min(NEAR * 3, Math.abs(p.size[0]) * 2), h = Math.min(NEAR * 3, Math.abs(p.size[1]) * 2); if (Number.isFinite(w * h)) a += w * h; }
     out.area = Math.max(out.area, a);
   }

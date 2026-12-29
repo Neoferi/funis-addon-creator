@@ -258,7 +258,7 @@ function strip(points, w0, w1, h0, h1, { widths = null, round: octo = false, ove
   for (let i = 0; i + 1 < points.length; i++) {
     const a = points[i], b = points[i + 1], d = b.map((x, k) => x - a[k]), len = Math.hypot(...d);
     if (len < 1e-4) continue;
-    const t = points.length > 2 ? i / (points.length - 2) : 0, w = widths ? (widths[i] + widths[i + 1]) / 2 : w0 + (w1 - w0) * t, h = widths ? w * (h0 / w0) : h0 + (h1 - h0) * t; seg++;
+    const t = points.length > 2 ? i / (points.length - 2) : 0, thin = (octo || overlap) && i % 2 ? 0.02 : 0, W = widths ? (widths[i] + widths[i + 1]) / 2 : w0 + (w1 - w0) * t, w = W - thin, h = (widths ? W * (h0 / w0) : h0 + (h1 - h0) * t) - thin; seg++; // un tramo sí y otro no, un poco más fino: donde se pisan, sus caras no parpadean
     // Se alarga lo justo para que la esquina exterior de cada giro quede cerrada
     const grow = (p, q) => { if (!p || !q) return 0; const l = Math.hypot(...p) * Math.hypot(...q), an = Math.acos(Math.max(-1, Math.min(1, p.reduce((n, x, k) => n + x * q[k], 0) / l))); return Math.min(len / 2, (Math.max(w, h) / 2) * Math.tan(Math.min(an, 2) / 2)); };
     const prev = i ? a.map((x, k) => x - points[i - 1][k]) : closed ? a.map((x, k) => x - points.at(-2)[k]) : null, next = (points[i + 2] ?? (closed ? points[1] : null))?.map((x, k) => x - b[k]);

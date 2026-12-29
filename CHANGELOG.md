@@ -1,6 +1,44 @@
 # Cambios
 
-## Sin publicar
+## 1.8.0 — 29/12/2026
+
+Publicada como versión de prueba hasta comprobarla dentro del juego. Incluye todo lo de la beta 1.7.90, que está más abajo.
+
+**Nunca otra cosa sin avisar**
+- Una herramienta de Claude que recibe un dato que no existe lo dice y **no hace nada**. Antes lo ignoraba. Propone el nombre parecido.
+- **Probar sin guardar** (`dry_run`) en todas las herramientas que escriben: dice qué archivos cambiarían y enseña cómo quedarían.
+- Al cambiar el tamaño de una textura hay que decir si se estira, se amplía el lienzo o se recorta.
+- Siempre se guarda una copia en el historial antes de que Claude cambie un archivo.
+- Las herramientas que necesitan un permiso se ven siempre, y dicen qué casilla hay que marcar.
+
+**Ver al jugador de verdad**
+- Los objetos en la mano se ven **quieto, andando y golpeando**, y con cualquier **animación del jugador** encima, en varios momentos y mirando arriba o abajo. También en la ventana, en «Mostrar», con barra de tiempo.
+- **Aviso cuando la punta** de un bastón o una espada larga queda detrás del jugador.
+- Corregido: un objeto con textura de 128 × 128 salía **gris**, porque el brillo de encantado de Minecraft le tapaba el dibujo.
+
+**Ver un efecto completo**
+- Varias partículas a la vez, cada una con su sitio, momento y variables, con el jugador como medida y sobre **fondo oscuro, cielo y bloque**. Da el coste total.
+- Avisos de componentes que se estorban y de texturas alargadas con las puntas cortadas.
+
+**Probar en un servidor**
+- El jugador simulado puede seguir **pasos**: coger, mirar, usar, golpear, agacharse, esperar y dar órdenes. Dice la vida que quita cada paso, cómo queda cada criatura y lo que sobra al final.
+- Aviso de generadores de criaturas en la estructura que se prueba, y de scripts que miran mal si un animal está domado.
+
+**Menos vueltas**
+- Guardar **varios archivos a la vez**: si uno tiene un error, no se guarda ninguno.
+- **Crear icono** desde el modelo, de 16 o 32 píxeles, con los tonos y el borde de los iconos del addon.
+- Curvas y anillos con **sección redonda**, grosor en cada punto, tramos que se pisan y tramos alternos para pintarlos distinto.
+- **Repartir una pieza sobre una esfera**, mirando hacia fuera. Con 12, 42, 92 o 162 encajan los hexágonos.
+- Tres guías nuevas para Claude: objeto largo, magia con volumen y combate.
+- Medir y comparar una imagen del propio proyecto, sin añadirla antes como referencia.
+
+**Correcciones**
+- «Cabe una criatura» distingue entre **no hay paso** y **depende del terreno**, cuando el suelo lo pone el mundo.
+- La tierra enraizada, las raíces de mangle embarradas y la flor de chorus se dibujan como bloques enteros, y ya no cuentan como hueco.
+- La altura del suelo se llama `floor_y` en `carve` y `expand_room`. El nombre antiguo sigue valiendo.
+- Las fotos esperan a que el programa haya leído lo último que se guardó, también con el equipo cargado.
+
+## 1.7.90 — 29/12/2026 (beta)
 
 **Cierre: Claude y la ventana a la par**
 - **Deshacer un encargo entero de Claude** de una vez, en «Cambios recientes». Lo que tú editaste después no se toca.

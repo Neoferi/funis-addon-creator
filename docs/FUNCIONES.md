@@ -197,8 +197,11 @@ Es opcional y está apagada hasta que la configuras.
 - Leer, construir y revisar estructuras `.mcstructure`, traer construcciones de Java y armar edificios jigsaw.
 - Cambiar un identificador en todo el addon, editar muchos archivos a la vez y volver a versiones anteriores.
 - Ver objetos en la mano, criaturas y partículas como en el juego.
+- Ver un efecto completo, con varias partículas y el jugador al lado. **Nuevo**
+- Probar cualquier cambio sin guardarlo. **Nuevo**
+- Crear varios archivos juntos: o entran todos o ninguno. **Nuevo**
 - Revisar criaturas, scripts, generación de mundo y botín.
-- Probar el addon en un servidor dedicado, si lo permites.
+- Probar el addon en un servidor dedicado, si lo permites, con un jugador que coge, usa y golpea por pasos.
 - Hacer una copia completa del proyecto.
 
 ## Extras y actualizaciones
