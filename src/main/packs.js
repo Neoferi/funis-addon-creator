@@ -228,9 +228,13 @@ export async function readFile(id, rel, max = MAX_READ) {
   const p = await resolveIn(id, rel);
   const st = await fsp.stat(p);
   if (!st.isFile()) throw new Error('No es un archivo');
-  if (st.size > max) throw new Error('Archivo demasiado grande');
+  if (st.size > max) throw Object.assign(new Error(`El archivo ocupa ${Math.round(st.size / 1048576)} MB y aquí se admiten hasta ${Math.round(max / 1048576)} MB`), { code: 'TOOBIG' });
   return { data: new Uint8Array(await fsp.readFile(p)), mtime: st.mtimeMs };
 }
+
+/** Quien quiera saber lo que se escribe: changes.js, para deshacer varios archivos de una vez. */
+let tracker = null;
+export const setTracker = (t) => { tracker = t; };
 
 const AGAIN = 3 * 60000, SMALL = 4 * 1024 * 1024;
 /**
@@ -238,20 +242,49 @@ const AGAIN = 3 * 60000, SMALL = 4 * 1024 * 1024;
  * para que el historial tenga pasos intermedios sin llenar el disco. Los archivos grandes solo la primera vez.
  */
 async function backup(id, rel, full, size, force) {
-  const key = id + '|' + rel.toLowerCase(), last = backedUp.get(key), now = Date.now();
-  if (last && !force && (size > SMALL || now - last < AGAIN)) return;
+  const key = id + '|' + rel.toLowerCase(), last = backedUp.get(key), now = Math.max(Date.now(), (last ?? 0) + 1);
+  if (last && !force && (size > SMALL || now - last < AGAIN)) return null;
   const dest = path.join(backupDir, new Date(now).toISOString().slice(0, 10), path.basename(packById(id).path) + '~' + id.slice(0, 6), rel + '.' + now + '.bak');
   await fsp.mkdir(path.dirname(dest), { recursive: true });
-  await fsp.copyFile(full, dest);
+  // Con otro nombre hasta que está entera: una copia cortada no debe parecer una versión buena
+  try { await fsp.copyFile(full, dest + '.tmp'); await move(dest + '.tmp', dest); } catch (e) { await fsp.rm(dest + '.tmp', { force: true }).catch(() => {}); throw e; }
   backedUp.set(key, now);
+  return now;
 }
-/** Guarda en el historial lo que hay ahora en un archivo. Falso si no existe. */
+/** Guarda en el historial lo que hay ahora en un archivo. Devuelve su versión, o falso si no existe. */
 export async function keepCopy(id, rel) {
   const p = await resolveIn(id, rel), st = await fsp.stat(p).catch(() => null);
   if (!st?.isFile()) return false;
-  await backup(id, rel, p, st.size, true);
-  return true;
+  return backup(id, rel, p, st.size, true);
 }
+/** Antes de quitar un archivo o una carpeta en una acción que se puede deshacer: guarda lo que hay. Hasta 300 MB. */
+export async function keepAll(id, rel) {
+  if (!tracker?.active()) return () => {};
+  const top = await resolveIn(id, rel), l = [];
+  let room = 300 * 1024 * 1024;
+  for (const f of await filesUnder(top)) { room -= f.size; if (room < 0) return () => {}; l.push(rel + f.rel); }
+  const kept = [];
+  for (const f of l) { const time = await keepCopy(id, f); if (time) kept.push([f, time]); }
+  return () => { for (const [f, time] of kept) tracker.gone(id, f, time); };
+}
+/** Anota lo que cambió otro programa, como Git. before: archivo → versión guardada, o falso si no existía. */
+export async function noteAll(id, before) {
+  if (!tracker?.active()) return;
+  for (const [rel, time] of before) {
+    const p = await resolveIn(id, rel), st = await fsp.stat(p).catch(() => null);
+    if (st?.isFile()) tracker.wrote({ id, rel, time: time || null, old: null, data: await fsp.readFile(p), mtime: st.mtimeMs }); else if (time) tracker.gone(id, rel, time);
+  }
+}
+/** Archivos de una carpeta, o el propio archivo, con su ruta desde ella. */
+async function filesUnder(p) {
+  const st = await fsp.lstat(p).catch(() => null);
+  if (!st || st.isSymbolicLink()) return [];
+  if (st.isFile()) return [{ rel: '', full: p, size: st.size }];
+  const out = [];
+  for (const e of await fsp.readdir(p, { withFileTypes: true, recursive: true })) if (e.isFile()) { const full = path.join(e.parentPath, e.name); out.push({ rel: '/' + path.relative(p, full).split(path.sep).join('/'), full, size: (await fsp.stat(full)).size }); }
+  return out;
+}
+export async function statIn(id, rel) { const st = await fsp.stat(await resolveIn(id, rel)).catch(() => null); return st && { dir: st.isDirectory(), mtime: st.mtimeMs }; }
 /**
  * Un cierre de golpe a mitad de un guardado puede dejar un «x.json.1a2b3c4d.tmp». El original sigue entero,
  * así que ese resto se quita del addon, pero antes se guarda en el historial del archivo por si era lo último escrito.
@@ -318,10 +351,11 @@ export async function writeFile(id, rel, data, expected, keep = false) {
   const st = await fsp.stat(p).catch((e) => { if (e.code === 'ENOENT') return null; throw e; });
   if (st && !st.isFile()) throw new Error('No es un archivo');
   if (expected === null && st) return { exists: true };
+  let time = null;
   if (st) {
     if (Math.abs(st.mtimeMs - expected) > 1) return { conflict: true };
     if (!(st.mode & 0o200)) throw Object.assign(new Error('El archivo está marcado como de solo lectura en Windows'), { code: 'READONLY' });
-    await backup(id, rel, p, st.size, keep);
+    time = await backup(id, rel, p, st.size, keep || !!tracker?.wants(id, rel, st.mtimeMs));
   }
   await fsp.mkdir(path.dirname(p), { recursive: true });
   const tmp = p + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
@@ -329,7 +363,9 @@ export async function writeFile(id, rel, data, expected, keep = false) {
     await fsp.writeFile(tmp, data, { flag: 'wx', flush: true }); // en el disco de verdad antes de sustituir
     await move(tmp, p);
   } catch (e) { await fsp.rm(tmp, { force: true }).catch(() => {}); throw e; }
-  return { mtime: (await fsp.stat(p)).mtimeMs };
+  const mtime = (await fsp.stat(p)).mtimeMs;
+  tracker?.wrote({ id, rel, time, old: st?.mtimeMs ?? null, data, mtime });
+  return { mtime };
 }
 
 export async function makeDir(id, rel) { await fsp.mkdir(await resolveIn(id, rel), { recursive: true }); }
@@ -347,6 +383,7 @@ export async function copyPath(id, from, toId, to) {
   if (fs.existsSync(b)) throw new Error('Ya existe «' + to + '»');
   await fsp.mkdir(path.dirname(b), { recursive: true });
   await fsp.cp(a, b, { recursive: true, force: false, errorOnExist: true, filter: async (s) => !(await fsp.lstat(s)).isSymbolicLink() });
+  if (tracker?.active()) for (const f of await filesUnder(b)) tracker.wrote({ id: toId, rel: to + f.rel, time: null, old: null, data: await fsp.readFile(f.full), mtime: (await fsp.stat(f.full)).mtimeMs });
 }
 
 export async function renamePath(id, from, to, toId = id) {
@@ -360,6 +397,7 @@ export async function renamePath(id, from, to, toId = id) {
     await fsp.cp(a, b, { recursive: true, force: false, errorOnExist: true });
     await fsp.rm(a, { recursive: true, force: true });
   }
+  tracker?.moved(id, from, toId, to);
 }
 
 // ---------- Mundos (para las plantillas) ----------

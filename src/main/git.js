@@ -26,7 +26,7 @@ function findGit() {
  * @param {{ dir: string, root: (id) => string, keep: (id, rel) => Promise, busy?: () => boolean }} o
  * dir: carpeta propia del programa. keep: guarda la versión actual de un archivo en el historial.
  */
-export function createGit({ dir, root, keep, unsaved = () => false }) {
+export function createGit({ dir, root, keep, note = async () => {}, unsaved = () => false }) {
   let exe, global = null;
   const queues = new Map(), hooks = path.join(dir, 'vacia'), empty = path.join(dir, 'sin-ajustes');
 
@@ -111,9 +111,9 @@ export function createGit({ dir, root, keep, unsaved = () => false }) {
     // Un archivo ignorado por git también se reemplazaría si está en la versión de destino
     const known = new Set((await r.run(['ls-files', '-z'])).split('\0'));
     for (const f of tree) if (!known.has(f) && !all.includes(f) && fs.existsSync(path.join(r.top, f))) all.push(f);
-    let n = 0;
-    for (const f of all) if (await keep(id, f)) n++;
-    return { all, kept: n };
+    const before = new Map();
+    for (const f of all) before.set(f, await keep(id, f));
+    return { all, before, kept: [...before.values()].filter(Boolean).length };
   }
 
   return {
@@ -179,8 +179,9 @@ export function createGit({ dir, root, keep, unsaved = () => false }) {
     /** Deja el pack como estaba en una versión, sin borrar ninguna versión. Lo de ahora queda en el historial. */
     restore: queued(async (id, h) => {
       saved();
-      const r = await needWrite(id), { all, kept } = await protect(id, r, hash(h));
+      const r = await needWrite(id), { all, before, kept } = await protect(id, r, hash(h));
       if (all.length) await r.run(['restore', '--quiet', '--source=' + h, '--staged', '--worktree', '--', '.']);
+      await note(id, before);
       return { files: all.length, kept };
     }),
     /** Descarta los cambios de unos archivos. Los nuevos no se tocan: no hay versión a la que volver. */
@@ -188,8 +189,10 @@ export function createGit({ dir, root, keep, unsaved = () => false }) {
       saved();
       const r = await needWrite(id), s = await state(r), old = new Set(s.files.filter((f) => f.state !== 'new').map((f) => f.rel)), l = list(rels).filter((x) => old.has(x));
       if (!l.length) throw new Error('Esos archivos no tienen una versión anterior');
-      for (const f of l) await keep(id, f);
+      const before = new Map();
+      for (const f of l) before.set(f, await keep(id, f));
       await pack(r, ['restore', '--quiet', '--source=HEAD', '--staged', '--worktree'], l);
+      await note(id, before);
       return l.length;
     }),
   };

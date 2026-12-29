@@ -1,10 +1,15 @@
 /** Taller 3D: vista UV y pintura directa sobre el modelo. La imagen es la misma que abre el editor de texturas. */
-import { h, button, icon, toast, add, state } from './core.js';
+import { h, button, icon, toast, add, state, fail } from './core.js';
 import { THREE } from './scene.js';
 import * as G from '../shared/geo.js';
 import * as Paint from '../shared/paint.js';
 import { MATERIAL, memory as shop } from './modeler.js';
-import { layersBox } from './layers.js';
+import { layersBox, modeSelect } from './layers.js';
+import { mixColor } from '../shared/layers.js';
+import { SEL_TOOLS } from './pixsel.js';
+import { colorTools } from './texadjust.js';
+import { paletteBox } from './palette.js';
+import { boxMask } from '../shared/texedit.js';
 import { section, colorPlane, scrubbing, toHsv, fromHsv } from './studio.js';
 
 const FACE = { north: 'Frente', south: 'Atrás', east: 'Este', west: 'Oeste', up: 'Arriba', down: 'Abajo' };
@@ -16,7 +21,7 @@ const keyOf = (s, f) => `${s.bone}|${s.index}|${f}`;
 export class UvView {
   constructor(m) {
     this.m = m; this.zoom = 4; this.off = [0, 0]; this.face = 'north'; this.picked = new Set();
-    this.canvas = h('canvas.uvview', { tabindex: 0, 'aria-label': 'Textura y UV. Rueda para acercar, botón derecho para mover.' });
+    this.canvas = h('canvas.uvview', { tabindex: 0, 'aria-label': 'Textura y UV. Rueda para acercar, botón derecho para mover.' }); this.canvas.modeler = m;
     const c = this.canvas;
     this.top = h('div.uvtop'); this.status = h('div.uvstatus'); this.tools = h('div.uvtools');
     this.grip = h('div.uvgrip', { title: 'Arrastra para cambiar el ancho', onpointerdown: (e) => { const x = e.clientX, w = this.el.offsetWidth, g = e.currentTarget; g.setPointerCapture(e.pointerId); g.onpointermove = (q) => { shop.uvw = Math.min(720, Math.max(200, w + q.clientX - x)); this.el.style.width = shop.uvw + 'px'; }; g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; this.fit(); }; } });
@@ -94,9 +99,8 @@ export class UvView {
       if (f) { g.fillStyle = '#ffd400'; g.fillRect(ox + f[2] * z - 4, oy + f[3] * z - 4, 8, 8); if (mine.size > 1) { g.strokeStyle = '#ffd400'; g.setLineDash([4, 3]); g.lineWidth = 1; g.strokeRect(ox + f[0] * z, oy + f[1] * z, (f[2] - f[0]) * z, (f[3] - f[1]) * z); g.setLineDash([]); } }
       if (this.lasso) { const [a, b, c2, e] = this.lasso; g.strokeStyle = '#fff'; g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeRect(ox + Math.min(a, c2) * z, oy + Math.min(b, e) * z, Math.abs(c2 - a) * z, Math.abs(e - b) * z); g.setLineDash([]); }
       if (m.mode === 'paint' && m.img) {
-        const kx = (w * z) / m.img.width, ky = (hh * z) / m.img.height, box = ([x0, y0, x1, y1]) => g.strokeRect(ox + x0 * kx, oy + y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky), a = m.painter.area;
-        g.lineWidth = 1;
-        if (a) { g.strokeStyle = '#000'; box(a); g.setLineDash([4, 4]); g.strokeStyle = '#fff'; box(a); g.setLineDash([]); }
+        const kx = (w * z) / m.img.width, ky = (hh * z) / m.img.height, box = ([x0, y0, x1, y1]) => g.strokeRect(ox + x0 * kx, oy + y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky);
+        m.painter.sel?.draw(g, ox, oy, kx, ky); g.lineWidth = 1;
         if (this.over) { g.strokeStyle = '#000'; g.lineWidth = 3; box(m.painter.around(this.over)); g.strokeStyle = '#ffd400'; g.lineWidth = 1; box(m.painter.around(this.over)); }
       }
     });
@@ -187,7 +191,7 @@ export class UvView {
       if (l.length) { this.picked = new Set([...(more ? this.chosen().map((s) => keyOf(s, s.face)) : []), ...l.map((q) => keyOf(q, q.face))]); this.face = l[0].face; }
       this.m.panels(true); this.draw(); return;
     }
-    this.pan = null; if (this.m.mode === 'paint') { this.m.painter.up(); return; } if (this.drag) { this.drag = null; this.m.dragEnd(); } }
+    this.pan = null; if (this.m.mode === 'paint') { this.m.painter.up(); return; } if (this.drag) { this.drag = null; this.m.dragEnd(true); } }
   /** Rellena la columna. El lienzo no se vuelve a crear, para no perder el encuadre. */
   fill() {
     const m = this.m, c = m.mainCube, off = m.readOnly || m.geoRead, kids = [];
@@ -210,6 +214,7 @@ export class UvView {
       }
     }
     kids.push(h('div.row.wrap', {}, m.mode === 'edit' && !off && button('Repartir la textura', () => m.autoUv(), { cls: 'small' }), m.mode === 'edit' && !off && button('Tamaño del UV', () => m.uvSize(), { cls: 'small' }), button('Encajar', () => { this.fit(); this.say(); }, { cls: 'small' }), h('span.grow'), h('button.tool', { type: 'button', title: 'Rejilla de píxeles', 'aria-label': 'Rejilla de píxeles', 'aria-pressed': String(shop.pixels), onclick: () => m.painter.toggle('pixels') }, icon('grid', 15))));
+    if (m.mode === 'edit' && !off && m.img && !m.tex.ed.readOnly) kids.push(h('label.check', { title: 'Al mover o cambiar una cara en la textura, sus píxeles van con ella' }, h('input', { type: 'checkbox', checked: m.carrying(), onchange: (e) => m.setCarry(e.target.checked) }), h('span', {}, 'Mover el dibujo con la pieza')), h('div.row.wrap', {}, button('Buscar sitio…', () => m.skins.place().catch(fail), { cls: 'small', title: 'Sitio libre y plantilla para piezas nuevas, sin tocar lo pintado' }), button('Limpiar…', () => m.skins.clean().catch(fail), { cls: 'small', title: 'Borra lo pintado que ninguna pieza usa' })));
     this.tools.replaceChildren(...kids);
     this.draw();
   }
@@ -217,11 +222,8 @@ export class UvView {
 }
 
 // ---------- Pintura ----------
-const TOOLS = [['area', 'marquee', 'Zona', 'Elegir una zona (M). Solo se pinta dentro. Ctrl+C la copia y Supr la borra', 'm'], ['brush', 'brush', 'Pincel', 'Pincel (B)', 'b'], ['eraser', 'eraser', 'Borrador', 'Borrador (E)', 'e'], ['fill', 'bucket', 'Rellenar', 'Rellenar (G)', 'g'], ['pick', 'pick', 'Cuentagotas', 'Tomar color (I)', 'i'], ['gradient', 'shade', 'Degradado', 'Degradado: arrastra sobre una cara (D)', 'd'], ['rect', 'rect', 'Forma', 'Rectángulo o elipse (R)', 'r'], ['stamp', 'stamp', 'Sello', 'Sello: pega lo copiado (T)', 't'], ['light', 'sun', 'Aclarar', 'Aclarar; con Alt oscurece (L)', 'l'], ['noise', 'spark', 'Ruido', 'Ruido: varía el tono (N)', 'n']];
-const memory = { tool: 'brush', color: [122, 160, 236, 255], second: [40, 48, 66, 255], size: 1, opacity: 1, soft: 0, round: false, mirror: false, lock: false, fill: 'zone', shape: 'rect', hollow: false, material: 'fur' };
-/** Colores guardados por la persona, los mismos en todos los modelos. */
-let mine = []; try { mine = JSON.parse(localStorage.getItem('paleta') ?? '[]').filter((x) => /^#[0-9a-f]{6,8}$/.test(x)).slice(0, 64); } catch { /* vacía */ }
-const keepColors = (l) => { mine = l; try { localStorage.setItem('paleta', JSON.stringify(l)); } catch { /* solo esta sesión */ } };
+const TOOLS = [['area', 'marquee', 'Zona', 'Elegir una zona (M). Mayús suma y Alt resta. Ctrl+C la copia y Supr la borra', 'm'], ['lasso', 'lasso', 'Lazo', 'Elegir a mano alzada (O)', 'o'], ['wand', 'wand', 'Varita', 'Elegir por color (W)', 'w'], ['brush', 'brush', 'Pincel', 'Pincel (B)', 'b'], ['eraser', 'eraser', 'Borrador', 'Borrador (E)', 'e'], ['fill', 'bucket', 'Rellenar', 'Rellenar (G)', 'g'], ['pick', 'pick', 'Cuentagotas', 'Tomar color (I)', 'i'], ['gradient', 'shade', 'Degradado', 'Degradado: arrastra sobre una cara (D)', 'd'], ['rect', 'rect', 'Forma', 'Rectángulo o elipse (R)', 'r'], ['stamp', 'stamp', 'Sello', 'Sello: pega lo copiado (T)', 't'], ['light', 'sun', 'Aclarar', 'Aclarar; con Alt oscurece (L)', 'l'], ['noise', 'spark', 'Ruido', 'Ruido: varía el tono (N)', 'n']];
+const memory = { tool: 'brush', color: [122, 160, 236, 255], second: [40, 48, 66, 255], size: 1, opacity: 1, soft: 0, round: false, mirror: false, lock: false, fill: 'zone', shape: 'rect', hollow: false, material: 'fur', mode: 'normal' };
 
 export class Painter {
   constructor(m) {
@@ -254,27 +256,35 @@ export class Painter {
   }
 
   // ---------- Zona elegida, copiar y sellar ----------
-  setArea(a) { this.area = a; this.m.paintU.pxArea.value.set(...(a ?? [0, 0, 0, 0])); this.m.uv.draw(); this.m.view.draw(); }
-  selectAll() { const i = this.m.img; if (i) this.setArea([0, 0, i.width, i.height]); }
-  drag(p) {
-    const { from, z } = this.picking, i = this.m.img, t = z && this.turned(z), lim = z ? [z.X, z.Y, z.X + (t ? z.h : z.w), z.Y + (t ? z.w : z.h)] : [0, 0, i.width, i.height], k = (v, a, b) => Math.min(b, Math.max(a, v));
-    if (p.join() !== from.join()) this.picking.moved = true;
-    if (this.picking.moved) this.setArea([Math.max(0, k(Math.min(from[0], p[0]), lim[0], lim[2] - 1)), Math.max(0, k(Math.min(from[1], p[1]), lim[1], lim[3] - 1)), Math.min(i.width, k(Math.max(from[0], p[0]) + 1, lim[0] + 1, lim[2])), Math.min(i.height, k(Math.max(from[1], p[1]) + 1, lim[1] + 1, lim[3]))]);
+  /** La selección es de la textura: la misma en la imagen, en el UV y sobre el modelo. */
+  get sel() { return this.m.tex?.ed.sel ?? null; }
+  get area() { return this.sel?.box ?? null; }
+  setArea(a) { const i = this.m.img; if (i && this.sel) this.sel.set(a ? boxMask(i.width, i.height, a) : null); }
+  selectAll() { this.sel?.all(); }
+  /** Lleva la selección al dibujo del modelo. */
+  showSel() {
+    const u = this.m.paintU, s = this.sel, on = !!s?.check() && this.m.mode === 'paint'; u.pxSelOn.value = on ? 1 : 0;
+    if (on && u.pxSel.value?.mask !== s.mask) { u.pxSel.value?.dispose(); const t = new THREE.DataTexture(s.mask.map((v) => v * 255), s.w, s.h, THREE.RedFormat); t.unpackAlignment = 1; t.mask = s.mask; t.needsUpdate = true; u.pxSel.value = t; }
+    this.m.uv.draw(); this.m.view.draw();
   }
+  /** Empieza a elegir. Sobre el modelo no se sale de la cara. */
+  pickAt(p, e, z, key) {
+    const i = this.m.img, t = z && this.turned(z), limit = z ? [Math.max(0, z.X), Math.max(0, z.Y), Math.min(i.width, z.X + (t ? z.h : z.w)), Math.min(i.height, z.Y + (t ? z.w : z.h))] : null, inside = limit && boxMask(i.width, i.height, limit);
+    this.picking = this.sel.start(memory.tool, p, e, { img: i, limit, inside }) ? { key } : null; if (!this.picking) this.m.panels();
+  }
+  drag(p) { this.sel.move(p); }
   copy() {
-    const a = this.area, i = this.m.img;
-    if (!a || !i) { toast('Elige primero una zona con la herramienta Zona (M)'); return; }
-    const w = a[2] - a[0], hh = a[3] - a[1], data = new Uint8ClampedArray(w * hh * 4);
-    for (let y = 0; y < hh; y++) data.set(i.data.subarray(((a[1] + y) * i.width + a[0]) * 4, ((a[1] + y) * i.width + a[2]) * 4), y * w * 4);
-    state.clipPixels = { width: w, height: hh, data };
-    toast(`Copiados ${w} × ${hh} píxeles. Pégalos con el sello (Ctrl+V).`);
+    const c = this.m.img && this.sel?.cut(this.m.img);
+    if (!c) { toast('Elige primero una zona con la herramienta Zona (M)'); return; }
+    state.clipPixels = c;
+    toast(`Copiados ${c.width} × ${c.height} píxeles. Pégalos con el sello (Ctrl+V).`);
   }
   paste() { if (!state.clipPixels) { toast('Todavía no has copiado ninguna zona'); return; } this.setArea(null); this.set('stamp'); }
   remove() {
     const a = this.area;
     if (!a || !this.okNow()) return;
     this.start({ altKey: false });
-    for (let y = a[1]; y < a[3]; y++) for (let x = a[0]; x < a[2]; x++) this.job.ed.put(x, y, [0, 0, 0, 0]);
+    for (let y = a[1]; y < a[3]; y++) for (let x = a[0]; x < a[2]; x++) if (this.sel.has(y * this.m.img.width + x)) this.job.ed.put(x, y, [0, 0, 0, 0]);
     this.up();
   }
   tools() {
@@ -287,12 +297,12 @@ export class Painter {
     const t = memory.tool, brush = ['brush', 'eraser', 'light', 'noise'].includes(t), pct = (x) => Math.round(x * 100);
     const slide = (label, k, min, max, step, scale = 1) => { const set = (v) => { memory[k] = Math.min(max, Math.max(min, v)); num.value = scale === 100 ? pct(memory[k]) : memory[k]; range.value = memory[k]; this.curKey = null; }; const num = h('input', { type: 'number', min: min * scale, max: max * scale, step: step * scale, value: scale === 100 ? pct(memory[k]) : memory[k], 'aria-label': label, onchange: (e) => set(+e.target.value / scale || min) }), range = h('input', { type: 'range', min, max, step, value: memory[k], 'aria-label': label, tabindex: -1, oninput: (e) => set(+e.target.value) }); return h('label.popt', {}, h('span', {}, label), range, num, scale === 100 && h('small', {}, '%')); };
     const pick = (label, k, list) => h('div.seg', { role: 'group', 'aria-label': label }, list.map(([v, l]) => h('button.tool', { type: 'button', 'aria-pressed': String(memory[k] === v), onclick: () => { memory[k] = v; this.m.panels(); } }, l)));
-    const kids = t === 'area' ? [this.area ? h('span.dim', {}, `${this.area[2] - this.area[0]} × ${this.area[3] - this.area[1]} px`) : h('span.dim', {}, 'Arrastra sobre el modelo o la textura para elegir una zona.'), button('Copiar', () => this.copy(), { ic: 'copy', cls: 'small', disabled: !this.area }), button('Borrar', () => this.remove(), { ic: 'trash', cls: 'small', disabled: !this.area }), button('Quitar la zona', () => { this.setArea(null); this.m.panels(); }, { cls: 'small', disabled: !this.area })]
+    const kids = SEL_TOOLS.includes(t) ? (this.sel ? this.sel.controls(t, { redraw: () => this.m.panels(), copy: () => this.copy(), remove: () => this.remove() }) : [])
       : t === 'pick' ? [h('span.dim', {}, 'Haz clic en un píxel para usar su color.')]
-      : [t === 'stamp' && h('span.dim', {}, state.clipPixels ? `${state.clipPixels.width} × ${state.clipPixels.height} px` : 'Copia primero una zona con Ctrl+C.'), brush && slide('Tamaño', 'size', 1, 64, 1), slide('Opacidad', 'opacity', 0.05, 1, 0.05, 100), ['brush', 'eraser'].includes(t) && slide('Suavidad', 'soft', 0, 1, 0.05, 100),
+      : [t === 'stamp' && h('span.dim', {}, state.clipPixels ? `${state.clipPixels.width} × ${state.clipPixels.height} px` : 'Copia primero una zona con Ctrl+C.'), brush && slide('Tamaño', 'size', 1, 64, 1), slide('Opacidad', 'opacity', 0.05, 1, 0.05, 100), ['brush', 'fill', 'rect', 'gradient', 'stamp'].includes(t) && modeSelect(memory.mode, (v) => { memory.mode = v; }, 'Modo del pincel'), ['brush', 'eraser'].includes(t) && slide('Suavidad', 'soft', 0, 1, 0.05, 100),
         ['brush', 'eraser'].includes(t) && pick('Punta', 'round', [[false, 'Cuadrada'], [true, 'Redonda']]), t === 'rect' && pick('Forma', 'shape', [['rect', 'Rectángulo'], ['ellipse', 'Elipse']]), t === 'rect' && pick('Relleno', 'hollow', [[false, 'Rellena'], [true, 'Solo el borde']]),
         t === 'fill' && h('select', { 'aria-label': 'Qué rellenar', onchange: (e) => { memory.fill = e.target.value; } }, [['zone', 'Zona del mismo color'], ['face', 'La cara entera'], ['cube', 'El cubo entero'], ['bone', 'El hueso entero'], ['color', 'Todo lo que tenga ese color']].map(([v, l]) => h('option', { value: v, selected: v === memory.fill }, l)))];
-    if (this.area && t !== 'area') kids.push(h('span.grow'), h('span.dim', {}, 'Solo se pinta en la zona elegida.'), button('Quitar la zona', () => { this.setArea(null); this.m.panels(); }, { cls: 'small' }));
+    if (this.area && !SEL_TOOLS.includes(t)) kids.push(h('span.grow'), h('span.dim', {}, 'Solo se pinta en la zona elegida.'), button('Quitar la zona', () => { this.setArea(null); this.m.panels(); }, { cls: 'small' }));
     bar.replaceChildren(...kids.filter(Boolean));
   }
   panel(side) {
@@ -306,11 +316,17 @@ export class Painter {
       colorPlane(memory.color, (c) => { memory.color = c; swatch.value = hex(c); code.value = Paint.hexOf(c); hsv().forEach((v, i) => { nums[i].value = v; }); }, () => m.panels()), h('div.row', {}, swatch, button('', () => { [memory.color, memory.second] = [memory.second, memory.color]; m.panels(); }, { ic: 'swap', cls: 'ghost small', title: 'Cambiar por el segundo color (X)' }), h('input', { type: 'color', value: hex(memory.second), 'aria-label': 'Segundo color', oninput: (e) => { memory.second = Paint.parseColor(e.target.value); } }), code),
       h('div.hsv', {}, nums.map((n, i) => h('label', {}, h('span', {}, 'HSVA'[i]), n))),
       h('div.swatches', {}, Paint.ramp(memory.color, 8).map((c) => h('button', { title: Paint.hexOf(c), 'aria-label': 'Usar ' + Paint.hexOf(c), style: { background: hex(c) }, onclick: () => setColor(c) })), this.palette().map((c) => h('button', { title: c, 'aria-label': 'Usar ' + c, style: { background: c }, onclick: () => setColor(Paint.parseColor(c)) }))),
-      h('div.row', {}, h('small.dim.grow', {}, 'Mi paleta'), button('', () => { const c = Paint.hexOf(memory.color); if (!mine.includes(c)) keepColors([...mine, c].slice(-64)); m.panels(); }, { ic: 'plus', cls: 'ghost small', title: 'Guardar este color' })),
-      mine.length > 0 && h('div.swatches', {}, mine.map((c) => h('button', { title: `${c} · clic derecho para quitarlo`, 'aria-label': 'Usar ' + c, style: { background: c }, onclick: () => setColor(Paint.parseColor(c)), oncontextmenu: (e) => { e.preventDefault(); keepColors(mine.filter((x) => x !== c)); m.panels(); } })))].filter(Boolean)),
-      !ed.readOnly && section('capas', 'Capas', [layersBox(ed, { done: () => { m.step([m.tex.tab]); m.panels(); }, redraw: () => m.panels() })]),
+      paletteBox({ color: () => memory.color, use: setColor, img: () => m.img, redraw: () => m.panels() })]),
+      !ed.readOnly && section('capas', 'Capas', [layersBox(ed, { done: () => { m.step([m.tex.tab]); m.panels(); }, redraw: () => m.panels() }), colorTools(ed, { extra: () => this.pieceScope(), done: (more = []) => { m.step([m.tex.tab, ...more.map((x) => m.tabOf(x)).filter(Boolean)]); m.panels(); }, others: m.otherTextures() })]),
+      !ed.readOnly && m.skins.panel(),
       h('details.fold', {}, h('summary', {}, 'Materiales y sombreado'), h('div.foldbody', {}, h('label.field', {}, 'Material', h('select', { onchange: (e) => { memory.material = e.target.value; } }, Object.keys(Paint.MATERIALS).map((k) => h('option', { value: k, selected: k === memory.material }, MATERIAL[k] ?? k)))), h('p.hint', {}, 'Se aplica a las piezas seleccionadas en la lista, o a todo el modelo si no hay ninguna.'), h('div.row.wrap', {}, button('Aplicar material', () => this.apply([{ op: 'fill', material: memory.material, color: Paint.hexOf(memory.color), edges: 0.7, seed: (Math.random() * 1e6) | 0 }]), { cls: 'small' }), button('Sombra de altura', () => this.apply([{ op: 'shade' }]), { cls: 'small' }), button('Marcar bordes', () => this.apply([{ op: 'edges' }]), { cls: 'small' }), button('Añadir ruido', () => this.apply([{ op: 'noise', seed: (Math.random() * 1e6) | 0 }]), { cls: 'small' })))),
       h('p.hint', {}, 'Shift + clic une con una línea. Alt + clic toma el color. Con el botón derecho se mueve la vista y arrastrando fuera del modelo se gira.'));
+  }
+  /** Las piezas elegidas en la lista, como zona de la textura. */
+  pieceScope() {
+    const m = this.m, i = m.img; if (!m.sel.length || !i) return []; const mask = new Uint8Array(i.width * i.height);
+    for (const s of m.sel) for (const z of Paint.regions(m.g, i, s.index == null ? { bones: [s.bone, ...G.descendants(m.g, s.bone).map((b) => b.name)] } : { bone: s.bone, cubes: [s.index] })) for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) { const [u, v] = z.at(x, y); if (u >= 0 && v >= 0 && u < i.width && v < i.height) mask[v * i.width + u] = 1; }
+    return [['pieces', 'Las piezas elegidas', mask]];
   }
   palette() { const i = this.m.img; if (!i) return []; return Paint.palette(i, 16).map((x) => x.color); }
   /** Operaciones sobre la selección (o todo), como un solo paso. */
@@ -347,7 +363,7 @@ export class Painter {
   down3d(e) {
     const m = this.m, x = m.img && this.find(e);
     if (!x?.uv) return false;
-    if (memory.tool === 'area') { this.picking = { from: this.pixel(x), z: this.zone(x), key: x.bone + '|' + x.index + '|' + x.face }; return true; }
+    if (SEL_TOOLS.includes(memory.tool)) { this.pickAt(this.pixel(x), e, this.zone(x), x.bone + '|' + x.index + '|' + x.face); return true; }
     if (memory.tool === 'pick' || e.altKey && memory.tool !== 'light') { this.take(this.pixel(x)); return true; }
     if (!this.okNow()) return true;
     this.start(e);
@@ -377,8 +393,8 @@ export class Painter {
   }
   leave() { this.m.uv.over = null; this.cursor(null); this.m.uv.say(); this.m.uv.draw(); this.m.view.canvas.style.cursor = ''; }
   down2d(p, e) {
+    if (SEL_TOOLS.includes(memory.tool)) { this.pickAt(p, e, null); return; }
     if (memory.tool === 'pick' || e.altKey && memory.tool !== 'light') { this.take(p); return; }
-    if (memory.tool === 'area') { this.picking = { from: p, z: null }; return; }
     if (!this.okNow()) return;
     this.start(e);
     const z = Paint.regions(this.m.g, this.m.img).find((r) => p[0] >= r.X && p[1] >= r.Y && p[0] < r.X + (this.turned(r) ? r.h : r.w) && p[1] < r.Y + (this.turned(r) ? r.w : r.h));
@@ -386,11 +402,11 @@ export class Painter {
     this.draw(p, e.shiftKey ? this.lastEnd?.[0]?.p : null, this.job.flat, { bone: z?.bone.name, index: z?.index, face: z?.face, first: p });
     this.job.last[0] = { p, first: p, key: '2d' }; this.flush();
   }
-  move2d(list) { if (this.picking) { this.drag(list.at(-1)); return; } if (!this.job?.flat) return; for (const p of list) { const l = this.job.last[0], z = this.job.flat; this.draw(p, l.p, z, { bone: z.bone?.name, index: z.index, face: z.face, first: l.first }); l.p = p; } this.flush(); }
+  move2d(list) { if (this.picking) { for (const p of list) this.drag(p); return; } if (!this.job?.flat) return; for (const p of list) { const l = this.job.last[0], z = this.job.flat; this.draw(p, l.p, z, { bone: z.bone?.name, index: z.index, face: z.face, first: l.first }); l.p = p; } this.flush(); }
   turned(z) { const c = z.cube?.uv?.[z.face]; return c && ((c.uv_rotation ?? 0) / 90) & 1; }
   flush() { const ed = this.job.ed; ed.flush(); this.m.syncTexture(); }
   up() {
-    if (this.picking) { const { moved } = this.picking; this.picking = null; if (!moved) this.setArea(null); this.m.panels(); return; }
+    if (this.picking) { this.picking = null; this.sel?.end(); this.m.panels(); return; }
     if (!this.job) return;
     const { ed, last } = this.job, top = ed.undoStack.at(-1);
     this.lastEnd = last; this.job = null;
@@ -402,13 +418,13 @@ export class Painter {
   px(x, y, z, k, make) {
     const { ed, mask } = this.job, W = this.turned(z) ? z.h : z.w, H = this.turned(z) ? z.w : z.h;
     if (x < z.X || y < z.Y || x >= z.X + W || y >= z.Y + H || x < 0 || y < 0 || x >= ed.img.width || y >= ed.img.height) return;
-    const a = this.area; if (a && (x < a[0] || y < a[1] || x >= a[2] || y >= a[3])) return;
-    const id = y * ed.img.width + x, was = mask.get(id) ?? 0;
+    const id = y * ed.img.width + x; if (!ed.sel.has(id)) return; const was = mask.get(id) ?? 0;
     if (k <= was) return;
     mask.set(id, k);
     const old = [...ed.before.subarray(id * 4, id * 4 + 4)];
     if (memory.lock && !old[3]) return;
-    const c = make(old, x, y), one = { width: 1, height: 1, data: new Uint8ClampedArray(old) };
+    let c = make(old, x, y); if (memory.mode !== 'normal' && old[3] && c[3] && ['brush', 'fill', 'rect', 'gradient', 'stamp'].includes(memory.tool)) c = [...mixColor(memory.mode, old, c).map(Math.round), c[3]];
+    const one = { width: 1, height: 1, data: new Uint8ClampedArray(old) };
     if (memory.lock) c[3] = 255;
     if (c[3] === 255 && k >= 1) one.data.set(c); else if (memory.tool === 'light' || memory.tool === 'noise') for (let i = 0; i < 3; i++) one.data[i] = old[i] + (c[i] - old[i]) * k; else Paint.blendPx(one, 0, 0, c, k);
     if (memory.lock) one.data[3] = old[3];

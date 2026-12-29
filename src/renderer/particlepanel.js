@@ -2,8 +2,14 @@
 import { modify, applyEdits } from 'jsonc-parser';
 import { h, button, idx, api, emit, fail, toast, state, debounce } from './core.js';
 import { texture, textureFile } from './assets.js';
-import { validate, MolangContext } from '../shared/molang.js';
-import { compileCurve, compileColor } from '../shared/particles.js';
+import { MolangContext } from '../shared/molang.js';
+import { compileColor } from '../shared/particles.js';
+import { ownVars } from '../shared/molanghints.js';
+import { helpFor, unknownParts } from '../shared/particleref.js';
+import { TYPES, points, write, convert, editable, round } from '../shared/partcurve.js';
+import { molField, molError } from './molfield.js';
+import { curveGraph, gradientBar, stops, eight } from './particlecurve.js';
+import { eventsFold } from './particleevents.js';
 import { copyVanilla } from './newparticle.js';
 import { makeParticleTexture } from './particletex.js';
 
@@ -11,11 +17,10 @@ const C = (k) => ['particle_effect', 'components', 'minecraft:' + k];
 const at = (o, path) => path.reduce((a, k) => a?.[k], o);
 const opened = new Set(['efecto', 'ritmo', 'aspecto', 'color']);
 const FACING = [['rotate_xyz', 'Hacia la cámara'], ['rotate_y', 'Hacia la cámara, vertical'], ['lookat_xyz', 'Mira al jugador'], ['lookat_y', 'Mira al jugador, vertical'], ['lookat_direction', 'Estirada en su dirección'], ['direction_x', 'Eje X en su dirección'], ['direction_y', 'Eje Y en su dirección'], ['direction_z', 'Cara en su dirección'], ['emitter_transform_xy', 'Plano XY del emisor'], ['emitter_transform_xz', 'Tumbada en el suelo (XZ)'], ['emitter_transform_yz', 'Plano YZ del emisor']];
-const hex2 = (n) => Math.round(Math.min(1, Math.max(0, n)) * 255).toString(16).padStart(2, '0').toUpperCase();
-const ctx0 = new MolangContext();
+const ctx0 = new MolangContext(), T = { def: 'Por defecto:', when: 'Se calcula:' };
 
 export class ParticlePanel {
-  constructor(host, view) { this.host = host; this.view = view; this.skip = null; this.focusKey = null; this.live = debounce(() => {}, 0); }
+  constructor(host, view) { this.host = host; this.view = view; this.skip = null; this.focusKey = null; this.picks = {}; this.costBox = h('div.foldbody.costbox', { 'aria-live': 'polite' }); this.live = debounce(() => {}, 0); }
   dispose() { this.dead = true; }
 
   // ---------- Escritura ----------
@@ -34,23 +39,26 @@ export class ParticlePanel {
   // ---------- Controles ----------
   key(path, el) { el.dataset.k = path.join('/'); return el; }
   field(label, ...kids) { return h('label.field.inline', {}, h('span', { title: label }, label), kids); }
+  /** Explicación de un campo según la referencia oficial. */
+  tip(path, label) { const r = helpFor(path); return r ? [label, r.text, r.def && `${T.def} ${r.def}`, r.when && `${T.when} ${r.when}`].filter(Boolean).join('\n') : label; }
   /** Número o expresión Molang. */
   mol(path, def, { read, save, label } = {}) {
     const cur = read ? read() : at(this.json, path);
-    const el = h('input.mol', { value: cur === undefined || (cur && typeof cur === 'object') ? '' : String(cur), placeholder: String(def ?? ''), spellcheck: false, 'aria-label': label });
-    const check = () => { const v = el.value.trim(), bad = v && Number.isNaN(+v) ? validate(v)[0] : null; el.setAttribute('aria-invalid', String(!!bad)); el.title = bad?.message ?? v; };
+    const el = h('input.mol', { value: cur === undefined || (cur && typeof cur === 'object') ? '' : String(cur), placeholder: String(def ?? helpFor(path)?.def ?? ''), spellcheck: false, 'aria-label': label });
+    const check = () => { const bad = molError(el.value); el.setAttribute('aria-invalid', String(!!bad)); el.title = bad?.message ?? el.value; };
     check();
     el.oninput = check;
     el.onchange = () => { const v = el.value.trim(), out = v === '' ? undefined : Number.isNaN(+v) ? v : +v; if (save) save(out); else this.set(path, out); };
+    molField(el, () => ownVars(this.view.getText()));
     return this.key(path, el);
   }
-  num(label, path, def, o) { return this.field(label, this.mol(path, def, { label, ...o })); }
+  num(label, path, def, o) { const f = this.field(label, this.mol(path, def, { label, ...o })); f.firstChild.title = this.tip(path, label); return f; }
   /** Lista de 2 a 4 valores. */
   vec(label, path, def, axes = 'XYZ') {
     const cur = at(this.json, path), list = Array.isArray(cur) ? cur : cur !== undefined && typeof cur !== 'object' ? def.map(() => cur) : null;
-    return h('div.field.inline', {}, h('span', { title: label }, label), h('div.vec', {}, def.map((d, i) => this.mol([...path, i], d, { label: `${label} ${axes[i] ?? i + 1}`, read: () => list?.[i], save: (v) => { const now = at(this.view.json, path), next = def.map((x, k) => (Array.isArray(now) ? now[k] : now) ?? x); next[i] = v ?? d; this.set(path, next); } }))));
+    return h('div.field.inline', {}, h('span', { title: this.tip(path, label) }, label), h('div.vec', {}, def.map((d, i) => this.mol([...path, i], d, { label: `${label} ${axes[i] ?? i + 1}`, read: () => list?.[i], save: (v) => { const now = at(this.view.json, path), next = def.map((x, k) => (Array.isArray(now) ? now[k] : now) ?? x); next[i] = v ?? d; this.set(path, next); } }))));
   }
-  check(label, path, def = false) { return h('label.check', {}, this.key(path, h('input', { type: 'checkbox', checked: at(this.json, path) ?? def, onchange: (e) => this.set(path, e.target.checked) })), h('span', {}, label)); }
+  check(label, path, def = false) { return h('label.check', { title: this.tip(path, label) }, this.key(path, h('input', { type: 'checkbox', checked: at(this.json, path) ?? def, onchange: (e) => this.set(path, e.target.checked) })), h('span', {}, label)); }
   select(label, options, cur, pick, k) { const known = options.some(([v]) => v === cur); const el = h('select', { 'aria-label': label, onchange: (e) => pick(e.target.value) }, !known && h('option', { value: cur ?? '' }, String(cur ?? '—')), options.map(([v, l]) => h('option', { value: v, selected: v === cur }, l))); if (k) el.dataset.k = k; return this.field(label, el); }
   text(label, path, { list, options, check } = {}) {
     const el = h('input', { value: at(this.json, path) ?? '', spellcheck: false, list, 'aria-label': label });
@@ -70,8 +78,8 @@ export class ParticlePanel {
     this.json = json;
     const focus = this.host.contains(document.activeElement) ? document.activeElement.dataset.k : null, top = this.host.scrollTop;
     const lock = !this.view.apply;
-    const body = h('fieldset.pp', { disabled: lock }, this.effect(), this.rate(), this.life(), this.shape(), this.motion(), this.looks(), this.color(), this.curves(), this.events(), this.vars());
-    this.host.replaceChildren(...[lock && state.project?.rp && h('div.card', {}, h('span', {}, 'Es una partícula de Minecraft: solo lectura.'), button('Copiar a mi addon', () => copyVanilla(this.view.getText()).catch(fail), { cls: 'primary small' })), body, this.scene(), this.sim()].filter(Boolean));
+    const body = h('fieldset.pp', { disabled: lock }, this.effect(), this.rate(), this.life(), this.shape(), this.motion(), this.looks(), this.color(), this.curves(), eventsFold(this), this.vars(), this.other());
+    this.host.replaceChildren(...[lock && state.project?.rp && h('div.card', {}, h('span', {}, 'Es una partícula de Minecraft: solo lectura.'), button('Copiar a mi addon', () => copyVanilla(this.view.getText()).catch(fail), { cls: 'primary small' })), body, this.fold('coste', 'Rendimiento', this.costBox), this.scene(), this.sim()].filter(Boolean));
     this.host.scrollTop = top;
     if (focus) this.host.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus();
   }
@@ -126,9 +134,24 @@ export class ParticlePanel {
       this.swap('Movimiento', 'particle_motion_', K, k),
       k === 'dynamic' && [this.vec('Aceleración', [...d, 'linear_acceleration'], [0, 0, 0]), this.num('Freno del aire', [...d, 'linear_drag_coefficient'], 0), this.num('Aceleración de giro', [...d, 'rotation_acceleration'], 0), this.num('Freno de giro', [...d, 'rotation_drag_coefficient'], 0)],
       k === 'parametric' && [this.vec('Posición', [...q, 'relative_position'], [0, 0, 0]), this.vec('Dirección', [...q, 'direction'], [0, 0, 0]), this.num('Rotación (°)', [...q, 'rotation'], 0)],
+      this.blocks('Desaparece dentro de', 'particle_expire_if_in_blocks'), this.blocks('Desaparece fuera de', 'particle_expire_if_not_in_blocks'), this.plane(),
       this.num('Giro inicial (°)', [...s, 'rotation'], 0), this.num('Giro (° por s)', [...s, 'rotation_rate'], 0),
       h('label.check', {}, h('input', { type: 'checkbox', checked: col, data: { k: 'col' }, onchange: (e) => this.write([[c, e.target.checked ? { collision_radius: 0.1, coefficient_of_restitution: 0.3, collision_drag: 1 } : undefined]]) }), h('span', {}, 'Choca con los bloques')),
-      col && [this.num('Radio de choque', [...c, 'collision_radius'], 0), this.num('Rebote (0 a 1)', [...c, 'coefficient_of_restitution'], 0), this.num('Rozamiento', [...c, 'collision_drag'], 0), this.check('Desaparece al chocar', [...c, 'expire_on_contact'])]);
+      col && [this.num('Choca si', [...c, 'enabled'], 1), this.num('Radio de choque', [...c, 'collision_radius'], 0), this.num('Rebote (0 a 1)', [...c, 'coefficient_of_restitution'], 0), this.num('Rozamiento', [...c, 'collision_drag'], 0), this.check('Desaparece al chocar', [...c, 'expire_on_contact']), this.hits([...c, 'events'])]);
+  }
+  /** Lista de bloques separados por comas. */
+  blocks(label, comp) {
+    const cur = at(this.json, C(comp)), el = h('input', { value: Array.isArray(cur) ? cur.map((x) => (typeof x === 'string' ? x : x?.name ?? '')).join(', ') : '', spellcheck: false, placeholder: 'minecraft:water', 'aria-label': label });
+    el.onchange = () => { const l = el.value.split(/[,\s]+/).filter(Boolean).map((x) => (x.includes(':') ? x : 'minecraft:' + x)); this.set(C(comp), l.length ? l : undefined); };
+    const f = this.field(label, this.key(C(comp), el)); f.firstChild.title = this.tip(C(comp), label); return f;
+  }
+  plane() { const p = C('particle_kill_plane'), on = at(this.json, p) !== undefined; return [h('label.check', { title: this.tip(p, 'Desaparece al cruzar un plano') }, h('input', { type: 'checkbox', checked: on, data: { k: 'plane' }, onchange: (e) => this.write([[p, e.target.checked ? [0, 1, 0, 1] : undefined]]) }), h('span', {}, 'Desaparece al cruzar un plano')), on && this.vec('Plano A, B, C, D', p, [0, 1, 0, 0], 'ABCD')]; }
+  /** Eventos al chocar, cada uno con su velocidad mínima. */
+  hits(path) {
+    const raw = at(this.json, path), list = Array.isArray(raw) ? raw : raw ? [raw] : [], names = Object.keys(at(this.json, ['particle_effect', 'events']) ?? {}), save = (l) => this.set(path, l.length ? l : undefined, false);
+    if (!names.length) return null;
+    return [list.map((x, i) => h('div.row.evwhen', {}, h('span.grow', {}, `Al chocar: ${[x?.event].flat().join(', ')}`), h('input', { type: 'number', min: 0, step: 'any', value: x?.min_speed ?? 2, title: 'Velocidad mínima', 'aria-label': 'Velocidad mínima', onchange: (e) => save(list.map((y, k) => (k === i ? { ...y, min_speed: Math.max(0, +e.target.value || 0) } : y))) }), button('', () => save(list.filter((_, k) => k !== i)), { ic: 'trash', cls: 'ghost small', title: 'Quitar' }))),
+      this.select('Evento al chocar', [['', 'Añadir…'], ...names.map((n) => [n, n])], '', (v) => v && save([...list, { event: v, min_speed: 2 }]), 'hitadd')];
   }
 
   looks() {
@@ -141,10 +164,17 @@ export class ParticlePanel {
       this.select('Zona de la textura', [['full', 'Entera'], ['rect', 'Un recorte'], ['flip', 'Animada (flipbook)']], mode, (v) => {
         const [w, hh] = this.texSize ?? [16, 16], old = uv?.uv ?? uv?.flipbook?.base_UV ?? [0, 0], size = uv?.uv_size ?? uv?.flipbook?.size_UV ?? (v === 'flip' && hh > w ? [w, w] : [w, hh]), base = { texture_width: uv?.texture_width ?? w, texture_height: uv?.texture_height ?? hh };
         this.write([[[...b, 'uv'], v === 'full' ? undefined : v === 'rect' ? { ...base, uv: old, uv_size: size } : { ...base, flipbook: { base_UV: old, size_UV: size, step_UV: [0, typeof size[1] === 'number' ? size[1] : 8], frames_per_second: 8, max_frame: Math.max(1, Math.floor(base.texture_height / (+size[1] || 8))), stretch_to_lifetime: true } }]]);
-      }, 'uvmode'), wrap,
+      }, 'uvmode'), this.aim(b), wrap,
       mode !== 'full' && this.field('Tamaño de textura', h('div.vec', {}, this.mol([...b, 'uv', 'texture_width'], 1, { label: 'Ancho de textura' }), this.mol([...b, 'uv', 'texture_height'], 1, { label: 'Alto de textura' }))),
       mode === 'rect' && [this.vec('Esquina', [...b, 'uv', 'uv'], [0, 0], 'XY'), this.vec('Recorte', [...b, 'uv', 'uv_size'], [16, 16], ['ancho', 'alto'])],
       mode === 'flip' && [this.vec('Primer fotograma', [...f, 'base_UV'], [0, 0], 'XY'), this.vec('Tamaño', [...f, 'size_UV'], [16, 16], ['ancho', 'alto']), this.vec('Paso', [...f, 'step_UV'], [0, 0], 'XY'), this.num('Fotogramas', [...f, 'max_frame'], 1), this.num('Por segundo', [...f, 'frames_per_second'], 1), this.check('Repartir en toda su vida', [...f, 'stretch_to_lifetime']), this.check('En bucle', [...f, 'loop'])]);
+  }
+  /** De dónde sale la dirección en las orientaciones que la usan. */
+  aim(b) {
+    if (!/direction/.test(at(this.json, [...b, 'facing_camera_mode']) ?? '')) return null;
+    const d = [...b, 'direction'], own = /^custom/.test(at(this.json, [...d, 'mode']) ?? '');
+    return [this.select('Dirección del cartel', [['derive_from_velocity', 'La de su movimiento'], ['custom_direction', 'Una fija o con fórmula']], own ? 'custom_direction' : 'derive_from_velocity', (v) => this.set(d, v === 'custom_direction' ? { mode: v, custom_direction: [0, 1, 0] } : { mode: v, min_speed_threshold: 0.01 }, false), 'aim'),
+      own ? this.vec('Dirección XYZ', [...d, 'custom_direction'], [0, 0, 0]) : this.num('Velocidad mínima', [...d, 'min_speed_threshold'], 0.01)];
   }
   async uvEditor(canvas, wrap, mode) {
     const name = at(this.json, ['particle_effect', 'description', 'basic_render_parameters', 'texture']) ?? '', img = name ? await texture(name) : null, own = textureFile(name);
@@ -194,17 +224,14 @@ export class ParticlePanel {
   color() {
     const p = [...C('particle_appearance_tinting'), 'color'], c = at(this.json, p), grad = c && typeof c === 'object' && !Array.isArray(c), mol = Array.isArray(c) && c.some((x) => typeof x === 'string'), mode = c === undefined ? '' : grad ? 'grad' : mol ? 'mol' : 'one';
     const now = c === undefined ? [1, 1, 1, 1] : compileColor(c)(ctx0);
-    const seven = (v) => '#' + v.slice(0, 3).map(hex2).join(''), eight = (v) => '#' + hex2(v[3]) + v.slice(0, 3).map(hex2).join('');
+    const seven = (v) => '#' + eight(v).slice(3);
     const pick = (v, save) => { const col = h('input', { type: 'color', value: seven(v).toLowerCase(), 'aria-label': 'Color' }), a = h('input', { type: 'range', min: 0, max: 1, step: 0.01, value: v[3], title: 'Opacidad', 'aria-label': 'Opacidad' }); const go = () => { const n = [1, 3, 5].map((i) => parseInt(col.value.slice(i, i + 2), 16) / 255); save([...n, +a.value]); }; col.oninput = a.oninput = go; return [col, a]; };
     const kids = [this.select('Color', [['', 'El de la textura'], ['one', 'Un color'], ['grad', 'Degradado'], ['mol', 'Molang por canal']], mode, (v) => this.write([v ? [p, v === 'one' ? eight(now) : v === 'mol' ? now.map((x) => +x.toFixed(3)).map((x, i) => (i === 3 ? '1 - v.particle_age / v.particle_lifetime' : x)) : { interpolant: 'v.particle_age / v.particle_lifetime', gradient: { '0.0': eight(now), '1.0': '#00' + eight(now).slice(3) } }] : [C('particle_appearance_tinting'), undefined]]), 'colormode')];
     if (mode === 'one') kids.push(h('div.stop', {}, pick(now, (v) => this.set(p, eight(v)))));
     if (mode === 'mol') kids.push(this.vec('Rojo, verde, azul', p, [1, 1, 1, 1], ['R', 'G', 'B', 'A']));
     if (grad) {
-      const list = Array.isArray(c.gradient) ? c.gradient.map((v, i, l) => [l.length > 1 ? i / (l.length - 1) : 0, v]) : Object.entries(c.gradient ?? {}).map(([k, v]) => [+k, v]).sort((a, b) => a[0] - b[0]);
-      const end = Math.max(1, ...list.map((x) => x[0])), bar = h('div.gradbar'), css = (v) => `rgba(${v.slice(0, 3).map((x) => Math.round(x * 255)).join()},${v[3]})`;
-      const paint = () => { bar.style.backgroundImage = `linear-gradient(90deg, ${list.length > 1 ? list.map(([k, v]) => `${css(compileColor(v)(ctx0))} ${(k / end) * 100}%`).join() : [0, 1].map(() => css(compileColor(list[0]?.[1])(ctx0))).join()})`; };
-      const save = (keep) => { const l = [...list].sort((a, b) => a[0] - b[0]); this.set([...p, 'gradient'], Object.fromEntries(l.map(([k, v]) => [Number.isInteger(k) ? k.toFixed(1) : String(+k.toFixed(3)), v])), keep); };
-      paint();
+      const list = stops(c.gradient), save = (keep) => { const l = [...list].sort((a, b) => a[0] - b[0]); this.set([...p, 'gradient'], Object.fromEntries(l.map(([k, v]) => [Number.isInteger(k) ? k.toFixed(1) : String(+k.toFixed(3)), v])), keep); };
+      const { bar, paint } = gradientBar(list, { can: !!this.view.apply, save: (_, keep) => save(!!keep) });
       kids.push(this.num('Avance (0 a 1)', [...p, 'interpolant'], 0), bar, list.map((s, i) => h('div.stop', {}, h('input', { type: 'number', step: 0.05, min: 0, value: +s[0].toFixed(3), 'aria-label': 'Posición', data: { k: 'stop' + i }, onchange: (e) => { const v = Math.max(0, +e.target.value || 0); if (list.some((x) => x !== s && x[0] === v)) { e.target.value = s[0]; return; } s[0] = v; save(false); } }), pick(compileColor(s[1])(ctx0), (v) => { s[1] = eight(v); paint(); save(true); }), button('', () => { list.splice(i, 1); save(false); }, { ic: 'close', cls: 'ghost small', title: 'Quitar color', disabled: list.length < 2 }))),
         button('Añadir color', () => { const a = list.at(-2)?.[0] ?? 0, b = list.at(-1)?.[0] ?? 0, k = list.length > 1 ? (a + b) / 2 : b ? 0 : 1; list.push([k, eight(compileColor({ interpolant: k, gradient: c.gradient })(ctx0))]); save(false); }, { ic: 'plus', cls: 'small' }));
     }
@@ -215,63 +242,41 @@ export class ParticlePanel {
   curves() {
     const root = ['particle_effect', 'curves'], all = at(this.json, root) ?? {};
     const cards = Object.entries(all).map(([name, c]) => {
-      const p = [...root, name], list = Array.isArray(c?.nodes) && c.nodes.every((x) => typeof x === 'number');
+      const p = [...root, name], can = editable(c), chain = c?.type === 'bezier_chain', nodes = [...p, 'nodes'], mem = this.picks[name] ??= {};
       const nm = h('input', { value: name, spellcheck: false, 'aria-label': 'Nombre de la curva', data: { k: 'curve-' + name }, onchange: () => { let v = nm.value.trim().toLowerCase().replace(/^v\./, 'variable.'); if (!v.startsWith('variable.')) v = 'variable.' + v; if (!/^variable\.[a-z_]\w*$/.test(v) || (v !== name && v in all)) { nm.setAttribute('aria-invalid', 'true'); return; } if (v !== name) this.write([[p, undefined], [[...root, v], c]]); } });
-      return h('div.card', {}, h('div.row', {}, nm, button('', () => this.set(p, undefined, false), { ic: 'trash', cls: 'ghost small', title: 'Quitar curva' })),
-        this.graph(p, c, list), c?.type !== 'bezier_chain' && this.select('Tipo', [['linear', 'Lineal'], ['catmull_rom', 'Suave'], ['bezier', 'Bézier (4 puntos)']], c?.type, (v) => { const n = list ? [...c.nodes] : [0, 1, 1, 0]; while (n.length < 4 && v !== 'linear') n.push(n.at(-1) ?? 0); this.write([[[...p, 'type'], v], [[...p, 'nodes'], v === 'bezier' ? n.slice(0, 4) : n]]); }, 'ct-' + name),
-        this.num('Entrada', [...p, 'input'], 'v.particle_age'), c?.type !== 'bezier_chain' && this.num('Rango', [...p, 'horizontal_range'], 1),
-        !list && h('div.row', {}, h('p.hint.grow', {}, 'Los puntos de esta curva se editan en el código.'), button('Ver', () => this.view.file.find(name), { cls: 'small' })));
+      const g = c && curveGraph(c, { can: !!this.view.apply, mem, save: (v) => this.set(nodes, v, false) }); if (g) g.querySelector('svg').dataset.k = 'graph-' + name;
+      return h('div.card', {}, h('div.row', {}, nm, button('', () => this.set(p, undefined, false), { ic: 'trash', cls: 'ghost small', title: 'Quitar curva' })), g,
+        this.select('Tipo', TYPES, c?.type, (v) => this.set(p, can ? convert(c, v) : { ...c, type: v }, false), 'ct-' + name),
+        this.num('Entrada', [...p, 'input'], 'v.particle_age'), !chain && this.num('Rango', [...p, 'horizontal_range'], 1),
+        can ? this.points(nodes, c, chain) : !chain && Array.isArray(c?.nodes) ? h('div.nodes', {}, c.nodes.slice(0, 24).map((_, i) => this.mol([...nodes, i], 0, { label: 'Punto ' + (i + 1) }))) : h('div.row', {}, h('p.hint.grow', {}, 'Los puntos de esta curva se editan en el código.'), button('Ver', () => this.view.file.find(name), { cls: 'small' })));
     });
     return this.fold('curvas', `Curvas${cards.length ? ` (${cards.length})` : ''}`, h('p.hint', {}, 'Crean una variable que cambia con el tiempo y puedes usar en cualquier campo.'), cards,
       button('Añadir curva', () => { let i = 1; while ('variable.curva' + i in all) i++; this.write([[[...root, 'variable.curva' + i], { type: 'catmull_rom', input: 'v.particle_age', horizontal_range: 'v.particle_lifetime', nodes: [0, 0, 1, 0, 0] }]]); }, { ic: 'plus', cls: 'small' }));
   }
-  /** Gráfica con puntos que se arrastran hacia arriba o abajo. */
-  graph(path, c, editable) {
-    const W = 240, H = 96, el = (t, a, ...k) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const [n, v] of Object.entries(a)) e.setAttribute(n, v); e.append(...k); return e; };
-    const nodes = editable ? [...c.nodes] : [], svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'graph' });
-    const n = nodes.length, chain = c?.type === 'bezier_chain', keys = chain ? Object.keys(c.nodes ?? {}).map(Number) : [], x0 = chain ? Math.min(0, ...keys) : c?.type === 'catmull_rom' && n > 3 ? -1 / (n - 3) : 0, x1 = chain ? Math.max(1, ...keys) : c?.type === 'catmull_rom' && n > 3 ? 1 + 1 / (n - 3) : 1;
-    const nx = (i) => (c.type === 'catmull_rom' && n > 3 ? (i - 1) / (n - 3) : n > 1 ? i / (n - 1) : 0), X = (x) => 8 + ((x - x0) / (x1 - x0)) * (W - 16);
-    const sample = () => { const f = compileCurve({ ...c, nodes: chain ? c.nodes : editable ? nodes : c?.nodes, input: 'variable.x', horizontal_range: 1 }), k = new MolangContext(), out = []; for (let i = 0; i <= 80; i++) { const x = chain ? x0 + ((x1 - x0) * i) / 80 : i / 80; k.set('variable.x', x); out.push([x, +f(k) || 0]); } return out; };
-    let lo, hi;
-    const scale = () => { const v = [...sample().map((s) => s[1]), ...nodes, 0]; lo = Math.min(...v); hi = Math.max(...v); if (hi - lo < 1e-6) hi = lo + 1; const m = (hi - lo) * 0.12; lo -= m; hi += m; };
-    const Y = (y) => H - 6 - ((y - lo) / (hi - lo)) * (H - 12);
-    const draw = () => svg.replaceChildren(el('line', { x1: 0, x2: W, y1: Y(0), y2: Y(0), class: 'axis' }), el('polyline', { points: sample().map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ') }), ...nodes.map((v, i) => { const t = el('title', {}); t.textContent = String(v); return el('circle', { cx: X(nx(i)), cy: Y(v), r: 5, 'data-i': i }, t); }));
-    scale(); draw();
-    const label = h('small.dim', {}, editable ? 'Arrastra los puntos' : '');
-    const send = () => this.set([...path, 'nodes'], nodes.map((v) => +v.toFixed(3)));
-    if (editable && this.view.apply) svg.onpointerdown = (e) => {
-      const i = e.target.dataset?.i;
-      if (i === undefined) return;
-      svg.setPointerCapture(e.pointerId);
-      svg.onpointermove = (q) => { const r = svg.getBoundingClientRect(), y = ((q.clientY - r.top) / r.height) * H; nodes[i] = +(lo + ((H - 6 - Math.min(H, Math.max(0, y))) / (H - 12)) * (hi - lo)).toFixed(2); label.textContent = 'Punto ' + (+i + 1) + ': ' + nodes[i]; draw(); };
-      svg.onpointerup = () => { svg.onpointermove = svg.onpointerup = null; scale(); draw(); send(); };
-    };
-    const value = (i) => this.mol([...path, 'nodes', i], 0, { label: 'Punto ' + (i + 1), read: () => nodes[i], save: (v) => this.set([...path, 'nodes'], nodes.map((x, k) => (k === i ? (typeof v === 'number' ? v : 0) : x)), false) });
-    return h('div.graphbox', {}, svg, editable && h('div.nodes', {}, nodes.slice(0, 12).map((_, i) => value(i))), editable && h('div.row', {}, label, h('span.grow'), c.type !== 'bezier' && button('', () => this.set([...path, 'nodes'], [...nodes, nodes.at(-1) ?? 0], false), { ic: 'plus', cls: 'ghost small', title: 'Añadir punto' }), c.type !== 'bezier' && button('', () => this.set([...path, 'nodes'], nodes.slice(0, -1), false), { ic: 'close', cls: 'ghost small', title: 'Quitar el último punto', disabled: n <= (c.type === 'linear' ? 2 : 4) })));
+  /** Los mismos puntos en números, para quien no usa el ratón. */
+  points(path, c, chain) {
+    const pts = points(c), cell = (i, k, label) => { const e = h('input', { type: 'number', step: 'any', value: round(pts[i][k]), 'aria-label': `${label} ${i + 1}`, title: label, onchange: () => { const v = +e.value; if (!Number.isFinite(v) || e.value === '') { e.value = round(pts[i][k]); return; } const q = pts.map((p) => ({ ...p })); if (k === 'y' && q[i].left === q[i].y) q[i].left = v; q[i][k] = v; this.set(path, write(c, q), false); } }); return this.key([...path, i, k], e); };
+    if (!chain) return h('div.nodes', {}, pts.slice(0, 24).map((_, i) => cell(i, 'y', 'Punto')));
+    return h('details.chain', { open: opened.has('chain'), ontoggle: (e) => { if (e.target.open) opened.add('chain'); else opened.delete('chain'); } }, h('summary', {}, 'Puntos en números'), h('div.chaingrid', {}, ['Tiempo', 'Valor', 'Entra', 'Sale'].map((x) => h('small.dim', {}, x)), pts.slice(0, 32).map((_, i) => [cell(i, 'x', 'Tiempo'), cell(i, 'y', 'Valor'), cell(i, 'inn', 'Pendiente de entrada'), cell(i, 'out', 'Pendiente de salida')])));
   }
 
-  // ---------- Eventos ----------
-  events() {
-    const root = ['particle_effect', 'events'], all = at(this.json, root) ?? {}, keys = Object.keys(all);
-    const trig = (label, path) => { const cur = at(this.json, path), many = Array.isArray(cur) && cur.length > 1; return many ? this.field(label, h('span.dim', {}, cur.join(', '))) : this.select(label, [['', 'Nada'], ...keys.map((k) => [k, k])], [cur].flat()[0] ?? '', (v) => this.set(path, v || undefined), path.join()); };
-    const cards = Object.entries(all).map(([name, e]) => {
-      const p = [...root, name], complex = !e || Array.isArray(e.sequence) || Array.isArray(e.randomize), q = [...p, 'particle_effect'];
-      return h('div.card', {}, h('div.row', {}, h('strong', {}, name), button('', () => this.set(p, undefined, false), { ic: 'trash', cls: 'ghost small', title: 'Quitar evento' })),
-        complex ? h('div.row', {}, h('p.hint.grow', {}, e?.sequence ? `Secuencia de ${e.sequence.length} pasos.` : e?.randomize ? `Elige al azar entre ${e.randomize.length} opciones.` : 'Vacío.'), button('Ver código', () => this.view.file.find(name), { cls: 'small' }))
-          : [this.text('Partícula que lanza', [...q, 'effect'], { list: 'pp-fx', options: idx('particle').slice(0, 2000) }), e.particle_effect && this.select('Cómo', [['emitter', 'Emisor nuevo'], ['emitter_bound', 'Emisor unido a este'], ['particle', 'Una partícula'], ['particle_with_velocity', 'Una partícula con su velocidad']], e.particle_effect.type ?? 'emitter', (v) => this.set([...q, 'type'], v), 'et-' + name),
-            this.text('Sonido', [...p, 'sound_effect', 'event_name'], { list: 'pp-snd', options: idx('sound').slice(0, 2500) }), this.num('Expresión', [...p, 'expression'], '')]);
-    });
-    const add = h('input', { placeholder: 'nombre_del_evento', spellcheck: false, 'aria-label': 'Nombre del evento nuevo' }), ee = C('emitter_lifetime_events'), pe = C('particle_lifetime_events');
-    return this.fold('eventos', `Eventos${keys.length ? ` (${keys.length})` : ''}`, cards,
-      h('div.row', {}, add, button('Añadir', () => { const v = add.value.trim(); if (!/^[\w.:-]+$/.test(v) || v in all) { add.setAttribute('aria-invalid', 'true'); return; } this.write([[[...root, v], { particle_effect: { effect: at(this.json, ['particle_effect', 'description', 'identifier']) ?? '', type: 'emitter' } }]]); }, { ic: 'plus', cls: 'small' })),
-      keys.length > 0 && [h('p.hint', {}, 'Cuándo se ejecutan:'), trig('Nace el emisor', [...ee, 'creation_event']), trig('Termina el emisor', [...ee, 'expiration_event']), trig('Nace la partícula', [...pe, 'creation_event']), trig('Muere la partícula', [...pe, 'expiration_event'])]);
-  }
   vars() { const i = C('particle_initialization'); return this.fold('expr', 'Expresiones por partícula', this.num('Al moverse', [...i, 'per_update_expression'], ''), this.num('Al dibujarse', [...i, 'per_render_expression'], '')); }
+
+  /** Lo que el panel no conoce: se conserva tal cual y se puede ver en el código. */
+  other() {
+    const l = unknownParts(this.json); if (!l.length) return null;
+    return this.fold('otros', `Otros componentes (${l.length})`, h('p.hint', {}, 'El panel no los conoce. Se guardan tal como están.'), l.map((k) => h('div.row', {}, h('span.grow', {}, k), button('Ver código', () => this.view.file.find(k), { cls: 'small' }))));
+  }
+  showCost(c) {
+    const line = (label, v) => h('div.row', {}, h('span.grow.dim', {}, label), h('strong', {}, v));
+    this.costBox.replaceChildren(line('Partículas a la vez', String(c.count)), line('Pantalla cubierta de cerca', `${c.layers} ×`), ...c.textures.map((t) => line(t.path.split('/').pop(), `${t.width} × ${t.height} · ${t.kb} KB`)),
+      ...c.notes.map((n) => h('p.note', { class: n.level }, h('strong', {}, n.level === 'warn' ? 'Aviso: ' : 'Nota: '), n.message)), ...(c.notes.length ? [] : [h('p.hint', {}, 'Ligero también para un móvil.')]), h('p.hint', {}, 'Cálculo orientativo: Minecraft no publica límites oficiales.'));
+  }
 
   // ---------- Vista (no cambian el archivo) ----------
   scene() {
     const v = this.view, out = h('small.dim', {}, v.height.toFixed(1) + ' bloques');
-    return this.fold('escena', 'Vista', h('label.field', {}, 'Altura del emisor', h('input', { type: 'range', min: 0, max: 6, step: 0.1, value: v.height, oninput: (e) => { v.opt.height = +e.target.value; out.textContent = v.height.toFixed(1) + ' bloques'; v.sync(); } }), out));
+    return this.fold('escena', 'Vista', h('label.field', {}, 'Altura del emisor', h('input', { type: 'range', min: 0, max: 6, step: 0.1, value: v.height, oninput: (e) => { v.opt.height = +e.target.value; out.textContent = v.height.toFixed(1) + ' bloques'; v.sync(); } }), out), v.around.controls(this));
   }
   sim() {
     const { vars, queries } = this.view.given ?? { vars: [], queries: [] };

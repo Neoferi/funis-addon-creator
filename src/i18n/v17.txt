@@ -425,13 +425,6 @@ Molang: o jogo não fornece “{0}” às features. Você quis dizer “{1}”?
  必要に応じて「ボックス UV」のパーツは「面ごとの UV」に変わります。
  As peças com “UV de caixa” que precisarem passam para “UV por face”.
 
-Este modelo usa «texture_meshes», un dibujo con grosor que la vista previa no enseña. En el juego sí se ve.
-This model uses “texture_meshes”, a drawing with thickness that the preview does not show. It does show in the game.
-Questo modello usa «texture_meshes», un disegno con spessore che l'anteprima non mostra. Nel gioco si vede.
-此模型使用“texture_meshes”（带厚度的图案），预览无法显示。在游戏中可以看到。
-このモデルは厚みのある絵「texture_meshes」を使っています。プレビューには表示されませんが、ゲームでは表示されます。
-Este modelo usa “texture_meshes”, um desenho com espessura que a prévia não mostra. No jogo ele aparece.
-
 El juego no une este modelo a la mano: su «format_version» debe ser 1.16.0 o superior.
 The game does not attach this model to the hand: its “format_version” must be 1.16.0 or higher.
 Il gioco non unisce questo modello alla mano: il suo «format_version» deve essere 1.16.0 o superiore.
@@ -445,3 +438,31 @@ Il gioco ignora «binding» in questo file e il modello non si unisce alla mano:
 游戏会忽略此文件中的“binding”，模型不会附着到手上：请将“format_version”改为 1.16.0。
 このファイルの「binding」はゲームで無視され、モデルは手に固定されません。「format_version」を 1.16.0 に変更してください。
 O jogo ignora “binding” neste arquivo e o modelo não se prende à mão: mude “format_version” para 1.16.0.
+
+Más nuevo que la versión de tu addon ({0}).
+Newer than the version your addon uses ({0}).
+Più recente della versione del tuo addon ({0}).
+比你的附加包所用版本更新（{0}）。
+アドオンが使うバージョンより新しいです（{0}）。
+Mais novo que a versão do seu addon ({0}).
+
+Ajusta los avisos ignorados
+Adjusting ignored warnings
+Modifica gli avvisi ignorati
+调整已忽略的警告
+無視する警告を調整中
+Ajusta os avisos ignorados
+
+Desde el formato {0}, «{1}» se llama «{2}».
+From format {0}, “{1}” is called “{2}”.
+Dal formato {0}, «{1}» si chiama «{2}».
+从格式 {0} 起，“{1}”改名为“{2}”。
+フォーマット {0} からは「{1}」が「{2}」という名前です。
+A partir do formato {0}, “{1}” chama-se “{2}”.
+
+«{0}» necesita el formato {1} o posterior; antes se llamaba «{2}».
+“{0}” needs format {1} or later; it used to be called “{2}”.
+«{0}» richiede il formato {1} o successivo; prima si chiamava «{2}».
+“{0}”需要格式 {1} 或更高版本；之前叫“{2}”。
+「{0}」にはフォーマット {1} 以降が必要です。以前の名前は「{2}」です。
+“{0}” precisa do formato {1} ou posterior; antes chamava-se “{2}”.

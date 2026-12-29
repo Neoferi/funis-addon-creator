@@ -125,7 +125,10 @@ export async function encodePng({ width: w, height: h, data }) {
     raw[y * (stride + 1)] = k;
     raw.set(cand[k], y * (stride + 1) + 1);
   }
-  const z = await pipe(raw, new CompressionStream('deflate'));
+  return pack(w, h, 6, await pipe(raw, new CompressionStream('deflate')));
+}
+/** Une las partes de un PNG. type: 6 con color y transparencia, 0 en un solo canal. */
+function pack(w, h, type, z) {
   const chunk = (t, d) => {
     const c = new Uint8Array(12 + d.length), v = new DataView(c.buffer);
     v.setUint32(0, d.length);
@@ -135,11 +138,16 @@ export async function encodePng({ width: w, height: h, data }) {
     return c;
   };
   const ihdr = new Uint8Array(13), v = new DataView(ihdr.buffer);
-  v.setUint32(0, w); v.setUint32(4, h); ihdr[8] = 8; ihdr[9] = 6;
+  v.setUint32(0, w); v.setUint32(4, h); ihdr[8] = 8; ihdr[9] = type;
   const parts = [new Uint8Array(SIG), chunk('IHDR', ihdr), chunk('IDAT', z), chunk('IEND', new Uint8Array(0))];
   const out = new Uint8Array(parts.reduce((a, c) => a + c.length, 0));
   parts.reduce((o, c) => { out.set(c, o); return o + c.length; }, 0);
   return out;
+}
+/** PNG de un solo canal, como pide el mapa de alturas. */
+export async function encodeGray({ width: w, height: h, data }) {
+  checkSize(w, h); const raw = new Uint8Array((w + 1) * h); for (let y = 0; y < h; y++) raw.set(data.subarray(y * w, (y + 1) * w), y * (w + 1) + 1);
+  return pack(w, h, 0, await pipe(raw, new CompressionStream('deflate')));
 }
 
 export function decodeTga(b) {

@@ -33,8 +33,10 @@ test('addon grande: índice, usos, sobrantes y guardado', async () => {
     assert.deepEqual(['entity', 'item', 'block', 'feature', 'featureRule', 'geometry', 'clientEntity', 'attachable'].map((l) => index[l].length), [24, 24, 24, 24, 24, 25, 24, 24]);
     const r = await w.call('review', { packs });
     assert.deepEqual(r.orphans.map((x) => x.name).sort(), ORPHANS); assert.deepEqual(r.repeated, []); assert.deepEqual(r.chains.problems, []); assert.deepEqual(r.chains.missing, []);
-    const uses = await w.call('uses', { packs, names: [{ list: 'geometry', name: 'geometry.ser_7', id: 'RP', rel: 'models/entity/ser_7.geo.json' }] });
-    assert.deepEqual(uses.map((u) => u.rel), ['attachables/objeto_7.json', 'entity/ser_7.entity.json']);
+    const { users } = await w.call('relations', { packs, id: 'RP', rel: 'models/entity/ser_7.geo.json' });
+    assert.deepEqual(users.map((u) => u.rel), ['attachables/objeto_7.json', 'entity/ser_7.entity.json']);
+    const mob = await w.call('relations', { packs, name: (await w.call('defs', { id: 'BP', rels: ['entities/ser_7.json'] })).find(([l]) => l === 'entity')[1] });
+    assert.deepEqual(mob.self.map((x) => x.rel).sort(), ['entities/ser_7.json', 'entity/ser_7.entity.json']); assert.ok(mob.uses.some((x) => x.rel === 'models/entity/ser_7.geo.json') && mob.uses.every((x) => !/ser_8/.test(x.rel)));
     assert.ok((await w.call('search', { packs, query: 'ser_23', limit: 500 })).length > 5);
     assert.equal(await w.call('change', { id: 'BP', rels: ['entities/ser_1.json'], files: packs[0].files }), null, 'guardar sin cambiar nombres no manda nada a la ventana');
   } finally { await w.stop(); }

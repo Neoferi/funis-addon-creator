@@ -1,11 +1,10 @@
 /** Panel «Problemas»: revisa todos los archivos del addon, no solo los abiertos. */
 import { h, api, emit, listen, button, state, packs, packOf, fail, toast, fillWith, indexReady, strictText, debounce, lib, lite } from './core.js';
 import { validateText, projectModules, scriptText } from './lang.js';
-import { diagnose, compile, prefs, setPref, emitAll } from './code.js';
-import { toTs } from '../shared/scripts.js';
+import { perfOf, plain, workOfAll } from './scriptcheck.js';
+import { diagnose, prefs, setPref, emitAll } from './code.js';
 import { legacyNotice } from '../shared/uiforms.js';
 import { tryJsonc } from '../shared/jsonc.js';
-import { perfCheck } from '../shared/perf.js';
 import { checkVersions, compare, tooNew } from '../shared/apiversion.js';
 import { checkAll, isGenerated, isSource, SCRIPT } from '../shared/scripts.js';
 
@@ -27,11 +26,6 @@ export function problemsPanel(host, { textOf, onCount }) {
     return [...problems, ...(old ? [old] : []), ...fresh];
   }
   /** Rendimiento: en un .ts se mira su JavaScript y se traduce la línea. */
-  async function perf(id, rel, text) {
-    if (!isSource(rel)) return perfCheck(text);
-    const r = await compile(id, rel).catch(() => ({}));
-    return r.js ? perfCheck(r.js).map((p) => ({ ...p, line: toTs(r.map, p.line) })) : [];
-  }
   let known = null, engine = '';
   /** Componentes que existían en la versión mínima del addon. Solo se descargan si el usuario lo pide. */
   async function target(download = false) {
@@ -51,9 +45,10 @@ export function problemsPanel(host, { textOf, onCount }) {
     for (const [r, l] of own) if (r !== 'manifest.json') put(bp.id, r, l);
     const vers = checkVersions(projectModules.manifest, await api('apiTargets').catch(() => [])).map((x) => ({ line: 1, ...x }));
     found.set(bp.id + '/:manifest', { id: bp.id, rel: 'manifest.json', items: [...(own.get('manifest.json') ?? []), ...vers] });
+    const heavy = Map.groupBy((await workOfAll(bp.id, src)).problems, (x) => x.rel);
     for (const r of src.keys()) {
       if (/\.d\.ts$/i.test(r) || isGenerated(src.get(r))) continue;
-      const l = [...await diagnose(bp.id, r).catch(() => []), ...await perf(bp.id, r, src.get(r))];
+      const l = [...plain(await diagnose(bp.id, r).catch(() => [])), ...await perfOf(bp.id, r, src.get(r)), ...(heavy.get(r) ?? [])];
       if (!live()) return;
       put(bp.id, r, [...(own.get(r) ?? []), ...l]);
     }
@@ -90,7 +85,7 @@ export function problemsPanel(host, { textOf, onCount }) {
       if (live()) await scripts(put, live);
       if (live()) await whole(live).catch((e) => { stale = true; fail(e); });
       if (live()) done = true;
-    } finally { if (live()) { running = null; render(); } }
+    } finally { if (live()) { running = null; render(); if (done) emit('checked', count('error')); } }
   }
   /** Después de la primera revisión se repasa solo lo que cambia. */
   const later = debounce(async () => {
@@ -100,7 +95,7 @@ export function problemsPanel(host, { textOf, onCount }) {
     const put = (id, rel, items) => { if (mine === turn) { if (items.length) found.set(key(id, rel), { id, rel, items }); else found.delete(key(id, rel)); } };
     for (const k of l) { const id = k.slice(0, k.indexOf('/')), rel = k.slice(id.length + 1); if (JSONS.test(rel)) put(id, rel, filesOf(id).includes(rel) ? await json(id, rel).catch(() => []) : []); }
     if (l.some((k) => /\/scripts\/|\/manifest\.json$/.test(k))) { for (const r of found.values()) if (SCRIPT.test(r.rel) && !filesOf(r.id).includes(r.rel)) found.delete(key(r.id, r.rel)); await scripts(put, () => mine === turn); }
-    if (mine === turn) render();
+    if (mine === turn) { render(); emit('checked', count('error')); }
   }, 900);
   const again = debounce(() => { const mine = turn; if (done && stale && !running && host.offsetParent) whole(() => mine === turn).then(() => { if (mine === turn) render(); }).catch(() => { stale = true; }); }, 2500);
   const changed = (id, rels) => { if (done) { stale = true; again(); for (const r of rels) queue.add(key(id, r)); later(); } };
@@ -130,5 +125,5 @@ export function problemsPanel(host, { textOf, onCount }) {
       !groups.length && h('p.empty', {}, running ? 'Revisando…' : done ? 'Todo en orden: no hay errores ni avisos.' : 'Revisa de una vez todos los JSON y los scripts, también los que no tienes abiertos.'));
   }
   render();
-  return { show() { if (!done && !running) run().catch(fail); else { render(); again(); } } };
+  return { check() { return running ? null : run(); }, show() { if (!done && !running) run().catch(fail); else { render(); again(); } } };
 }

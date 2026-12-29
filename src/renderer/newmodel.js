@@ -1,11 +1,14 @@
 /** Panel «Modelos 3D»: modelos del proyecto, crear desde una base e importar de Blockbench. */
-import { h, button, icon, dialog, state, emit, toast, fail, listen, indexReady, packOf, fillWith } from './core.js';
+import { rewriteJson } from '../shared/jsonpatch.js';
+import { tryJsonc } from '../shared/jsonc.js';
+import { h, api, button, icon, dialog, state, emit, toast, fail, listen, indexReady, packOf, fillWith } from './core.js';
 import { namespace } from './explorer.js';
 import { jsonAt, geometriesIn, inherit, textureFile, texture } from './assets.js';
 import { BASES, buildBase } from '../shared/bases.js';
 import { newGeo, pickGeo, pretty } from '../shared/geo.js';
 import { encodePng, decodePng } from '../shared/image.js';
 import { newImage } from '../shared/paint.js';
+import { imageToCubes } from './modeltools.js';
 
 const KIND = { entity: ['Criaturas', 'e_blank'], block: ['Bloques', 'b_geometry'], item: ['Ítems', 'i_model'] };
 const COLORS = ['Principal', 'Secundario', 'Detalle'];
@@ -18,12 +21,12 @@ function thumb(key) {
 }
 const files = (rel) => ({ entity: `models/entity/${rel}.geo.json`, item: `models/entity/${rel}.geo.json`, block: `models/blocks/${rel}.geo.json` });
 
-/** imported: { name, geo, texture (PNG) } cuando viene de Blockbench. */
+/** imported: { name, geo, texture (PNG), animations, more: [{ name, png }], kind } cuando viene de Blockbench o de una imagen. */
 export async function newModel(imported) {
   if (!state.project?.rp) { toast('Los modelos van en el resource pack y este proyecto no tiene', 'error'); return; }
   const { create, createPreset } = await import('./newfile.js');
   const r = await dialog(imported ? 'Importar modelo' : 'Nuevo modelo 3D', (close) => {
-    let kind = 'entity', base = 'biped', colors = [...BASES.biped.colors], behavior = 'calm', full = !!state.project.bp, typed = false;
+    let kind = imported?.kind ?? 'entity', base = 'biped', colors = [...BASES.biped.colors], behavior = 'calm', full = !!state.project.bp, typed = false;
     const err = h('p.error', { role: 'alert' }), box = h('div'), id = h('input', { spellcheck: false, maxLength: 64, value: imported?.name ?? '', placeholder: 'mi_modelo', oninput: () => { if (!typed) name.value = id.value.replace(/[_.-]+/g, ' ').trim().replace(/^./, (x) => x.toUpperCase()); } }), name = h('input', { maxLength: 100, value: imported?.name.replace(/_/g, ' ').replace(/^./, (x) => x.toUpperCase()) ?? '', oninput: () => { typed = !!name.value; } }), ns = h('input.ns', { value: namespace(), maxLength: 32, spellcheck: false, 'aria-label': 'Prefijo', oninput: () => { ns.dataset.own = '1'; } });
     indexReady().then(() => { if (!ns.dataset.own) ns.value = namespace(); });
     const submit = h('button.btn.primary', { type: 'submit' }, icon('plus'), h('span', {}, 'Crear'));
@@ -57,6 +60,7 @@ export async function newModel(imported) {
           pickGeo(b.json).description.identifier = 'geometry.' + geoId;
           await create({ write: [{ pack: 'RP', path: model, data: pretty(b.json) }, { pack: 'RP', path: `textures/${kind === 'block' ? 'blocks' : 'entity'}/${n}.png`, data: b.png ?? await encodePng(b.img) }, ...(b.anims ? [{ pack: 'RP', path: `animations/${n}.animation.json`, data: pretty(b.anims) }] : [])], merge: [], lang: {} });
         }
+        if (imported) await extras(imported, n, geoId, kind, full);
         close(model);
       } catch (x) { err.textContent = x.message; submit.disabled = false; }
     };
@@ -66,6 +70,27 @@ export async function newModel(imported) {
   if (r) emit('open', { id: state.project.rp.id, rel: r });
 }
 
+/** Animaciones y texturas que venían con el modelo: se guardan aparte, con nombres propios, y las animaciones quedan enlazadas sin reproducirse solas. */
+async function extras(m, n, geoId, kind, full) {
+  const { create } = await import('./newfile.js'), rp = state.project.rp.id, write = [], ids = {}, taken = new Set(state.files.get(rp)?.files), free = (base, end) => { let r = base + end; for (let i = 2; taken.has(r); i++) r = `${base}_${i}${end}`; taken.add(r); return r; };
+  if (m.animations && Object.keys(m.animations.animations ?? {}).length) {
+    const out = {}; for (const [k, a] of Object.entries(m.animations.animations)) { const s = k.replace(/^animation\./, '').split('.').pop().toLowerCase().replace(/[^a-z0-9_]+/g, '_') || 'anim'; let q = s; for (let i = 2; ids[q]; i++) q = `${s}_${i}`; ids[q] = `animation.${geoId}.${q}`; out[ids[q]] = a; }
+    write.push({ pack: 'RP', path: free(`animations/${n}_importado`, '.animation.json'), data: pretty({ ...m.animations, animations: out }) });
+  }
+  for (const [i, t] of (m.more ?? []).entries()) write.push({ pack: 'RP', path: free(`textures/${kind === 'block' ? 'blocks' : 'entity'}/${n}_${i + 2}`, '.png'), data: t });
+  if (!write.length) return;
+  await create({ write, merge: [], lang: {} });
+  const f = full && Object.keys(ids).length && kind !== 'block' && [`entity/${n}.entity.json`, `attachables/${n}.json`, `attachables/${n}.attachable.json`].find((x) => state.files.get(rp)?.files.includes(x));
+  if (f) { const r = await api('read', rp, f), old = new TextDecoder().decode(r.data), j = tryJsonc(old), d = (j?.['minecraft:client_entity'] ?? j?.['minecraft:attachable'])?.description; if (d) { d.animations = { ...ids, ...d.animations }; await api('write', rp, f, new TextEncoder().encode(rewriteJson(old, j)), r.mtime); } }
+  toast(`También se han guardado: ${write.map((w) => w.path).join(', ')}`, 'ok', 9000);
+}
+/** Una imagen convertida en un modelo con grosor, listo para usarse como objeto. */
+const fromImage = () => imageToCubes((cubes, img, o) => {
+  for (const c of cubes) c.origin = [c.origin[0], c.origin[1] + 24, c.origin[2]];
+  const geo = newGeo('geometry.' + o.name, img.width, img.height); pickGeo(geo).bones.push({ name: 'item', pivot: [0, 24, 0], cubes });
+  return encodePng(img).then((texture) => newModel({ name: o.name, geo, texture, kind: 'item' }));
+});
+
 /** Elige un .bbmodel o un .geo.json del equipo. */
 function importModel() {
   const input = h('input', { type: 'file', accept: '.bbmodel,.json', onchange: async () => {
@@ -73,18 +98,17 @@ function importModel() {
     if (!f) return;
     try {
       if (f.size > 64 * 1024 * 1024) throw new Error('Ese archivo es demasiado grande');
-      const { tryJsonc } = await import('../shared/jsonc.js'), j = tryJsonc(await f.text());
+      const j = tryJsonc(await f.text());
       if (!j) throw new Error('Ese archivo no es un JSON válido');
       const name = f.name.replace(/\.(geo\.json|bbmodel|json)$/i, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'modelo';
-      let geo, tex = null, skipped = [];
+      let geo, tex = null, skipped = [], animations = null; const more = [];
       if (j.elements && j.outliner) {
         const r = (await import('../shared/bbmodel.js')).fromBbmodel(j, 'geometry.' + name);
-        geo = r.geo; skipped = [...r.skipped];
-        for (const t of r.textures) { try { await decodePng(t.data); tex = t.data; break; } catch { /* se prueba la siguiente */ } }
-        if (r.textures.length > 1) skipped.push(`${r.textures.length - 1} texturas más: solo se usa la primera`);
+        geo = r.geo; skipped = [...r.skipped, ...r.notes]; animations = r.animations;
+        for (const t of r.textures) { try { await decodePng(t.data); if (tex) more.push(t.data); else tex = t.data; } catch { skipped.push(`La textura «${t.name}», que no se puede leer`); } }
       } else geo = (await import('../shared/geo.js')).upgrade(j);
       if (skipped.length) toast('No se pudo traer: ' + skipped.join('. '), 'info', 12000);
-      await newModel({ name, geo, texture: tex });
+      await newModel({ name, geo, texture: tex, animations, more });
     } catch (e) { fail(e); }
   } });
   input.click();
@@ -102,7 +126,7 @@ export async function copyModel(id) {
 
 export function modelList(host) {
   const list = h('div.scroll'), input = h('input', { type: 'search', placeholder: 'Buscar modelo', spellcheck: false, 'aria-label': 'Buscar modelo', oninput: () => render() });
-  host.append(h('div.panelhead', {}, input, button('', importModel, { ic: 'download', title: 'Importar de Blockbench (.bbmodel) o un .geo.json' }), button('Nuevo', () => newModel(), { ic: 'plus', cls: 'primary', title: 'Nuevo modelo 3D' })), list);
+  host.append(h('div.panelhead', {}, input, button('', importModel, { ic: 'download', title: 'Importar de Blockbench (.bbmodel) o un .geo.json' }), button('', fromImage, { ic: 'image', title: 'Modelo desde una imagen, con grosor' }), button('Nuevo', () => newModel(), { ic: 'plus', cls: 'primary', title: 'Nuevo modelo 3D' })), list);
   function render() {
     if (host.hidden || !state.project) return;
     const w = input.value.trim().toLowerCase(), sort = (m) => [...(m ?? [])].filter(([id, f]) => (id + ' ' + f[1]).toLowerCase().includes(w)).sort((a, b) => a[0].localeCompare(b[0])), short = (id) => id.replace(/^geometry\./, ''), own = sort(state.index.get('geometry')), van = sort(state.vanilla.get('geometry'));

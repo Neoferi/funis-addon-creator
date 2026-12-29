@@ -7,9 +7,12 @@ import { Structure } from '../shared/nbt.js';
 import { parseJsonc, tryJsonc } from '../shared/jsonc.js';
 import { linkAnimation } from '../shared/bases.js';
 import { isPng } from '../shared/image.js';
+import { grouped } from './recent.js';
 import { addScriptModule } from '../shared/ui.js';
 
 const EXTRA = [
+  { id: 'systems', group: 'file', label: 'Sistemas de juego', ic: 'code', pack: 'BP', folder: 'scripts/sistemas', wizard: true, desc: 'Jefes con fases, misiones, economía, habilidades, armas, mascotas, oleadas, mazmorras y más: scripts completos que después editas a tu gusto.', fields: [], noNs: true },
+  { id: 'java_structure', group: 'file', label: 'Construcción de Java', ic: 'download', pack: 'BP', folder: 'structures', wizard: true, desc: 'Convierte un .nbt, .schem o .litematic de Java en una estructura de Bedrock y te dice qué bloques no tienen equivalente.', fields: [] },
   { id: 'structure', group: 'file', label: 'Estructura', ic: 'cube', pack: 'BP', folder: 'structures', desc: 'Un espacio vacío para construir en el editor de estructuras.', fields: [], noNs: true, build: (c) => ({ write: [['BP', `structures/${c.sub}${c.id}.mcstructure`, Structure.create([16, 16, 16]).toBytes()]], merge: [], lang: {}, open: ['BP', `structures/${c.sub}${c.id}.mcstructure`] }) },
 ];
 const MAX_FILE = 16 * 1024 * 1024;
@@ -29,7 +32,8 @@ const idOf = (kind) => packs().find((p) => p.kind === kind)?.id;
 const hasFile = (id, rel) => state.files.get(id)?.files.some((f) => f.toLowerCase() === rel.toLowerCase());
 
 /** Prepara todo en memoria y lo escribe solo si no hay ningún problema. */
-export async function create(p) {
+/** dry: devuelve lo que se escribiría, sin escribirlo. */
+export async function create(p, dry = false) {
   const { write, merge, lang } = p, jobs = [], old8 = [];
   for (const w of write) {
     const id = idOf(w.pack);
@@ -69,14 +73,15 @@ export async function create(p) {
     // Si el manifest no se puede cambiar ahora, el script se crea igual y el panel Problemas lo avisa
     await edit(bp, 'manifest.json', '', (t) => { const next = addScriptModule(t, main, crypto.randomUUID()); if (next) linked = main; return next ?? t; }).catch(() => { linked = null; });
   }
+  if (dry) return jobs.map((j) => ({ id: j.id, rel: j.rel, before: j.before ?? null, data: j.data }));
   const ids = new Set(), written = [];
   try {
-    for (const j of jobs) {
-      const r = await api('write', j.id, j.rel, j.data, j.mtime);
+    await grouped(`Crear ${jobs.find((j) => j.mtime === null)?.rel ?? jobs[0]?.rel ?? ''}`, async () => { for (const j of jobs) {
+      const r = await api('write', j.id, j.rel, j.data, j.mtime, j.mtime !== null);
       if (r.exists) throw new Error(`Ya existe «${j.rel}»`);
       if (r.conflict) throw new Error(`«${j.rel}» cambió mientras se escribía. Vuelve a intentarlo.`);
       ids.add(j.id); written.push({ id: j.id, rel: j.rel, before: j.before ?? null, mtime: r.mtime });
-    }
+    } });
   } finally { for (const id of ids) await refresh(id).catch(fail); }
   if (linked) toast('Se añadió al manifest el módulo de scripts, para que el juego ejecute este archivo.');
   if (old8.length) toast(`No se añadió el nombre a ${old8.join(', ')} porque no está en UTF-8.`, 'error');
@@ -100,7 +105,7 @@ export async function linkToEntity([id, rel], anim, when) {
 
 /** Para el asistente: los preajustes con sus opciones, y crear uno sin abrir la ventana. */
 export const listPresets = () => PRESETS.filter((p) => !p.wizard).map((p) => ({ id: p.id, group: GROUPS.find((g) => g[0] === p.group)?.[1], label: p.label, description: p.desc, options: p.fields.filter((f) => f.type === 'number' || f.type === 'select').map((f) => ({ key: f.key, label: f.label, default: f.value, ...(f.options ? { values: f.options.map((o) => o[0]) } : {}) })) }));
-export async function createPreset({ preset, id, name, namespace: ns, folder = '', options = {}, files = {} }) {
+export async function createPreset({ preset, id, name, namespace: ns, folder = '', options = {}, files = {}, at = null, dry_run = false }) {
   await indexReady();
   const p = PRESETS.find((x) => x.id === preset && !x.wizard);
   if (!p) throw new Error(`No existe el preajuste «${preset}». Usa list_presets.`);
@@ -122,18 +127,19 @@ export async function createPreset({ preset, id, name, namespace: ns, folder = '
   const c = { ns: prefix, id, name: (name || id.replace(/[_.-]+/g, ' ').replace(/^./, (x) => x.toUpperCase())).slice(0, 100), sub: sub ? sub + '/' : '', fv, has: (k) => kinds.has(k), files: { ...files }, opt };
   c.json = Object.fromEntries(await Promise.all(Object.entries(p.lib ?? {}).map(async ([k, f]) => [k, parseJsonc(await lib(f, 'text'))])));
   const r = plan(await p.build(c));
-  return { written: await create(r), open: r.open && { id: idOf(r.open[0]), rel: r.open[1] } };
+  if (at) { r.write[0].path = at; r.open[1] = at; } // el sitio exacto que ya nombra otro archivo
+  return { written: await create(r, dry_run), open: r.open && { id: idOf(r.open[0]), rel: r.open[1] } };
 }
 
 /** @param {string} [id] pack y @param {string} [base] carpeta desde la que se abrió */
-export async function newFile(id, base = '') {
+export async function newFile(id, base = '', want = null) {
   if (!packs().length) return;
   const kinds = new Set(packs().map((p) => p.kind)), only = id && packOf(id)?.kind;
   const list = [...PRESETS, ...EXTRA, ...packs().map((p) => ({ id: 'empty_' + p.kind, group: 'file', label: `Archivo vacío (${packLabel(p.kind)})`, ic: 'file', pack: p.kind, empty: true, desc: 'Escribe la ruta completa con su extensión.', fields: [] }))].filter((p) => (p.group === 'file' ? kinds.has(p.pack) : kinds.has('BP')));
   // Desde una carpeta se propone lo que va en ella y el resto de la ruta queda como subcarpeta
   const top = base.split('/')[0], main = { entities: 'e_blank', items: 'i_blank', blocks: 'b_blank' }[only === 'BP' ? top : ''];
   const guess = main ?? list.filter((p) => p.folder && p.pack === only && (base + '/').startsWith(p.folder + '/')).sort((a, b) => b.folder.length - a.folder.length)[0]?.id ?? list.find((p) => p.pack === only && p.folder?.split('/')[0] === top)?.id;
-  let cur = list.find((p) => p.id === (guess ?? (base ? 'empty_' + only : last))) ?? list[0];
+  let cur = list.find((p) => p.id === (want ?? guess ?? (base ? 'empty_' + only : last))) ?? list[0];
   const from = main ? top : cur.folder;
   const text = await readText(idOf('BP') ?? packs()[0].id, 'manifest.json').catch(() => '');
   const fv = formatVersion(tryJsonc(text)?.header?.min_engine_version);
@@ -221,14 +227,14 @@ export async function newFile(id, base = '') {
           !kinds.has('RP') && cur.named && h('p.hint', {}, 'Este proyecto no tiene resource pack: solo se crea la parte de comportamiento.'),
           h('div.willbox', { hidden: true }, h('strong', {}, 'Se creará'), out)]),
         h('span.grow'), h('footer.sticky', {}, err, button('Cancelar', () => close()), submit)].filter(Boolean));
-      submit.lastChild.textContent = cur.wizard ? 'Elegir preajuste' : 'Crear';
+      submit.lastChild.textContent = cur.id === 'systems' ? 'Elegir sistemas' : cur.id === 'java_structure' ? 'Elegir archivo' : cur.wizard ? 'Elegir preajuste' : 'Crear';
       if (!out.parentElement) h('div', {}, out);
       (form.querySelector(`[data-k="${keep ?? 'id'}"]`) ?? submit).focus();
       preview();
     }
     async function go(e) {
       e.preventDefault();
-      if (cur.wizard) { close({ wizard: true }); return; }
+      if (cur.wizard) { close({ wizard: cur.id }); return; }
       const bad = problem(ctx());
       if (bad) { err.textContent = bad; return; }
       submit.disabled = true;
@@ -242,6 +248,8 @@ export async function newFile(id, base = '') {
     return h('div.newfile', {}, h('div.presetside', {}, search, listBox), form);
   }, { wide: 'huge presetdialog' });
   if (!r) return;
+  if (r.wizard === 'java_structure') { await (await import('./structimportui.js')).importJavaDialog(); return; }
+  if (r.wizard === 'systems') { await (await import('./newsystem.js')).newSystems().catch(fail); return; }
   if (r.wizard) { (await import('./newparticle.js')).newParticle(); return; }
   emit('open', { id: idOf(r.open[0]), rel: r.open[1] });
   if (r.n > 1) toast(`Listo: ${r.n} archivos creados o actualizados`);

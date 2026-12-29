@@ -15,6 +15,8 @@ const bad = (m) => { throw new Error(m); };
 export function newGeo(id = 'geometry.modelo', tw = 64, th = 64) {
   return { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: id, texture_width: tw, texture_height: th, visible_bounds_width: 3, visible_bounds_height: 3, visible_bounds_offset: [0, 1, 0] }, bones: [] }] };
 }
+/** Cubos de un archivo entero, en cualquiera de los dos formatos. */
+export const countCubes = (j) => (Array.isArray(j?.['minecraft:geometry']) ? j['minecraft:geometry'] : Object.values(j ?? {})).reduce((a, g) => a + (Array.isArray(g?.bones) ? g.bones.reduce((s, b) => s + (Array.isArray(b?.cubes) ? b.cubes.length : 0), 0) : 0), 0);
 /** Pasa los modelos 1.8 al formato 1.12, que admite rotar cubos y UV por cara. */
 export function upgrade(json) {
   if (Array.isArray(json?.['minecraft:geometry'])) return json;
@@ -247,18 +249,23 @@ function prism(c, r, len, axis, sides) {
   for (let i = 0; i < sides / 2; i++) { const s = [0, 0, 0]; s[axis] = len - i * 0.01; s[u] = 2 * r; s[v] = side; out.push(box(c, s, spin(axis, (i * 360) / sides))); }
   return out;
 }
-/** Cubos a lo largo de una línea de puntos: cuernos, colas, cables, tentáculos, ramas. */
-function strip(points, w0, w1, h0, h1) {
-  const out = [];
+/**
+ * Cubos a lo largo de una línea de puntos: cuernos, colas, cables, tentáculos, ramas.
+ * more: { widths (grosor en cada punto), round (sección de ocho lados), overlap (cuánto se pisan los tramos), closed }. out.segs dice de qué tramo es cada cubo.
+ */
+function strip(points, w0, w1, h0, h1, { widths = null, round: octo = false, overlap = 0, closed = false } = {}) {
+  const out = [], K = Math.tan(Math.PI / 8); out.segs = []; let seg = -1;
   for (let i = 0; i + 1 < points.length; i++) {
     const a = points[i], b = points[i + 1], d = b.map((x, k) => x - a[k]), len = Math.hypot(...d);
     if (len < 1e-4) continue;
-    const t = points.length > 2 ? i / (points.length - 2) : 0, w = w0 + (w1 - w0) * t, h = h0 + (h1 - h0) * t;
+    const t = points.length > 2 ? i / (points.length - 2) : 0, thin = (octo || overlap) && i % 2 ? 0.02 : 0, W = widths ? (widths[i] + widths[i + 1]) / 2 : w0 + (w1 - w0) * t, w = W - thin, h = (widths ? W * (h0 / w0) : h0 + (h1 - h0) * t) - thin; seg++; // un tramo sí y otro no, un poco más fino: donde se pisan, sus caras no parpadean
     // Se alarga lo justo para que la esquina exterior de cada giro quede cerrada
     const grow = (p, q) => { if (!p || !q) return 0; const l = Math.hypot(...p) * Math.hypot(...q), an = Math.acos(Math.max(-1, Math.min(1, p.reduce((n, x, k) => n + x * q[k], 0) / l))); return Math.min(len / 2, (Math.max(w, h) / 2) * Math.tan(Math.min(an, 2) / 2)); };
-    const prev = i ? a.map((x, k) => x - points[i - 1][k]) : null, next = points[i + 2]?.map((x, k) => x - b[k]);
-    const g0 = grow(prev, d), g1 = grow(d, next), mid = a.map((x, k) => (x + b[k]) / 2 + (d[k] / len) * ((g1 - g0) / 2));
-    out.push(box(mid, [w, h, len + g0 + g1], [Math.asin(d[1] / len) / D, Math.atan2(d[0], d[2]) / D, 0]));
+    const prev = i ? a.map((x, k) => x - points[i - 1][k]) : closed ? a.map((x, k) => x - points.at(-2)[k]) : null, next = (points[i + 2] ?? (closed ? points[1] : null))?.map((x, k) => x - b[k]);
+    const g0 = grow(prev, d) + (prev ? overlap / 2 : 0), g1 = grow(d, next) + (next ? overlap / 2 : 0), mid = a.map((x, k) => (x + b[k]) / 2 + (d[k] / len) * ((g1 - g0) / 2));
+    const turn = [Math.asin(d[1] / len) / D, Math.atan2(d[0], d[2]) / D, 0], L = len + g0 + g1, add = (s, r) => { out.push(box(mid, s, r)); out.segs.push(seg); };
+    // Ocho lados: dos cajas cruzadas y las mismas giradas 45°
+    if (octo) { const lean = eulerOf(mulM(rotM(turn), rotM([0, 0, 45]))); add([w, h * K, L], turn); add([w * K, h, L - 0.01], turn); add([w, h * K, L - 0.02], lean); add([w * K, h, L - 0.03], lean); } else add([w, h, L], turn);
   }
   return out;
 }
@@ -278,6 +285,8 @@ export function shape(o) {
   const type = o.type ?? 'box', c = vec(o.center), axis = AX[o.axis ?? 'y'] ?? 1, u = (axis + 1) % 3, v = (axis + 2) % 3;
   const size = vec(o.size, [8, 8, 8]), r = +o.radius || Math.min(size[u], size[v]) / 2, len = +o.length || size[axis], sides = +o.sides || 8, steps = Math.max(1, Math.min(48, Math.round(+o.steps || 6)));
   const at = (a, b = 0, k = 0) => { const p = [...c]; p[axis] += a; p[u] += b; p[v] += k; return p; };
+  const more = { round: o.round === true, overlap: Math.max(0, Math.min(16, +o.overlap || 0)) }, list = o.widths?.length ? o.widths.map((x) => { if (!(+x > 0)) bad('«widths» son grosores mayores que 0'); return +x; }) : null;
+  if ((o.round || o.overlap || o.widths) && !['curve', 'spiral', 'ring'].includes(type)) bad('round, widths y overlap son para curve, spiral y ring');
   switch (type) {
     case 'box': return [box(c, size, o.rotation && vec(o.rotation))];
     case 'cylinder': return prism(c, r, len, axis, sides);
@@ -302,6 +311,11 @@ export function shape(o) {
       return out;
     }
     case 'tube': case 'ring': case 'arch': {
+      if (type === 'ring' && (more.round || more.overlap || list || o.groups)) { // anillo como una curva cerrada, hecho en horizontal y girado a su eje
+        const n = Math.max(3, Math.min(64, Math.round(sides))), t = +o.thickness || 1, w = Array.from({ length: n + 1 }, (_, i) => { if (!list) return t; const p = ((i % n) / n) * list.length, k = Math.floor(p); return list[k] + (list[(k + 1) % list.length] - list[k]) * (p - k); });
+        const pts = w.map((_, i) => { const a = ((i % n) / n) * 2 * Math.PI, q = r - (list ? 0 : t / 2); return [Math.sin(a) * q, 0, Math.cos(a) * q]; }), got = strip(pts, t, t, more.round ? t : +o.length || t, more.round ? t : +o.length || t, { ...more, widths: list ? w : null, closed: true }), m = rotM(axis === 0 ? [0, 0, 90] : axis === 2 ? [90, 0, 0] : [0, 0, 0]);
+        return Object.assign(got.map((q) => box(applyM(m, center(q)).map((x, i) => x + c[i]), q.size, eulerOf(mulM(m, rotM(vec(q.rotation)))))), { segs: got.segs });
+      }
       const n = Math.max(3, Math.min(48, Math.round(sides))), t = +o.thickness || 1, arc = type === 'arch' ? +o.arc || 180 : 360, from = +o.start || 0, m = type === 'arch' ? Math.max(1, Math.round((n * arc) / 360)) : n, step = arc / m, mid = r - t / 2, tan = 2 * r * Math.tan((step * D) / 2), depth = type === 'tube' ? len : +o.length || t, out = [];
       for (let i = 0; i < m; i++) { const a = from + step * (i + 0.5), s = [0, 0, 0]; s[axis] = depth - (i % 2) * 0.01; s[u] = t; s[v] = tan; out.push(box(at(0, Math.cos(a * D) * mid, Math.sin(a * D) * mid), s, spin(axis, a))); }
       return out;
@@ -312,13 +326,26 @@ export function shape(o) {
       let pts;
       if (type === 'spiral') { const turns = +o.turns || 2, n = Math.max(8, Math.round(turns * sides)); pts = Array.from({ length: Math.min(160, n + 1) }, (_, i) => { const k = i / n, a = k * turns * 2 * Math.PI, q = r + ((o.radius_top ?? r) - r) * k; return at(-len / 2 + len * k, Math.cos(a) * q, Math.sin(a) * q); }); } else {
         if (!Array.isArray(o.points) || o.points.length < 2) bad('La curva necesita «points» con al menos dos puntos');
-        pts = smooth(o.points.slice(0, 64).map((p) => vec(p)), o.smooth === false ? 1 : Math.max(1, Math.min(8, Math.round(+o.steps || 3))));
+        if (list && list.length !== o.points.length) bad(`«widths» lleva un grosor por punto: hay ${o.points.length} puntos y ${list.length} grosores`);
+        pts = smooth(o.points.slice(0, 64).map((p, i) => (list ? [...vec(p), list[i]] : vec(p))), o.smooth === false ? 1 : Math.max(1, Math.min(8, Math.round(+o.steps || 3))));
       }
       const w = +o.width || 2, e = o.width_end ?? w, h = +o.height || w;
-      return strip(pts, w, +e, h, o.height_end ?? (h * e) / w);
+      if (list && type === 'spiral') pts = pts.map((p, i) => { const q = (i / (pts.length - 1)) * (list.length - 1), k = Math.min(list.length - 2, Math.floor(q)); return [...p, list.length < 2 ? list[0] : list[k] + (list[k + 1] - list[k]) * (q - k)]; });
+      return strip(pts.map((p) => p.slice(0, 3)), w, +e, h, o.height_end ?? (h * e) / w, { ...more, widths: list ? pts.map((p) => Math.max(0.05, p[3])) : null });
     }
     default: return bad(`Forma desconocida: ${type}. Disponibles: ${SHAPES.join(', ')}`);
   }
+}
+
+/** Puntos repartidos sobre una esfera. Con 12, 42, 92, 162… (10·f² + 2) salen los de una cúpula geodésica: hexágonos y 12 pentágonos. */
+export function spherePoints(n) {
+  const f = Math.sqrt((n - 2) / 10), out = [];
+  if (!Number.isInteger(f) || f < 1) { const G = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < n; i++) { const y = 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - y * y); out.push([Math.cos(G * i) * q, y, Math.sin(G * i) * q]); } return out; }
+  const V = [[0, 1, 0]], h = 1 / Math.sqrt(5), q = 2 / Math.sqrt(5); for (const [y, s] of [[h, 0], [-h, 0.5]]) for (let i = 0; i < 5; i++) { const a = ((i + s) * 2 * Math.PI) / 5; V.push([Math.cos(a) * q, y, Math.sin(a) * q]); } V.push([0, -1, 0]);
+  const F = []; for (let i = 0; i < 5; i++) { const j = (i + 1) % 5; F.push([0, 1 + i, 1 + j], [1 + i, 1 + j, 6 + i], [6 + i, 6 + j, 1 + j], [11, 6 + i, 6 + j]); }
+  const seen = new Set();
+  for (const [a, b, c] of F) for (let i = 0; i <= f; i++) for (let j = 0; i + j <= f; j++) { const p = [0, 1, 2].map((k) => (V[a][k] * (f - i - j) + V[b][k] * i + V[c][k] * j) / f), l = Math.hypot(...p), u = p.map((x) => x / l), key = u.map((x) => Math.round(x * 1e4) + 0).join(); if (!seen.has(key)) { seen.add(key); out.push(u); } }
+  return out;
 }
 
 // ---------- Operaciones ----------
@@ -377,20 +404,41 @@ export const OPS = {
   clear_bone(g, o) { needBone(g, o.bone).cubes = []; },
   shape(g, o) {
     const b = o.bone && !boneOf(g, o.bone) ? (OPS.add_bone(g, { name: o.bone, parent: o.parent, pivot: o.pivot ?? o.center }), boneOf(g, o.bone)) : needBone(g, o.bone);
-    let list = shape(o);
+    let list = shape(o); const segs = list.segs;
+    if (o.groups !== undefined && (!Array.isArray(o.groups) || o.groups.length < 2 || !segs)) bad('«groups» son dos o más nombres, para curve, spiral o ring');
     if (o.tilt && !isZero(o.tilt)) { // inclina la forma entera alrededor de su centro
       const m = rotM(vec(o.tilt)), c = vec(o.center);
-      list = list.map((q) => { const p = applyM(m, center(q).map((x, i) => x - c[i])).map((x, i) => x + c[i]), k = mul(m, rotM(vec(q.rotation))); return box(p, q.size, eulerOf(k)); });
+      list = list.map((q) => { const p = applyM(m, center(q).map((x, i) => x - c[i])).map((x, i) => x + c[i]), k = mulM(m, rotM(vec(q.rotation))); return box(p, q.size, eulerOf(k)); });
     }
     for (const c of list) { c.uv = [0, 0]; if (o.inflate) c.inflate = +o.inflate; }
+    if (o.groups) { // tramos alternos en huesos hijos, para pintarlos por separado
+      const every = Math.max(1, Math.round(+o.every || 1)), names = o.groups.map((n) => `${b.name}_${n}`);
+      for (const n of names) if (!boneOf(g, n)) OPS.add_bone(g, { name: n, parent: b.name, pivot: vec(b.pivot) });
+      list.forEach((c, i) => (boneOf(g, names[Math.floor(segs[i] / every) % names.length]).cubes ??= []).push(c));
+      return `${list.length} cubos en ${names.join(' y ')}`;
+    }
     (b.cubes ??= []).push(...list);
     return `${list.length} cubos en ${b.name}`;
+  },
+  on_sphere(g, o) { // la pieza del hueso, repetida sobre una esfera y mirando hacia fuera
+    const b = needBone(g, o.bone), src = [...cubesOf(b)], p = vec(b.pivot), c = vec(o.center ?? b.pivot), r = +o.radius, n = Math.round(+o.count);
+    if (!src.length) bad('Modela antes la pieza en ese hueso: su +Y mirará hacia fuera'); if (!(r > 0)) bad('Falta «radius»'); if (!(n >= 2 && n <= 642)) bad('«count» va de 2 a 642');
+    const all = spherePoints(n), dirs = o.half ? all.filter((d) => d[AX[String(o.half).slice(-1)] ?? 1] * (String(o.half)[0] === '-' ? -1 : 1) >= -1e-6) : all;
+    if (dirs.length * src.length > LIMIT) bad(`Saldrían ${dirs.length * src.length} cubos; el tope es ${LIMIT}. Simplifica la pieza o baja count`);
+    b.cubes = dirs.flatMap((d) => {
+      // La pieza gira para que su +Z mire a la vecina más cercana: así los lados de los hexágonos casan
+      let near = null, top = -2; for (const q of all) { const k = q[0] * d[0] + q[1] * d[1] + q[2] * d[2]; if (k < 0.99999 && k > top) { top = k; near = q; } }
+      const k = near[0] * d[0] + near[1] * d[1] + near[2] * d[2]; let z = near.map((v, i) => v - d[i] * k), l = Math.hypot(...z); if (l < 1e-6) { z = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; const h = z[0] * d[0] + z[1] * d[1] + z[2] * d[2]; z = z.map((v, i) => v - d[i] * h); l = Math.hypot(...z); } z = z.map((v) => v / l);
+      const x = [d[1] * z[2] - d[2] * z[1], d[2] * z[0] - d[0] * z[2], d[0] * z[1] - d[1] * z[0]], m = [x[0], d[0], z[0], x[1], d[1], z[1], x[2], d[2], z[2]];
+      return src.map((q) => { const at = applyM(m, center(q).map((v, i) => v - p[i])).map((v, i) => v + c[i] + d[i] * r); return { ...structuredClone(q), ...box(at, vec(q.size), eulerOf(mulM(m, rotM(vec(q.rotation))))) }; });
+    });
+    return `${dirs.length} piezas sobre la esfera, ${b.cubes.length} cubos en ${b.name}`;
   },
   duplicate(g, o) { // cubo repetido en línea o en círculo
     const b = needBone(g, o.bone), src = o.index === undefined ? [...cubesOf(b)] : [needCube(g, o.bone, o.index)], n = Math.max(1, Math.min(256, Math.round(+o.count || 1))), d = vec(o.offset), ax = AX[o.axis ?? 'y'] ?? 1, an = +o.angle || 0, p = vec(o.around ?? b.pivot);
     for (let i = 1; i <= n; i++) for (const c of src) {
       const q = structuredClone(c);
-      if (an) { const m = rotM(spin(ax, an * i)), k = applyM(m, center(c).map((x, j) => x - p[j])).map((x, j) => x + p[j]), e = eulerOf(mul(m, rotM(vec(c.rotation)))); Object.assign(q, box(k, vec(c.size), e)); }
+      if (an) { const m = rotM(spin(ax, an * i)), k = applyM(m, center(c).map((x, j) => x - p[j])).map((x, j) => x + p[j]), e = eulerOf(mulM(m, rotM(vec(c.rotation)))); Object.assign(q, box(k, vec(c.size), e)); }
       moveCube(q, d.map((x) => x * i));
       b.cubes.push(q);
     }
@@ -490,8 +538,18 @@ export const OPS = {
   },
   locator(g, o) { const b = needBone(g, o.bone); if (!o.name) bad('Falta el nombre del localizador'); if (o.offset === null) { delete b.locators?.[o.name]; if (b.locators && !Object.keys(b.locators).length) delete b.locators; } else (b.locators ??= {})[o.name] = isZero(o.rotation) ? rv(vec(o.offset ?? b.pivot)) : { offset: rv(vec(o.offset ?? b.pivot)), rotation: rv(vec(o.rotation)) }; },
   identifier(g, o) { if (!/^geometry\.[\w.-]+$/.test(o.id ?? '')) bad('El identificador debe empezar por «geometry.»'); g.description.identifier = o.id; },
-  visible_bounds(g) { const b = bounds(g); if (!b) return; const w = Math.max(...[0, 2].flatMap((i) => [Math.abs(b.min[i]), Math.abs(b.max[i])])) / 8 + 1; Object.assign(g.description, { visible_bounds_width: Math.ceil(w), visible_bounds_height: Math.ceil(b.size[1] / 16 + 1), visible_bounds_offset: [0, round((b.min[1] + b.max[1]) / 32, 2), 0] }); },
+  /** Lo que se pide a mano manda; lo que falta se calcula. */
+  visible_bounds(g, o) {
+    const given = (k) => o[k] !== undefined && o[k] !== null, d = g.description, b = bounds(g);
+    for (const k of ['width', 'height']) if (given(k) && !(Number.isFinite(o[k]) && o[k] > 0 && o[k] <= 1000)) bad(`«${k}» es una medida en bloques mayor que 0`);
+    if (given('offset') && !(Array.isArray(o.offset) && o.offset.length === 3 && o.offset.every(Number.isFinite))) bad('«offset» es [x, y, z] en bloques');
+    if (b) Object.assign(d, { visible_bounds_width: Math.ceil(Math.max(...[0, 2].flatMap((i) => [Math.abs(b.min[i]), Math.abs(b.max[i])])) / 8 + 1), visible_bounds_height: Math.ceil(b.size[1] / 16 + 1), visible_bounds_offset: [0, round((b.min[1] + b.max[1]) / 32, 2), 0] });
+    if (given('width')) d.visible_bounds_width = o.width; if (given('height')) d.visible_bounds_height = o.height; if (given('offset')) d.visible_bounds_offset = [...o.offset];
+    return b && !insideBounds(d, b) ? 'los límites visibles son más pequeños que el modelo: puede desaparecer al mirarlo desde un lado' : undefined;
+  },
 };
+/** ¿Cabe una caja (en unidades) en los límites visibles de la descripción? */
+export function insideBounds(d, b) { const o = vec(d.visible_bounds_offset), w = (+d.visible_bounds_width || 0) * 8, h = (+d.visible_bounds_height || 0) * 8; return [0, 2].every((i) => Math.abs(b.min[i] - o[i] * 16) <= w + 0.5 && Math.abs(b.max[i] - o[i] * 16) <= w + 0.5) && b.max[1] <= o[1] * 16 + h + 0.5 && b.min[1] >= o[1] * 16 - h - 0.5; }
 /** Piezas con la caja que ocupan de verdad en el modelo. */
 function pieces(g, items) {
   if (!Array.isArray(items) || items.length < 2) bad('Hacen falta al menos dos piezas');
@@ -549,3 +607,5 @@ export function describe(g, full = true) {
     bones: g.bones.map((x) => ({ name: x.name, parent: x.parent, pivot: x.pivot, rotation: x.rotation, locators: x.locators, cubes: full ? cubesOf(x).map((c, i) => ({ i, origin: c.origin, size: c.size, ...(c.rotation ? { rotation: c.rotation, pivot: c.pivot } : {}), ...(c.inflate ? { inflate: c.inflate } : {}) })) : cubesOf(x).length })),
   };
 }
+/** Sitio de un dibujo con grosor dentro de su hueso: «position» va en el espacio de la entidad, así que se le resta el pivote. */
+export const flatAt = (def, pivot) => { const p = vec(def?.position), o = vec(pivot); return p.map((x, i) => x - o[i]); };

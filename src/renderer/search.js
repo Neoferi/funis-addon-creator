@@ -1,5 +1,6 @@
 /** Panel «Buscar»: busca y reemplaza en todo el addon. */
 import { h, api, emit, listen, button, packOf, fail, toast, debounce, confirmBox, strictText } from './core.js';
+import { grouped } from './recent.js';
 import { finder } from '../shared/scripts.js';
 
 /** @param ws espacio de trabajo: los archivos abiertos se cambian en su pestaña */
@@ -43,7 +44,7 @@ export function searchPanel(host, ws) {
     if (!(await confirmBox('Reemplazar en el addon', to ? `Se cambiará «${q}» por «${to}» ${total} veces en ${list.length} archivos. Antes de cada cambio se guarda una copia en el historial del archivo.` : `Se borrará «${q}» ${total} veces en ${list.length} archivos. Antes de cada cambio se guarda una copia en el historial del archivo.`, 'Reemplazar'))) return;
     const bad = [];
     let done = 0;
-    for (const x of list) {
+    await grouped(`Reemplazar «${q}» por «${to}»`.slice(0, 110), async () => { for (const x of list) {
       const t = ws.find(x.id, x.rel);
       try {
         if (t?.model) {
@@ -59,7 +60,7 @@ export function searchPanel(host, ws) {
         }
         done++;
       } catch (e) { bad.push(`${x.rel} (${e.message})`); }
-    }
+    } });
     toast(`Reemplazado en ${done} archivos`);
     if (bad.length) toast('No se pudo cambiar: ' + bad.slice(0, 4).join(', ') + (bad.length > 4 ? '…' : ''), 'error', 9000);
     run();

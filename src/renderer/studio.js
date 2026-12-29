@@ -15,7 +15,7 @@ export function section(id, title, kids, open = true) {
 export function scrubbing(root) {
   root.addEventListener('pointerdown', (e) => {
     const i = e.target;
-    if (e.button || i.tagName !== 'INPUT' || i.disabled || i === document.activeElement || !(i.type === 'number' || i.classList.contains('mol')) || i.value.trim() === '' && !i.placeholder || !Number.isFinite(+(i.value || i.placeholder))) return;
+    if (e.button || i.tagName !== 'INPUT' || i.disabled || i === document.activeElement || !(i.type === 'number' || i.classList.contains('mol') || i.classList.contains('calc')) || i.value.trim() === '' && !i.placeholder || !Number.isFinite(+(i.value || i.placeholder))) return;
     const from = +(i.value || i.placeholder), old = i.value, step = +i.step || (i.classList.contains('mol') ? 0.5 : 1), x0 = e.clientX, dec = (String(step).split('.')[1] ?? '').length;
     let on = false;
     e.preventDefault();
@@ -82,11 +82,11 @@ export const hintBar = (list) => h('div.keyhints', {}, list.map(([k, l]) => h('s
  * Se calcula en la tarjeta gráfica, así que no cuesta más por tener un modelo grande. Los píxeles transparentes
  * de una pieza también enseñan su rejilla, porque se pueden pintar.
  */
-export const pixelUniforms = () => ({ pxOn: { value: 0 }, pxSize: { value: new THREE.Vector2(1, 1) }, pxCur: { value: new THREE.Vector4(0, 0, 0, 0) }, pxArea: { value: new THREE.Vector4(0, 0, 0, 0) }, pxTint: { value: new THREE.Vector3(1, 1, 1) } });
+export const pixelUniforms = () => ({ pxOn: { value: 0 }, pxSize: { value: new THREE.Vector2(1, 1) }, pxCur: { value: new THREE.Vector4(0, 0, 0, 0) }, pxSel: { value: null }, pxSelOn: { value: 0 }, pxTint: { value: new THREE.Vector3(1, 1, 1) } });
 export function showPixels(mat, uniforms) {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float pxOn; uniform vec2 pxSize; uniform vec4 pxCur; uniform vec4 pxArea; uniform vec3 pxTint;\nvoid main() {').replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float pxOn; uniform vec2 pxSize; uniform vec4 pxCur; uniform sampler2D pxSel; uniform float pxSelOn; uniform vec3 pxTint;\nvoid main() {').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
 {
   vec2 t = vMapUv * pxSize, w = max(fwidth(t), vec2(1e-5));
@@ -98,9 +98,10 @@ export function showPixels(mat, uniforms) {
     if (diffuseColor.a < .05) diffuseColor = vec4(.58, .66, .82, k * .6);
     else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dark ? 0. : 1.), k * .34);
   }
-  if (pxArea.z > pxArea.x && all(greaterThan(t, pxArea.xy)) && all(lessThan(t, pxArea.zw))) {
-    vec2 e = min(t - pxArea.xy, pxArea.zw - t) / w;
-    if (min(e.x, e.y) < 1.8) diffuseColor = vec4(vec3(mod(floor((gl_FragCoord.x + gl_FragCoord.y) / 5.), 2.)), 1.);
+  if (pxSelOn > .5 && texture2D(pxSel, t / pxSize).r > .5) {
+    vec2 e = w * 1.8 / pxSize, p = t / pxSize;
+    #define FUERA(q) (any(lessThan(q, vec2(0.))) || any(greaterThan(q, vec2(1.))) || texture2D(pxSel, q).r < .5)
+    if (FUERA(p + vec2(e.x, 0.)) || FUERA(p - vec2(e.x, 0.)) || FUERA(p + vec2(0., e.y)) || FUERA(p - vec2(0., e.y))) diffuseColor = vec4(vec3(mod(floor((gl_FragCoord.x + gl_FragCoord.y) / 5.), 2.)), 1.);
   }
   if (pxCur.z > pxCur.x && all(greaterThan(t, pxCur.xy)) && all(lessThan(t, pxCur.zw))) {
     vec2 e = min(t - pxCur.xy, pxCur.zw - t) / w;

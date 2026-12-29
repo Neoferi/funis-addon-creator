@@ -1,9 +1,9 @@
 /** Vista previa 3D de entidades, attachables, modelos, animaciones y bloques. */
 import { h, button, fail, idx, state } from './core.js';
 import { Scene3D, THREE, makeTexture, missingTexture } from './scene.js';
-import { buildModel, Clip, Controller, resetPose } from './model.js';
+import { buildModel, textureMesh, Clip, Controller, resetPose } from './model.js';
 import { geometry, geometriesIn, inherit, jsonAt, jsonOf, texture, textureFile } from './assets.js';
-import { MolangContext, compileMolang } from '../shared/molang.js';
+import { MolangContext, compileMolang, feed, simulated } from '../shared/molang.js';
 import { ENVS, Stage, gameMaterial } from './material.js';
 import { Effects } from './effects.js';
 import { colorOf, materialOf, matches, readMaterials } from '../shared/materials.js';
@@ -27,6 +27,8 @@ const FIRE_TINT = [0.82, 0.2, 0, 0.75];
 const textMap = (o) => new Map(Object.entries(o ?? {}).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.toLowerCase(), v]));
 const lowerMap = (o) => new Map(Object.entries(o ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
 
+/** El brillo de encantado de Minecraft va con su propio material y solo en lo encantado: no es una capa del dibujo. */
+const skins = (paths) => paths.filter((p, i) => !i || !/(^|\/)enchanted_(item|actor)_glint(\.\w+)?$/i.test(p));
 /** Superpone varias texturas del mismo tamaño, como los materiales de varias capas. */
 function layered(list) {
   const [base, ...rest] = list;
@@ -51,18 +53,19 @@ const free = (o) => { o.removeFromParent(); o.traverse((x) => { x.geometry?.disp
 const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
 
 export class Preview {
-  constructor(host, { type, getText, onNote }) {
-    this.type = type;
+  /** still: para fotos sin abrir nada en pantalla ({ scene, view, vars }); entonces quien llama avanza el tiempo y dibuja. */
+  constructor(host, { type, getText, onNote, still = null }) {
+    this.type = type; this.still = still; this.scene = still ? { ...scene, player: false, sound: false, box: false, tint: '#ffffff', ...still.scene } : scene;
     this.getText = getText;
     this.onNote = onNote;
     this.stage = h('div.stage');
     this.side = h('div.side');
     host.append(this.stage, this.side);
-    this.view = new Scene3D(this.stage);
+    this.view = still?.view ?? new Scene3D(this.stage);
     this.world = new Stage(this.view);
     this.log = h('ul.simlog');
     this.fx = new Effects(this.view, { onLog: (kind, name) => { this.log.prepend(h('li', {}, (kind === 'sound' ? '♪ ' : '✦ ') + name)); while (this.log.childElementCount > 6) this.log.lastChild.remove(); } });
-    this.fx.mute(!scene.sound);
+    this.fx.mute(!this.scene.sound);
     this.view.before = () => { this.fx.draw(); if (this.flames) { const c = this.view.camera.position, p = this.flames.position; this.flames.rotation.y = Math.atan2(c.x - p.x, c.z - p.z); this.flames.scale.z = Math.min(1, Math.hypot(c.x - p.x, c.z - p.z) / (this.flameDepth * 4)); } };
     this.helpers = new THREE.Group(); this.view.scene.add(this.helpers);
     this.queries = { life_time: 0, is_on_ground: 1, is_alive: 1, health: 20, max_health: 20, delta_time: 0.016, modified_move_speed: 0, modified_distance_moved: 0, ground_speed: 0, scale: 1, item_slot_to_bone_name: (s) => ({ main_hand: 'rightitem', off_hand: 'leftitem', head: 'head', chest: 'body', legs: 'waist', feet: 'waist' })[s] ?? '' };
@@ -72,10 +75,11 @@ export class Preview {
     this.playing = true;
     this.gen = 0;
     this.pick = {};
-    this.refresh(true);
+    if (!still) this.refresh(true);
   }
 
   async refresh(first = false) {
+    if (this.still && !first) { this.again = true; return; }
     const gen = ++this.gen;
     const json = tryJsonc(this.getText());
     if (!json) { this.note('El JSON tiene errores; se muestra la última versión válida.'); return; }
@@ -100,9 +104,10 @@ export class Preview {
     if (!d) { this.note('Falta «description».'); return null; }
     const textures = textMap(d.textures), geos = textMap(d.geometry), notes = [], own = await this.materials();
     const mats = textMap(d.materials);
-    const vars = new Map(), ctx = new MolangContext(this.queries);
-    ctx.vars = vars; vars.set('context.item_slot', scene.hand); vars.set('context.is_first_person', 0);
-    for (const x of arr(d.scripts?.initialize)) compileMolang(x)(ctx);
+    const vars = this.still?.vars ?? new Map(), ctx = new MolangContext(this.queries);
+    ctx.vars = vars; vars.set('context.item_slot', this.scene.hand); vars.set('context.is_first_person', this.still?.first ? 1 : 0);
+    if (!this.still?.ready) for (const x of arr(d.scripts?.initialize)) compileMolang(x)(ctx);
+    if (this.still) { Object.assign(this.queries, this.extra); if (!this.still.ready) for (const x of arr(d.scripts?.pre_animation)) compileMolang(x)(ctx); this.still.ready = true; }
     const layers = [];
     const rcs = arr(d.render_controllers).map((r) => (typeof r === 'string' ? [r, null] : Object.entries(r ?? {})[0] ?? [])).filter(([k]) => k);
     for (const [name, cond] of rcs) {
@@ -118,7 +123,7 @@ export class Preview {
       const [geoKey, ...tex] = look();
       const vis = arr(rc.part_visibility).flatMap((p) => Object.entries(p ?? {}));
       const kinds = arr(rc.materials).flatMap((m) => Object.entries(m ?? {})).map(([p, m]) => { const full = mats.get(String(compileMolang(m)(rctx)).replace(/^material\./i, '')); return [p, full ? materialOf(full, own) : PLAIN]; });
-      layers.push({ kinds, rc, when, active, look, geo: geos.get(geoKey) ?? geos.get('default') ?? [...geos.values()][0], tex: tex.map((t) => textures.get(t)).filter(Boolean), vis, ctx: rctx });
+      layers.push({ name, kinds, rc, when, active, look, geo: geos.get(geoKey) ?? geos.get('default') ?? [...geos.values()][0], tex: tex.map((t) => textures.get(t)).filter(Boolean), vis, ctx: rctx });
     }
     if (!layers.length) layers.push({ geo: geos.get('default') ?? [...geos.values()][0], tex: [textures.get('default') ?? [...textures.values()][0]].filter(Boolean), vis: [], ctx });
     const top = layers.find((l) => l.active !== false) ?? layers[0];
@@ -130,10 +135,10 @@ export class Preview {
       const g = await geometry(l.geo);
       if (!g) { if (l.active !== false) notes.push(`No se encontró el modelo «${l.geo ?? '?'}».`); continue; }
       if (l.active !== false && g.loose && g.bones?.some((b) => b.binding)) notes.push('El juego no une este modelo a la mano: su «format_version» debe ser 1.16.0 o superior.');
-      if (l.active !== false && g.bones?.some((b) => b.texture_meshes?.length)) notes.push('Este modelo usa «texture_meshes», un dibujo con grosor que la vista previa no enseña. En el juego sí se ve.');
-      const all = await Promise.all(l.tex.map(texture)), imgs = all[0] ? all.filter(Boolean) : []; // sin la principal, las que van encima (brillos, adornos) no valen por sí solas
+      const flats = (await Promise.all((g.bones ?? []).flatMap((b) => arr(b.texture_meshes).filter((d) => typeof d?.texture === 'string').map(async (d) => ({ bone: b.name.toLowerCase(), pivot: b.pivot, def: d, img: await texture(textures.get(d.texture.toLowerCase()) ?? d.texture) }))))).filter((x) => x.img);
+      const all = await Promise.all(skins(l.tex).map(texture)), imgs = all[0] ? all.filter(Boolean) : []; // sin la principal, las que van encima (brillos, adornos) no valen por sí solas
       if (!imgs.length && l.active !== false) notes.push(l.tex.length ? `No se encontró la textura «${l.tex[0]}».` : 'No hay textura definida.');
-      parts.push({ geo: g, img: imgs.length ? layered(imgs) : null, vis: l.vis, ctx: l.ctx, kinds: l.kinds, rc: l.rc, when: l.when, look: l.look, seen: l.look?.().join('|') });
+      parts.push({ name: l.name, tex: l.tex, flats, geo: g, img: imgs.length ? layered(imgs) : null, vis: l.vis, ctx: l.ctx, kinds: l.kinds, rc: l.rc, when: l.when, look: l.look, seen: l.look?.().join('|') });
     }
     // Animaciones y controladores
     const names = lowerMap(d.animations);
@@ -145,11 +150,12 @@ export class Preview {
       const c = a ? null : (await jsonOf('animationController', id))?.animation_controllers?.[id];
       if (a) defs.set(k, { kind: 'clip', def: a, id }); else if (c) defs.set(k, { kind: 'controller', def: c, id });
     }));
-    const bp = (server ?? await jsonOf('entity', d.identifier))?.['minecraft:entity']?.components ?? {}, shorts = (o) => new Map(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.toLowerCase(), v]));
+    const ent = (server ?? await jsonOf('entity', d.identifier))?.['minecraft:entity'], props = Object.fromEntries(Object.entries(ent?.description?.properties ?? {}).map(([k, v]) => ['property:' + k.toLowerCase(), typeof v?.default === 'number' ? v.default : v?.default === true || v?.default === 'true' ? 1 : Array.isArray(v?.range) ? +v.range[0] || 0 : v?.type === 'enum' ? v.default ?? v.values?.[0] ?? 0 : 0]));
+    const bp = ent?.components ?? {}, shorts = (o) => new Map(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.toLowerCase(), v]));
     const particles = shorts(d.particle_effects), sounds = shorts(d.sound_effects), seats = [].concat(bp['minecraft:rideable']?.seats ?? []).map((s) => s?.position).filter(Array.isArray), hit = bp['minecraft:collision_box'];
     const animate = arr(d.scripts?.animate).map((a) => (typeof a === 'string' ? [a, 1] : Object.entries(a ?? {})[0] ?? ['', 0])).map(([k, c]) => [k.toLowerCase(), compileMolang(c)]);
     return {
-      parts, notes, defs, animate, vars, particles, sounds, textures, seats, worn: !!json['minecraft:attachable'],
+      props, parts, notes, defs, animate, vars, particles, sounds, textures, seats, worn: !!json['minecraft:attachable'],
       hit: hit && { w: +hit.width || 1, h: +hit.height || 1 }, base: +bp['minecraft:scale']?.value || 1, pre: arr(d.scripts?.pre_animation).map((x) => compileMolang(x)),
       scale: d.scripts?.scale != null ? compileMolang(d.scripts.scale) : null,
       options: { texture: [...textures.keys()], geometry: [...geos.keys()] },
@@ -221,7 +227,7 @@ export class Preview {
     if (en.includes('minecraft:vertical_half')) states['minecraft:vertical_half'] = ['bottom', 'top'];
     const cur = Object.fromEntries(Object.entries(states).map(([k, v]) => [k, v.some((x) => x === this.pick[k]) ? this.pick[k] : v[0]]));
     const world = new BlockWorld(new Map([[id, json]]));
-    const group = await world.single(id, cur, scene.around);
+    const group = await world.single(id, cur, this.scene.around);
     return { group, blocks: world, notes: world.notes, states, cur };
   }
 
@@ -238,7 +244,8 @@ export class Preview {
       const matFor = (kind) => { const k = JSON.stringify(kind); if (!made.has(k)) made.set(k, gameMaterial(map, kind, { plain: p.plain, flat, light: this.world.light })); return made.get(k); };
       const m = buildModel(p.geo, matFor(p.kinds?.at(-1)?.[1] ?? PLAIN));
       if (p.kinds?.length > 1 || p.kinds?.some(([k]) => k !== '*')) for (const [n, b] of m.bones) for (const c of b.node.children) if (c.isMesh) c.material = matFor(p.kinds.findLast(([k]) => matches(k, n))?.[1] ?? PLAIN);
-      const used = new Set(); m.group.traverse((o) => { if (o.isMesh) { used.add(o.material); if (o.material.transparent) o.renderOrder = 1; } });
+      for (const x of p.flats ?? []) m.bones.get(x.bone)?.node.add(textureMesh(x.img, x.def, this.world.light, x.pivot));
+      const used = new Set(); m.group.traverse((o) => { if (o.isMesh && o.material.uniforms) { used.add(o.material); if (o.material.transparent) o.renderOrder = 1; } });
       for (const x of made.values()) if (!used.has(x)) x.dispose();
       Object.assign(m, { vis: p.vis, ctx: p.ctx, geo: p.geo, mats: [...used], part: p, map });
       this.models.push(m);
@@ -276,19 +283,20 @@ export class Preview {
   async dress() {
     const r = this.data;
     if (!r) return;
-    const [size, thin, side] = this.span ?? [2, 0.5, 0.5], shadow = r.group || (r.worn && !scene.player) ? 0 : r.hit ? r.hit.w / 2 + 0.1 : Math.min(3, Math.max(0.3, thin)), key = [scene.env, size.toFixed(1), shadow.toFixed(1)].join();
-    if (this.dressed !== key) { this.dressed = key; this.world.set(scene.env, size, shadow); }
-    const light = this.world.light, tint = hex(scene.tint);
+    const [size, thin, side] = this.span ?? [2, 0.5, 0.5], shadow = r.group || (r.worn && !this.scene.player) ? 0 : r.hit ? r.hit.w / 2 + 0.1 : Math.min(3, Math.max(0.3, thin)), key = [this.scene.env, size.toFixed(1), shadow.toFixed(1)].join();
+    if (this.dressed !== key) { this.dressed = key; this.ground = this.world.set(this.scene.env, size, shadow); }
+    const light = this.world.light, tint = hex(this.scene.tint);
+    this.fx.light = light;
     for (const m of this.models) for (const x of m.mats) { x.uniforms.light.value.set(...light); x.uniforms.color.value.set(...(x.kind.tint ? tint : [1, 1, 1])); }
     r.blocks?.light(light);
     this.release();
     for (const o of [...this.helpers.children]) free(o);
     this.flames = null;
     const lines = (list, color) => { const pts = list.flatMap(([x0, y0, z0, x1, y1, z1]) => { const v = [...Array(8)].map((_, i) => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0]), l = []; for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) if (!(i & b)) l.push(...v[i], ...v[i | b]); return l; }); this.helpers.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)), new THREE.LineBasicMaterial({ color, fog: false }))); };
-    if (scene.box && r.hit) lines([[-r.hit.w / 2, 0, -r.hit.w / 2, r.hit.w / 2, r.hit.h, r.hit.w / 2]], 0xffffff);
-    if (scene.box && r.seats?.length) lines(r.seats.slice(0, 32).map(([x, y, z]) => [-x - 0.15, y - 0.03, z - 0.15, -x + 0.15, y + 0.03, z + 0.15]), 0xffc800);
+    if (this.scene.box && r.hit) lines([[-r.hit.w / 2, 0, -r.hit.w / 2, r.hit.w / 2, r.hit.h, r.hit.w / 2]], 0xffffff);
+    if (this.scene.box && r.seats?.length) lines(r.seats.slice(0, 32).map(([x, y, z]) => [-x - 0.15, y - 0.03, z - 0.15, -x + 0.15, y + 0.03, z + 0.15]), 0xffc800);
     const job = this.dressing = {};
-    if (scene.player) {
+    if (this.scene.player) {
       const [g, img] = await Promise.all([geometry('geometry.humanoid.custom'), texture('textures/entity/steve')]);
       if (this.dressing !== job || this.dead || !g || !img) return;
       const p = buildModel(g, gameMaterial(makeTexture(img), PLAIN, { light })), o = new THREE.Group();
@@ -302,8 +310,8 @@ export class Preview {
   }
 
   /** Une el objeto a la mano del jugador, como hace el juego con «binding». El agarre del objeto está en (0, 24, 0). */
-  hold(player) {
-    const arm = player.bones.get(scene.hand === 'off_hand' ? 'leftarm' : 'rightarm');
+  hold(player, pose = true) {
+    const arm = player.bones.get(this.scene.hand === 'off_hand' ? 'leftarm' : 'rightarm');
     this.held = [];
     for (const m of this.models) if (!m.geo.loose) for (const g of m.geo.bones) {
       const b = typeof g.binding === 'string' && g.binding && m.bones.get(g.name.toLowerCase());
@@ -314,7 +322,7 @@ export class Preview {
       b.base = [b.pivot[0], b.pivot[1] - 24, b.pivot[2]];
       to.node.add(b.node);
     }
-    if (arm && this.held.length) arm.node.rotation.x = (18 * Math.PI) / 180; // postura de llevar algo; con una armadura se queda recto
+    if (pose && arm && this.held.length) arm.node.rotation.x = (18 * Math.PI) / 180; // postura de llevar algo; con una armadura se queda recto
   }
   /** Devuelve a su modelo lo que se unió al jugador. */
   release() {
@@ -347,7 +355,7 @@ export class Preview {
 
   setupClips() {
     const { defs } = this.data;
-    if (!defs) return;
+    if (!defs || (this.still && this.clips)) return;
     this.clips = new Map();
     const find = (name, depth = 0) => {
       const k = String(name).toLowerCase(), d = defs.get(k);
@@ -357,6 +365,7 @@ export class Preview {
     for (const k of defs.keys()) this.clips.set(k, find(k));
     this.ctx = new MolangContext(this.queries);
     this.ctx.vars = this.data.vars;
+    this.queries.property = (n) => this.extra['property:' + String(n).toLowerCase()] ?? this.data.props?.['property:' + String(n).toLowerCase()] ?? 0;
     this.ctx.fire = (ev) => this.fx.fire(ev);
     this.ctx.stop = (x) => this.fx.stop(x);
     this.fx.live = [];
@@ -367,7 +376,7 @@ export class Preview {
     const q = this.queries;
     q.life_time += dt; q.delta_time = dt;
     q.modified_distance_moved += q.modified_move_speed * dt * 4;
-    Object.assign(q, this.extra);
+    Object.assign(q, this.extra); feed(this.ctx, this.extra);
     for (const f of this.data.pre) f(this.ctx);
     this.models.forEach(resetPose);
     const list = this.auto ? this.data.animate.map(([k, c]) => [this.clips.get(k), +c(this.ctx) || 0]) : [...this.manual].map((k) => [this.clips.get(k), 1]);
@@ -378,6 +387,8 @@ export class Preview {
       clip.advance(dt, this.ctx);
       for (const m of this.models) clip.apply(m, this.ctx, w);
     }
+    // Una animación lanzada aparte (/playanimation, playAnimation) va encima de todo lo demás
+    if (this.overlay) { this.overlay.advance(dt, this.ctx); for (const m of this.models) this.overlay.apply(m, this.ctx, 1); }
     if (this.data.scale) this.root.scale.setScalar((+this.data.scale(this.ctx) || 1) * (this.data.base ?? 1));
     this.root.updateMatrixWorld(true); if (this.held?.length) this.helpers.updateMatrixWorld(true);
     if (this.flames) this.flicker();
@@ -400,7 +411,7 @@ export class Preview {
       if (key !== m.part.seen) {
         const old = m.part.seen; m.part.seen = key;
         if (old.split('|')[0] !== l[0]) { this.refresh(); return; }
-        Promise.all(l.slice(1).map((t) => this.data.textures.get(t)).filter(Boolean).map(texture)).then((x) => {
+        this.wait = Promise.all(skins(l.slice(1).map((t) => this.data.textures.get(t)).filter(Boolean)).map(texture)).then((x) => {
           const imgs = x.filter(Boolean);
           if (!imgs.length || m.part.seen !== key || this.dead || !this.models.includes(m)) return;
           m.map.dispose(); m.map = makeTexture(layered(imgs)); for (const y of m.mats) y.uniforms.map.value = m.map;
@@ -427,15 +438,15 @@ export class Preview {
     const check = (label, on, fn) => h('label.check', {}, h('input', { type: 'checkbox', checked: on, onchange: fn }), h('span', {}, label));
     const rc = this.models.map((m) => m.part?.rc).filter(Boolean);
     return h('details.card.fold', { open: this.open ?? true, ontoggle: (e) => { this.open = e.target.open; } }, h('summary', {}, 'Escena'), h('div.foldbody', {},
-      h('label.field', {}, 'Ambiente', h('select', { onchange: set('env') }, Object.entries(ENVS).map(([k, v]) => h('option', { value: k, selected: k === scene.env }, v.label)))),
-      check('Jugador para comparar', scene.player, set('player')),
-      r.worn && scene.player && this.models.some((m) => !m.geo.loose && m.geo.bones.some((b) => b.binding)) && h('label.field', {}, 'Mano', h('select', { onchange: set('hand', true) }, [['main_hand', 'Mano principal'], ['off_hand', 'Mano secundaria']].map(([k, l]) => h('option', { value: k, selected: k === scene.hand }, l)))),
-      r.group && check('Colocar varios juntos', scene.around, set('around', true)),
-      (r.hit || r.seats?.length > 0) && check(r.seats?.length ? 'Caja de colisión y asientos' : 'Caja de colisión', scene.box, set('box')),
-      this.models.some((m) => m.mats.some((x) => x.kind.tint)) && h('label.field.inline', {}, 'Color de tinte', h('input', { type: 'color', value: scene.tint, oninput: set('tint') })),
+      h('label.field', {}, 'Ambiente', h('select', { onchange: set('env') }, Object.entries(ENVS).map(([k, v]) => h('option', { value: k, selected: k === this.scene.env }, v.label)))),
+      check('Jugador para comparar', this.scene.player, set('player')),
+      r.worn && this.scene.player && this.models.some((m) => !m.geo.loose && m.geo.bones.some((b) => b.binding)) && h('label.field', {}, 'Mano', h('select', { onchange: set('hand', true) }, [['main_hand', 'Mano principal'], ['off_hand', 'Mano secundaria']].map(([k, l]) => h('option', { value: k, selected: k === this.scene.hand }, l)))),
+      r.group && check('Colocar varios juntos', this.scene.around, set('around', true)),
+      (r.hit || r.seats?.length > 0) && check(r.seats?.length ? 'Caja de colisión y asientos' : 'Caja de colisión', this.scene.box, set('box')),
+      this.models.some((m) => m.mats.some((x) => x.kind.tint)) && h('label.field.inline', {}, 'Color de tinte', h('input', { type: 'color', value: this.scene.tint, oninput: set('tint') })),
       rc.length > 0 && !r.worn && check('Recibiendo daño', !!this.hurt, (e) => { this.hurt = e.target.checked; }),
       rc.length > 0 && !r.worn && check('En llamas', !!this.fire, (e) => { this.fire = e.target.checked; this.extra.is_on_fire = +this.fire; this.dress().then(() => { if (!this.dead) this.frameAll(); }).catch(fail); }),
-      r.sounds?.size > 0 && check('Sonidos del addon', scene.sound, (e) => { scene.sound = e.target.checked; keep(); this.fx.mute(!scene.sound); })));
+      r.sounds?.size > 0 && check('Sonidos del addon', this.scene.sound, (e) => { this.scene.sound = e.target.checked; keep(); this.fx.mute(!this.scene.sound); })));
   }
 
   panel() {
@@ -456,8 +467,8 @@ export class Preview {
       kids.push(h('div.row', {}, h('h3', {}, 'Animaciones'), play),
         h('label.check', {}, h('input', { type: 'checkbox', checked: this.auto, onchange: (e) => { this.auto = e.target.checked; this.setupClips(); this.panel(); } }), h('span', {}, 'Automático (scripts.animate)')), h('div.list', {}, boxes));
       // Consultas que usan las animaciones de esta entidad, para simular situaciones
-      const used = [...new Set([...r.source.matchAll(/\b(?:query|q)\.([a-z_]+)\b(?!\s*\()/gi)].map((m) => m[1].toLowerCase()))].filter((x) => !['anim_time', 'life_time', 'delta_time', 'all_animations_finished', 'any_animation_finished', 'modified_distance_moved'].includes(x)).sort().slice(0, 40);
-      if (used.length) kids.push(h('h3', {}, 'Consultas simuladas'), h('div.queries', {}, used.map((k) => h('label', {}, h('span', {}, k), h('input', { type: 'number', step: 'any', value: this.extra[k] ?? this.queries[k] ?? 0, oninput: (e) => { this.extra[k] = +e.target.value || 0; } })))));
+      const used = simulated(r.source);
+      if (used.length) kids.push(h('h3', {}, 'Consultas y variables de prueba'), h('div.queries', {}, used.map((k) => h('label', {}, h('span', {}, k.replace(/^property:/, '')), h('input', { type: typeof r.props?.[k] === 'string' ? 'text' : 'number', step: 'any', value: this.extra[k] ?? this.queries[k] ?? r.props?.[k] ?? 0, oninput: (e) => { this.extra[k] = typeof r.props?.[k] === 'string' ? e.target.value : +e.target.value || 0; } })))));
     }
     kids.push(this.scenePanel(r));
     if (r.particles?.size || r.sounds?.size) kids.push(h('h3', {}, 'Sonidos y partículas lanzados'), this.log);

@@ -4,7 +4,7 @@
  */
 import { THREE } from './scene.js';
 import { compileMolang, ease } from '../shared/molang.js';
-import { faceUv } from '../shared/geo.js';
+import { faceUv, flatAt } from '../shared/geo.js';
 import { shortBlend } from '../shared/anim.js';
 
 const D = Math.PI / 180;
@@ -121,10 +121,12 @@ const triple = (v) => {
   const f = compileMolang(v);
   return [f, f, f];
 };
+/** Tres valores. «this» es lo que ya vale cada eje; solo se rellena si se pide (c.withThis). */
+const ev = (f, c) => (c.cur ? f.map((x, i) => { c.vars.set('this', c.cur[i]); return +x(c) || 0; }) : f.map((x) => +x(c) || 0));
 function channel(v) {
   if (v == null) return null;
-  if (typeof v !== 'object' || Array.isArray(v)) { const f = triple(v); return (c) => f.map((x) => +x(c) || 0); }
-  if (v.vector) { const f = triple(v.vector); return (c) => f.map((x) => +x(c) || 0); }
+  if (typeof v !== 'object' || Array.isArray(v)) { const f = triple(v); return (c) => ev(f, c); }
+  if (v.vector) { const f = triple(v.vector); return (c) => ev(f, c); }
   const keys = Object.entries(v).filter(([t]) => Number.isFinite(parseFloat(t))).map(([t, k]) => {
     const o = k && typeof k === 'object' && !Array.isArray(k);
     const pre = o ? k.pre ?? k.vector ?? k.post : k, post = o ? k.post ?? k.vector ?? k.pre : k;
@@ -132,7 +134,6 @@ function channel(v) {
     return { t: parseFloat(t), pre: val(pre), post: val(post), smooth: o && k.lerp_mode === 'catmullrom', easing: o ? k.easing : null };
   }).sort((a, b) => a.t - b.t);
   if (!keys.length) return null;
-  const ev = (f, c) => f.map((x) => +x(c) || 0);
   return (c, time) => {
     let i = 0;
     while (i < keys.length && keys[i].t <= time) i++;
@@ -151,7 +152,7 @@ function channel(v) {
 }
 
 /** Sonidos, partículas e instrucciones de una animación, por orden de tiempo. */
-function eventsOf(def) {
+export function eventsOf(def) {
   const out = [], each = (o, f) => { for (const [t, v] of Object.entries(o && typeof o === 'object' && !Array.isArray(o) ? o : {})) if (Number.isFinite(parseFloat(t))) for (const x of [].concat(v ?? [])) f(parseFloat(t), x); };
   each(def.sound_effects, (t, x) => x?.effect && out.push({ t, kind: 'sound', effect: x.effect, locator: x.locator }));
   each(def.particle_effects, (t, x) => x?.effect && out.push({ t, kind: 'particle', effect: x.effect, locator: x.locator, pre: x.pre_effect_script, bound: x.bind_to_actor }));
@@ -202,7 +203,9 @@ export class Clip {
       const b = model.bones.get(t.bone);
       if (!b) continue;
       if (this.override) resetBone(b);
+      if (ctx.withThis) ctx.cur = [-b.node.rotation.x / D, -b.node.rotation.y / D, b.node.rotation.z / D];
       if (t.rot && turns) { const r = t.rot(ctx, this.time), o = turns.get(b) ?? turns.set(b, [0, 0, 0]).get(b); for (let i = 0; i < 3; i++) o[i] += r[i] * w; } else if (t.rot) { const r = t.rot(ctx, this.time); b.node.rotation.x -= r[0] * D * w; b.node.rotation.y -= r[1] * D * w; b.node.rotation.z += r[2] * D * w; }
+      ctx.cur = null;
       if (t.pos) { const p = t.pos(ctx, this.time); b.node.position.x -= p[0] * w; b.node.position.y += p[1] * w; b.node.position.z += p[2] * w; }
       if (t.scale) { const s = t.scale(ctx, this.time); b.node.scale.x *= 1 + (s[0] - 1) * w; b.node.scale.y *= 1 + (s[1] - 1) * w; b.node.scale.z *= 1 + (s[2] - 1) * w; }
     }
@@ -275,4 +278,30 @@ export class Controller {
     if (this.old) put(this.old.items, out);
     put(this.items, 1 - out);
   }
+}
+
+/** Dibujo con un píxel de grosor. Ocupa de 0 a 1: x a la derecha, y hacia arriba. */
+export function pixelGeometry(img) {
+  const n = Math.max(img.width, img.height), W = img.width, H = Math.min(img.height, img.width), P = [], C = [], at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && img.data[(y * W + x) * 4 + 3] > 25, z0 = 7.5 / 16, z1 = 8.5 / 16;
+  const face = (a, b, c, d, rgb, k) => { for (const v of [a, b, c, a, c, d]) { P.push(...v); C.push(rgb[0] * k, rgb[1] * k, rgb[2] * k); } };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!at(x, y)) continue;
+    const o = (y * W + x) * 4, rgb = [0, 1, 2].map((i) => img.data[o + i] / 255), x0 = x / n, x1 = (x + 1) / n, y1 = 1 - y / n, y0 = 1 - (y + 1) / n;
+    face([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], rgb, 1); face([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], rgb, 1);
+    if (!at(x - 1, y)) face([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], rgb, 0.7); if (!at(x + 1, y)) face([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], rgb, 0.7);
+    if (!at(x, y - 1)) face([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], rgb, 0.85); if (!at(x, y + 1)) face([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], rgb, 0.55);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  return g;
+}
+/** «texture_meshes»: un dibujo tumbado (ancho en x, alto en z) que gira sobre su «local_pivot». */
+export function textureMesh(img, def, light = [1, 1, 1], pivot) {
+  // «position» va en el espacio de la entidad, no en el del hueso: se le resta su pivote
+  const node = new THREE.Group(), p = flatAt(def, pivot), r = v3(def.rotation), q = v3(def.local_pivot), s = def.scale === undefined ? [1, 1, 1] : v3([].concat(def.scale).length === 1 ? Array(3).fill([].concat(def.scale)[0]) : def.scale), n = Math.max(img.width, img.height);
+  const mesh = new THREE.Mesh(pixelGeometry(img), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color(...light) }));
+  node.position.set(-p[0], p[1], p[2]); node.rotation.order = 'ZYX'; node.rotation.set(-r[0] * D, -r[1] * D, r[2] * D); node.scale.set(...s);
+  // Del dibujo (x, y, grosor) al modelo: x → −x, y → −z, grosor → y
+  mesh.matrixAutoUpdate = false; mesh.matrix.set(-n, 0, 0, q[0], 0, 0, 16, -7.5 - q[1], 0, -n, 0, n - q[2], 0, 0, 0, 1);
+  node.add(mesh);
+  return node;
 }

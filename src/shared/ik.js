@@ -36,7 +36,7 @@ export function worldAt(g, bone, at, depth = 0) {
 export const place = (w, v) => plus(applyM(w.m, v), w.t);
 
 /** @returns {{bone:string,rotation:number[]}[]} rotación de animación de cada hueso de la cadena */
-export function solveIk(g, { bone, chain = 2, target, bend }, at) {
+export function solveIk(g, { bone, chain = 2, target, bend, pole = null }, at) {
   const list = chainOf(g, bone, chain), end = list.at(-1);
   if (!end) throw new Error(`No existe el hueso «${bone}»`);
   const tip = tipOf(end), was = list.map((b) => at(b.name).rotation), now = new Map(list.map((b, i) => [b.name, { m: rotM(plus(vec(b.rotation), was[i])), position: at(b.name).position }]));
@@ -62,6 +62,11 @@ export function solveIk(g, { bone, chain = 2, target, bend }, at) {
     if (L1 > 0.01 && L2 > 0.01 && s > 1e-6) { const d = Math.max(Math.abs(L1 - L2) + 1e-4, Math.min(L1 + L2 - 1e-4, len(sub(target, w[0].joint)))), want = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)))), has = Math.atan2(s, dot(a, b)); spin(1, w, ax.map((x) => x / s), want - has); }
     aim(0, Math.PI); aim(0, Math.PI);
   } else for (let it = 0; it < 80 && len(sub(reach().e, target)) > 0.02; it++) for (let i = 0; i < list.length; i++) aim(i, 0.6);
+  // Guía: se gira la cadena entera alrededor de la línea hombro-mano hasta que el codo mire hacia el punto
+  if (pole && list.length > 1) {
+    const { w, e } = reach(), o = w[0].joint, line = sub(e, o), n = len(line);
+    if (n > 0.01) { const axis = line.map((x) => x / n), flat = (v) => { const d = sub(v, o), k = dot(d, axis); return d.map((x, i) => x - axis[i] * k); }, a = flat(w[Math.floor(list.length / 2)].joint), b = flat(pole); if (len(a) > 0.01 && len(b) > 0.01) spin(0, w, axis, Math.atan2(dot(cross(a, b), axis), dot(a, b))); }
+  }
   return list.map((b, i) => {
     const e = eulerOf(now.get(b.name).m), rest = vec(b.rotation), near = (v) => v.map((x, k) => { let d = x - rest[k]; while (d - was[i][k] > 180) d -= 360; while (d - was[i][k] < -180) d += 360; return d; }), far = (v) => v.reduce((n, x, k) => n + Math.abs(x - was[i][k]), 0);
     const one = near(e), two = near([e[0] + 180, 180 - e[1], e[2] + 180]);

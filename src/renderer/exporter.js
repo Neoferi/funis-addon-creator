@@ -46,6 +46,7 @@ async function testsDialog() {
   try { const r = await api('testsCreate'); toast(`Creado «${r.folder}». Ábrelo desde Proyectos; para usarlo escribe en el juego: /gametest runset ${r.tag}`, 'info', 12000); } catch (e) { fail(e); }
 }
 
+const upgradeDialog = async () => (await import('./upgradeui.js')).upgradeDialog();
 /** Cambia a la vez las versiones de server y server-ui. */
 export async function versionDialog(open) {
   const id = state.project?.bp?.id;
@@ -54,7 +55,7 @@ export async function versionDialog(open) {
     const targets = await api('apiTargets'), file = await api('read', id, 'manifest.json'), text = strictText(file.data)?.replace(/^\uFEFF/, ''), m = text == null ? null : tryJsonc(text);
     if (!m) throw new Error('El manifest.json no se puede leer');
     const have = modulesOf(m), now = current(m, targets);
-    if (!have.server) { toast('Este addon no usa scripts: su manifest no pide @minecraft/server'); return; }
+    if (!have.server) { await upgradeDialog(); return; }
     let v = now?.v ?? targets[0].v, beta = now?.beta ?? /-beta/.test(have.server), engine = false;
     const next = await dialog('Versión de la API de scripts', (close) => {
       const box = h('div');
@@ -64,12 +65,14 @@ export async function versionDialog(open) {
           h('label.check', {}, h('input', { type: 'checkbox', checked: beta, onchange: (e) => { beta = e.target.checked; draw(); } }), h('span', {}, 'Usar la API beta')), beta && h('p.hint', {}, 'Las betas cambian con cada versión y el mundo necesita el experimento «API beta».'),
           h('label.check', {}, h('input', { type: 'checkbox', checked: engine, onchange: (e) => { engine = e.target.checked; draw(); } }), h('span', {}, 'Cambiar también la versión mínima del juego')),
           h('table', {}, row('@minecraft/server', have.server, beta ? t.serverBeta : t.server), row('@minecraft/server-ui', have['server-ui'], beta ? t.uiBeta : t.ui), row('min_engine_version', [].concat(m.header?.min_engine_version ?? '').join('.'), engine ? v : [].concat(m.header?.min_engine_version ?? '').join('.'))), bad.length > 0 && list(bad),
-          h('footer', {}, button('Cancelar', () => close()), button('Cambiar', () => close(out), { cls: 'primary', disabled: out === text })));
+          h('p.hint', {}, 'Esto solo cambia los números del manifest. Para subir de versión un addon ya hecho, el asistente busca además lo que hay que cambiar en tus scripts.'),
+          h('footer', {}, button('Asistente para actualizar', () => close('assistant'), { ic: 'up' }), h('span.grow'), button('Cancelar', () => close()), button('Cambiar', () => close(out), { cls: 'primary', disabled: out === text })));
       };
       draw();
       return box;
     });
     if (!next) return;
+    if (next === 'assistant') { await upgradeDialog(); return; }
     // Pasa por el editor: se puede deshacer y no pisa cambios sin guardar
     await open(id, 'manifest.json', next, text);
   } catch (e) { fail(e); }

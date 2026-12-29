@@ -1,4 +1,5 @@
 /** Monaco: lenguajes, autocompletado por contexto, documentación y diagnósticos. */
+import { tryJsonc } from '../shared/jsonc.js';
 import * as monaco from 'monaco-editor/editor/editor.main.js';
 import { state, packOf, idx, isOwn, lib, readText, debounce, emit, listen } from './core.js';
 import { jsonType, typeById } from '../shared/filetypes.js';
@@ -45,8 +46,20 @@ function askJson(op, model, extra = {}) {
   if (sent.get(uri) !== version) { args.text = model.getValue(); sent.set(uri, version); }
   return callJson(op, args);
 }
+/** Campos del formulario y valor con el que empieza uno nuevo. */
+export const askForm = (model, paths) => askJson('form', model, { paths }), askNew = (model, path, key, want) => askJson('formNew', model, { path, key, want });
 export function forget(model) { const uri = model.uri.toString(); sent.delete(uri); callJson('close', { uri }); }
 
+/** Campos que admite un sitio de un archivo que puede no estar abierto. add: con qué valor empezaría ese campo. */
+export async function fieldsOf(id, rel, text, at, add) {
+  const type = jsonType(packOf(id)?.kind, rel)?.id ?? null, uri = 'check://' + Math.random(), base = { uri, version: 1, type, text };
+  try {
+    let v = tryJsonc(text); if (!type) throw new Error('No hay esquema para este tipo de archivo'); if (!v) throw new Error('El archivo tiene errores de sintaxis: usa validate_file');
+    const path = at.map((k) => { const n = Array.isArray(v) ? +k : k; v = v?.[n]; return n; }), r = await callJson('form', { ...base, paths: [path] });
+    if (!r?.levels?.[0]) throw new Error('En ese sitio no hay un objeto ni una lista');
+    return { level: r.levels[0], start: add === undefined ? undefined : (await callJson('formNew', { ...base, path, key: r.levels[0].list ? r.levels[0].fields.length : add }))?.value };
+  } finally { callJson('close', { uri }); }
+}
 /** Valida un texto que puede no estar abierto (lo usa la conexión con Claude). */
 export async function validateText(id, rel, text) {
   if (/\.mcfunction$/i.test(rel)) return 'Sin validación para este tipo de archivo';

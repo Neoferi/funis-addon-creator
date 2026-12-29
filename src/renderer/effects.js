@@ -4,6 +4,7 @@ import { api, state } from './core.js';
 import { jsonOf, texture } from './assets.js';
 import { Batch } from './particles.js';
 import { ParticleSystem, compileEffect, childEffects } from '../shared/particles.js';
+import { emitterAxes } from '../shared/partscene.js';
 
 const MAX_LIVE = 24;
 /** Punto (en bloques del mundo) de un localizador o, si no existe, del origen del modelo. */
@@ -17,6 +18,14 @@ export function locatorAt(models, name, out = new THREE.Vector3()) {
   }
   return out.set(0, 0, 0);
 }
+
+/** Giro del emisor según el localizador que lo lleva. */
+export function axesAt(models, name) {
+  const want = String(name ?? '').toLowerCase();
+  for (const m of want ? models : []) for (const b of m.geo?.bones ?? []) { const node = Object.keys(b.locators && typeof b.locators === 'object' ? b.locators : {}).some((k) => k.toLowerCase() === want) && m.bones.get(b.name.toLowerCase()); if (node) return axesOf(node.node, true); }
+  return models[0]?.group ? axesOf(models[0].group, false) : null;
+}
+const axesOf = (o, locator) => { const e = o.matrixWorld.elements; return emitterAxes([[e[0], e[1], e[2]], [e[4], e[5], e[6]], [e[8], e[9], e[10]]], locator); };
 
 export class Effects {
   constructor(view, { onLog } = {}) { this.view = view; this.onLog = onLog; this.fx = new Map(); this.images = new Map(); this.batches = new Map(); this.live = []; this.audio = new Set(); this.sounds = new Map(); this.muted = true; this.models = []; this.gen = 0; }
@@ -52,7 +61,7 @@ export class Effects {
     if (!fx) return null;
     if (this.live.length >= MAX_LIVE) this.live.shift();
     const sys = new ParticleSystem((id) => this.fx.get(id) ?? null), at = locatorAt(this.models, ev.locator);
-    sys.repeat = false; sys.origin = at.toArray(); sys.setEffect(fx);
+    sys.repeat = false; sys.origin = at.toArray(); sys.rot = axesAt(this.models, ev.locator); sys.setEffect(fx);
     const item = { sys, locator: ev.locator, bound: ev.bound !== false };
     this.live.push(item);
     return item;
@@ -82,16 +91,16 @@ export class Effects {
   mute(on) { this.muted = on; if (on) { for (const a of this.audio) a.pause(); this.audio.clear(); } }
 
   step(dt) {
-    for (const l of this.live) { if (l.bound) l.sys.origin = locatorAt(this.models, l.locator).toArray(); l.sys.advance(Math.min(0.1, dt)); }
+    for (const l of this.live) { if (l.bound) { l.sys.origin = locatorAt(this.models, l.locator).toArray(); l.sys.rot = axesAt(this.models, l.locator); } l.sys.advance(Math.min(0.1, dt)); }
     this.live = this.live.filter((l) => l.sys.emitters.length);
   }
   draw() {
     if (!this.live.length && !this.batches.size) return;
     const c = this.view.camera; c.updateMatrixWorld();
     const m = c.matrixWorld.elements, cam = { right: [m[0], m[1], m[2]], up: [m[4], m[5], m[6]], back: [m[8], m[9], m[10]], pos: [m[12], m[13], m[14]] }, lists = new Map();
-    for (const { sys } of this.live) { sys.prepare(); for (const e of sys.emitters) { if (!e.fx.billboard) continue; let l = lists.get(e.fx); if (!l) lists.set(e.fx, l = []); for (const p of e.particles) l.push({ p, pos: e.world(p) }); } }
+    for (const { sys } of this.live) { sys.prepare(); for (const e of sys.emitters) { if (!e.fx.billboard) continue; let l = lists.get(e.fx); if (!l) lists.set(e.fx, l = []); for (const p of e.particles) l.push({ p, e, pos: e.world(p) }); } }
     for (const fx of lists.keys()) if (!this.batches.has(fx)) { const b = new Batch(fx); b.mesh.material.map = makeTexture(this.images.get(fx.texture) ?? missingTexture()); this.batches.set(fx, b); this.view.scene.add(b.mesh); }
-    for (const [fx, b] of this.batches) b.update(lists.get(fx) ?? [], cam);
+    for (const [fx, b] of this.batches) b.update(lists.get(fx) ?? [], cam, this.light);
   }
   clear() { this.live = []; for (const b of this.batches.values()) { this.view.scene.remove(b.mesh); b.dispose(); } this.batches.clear(); }
   dispose() { this.dead = true; this.gen++; this.mute(true); this.clear(); for (const p of this.sounds.values()) p.then((u) => u && URL.revokeObjectURL(u), () => {}); }

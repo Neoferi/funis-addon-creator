@@ -40,15 +40,6 @@ export function forms(list, name) {
   return [n, bare, n.replace(/^loot_tables\//, ''), bare.replace(/^loot_tables\//, '')]; // el comando /loot la escribe sin carpeta ni extensión
 }
 
-/** Línea donde un texto menciona alguno de los nombres, o 0. names: formas en minúsculas. */
-export function mentioned(rel, text, names) {
-  const low = text.replaceAll('\\/', '/').toLowerCase();
-  if (!names.some((n) => low.includes(n))) return 0;
-  const words = wordsOf(rel, text, new Set()), hit = names.find((n) => words.has(n));
-  if (!hit) return 0;
-  return /\.mcstructure$/i.test(rel) ? 1 : low.slice(0, Math.max(0, low.indexOf(hit))).split('\n').length;
-}
-
 /**
  * @param {Iterable<[string, Map<string, [string,string][]>]>} packs [pack, ruta -> pares [lista, nombre]] del índice
  * @param {(add: (pack: string, rel: string, text: string) => void) => Promise<void>} read entrega el texto de cada archivo de mentions()

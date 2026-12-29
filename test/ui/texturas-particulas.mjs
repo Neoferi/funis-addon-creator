@@ -5,7 +5,7 @@ import { encodePng, decodePng } from '../../src/shared/image.js';
 let bad = 0; const ok = (c, m) => { console.log(c ? 'ok   ' : 'FALLO', m); if (!c) bad++; };
 const box = sandbox('ptex'), t = await start('ptex', { users: box.users }), { w } = t;
 const json = () => JSON.parse(fs.readFileSync(box.rp + 'particles/fuego.particle.json', 'utf8')).particle_effect, tex = async (p) => decodePng(new Uint8Array(fs.readFileSync(box.rp + p + '.png')));
-const save = async () => { await w.keyboard.press('Control+s'); await w.waitForTimeout(500); };
+const save = async () => { await w.keyboard.press('Control+s'); await w.waitForTimeout(500); await w.waitForFunction(() => !document.querySelector('.tab[aria-selected=true] .mod')); };
 const set = (k, v) => w.locator(`.ptmaker [data-k=${k}]`).evaluate((e, x) => { if (e.type === 'checkbox') { if (e.checked !== x) e.click(); return; } e.value = x; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input')); }, v);
 const lit = (sel) => w.locator(sel).evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
 try {
@@ -49,6 +49,12 @@ try {
   ok(blue === 1 && img.height === 64, 'lo pintado a mano se guarda y la partícula lo usa');
   // 5. Deshacer vuelve a la textura anterior
   ok(await w.locator('.uvwrap .hint:visible').innerText().then((s) => s.includes('16 × 64')), 'el panel enseña la textura nueva');
+  // 6. Por capas: preajustes, capas, máscara, variaciones y bucle
+  await w.locator('.uvwrap button:has-text("Crear otra textura"):visible').click(); await w.click('.pttabs button:has-text("Por capas")'); await w.waitForTimeout(300); ok(await w.locator('.fxpreset').count() === 9, 'nueve preajustes'); await w.click('.fxpreset[data-preset=circulo]'); await w.waitForTimeout(400); const a = await lit('.ptbig'); ok(a > 3000, 'el círculo mágico se dibuja: ' + a); await t.shot('ptex-capas');
+  await w.click('.fxmaker button:has-text("Añadir capa")'); await w.locator('.fxmaker [data-k=how]').selectOption('mascara'); await w.locator('.fxmaker [data-k=scale]').evaluate((e) => { e.value = '0.4'; e.dispatchEvent(new Event('input')); }); await w.waitForTimeout(400); const b = await lit('.ptbig'); ok(b < a / 2 && b > 50, 'la máscara deja ver solo su zona: ' + b); ok(await w.locator('.fxrow').count() === 3, 'tres capas');
+  const pb = await w.locator('.ptbig').boundingBox(); await w.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2); await w.mouse.down(); await w.mouse.move(pb.x + pb.width * 0.75, pb.y + pb.height / 2, { steps: 5 }); await w.mouse.up(); await w.waitForTimeout(300); ok(Math.abs(+(await w.locator('.fxmaker [data-k=x]').inputValue()) - 0.5) < 0.06, 'arrastrar en la vista mueve la capa: ' + await w.locator('.fxmaker [data-k=x]').inputValue());
+  await w.locator('.fxrow[aria-selected=true] button[title="Quitar capa"]').click(); await w.locator('.fxseeds .ptshape').nth(5).click(); await w.waitForTimeout(300); await t.shot('ptex-semillas'); await w.locator('.ptmaker label:has-text("Guardar como") input').fill('textures/particle/circulo'); await w.click('dialog button[type=submit]'); await w.waitForTimeout(800); await save();
+  p = json(); uv = p.components['minecraft:particle_appearance_billboard'].uv; img = await tex('textures/particle/circulo'); ok(img.width === 64 && img.height === 64 * 16 && uv.flipbook.max_frame === 16 && uv.flipbook.loop && p.description.basic_render_parameters.texture === 'textures/particle/circulo', 'la partícula usa la animación en bucle de 16 fotogramas');
 } catch (e) { ok(false, e.message.split('\n').slice(0, 4).join(' | ')); await t.shot('ptex-fallo'); }
 ok(!t.errors.length, 'sin errores internos ' + t.errors.join(' | ')); const l = await t.toasts(); ok(!l.length, 'sin avisos de error ' + l.join(' | '));
 await t.app.evaluate(({ app }) => app.exit(0)).catch(() => {});

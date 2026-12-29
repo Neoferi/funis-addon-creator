@@ -3,25 +3,34 @@
  * Todo se guarda en los archivos normales del addon y cada cambio pasa por el editor, así que se puede deshacer.
  */
 import { pluginCommands } from './plugins.js';
-import { parseTree, findNodeAtLocation } from 'jsonc-parser';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { h, api, button, icon, state, add, dialog, menu, prompt, toast, fail, listen, idx } from './core.js';
+import { h, api, button, icon, state, add, dialog, menu, prompt, confirmBox, toast, fail, listen, idx } from './core.js';
 import { Scene3D, THREE, makeTexture } from './scene.js';
-import { buildModel, resetPose } from './model.js';
-import { jsonOf, textureFile, terrain } from './assets.js';
+import { buildModel, textureMesh, resetPose } from './model.js';
+import { jsonOf, textureFile, texture, terrain } from './assets.js';
 import { refresh } from './explorer.js';
 import { hasPartialAlpha } from './preview.js';
 import { tryJsonc } from '../shared/jsonc.js';
+import { patchJson } from '../shared/jsonpatch.js';
 import { encodePng } from '../shared/image.js';
 import * as G from '../shared/geo.js';
+import { inspect } from '../shared/geotools.js';
 import * as Paint from '../shared/paint.js';
 import { Painter, UvView } from './modelpaint.js';
 import { Timeline } from './timeline.js';
+import { Work } from './modelwork.js';
+import { Skins } from './modeltex.js';
+import { QuadView } from './quadview.js';
+import { ENVS } from './material.js';
+import { HandPose } from './handpose.js';
+import { chainOf } from '../shared/ik.js';
+import { cutCube, renameMany, applyRename, textureMeshes, imageToCubes, LiveCheck } from './modeltools.js';
+import { calc } from '../shared/calc.js';
 import { Compass, section, scrubbing, hintBar, thumb, pixelUniforms, showPixels } from './studio.js';
 
 const D = Math.PI / 180, r3 = (a) => a.map((x) => G.round(x, 3));
 /** Lo que se recuerda entre un modelo y otro. */
-const memory = { mode: 'edit', tool: 'move', space: 'bone', snap: 1, turn: 5, shade: 'texture', chain: 2, ortho: false, pixels: true, used: true, uvw: 300, uv: null, tex: new Map(), refs: new Map() };
+const memory = { mode: 'edit', tool: 'move', space: 'bone', snap: 1, turn: 5, shade: 'texture', chain: 2, ortho: false, pixels: true, used: true, uvw: 300, uv: null, tex: new Map() };
 const MODES = [['edit', 'cube', 'Modelar'], ['paint', 'brush', 'Pintar'], ['animate', 'play', 'Animar'], ['display', 'eye', 'Mostrar']];
 /** Atajos que se enseñan al pie de la vista en cada modo. */
 const HINTS = { edit: [['Alt', 'Hueso entero'], ['Mayús', 'Elegir varias'], ['F', 'Encuadrar']], paint: [['Mayús', 'Línea recta'], ['Alt', 'Tomar color'], ['X', 'Cambiar color'], ['[ ]', 'Tamaño']], animate: [['Espacio', 'Reproducir'], ['R', 'Girar'], ['V', 'Mover']], display: [['0', 'Perspectiva'], ['1', 'Frente'], ['7', 'Arriba']] };
@@ -32,13 +41,8 @@ const SLOTS = { gui: 'Inventario', firstperson_righthand: 'Primera persona, mano
 const ROUND = ['cylinder', 'cone', 'tube', 'ring', 'arch', 'gear', 'crystal', 'spiral'];
 const DISPLAY_DEFAULT = { gui: { rotation: [30, 225, 0], translation: [0, 0, 0], scale: [0.625, 0.625, 0.625] }, ground: { rotation: [0, 0, 0], translation: [0, 3, 0], scale: [0.25, 0.25, 0.25] }, fixed: { rotation: [0, 0, 0], translation: [0, 0, 0], scale: [0.5, 0.5, 0.5] }, head: { rotation: [0, 0, 0], translation: [0, 0, 0], scale: [1, 1, 1] }, thirdperson_righthand: { rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.375, 0.375, 0.375] }, thirdperson_lefthand: { rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.375, 0.375, 0.375] }, firstperson_righthand: { rotation: [0, 45, 0], translation: [0, 0, 0], scale: [0.4, 0.4, 0.4] }, firstperson_lefthand: { rotation: [0, 225, 0], translation: [0, 0, 0], scale: [0.4, 0.4, 0.4] } };
 
-/** Sustituye un valor dentro de un JSON sin tocar el resto del archivo. */
-export function putNode(text, path, value, unit = '\t', eol = '\n') {
-  const n = findNodeAtLocation(parseTree(text), path);
-  if (!n) throw new Error('El archivo cambió de forma inesperada');
-  const ind = /^[ \t]*/.exec(text.slice(text.lastIndexOf('\n', n.offset) + 1))[0];
-  return text.slice(0, n.offset) + G.pretty(value, unit).trimEnd().replace(/\n/g, eol + ind) + text.slice(n.offset + n.length);
-}
+/** Sustituye un valor dentro de un JSON escribiendo solo lo que cambia. */
+export const putNode = patchJson;
 export const unitOf = (t) => { const o = t.model.getOptions(); return o.insertSpaces ? ' '.repeat(o.indentSize) : '\t'; };
 /** Guarda un archivo generado (OBJ, GLB, PNG…) donde elija la persona. */
 export function download(name, data, type = 'application/octet-stream') {
@@ -56,7 +60,7 @@ export async function usersOf({ geo, anims }) {
     const j = await jsonOf(list, id), d = (j?.['minecraft:client_entity'] ?? j?.['minecraft:attachable'])?.description;
     if (!d) return;
     const geos = Object.values(d.geometry ?? {}), an = Object.values(d.animations ?? {});
-    if (geo ? geos.includes(geo) : an.some((x) => anims.includes(x))) out.push({ kind: list, id, file, geometry: geos.filter((x) => typeof x === 'string'), textures: Object.values(d.textures ?? {}).filter((x) => typeof x === 'string'), animations: an.filter((x) => typeof x === 'string') });
+    if (geo ? geos.includes(geo) : an.some((x) => anims.includes(x))) out.push({ kind: list, id, file, geometry: geos.filter((x) => typeof x === 'string'), textures: Object.values(d.textures ?? {}).filter((x) => typeof x === 'string'), names: d.textures ?? {}, animations: an.filter((x) => typeof x === 'string') });
   }));
   if (geo && state.project?.bp) await Promise.all([...(state.index.get('block') ?? [])].map(async ([id, file]) => {
     const j = await jsonOf('block', id), c = j?.['minecraft:block']?.components, u = c?.['minecraft:geometry'];
@@ -67,6 +71,9 @@ export async function usersOf({ geo, anims }) {
   }));
   return out;
 }
+
+/** Con más cubos la ventana se para al abrirlo, y el juego tampoco lo movería con soltura. */
+const MAX_CUBES = 10000;
 
 export class Modeler {
   constructor(host, { type, getText, onNote, file, tab, docs, apply }) {
@@ -82,8 +89,10 @@ export class Modeler {
     host.append(this.host);
     this.view = new Scene3D(this.stage);
     if (memory.ortho) this.view.camera.fov = 5;
+    this.work = new Work(this); this.skins = new Skins(this); this.quad = new QuadView(this); this.check = new LiveCheck(this);
     this.setupScene();
     this.painter = new Painter(this); this.time = new Timeline(this);
+    this.host.dataset.keys = 'view ' + this.mode;
     this.keys = (e) => this.key(e);
     addEventListener('keydown', this.keys);
     this.off = [listen('edited', (t) => { if (t === this.anim?.tab || (t === this.geoTab && t !== this.tab)) this.refresh(); }), listen('index', () => { if (!this.linkedOnce) this.link(); })];
@@ -136,7 +145,7 @@ export class Modeler {
 
   // ---------- Archivos enlazados ----------
   /** Archivos que se guardan junto a este. */
-  linked() { return [this.geoTab, this.tex?.tab, this.anim?.tab].filter((t) => t && t !== this.tab && !t.vanilla); }
+  linked() { return [this.geoTab, this.tex?.tab, this.anim?.tab, ...(this.hand?.tabs ?? [])].filter((t) => t && t !== this.tab && !t.vanilla); }
   note(m) { this.onNote?.(m); }
 
   async refresh() {
@@ -162,6 +171,8 @@ export class Modeler {
     const j = tryJsonc(text);
     if (!j) { this.note('El JSON tiene errores; se muestra la última versión válida.'); return; }
     this.old = !Array.isArray(j['minecraft:geometry']);
+    const n = G.countCubes(j);
+    if (n > MAX_CUBES) { this.note(`Este modelo tiene ${n} cubos y el taller 3D abre hasta ${MAX_CUBES}. Puedes editarlo como código.`); return; }
     this.json = G.upgrade(j);
     this.g = G.pickGeo(this.json, this.json['minecraft:geometry'].some((x) => x?.description?.identifier === this.geoId) ? this.geoId : undefined);
     this.geoId = this.g.description.identifier;
@@ -169,6 +180,7 @@ export class Modeler {
     this.geoText = text;
     this.sel = this.sel.filter((s) => { const b = G.boneOf(this.g, s.bone); return b && (s.index == null || G.cubesOf(b)[s.index]); });
     this.note(null);
+    this.work.load().catch(() => {});
   }
   /** En un archivo de animaciones hay que encontrar el modelo que mueven. */
   async readAnimFile() {
@@ -206,9 +218,10 @@ export class Modeler {
     if (!t?.obj?.img || this.dead) { if (!quiet) toast('Esa textura no se pudo abrir', 'error'); return false; }
     this.tex = { path, tab: t, ed: t.obj };
     t.obj.syncBuffer?.(); // pudo soltarse mientras no se veía
+    t.obj.onSel = () => { if (!this.dead && this.tex?.ed === t.obj) this.painter.showSel(); };
     t.obj.onEdit = () => { if (!this.dead && this.tex?.ed === t.obj) { this.syncTexture(); this.docs.saved(); } };
     memory.tex.set(this.geoId, path);
-    this.syncTexture(true); this.uv.fit(); this.build(); this.panels();
+    this.syncTexture(true); this.uv.fit(); this.build(); this.panels(); this.painter.showSel(); this.skins.changed().catch(fail);
     return true;
   }
   /** Si la pestaña de la textura se cerró o se recargó, se vuelve a enlazar. */
@@ -218,10 +231,20 @@ export class Modeler {
     return !!this.tex;
   }
   get img() { return this.tex?.ed.img ?? null; }
+  tabOf(ed) { return this.docs.tabOf?.(ed) ?? null; }
+  shade() { return memory.shade; }
+  carrying() { return memory.carry !== false; }
+  setCarry(v) { memory.carry = v; }
+  setShade(v) { memory.shade = v; if (['game', 'pbr'].includes(v)) this.skins.redraw().catch(fail); else { this.build(); this.panels(); } }
+  /** Las otras texturas de este modelo que se pueden cambiar. */
+  otherTextures() {
+    const l = (this.texPaths ?? []).filter((p) => p !== this.tex?.path && state.index.get('texture')?.has(p));
+    return { count: l.length, open: async () => { const out = []; for (const p of l) { const f = textureFile(p), t = f && (await this.docs.open(...f).catch(() => null)); if (t?.obj?.img && !t.obj.readOnly) out.push(t.obj); } return out; } };
+  }
   syncTexture(force) {
     const img = this.img;
     if (!img) return;
-    if (force || this.mapOf !== img.data) { this.map?.dispose(); this.map = makeTexture(img); this.mapOf = img.data; for (const m of this.mats ?? []) { m.map = memory.shade === 'texture' ? this.map : null; m.needsUpdate = true; } }
+    if (force || this.mapOf !== img.data) { this.map?.dispose(); this.map = makeTexture(img); this.mapOf = img.data; this.skins.remap(this.map); }
     this.map.needsUpdate = true; this.paintU.pxSize.value.set(img.width, img.height);
     this.uv.draw(); this.view.draw();
   }
@@ -230,10 +253,10 @@ export class Modeler {
   build() {
     if (!this.g || this.dead) return;
     const first = !this.model;
-    if (this.root) { this.view.scene.remove(this.root); this.root.traverse((o) => o.geometry?.dispose()); this.mats.forEach((m) => m.dispose()); }
-    const tex = memory.shade === 'texture' && this.map && this.img;
-    this.mats = [new THREE.MeshBasicMaterial({ map: tex ? this.map : null, color: tex ? 0xffffff : 0x8fb4e8, vertexColors: true, alphaTest: 0.05, side: THREE.DoubleSide, wireframe: memory.shade === 'wire', transparent: !!tex && (this.mode === 'paint' || hasPartialAlpha(this.img)) })];
-    showPixels(this.mats[0], this.paintU); this.paintU.pxOn.value = this.mode === 'paint' && memory.pixels ? 1 : 0;
+    if (this.root) { this.view.scene.remove(this.root); this.root.traverse((o) => o.geometry?.dispose()); [...this.mats, ...(this.tints?.values() ?? [])].forEach((m) => m.dispose()); }
+    const tex = !['solid', 'parts', 'wire'].includes(memory.shade) && this.map && this.img, mats = this.skins.mats(memory.shade, tex ? this.map : null);
+    this.mats = [mats?.[0] ?? new THREE.MeshBasicMaterial({ map: tex ? this.map : null, color: tex ? 0xffffff : 0x8fb4e8, vertexColors: true, alphaTest: 0.05, side: THREE.DoubleSide, wireframe: memory.shade === 'wire', transparent: !!tex && (this.mode === 'paint' || hasPartialAlpha(this.img)) }), ...(mats?.slice(1) ?? [])];
+    if (this.mats[0].isMeshBasicMaterial) showPixels(this.mats[0], this.paintU); this.paintU.pxOn.value = this.mode === 'paint' && memory.pixels ? 1 : 0;
     const d = this.g.description;
     this.hoverKey = this.hoverLine = null; this.uv.stale();
     this.model = buildModel({ bones: this.g.bones, tw: +d.texture_width || 64, th: +d.texture_height || 64 }, this.mats);
@@ -241,14 +264,37 @@ export class Modeler {
     this.meshes = [];
     this.model.group.traverse((o) => { if (o.isMesh) { this.meshes.push(o); if (this.hidden.has(o.userData.bone)) o.visible = false; } });
     this.view.scene.add(this.root);
-    this.pose(); this.displayPose(); this.overlay();
+    // Cada pieza con su color de trabajo; las que no tienen, en gris
+    this.tints = new Map(); if (memory.shade === 'parts' && this.mode === 'edit') for (const m of this.meshes) { const c = this.work.color(m.userData.bone) ?? '#8a93a3'; if (!this.tints.has(c)) this.tints.set(c, new THREE.MeshBasicMaterial({ color: c, vertexColors: true, side: THREE.DoubleSide })); m.material = this.tints.get(c); }
+    this.flats(); this.pose(); this.displayPose(); this.overlay();
     if (!this.dragging) this.attach();
     if (first) this.look(VIEWS[0][1]);
-    this.view.draw();
+    this.check.soon(); this.view.draw();
   }
   pose() { if (!this.model) return; resetPose(this.model); if (this.mode === 'animate') this.time.apply(this.model); this.root.updateMatrixWorld(true); if (!this.dragging) this.time.trails.update(); }
   get chain() { return memory.chain; }
   nodeOf(name) { return this.model?.bones.get(name.toLowerCase())?.node; }
+  /** Dibujos con grosor. Un nombre sin textura se enseña a cuadros para poder colocarlo. */
+  async flats() {
+    const model = this.model; if (!this.g.bones.some((b) => Array.isArray(b.texture_meshes) && b.texture_meshes.length)) return;
+    const names = new Map((this.users ?? []).flatMap((u) => Object.entries(u.names ?? {}).map(([k, v]) => [k.toLowerCase(), v]))), none = { width: 16, height: 16, data: new Uint8ClampedArray(1024).map((_, i) => ((i & 3) === 3 ? 255 : ((i >> 4) ^ (i >> 8)) & 1 ? 200 : 90)) };
+    for (const b of this.g.bones) for (const d of Array.isArray(b.texture_meshes) ? b.texture_meshes : []) { const p = names.get(String(d?.texture).toLowerCase()), img = (p && (p === this.tex?.path ? this.img : await texture(p))) || none; if (this.model !== model || this.dead) return; const m = textureMesh(img, d, undefined, b.pivot); m.visible = !this.hidden.has(b.name); this.nodeOf(b.name)?.add(m); }
+    this.view.draw();
+  }
+  /** Líneas en unidades del modelo dentro de un nodo. */
+  marks(node, v, color, opacity = 1) { const l = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)), new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity })); l.renderOrder = 6; node.add(l); this.lines.push(l); }
+  /** Localizadores (cruz) y límites visibles (caja). */
+  guides() {
+    if (memory.locators !== false) for (const b of this.g.bones) { const node = this.nodeOf(b.name), p = G.vec(b.pivot), on = this.sel.some((s) => s.bone === b.name); if (!node || this.hidden.has(b.name)) continue; const v = []; for (const q of Object.values(b.locators ?? {})) { const o = G.vec(Array.isArray(q) ? q : q?.offset), c = [-(o[0] - p[0]), o[1] - p[1], o[2] - p[2]]; for (const i of [0, 1, 2]) for (const s of [-0.75, 0.75]) v.push(...c.map((x, k) => (k === i ? x + s : x))); } if (v.length) this.marks(node, v, 0x37e0ff, on ? 1 : 0.55); }
+    if (memory.bounds) { const d = this.g.description, w = (+d.visible_bounds_width || 0) / 2, hh = (+d.visible_bounds_height || 0) / 2, o = G.vec(d.visible_bounds_offset), c = [-o[0], o[1], o[2]], v = []; for (let i = 0; i < 8; i++) for (const k of [1, 2, 4]) if (!(i & k)) for (const q of [i, i | k]) v.push(c[0] + (q & 1 ? w : -w), c[1] + (q & 2 ? hh : -hh), c[2] + (q & 4 ? w : -w)); this.marks(this.root, v, 0xb465ff); }
+  }
+  /** Guía hacia la que se doblan el codo o la rodilla. */
+  poleMark() {
+    const p = this.tool === 'ik' && this.main && this.time.pole(this.main.bone); if (!p || !this.model) return;
+    const c = [-p[0], p[1], p[2]], v = [], mid = chainOf(this.g, this.main.bone, memory.chain).at(-1), n = this.nodeOf(mid.name); for (const i of [0, 1, 2]) for (const s of [-1.2, 1.2]) v.push(...c.map((x, k) => (k === i ? x + s : x)));
+    if (n) v.push(...c, ...this.model.group.worldToLocal(n.getWorldPosition(new THREE.Vector3())).toArray());
+    this.marks(this.model.group, v, 0xff9f43);
+  }
   /** Bordes de lo seleccionado. */
   overlay() {
     this.lines?.forEach((l) => { l.removeFromParent(); l.geometry.dispose(); l.material.dispose(); });
@@ -261,6 +307,7 @@ export class Modeler {
       const l = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)), new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: color === 0xffd400 ? 1 : 0.5 }));
       l.renderOrder = 5; node.add(l); this.lines.push(l);
     };
+    if (this.mode === 'edit') this.guides(); else if (this.mode === 'animate') this.poleMark();
     const by = Map.groupBy(this.sel, (s) => s.bone);
     for (const [name, l] of by) {
       const b = G.boneOf(this.g, name);
@@ -292,10 +339,13 @@ export class Modeler {
     this.gizmo.detach(); this.handles.visible = false;
     const s = this.main, b = this.mainBone, node = b && this.nodeOf(b.name), ani = this.mode === 'animate';
     if (!node || !(this.mode === 'edit' || ani) || this.time.playing || this.tool === 'select' || this.tool === 'vertex' || (this.readOnly && !ani) || (ani && !this.time.can)) return;
+    if (this.mode === 'edit' && this.work.locked(b.name)) return;
     if (this.mode === 'edit' && this.geoRead) return;
     if (this.tool === 'ik') {
       this.anchor.matrix.copy(this.model.group.matrixWorld); this.anchor.matrixWorldNeedsUpdate = true;
-      this.proxy.position.copy(this.time.tip(b, node)); this.proxy.quaternion.identity(); this.proxy.scale.set(1, 1, 1);
+      const pole = this.time.poling && this.time.pole(b.name);
+      if (pole) this.proxy.position.set(-pole[0], pole[1], pole[2]); else this.proxy.position.copy(this.time.tip(b, node));
+       this.proxy.quaternion.identity(); this.proxy.scale.set(1, 1, 1);
       this.anchor.updateMatrixWorld(true);
       this.gizmo.setMode('translate'); this.gizmo.setSpace('local'); this.gizmo.attach(this.proxy);
       return;
@@ -363,11 +413,11 @@ export class Modeler {
   }
   /** Aplica el último movimiento del arrastre sobre el modelo tal como estaba al empezar. */
   flushDrag() { const ops = this.next; this.next = null; if (!ops) return; this.restore(); try { if (ops.length) G.applyOps(this.g, ops); } catch { this.restore(); } }
-  dragEnd() {
+  dragEnd(uv = false) {
     if (!this.dragging) return;
     this.flushDrag();
     this.dragging = false;
-    if (this.mode === 'animate') this.time.dragEnd(); else if (this.moved && JSON.stringify(this.base) !== JSON.stringify(this.g)) this.commit();
+    if (this.mode === 'animate') this.time.dragEnd(); else if (this.moved && JSON.stringify(this.base) !== JSON.stringify(this.g)) this.commit(uv ? this.skins.carry(this.base) : []);
     this.build(); this.panels(true);
   }
 
@@ -383,7 +433,7 @@ export class Modeler {
     if (!same) this.docs.apply(t, text);
     if (!same || more.length) this.step(same ? more : [t, ...more]);
   }
-  step(tabs) { this.steps.push(tabs); if (this.steps.length > 500) this.steps.shift(); this.back = []; }
+  step(tabs) { if (memory.shade === 'pbr' && tabs.some((t) => t.kind === 'image')) this.skins.load().then(() => { if (!this.dead) this.build(); }).catch(fail); this.steps.push(tabs); if (this.steps.length > 500) this.steps.shift(); this.back = []; }
   async undo(from = this.steps, to = this.back, act = 'undo') {
     if (this.dragging || this.painter.busy) return;
     const s = from.pop();
@@ -393,14 +443,16 @@ export class Modeler {
     await this.refresh();
   }
   redo() { return this.undo(this.back, this.steps, 'redo'); }
-  can() { if (this.readOnly || this.geoRead) { toast('Este modelo es de referencia. Cópialo a tu addon desde «Modelos» para cambiarlo.', 'error'); return false; } return true; }
+  can() { if (this.mode === 'edit' && this.sel.some((s) => this.work.locked(s.bone))) { toast('La pieza elegida está bloqueada. Desbloquéala con su candado en la lista.', 'error'); return false; } if (this.readOnly || this.geoRead) { toast('Este modelo es de referencia. Cópialo a tu addon desde «Modelos» para cambiarlo.', 'error'); return false; } return true; }
   edit(ops, sel) {
     if (!this.can()) return false;
+    const shut = ops.find((o) => typeof o.bone === 'string' && G.boneOf(this.g, o.bone) && this.work.locked(o.bone)); if (shut) { toast(`«${shut.bone}» está bloqueado. Desbloquéalo con su candado en la lista.`, 'error'); this.panels(true); return false; }
+    const g0 = ops.length && ops.every((o) => o.op === 'set_uv') ? structuredClone(this.g) : null;
     try { G.applyOps(this.g, ops); } catch (e) { fail(new Error(e.message.replace(/^Operación \d+ \([^)]*\): /, ''))); this.panels(true); return false; }
     if (sel) this.sel = sel;
     if (sel?.length) this.reveal(sel.at(-1));
     this.sel = this.sel.filter((s) => { const b = G.boneOf(this.g, s.bone); return b && (s.index == null || G.cubesOf(b)[s.index]); });
-    this.commit(); this.build(); this.panels();
+    this.commit(g0 ? this.skins.carry(g0) : []); this.build(); this.panels();
     return true;
   }
   select(s, add = false) {
@@ -423,7 +475,7 @@ export class Modeler {
     return this.ray.intersectObjects((list ?? []).filter((m) => m.visible), false);
   }
   /** Cara del modelo bajo el puntero. */
-  hit(e) { for (const x of this.cast(e)) { const q = x.object.userData.quads?.[Math.floor(x.faceIndex / 2)]; if (q?.cube !== undefined) return { ...x, bone: x.object.userData.bone, index: q.cube, face: q.face }; } return null; }
+  hit(e) { for (const x of this.cast(e)) { const q = x.object.userData.quads?.[Math.floor(x.faceIndex / 2)]; if (q?.cube !== undefined && !(this.mode === 'edit' && this.work.locked(x.object.userData.bone))) return { ...x, bone: x.object.userData.bone, index: q.cube, face: q.face }; } return null; }
   down(e) {
     this.fine = e.shiftKey;
     if (e.button !== 0) return;
@@ -474,7 +526,7 @@ export class Modeler {
     const r = this.view.canvas.getBoundingClientRect(), cam = this.view.camera, v = new THREE.Vector3(), w = new THREE.Vector3();
     for (const b of this.g.bones) {
       const node = this.nodeOf(b.name), p = G.vec(b.pivot);
-      if (!node || this.hidden.has(b.name)) continue;
+      if (!node || this.hidden.has(b.name) || (this.mode === 'edit' && this.work.locked(b.name))) continue;
       G.cubesOf(b).forEach((c, index) => { for (const q of G.cubeCorners(c)) { w.set(-(q[0] - p[0]), q[1] - p[1], q[2] - p[2]).applyMatrix4(node.matrixWorld); v.copy(w).project(cam); if (v.z < 1) fn({ bone: b.name, index }, r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height, w, v.z); } });
     }
   }
@@ -509,8 +561,8 @@ export class Modeler {
   }
 
   // ---------- Cámara ----------
-  look(dir) { this.dir = dir; this.view.fit(new THREE.Box3().setFromObject(this.root ?? this.grid), dir); }
-  focusSel() { const b = new THREE.Box3(); for (const l of this.lines ?? []) b.expandByObject(l); if (!b.isEmpty()) { const c = this.view.camera, d = c.position.clone().sub(this.view.controls.target).normalize(); this.view.fit(b, d.toArray()); } }
+  look(dir) { this.dir = dir; if (this.quad.on) { this.quad.use(this.quad.panes[0]); this.quad.fit(); } this.view.fit(new THREE.Box3().setFromObject(this.root ?? this.grid), dir); }
+  focusSel() { const b = new THREE.Box3(); for (const l of this.lines ?? []) b.expandByObject(l); if (!b.isEmpty()) { if (this.quad.on) { this.quad.fit(b); this.quad.use(this.quad.panes[0]); } const c = this.view.camera, d = c.position.clone().sub(this.view.controls.target).normalize(); this.view.fit(b, d.toArray()); } }
 
   // ---------- Teclado ----------
   key(e) {
@@ -518,26 +570,27 @@ export class Modeler {
     if (this.dead || !this.host.offsetParent || document.querySelector('dialog[open], .menu') || /^(INPUT|SELECT|TEXTAREA)$/.test(a?.tagName) || !(a === document.body || this.host.contains(a))) return;
     const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
     const run = ctrl ? { z: () => (e.shiftKey ? this.redo() : this.undo()), y: () => this.redo(), d: () => this.duplicate(), c: () => ({ animate: this.time, paint: this.painter }[this.mode] ?? this).copy(), v: () => ({ animate: this.time, paint: this.painter }[this.mode] ?? this).paste(), a: () => (this.mode === 'edit' ? this.selectAll() : this.mode === 'paint' && this.painter.selectAll()), g: () => this.addBone() }[k]
-      : { escape: () => { if (this.mode === 'paint') this.painter.setArea(null); this.from = this.near = null; if (this.tool === 'vertex') this.showVertex(); }, delete: () => ({ animate: this.time, paint: this.painter }[this.mode] ?? this).remove(), f: () => this.focusSel(), ' ': () => this.mode === 'animate' && this.time.toggle(), 0: () => this.look(VIEWS[0][1]), 1: () => this.look(VIEWS[1][1]), 3: () => this.look(VIEWS[4][1]), 7: () => this.look(VIEWS[5][1]), ...(this.mode === 'paint' ? this.painter.keys : Object.fromEntries(TOOLS.filter((t) => fits(t[0], this.mode)).map((t) => [t[4], () => this.setTool(t[0])]))) }[k];
+      : { escape: () => { if (this.mode === 'paint') this.painter.setArea(null); this.from = this.near = null; if (this.tool === 'vertex') this.showVertex(); }, delete: () => ({ animate: this.time, paint: this.painter }[this.mode] ?? this).remove(), f: () => this.focusSel(), ' ': () => this.mode === 'animate' && this.time.toggle(), 0: () => this.look(VIEWS[0][1]), 1: () => this.look(VIEWS[1][1]), 3: () => this.look(VIEWS[4][1]), 7: () => this.look(VIEWS[5][1]), 5: () => this.quads(), k: () => this.mode === 'edit' && cutCube(this), ...(this.mode === 'animate' ? { m: () => this.time.mark() } : {}), ...(this.mode === 'paint' ? this.painter.keys : Object.fromEntries(TOOLS.filter((t) => fits(t[0], this.mode)).map((t) => [t[4], () => this.setTool(t[0])]))) }[k];
     if (!run) return;
     e.preventDefault(); e.stopPropagation();
     Promise.resolve(run()).catch(fail);
   }
-  setTool(t) { this.tool = memory.tool = t; this.from = this.near = null; this.mark.hidden = true; this.attach(); this.toolbar(); if (t === 'vertex') this.showVertex(); this.view.draw(); }
+  quads() { if (this.mode === 'display') return; this.quad.toggle(); this.front.classList.toggle('gone', this.quad.on); this.view.draw(); }
+  setTool(t) { this.tool = memory.tool = t; if (this.time.poling) this.time.poling = false; if (this.mode === 'animate') this.overlay(); this.from = this.near = null; this.mark.hidden = true; this.attach(); this.toolbar(); if (t === 'vertex') this.showVertex(); this.view.draw(); }
   setMode(m) {
     if (m === this.mode) return;
     if (this.time.playing) this.time.toggle();
-    this.mode = m;
+    this.mode = m; this.host.dataset.keys = 'view ' + m;
     if (this.type === 'rp_model') memory.mode = m;
     if (!fits(this.tool, m)) this.tool = 'rotate';
     this.mark.hidden = true; this.painter.leave();
     if (m === 'animate') this.sel = this.sel.map((s) => ({ bone: s.bone, index: null })).slice(-1);
-    this.view.controls.enabled = true;
+    this.view.controls.enabled = true; if (m === 'display' && this.quad.on) this.quads();
     this.build(); this.panels();
   }
 
   // ---------- Acciones ----------
-  selectAll() { this.sel = this.g.bones.flatMap((b) => G.cubesOf(b).map((_, index) => ({ bone: b.name, index }))); this.build(); this.panels(); }
+  selectAll() { this.sel = this.g.bones.filter((b) => !this.work.locked(b.name)).flatMap((b) => G.cubesOf(b).map((_, index) => ({ bone: b.name, index }))); this.build(); this.panels(); }
   async addBone() {
     if (!this.can()) return;
     const name = await prompt('Nuevo hueso', 'Nombre', G.uniqueName(this.g, 'hueso'), { hint: 'Los nombres con left y right (o izquierda y derecha) permiten reflejar una pieza en la otra.', check: (v) => (!/^[\w .:-]{1,80}$/.test(v) ? 'Usa letras sin acentos, números, _ . y -' : G.boneOf(this.g, v) ? 'Ya existe un hueso con ese nombre' : null) });
@@ -554,14 +607,14 @@ export class Modeler {
     const NAMES = { cylinder: 'Cilindro', cone: 'Cono', sphere: 'Esfera', tube: 'Tubo hueco', ring: 'Anillo', wedge: 'Rampa', pyramid: 'Pirámide', rounded_box: 'Caja biselada', stairs: 'Escalera', spiral: 'Espiral', arch: 'Arco', gear: 'Engranaje', crystal: 'Cristal' };
     const c = this.mainCube, at = c ? G.center(c) : this.mainBone ? G.vec(this.mainBone.pivot) : [0, 8, 0];
     const r = await dialog('Añadir forma', (close) => {
-      const v = { type: 'cylinder', axis: 'y', w: 8, h: 8, d: 8, sides: 8, steps: 6, thickness: 1, turns: 2 }, box = h('div.formgrid'), count = h('p.hint', { role: 'status' });
-      const get = () => ({ type: v.type, axis: v.axis, size: [v.w, v.h, v.d], sides: v.sides, steps: v.steps, thickness: v.thickness, turns: v.turns, center: at, ...(ROUND.includes(v.type) ? { radius: v.w / 2, length: v.h } : {}) });
+      const v = { type: 'cylinder', axis: 'y', w: 8, h: 8, d: 8, sides: 8, steps: 6, thickness: 1, turns: 2, round: false, overlap: 0 }, box = h('div.formgrid'), count = h('p.hint', { role: 'status' });
+      const get = () => ({ type: v.type, axis: v.axis, size: [v.w, v.h, v.d], sides: v.sides, steps: v.steps, thickness: v.thickness, turns: v.turns, center: at, ...(ROUND.includes(v.type) ? { radius: v.w / 2, length: v.h } : {}), ...(['ring', 'spiral'].includes(v.type) ? { ...(v.round && { round: true }), ...(v.overlap > 0 && { overlap: v.overlap }), ...(v.type === 'spiral' && { width: v.thickness }) } : {}) });
       const show = () => { try { count.textContent = `${G.shape(get()).length} cubos`; } catch (e) { count.textContent = e.message; } };
       const num = (k, label, min, max, step = 1) => h('label.field', {}, label, h('input', { type: 'number', min, max, step: step === 0.5 ? 'any' : step, value: v[k], oninput: (e) => { v[k] = Math.min(max, Math.max(min, +e.target.value || min)); show(); } }));
       const draw = () => {
         const round = ROUND.includes(v.type);
         box.replaceChildren(...[h('label.field', {}, 'Forma', h('select', { onchange: (e) => { v.type = e.target.value; draw(); } }, Object.entries(NAMES).map(([k, l]) => h('option', { value: k, selected: k === v.type }, l)))), !['wedge', 'stairs', 'rounded_box'].includes(v.type) && h('label.field', {}, 'Eje', h('select', { onchange: (e) => { v.axis = e.target.value; show(); } }, ['x', 'y', 'z'].map((a) => h('option', { value: a, selected: a === v.axis }, a.toUpperCase())))),
-          num('w', round ? 'Diámetro' : 'Ancho', 0.1, 256, 0.5), num('h', round ? 'Largo' : 'Alto', 0.1, 256, 0.5), !round && num('d', 'Fondo', 0.1, 256, 0.5), ['cylinder', 'cone', 'sphere', 'tube', 'ring', 'arch', 'spiral'].includes(v.type) && num('sides', 'Lados', 4, 24, 2), ['cone', 'sphere', 'pyramid', 'stairs', 'wedge'].includes(v.type) && num('steps', 'Pasos', 2, 24), ['tube', 'ring', 'arch', 'gear', 'wedge'].includes(v.type) && num('thickness', 'Grosor', 0.1, 64, 0.5), v.type === 'spiral' && num('turns', 'Vueltas', 0.5, 12, 0.5)].filter(Boolean));
+          num('w', round ? 'Diámetro' : 'Ancho', 0.1, 256, 0.5), num('h', round ? 'Largo' : 'Alto', 0.1, 256, 0.5), !round && num('d', 'Fondo', 0.1, 256, 0.5), ['cylinder', 'cone', 'sphere', 'tube', 'ring', 'arch', 'spiral'].includes(v.type) && num('sides', 'Lados', 4, 24, 2), ['cone', 'sphere', 'pyramid', 'stairs', 'wedge'].includes(v.type) && num('steps', 'Pasos', 2, 24), ['tube', 'ring', 'arch', 'gear', 'wedge', 'spiral'].includes(v.type) && num('thickness', 'Grosor', 0.1, 64, 0.5), v.type === 'spiral' && num('turns', 'Vueltas', 0.5, 12, 0.5), ['ring', 'spiral'].includes(v.type) && num('overlap', 'Cuánto se pisan los tramos', 0, 16, 0.5), ['ring', 'spiral'].includes(v.type) && h('label.check', {}, h('input', { type: 'checkbox', checked: v.round, onchange: (e) => { v.round = e.target.checked; show(); } }), h('span', {}, 'Sección redonda'))].filter(Boolean));
         show();
       };
       draw();
@@ -570,6 +623,33 @@ export class Modeler {
     if (!r) return;
     const name = G.uniqueName(this.g, r.type);
     this.edit([{ op: 'add_bone', name, parent: this.mainBone?.name, pivot: at }, { op: 'shape', bone: name, ...r }], [{ bone: name, index: null }]);
+  }
+  /** Repite la pieza elegida sobre una esfera, mirando hacia fuera. */
+  async onSphere() {
+    const b = this.mainBone; if (!this.can() || !b) return;
+    const r = await dialog('Repartir sobre una esfera', (close) => {
+      const v = { count: 42, radius: 16, half: '' }, count = h('p.hint', { role: 'status' }), op = () => ({ op: 'on_sphere', bone: b.name, count: v.count, radius: v.radius, ...(v.half && { half: v.half }) });
+      const show = () => { try { const w = structuredClone(this.g); count.textContent = G.applyOps(w, [op()])[0]; } catch (e) { count.textContent = e.message; } };
+      const num = (k, label, min, max) => h('label.field', {}, label, h('input', { type: 'number', min, max, step: 'any', value: v[k], oninput: (e) => { v[k] = +e.target.value || min; show(); } }));
+      show();
+      return h('form', { onsubmit: (e) => { e.preventDefault(); close(op()); } }, num('count', 'Piezas (12, 42, 92 y 162 encajan hexágonos)', 2, 642), num('radius', 'Radio', 0.1, 512), h('label.field', {}, 'Qué parte', h('select', { onchange: (e) => { v.half = e.target.value; show(); } }, [['', 'Toda la esfera'], ['+y', 'Media, hacia arriba'], ['-z', 'Media, hacia delante']].map(([k, l]) => h('option', { value: k }, l)))), count, h('p.hint', {}, 'La parte de arriba de la pieza queda hacia fuera.'), h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, 'Repartir')));
+    });
+    if (r) this.edit([r], [{ bone: b.name, index: null }]);
+  }
+  /** Icono del objeto a partir del modelo, con el estilo de los iconos del addon. */
+  async makeIcon() {
+    const rp = state.project?.rp; if (!rp || !this.img) { toast('Hace falta un resource pack y la textura del modelo', 'error'); return; }
+    const [{ snapshot }, { makeIcon, styleOf }, { decodePng }] = await Promise.all([import('./snapshot.js'), import('../shared/iconmaker.js'), import('../shared/image.js')]), icons = [];
+    for (const f of (state.files.get(rp.id)?.files ?? []).filter((x) => /^textures\/items\/.+\.png$/i.test(x)).slice(0, 40)) { const i = await api('read', rp.id, f).then((d) => decodePng(new Uint8Array(d.data))).catch(() => null); if (i && i.width === i.height && i.width >= 8 && i.width <= 64) icons.push(i); }
+    const st = styleOf(icons), v = { size: 16, view: 'front', colors: st.colors, outline: st.outline, name: this.geoId.replace(/^geometry\./, '').replace(/\W+/g, '_').toLowerCase() }; let icon = null;
+    await dialog('Crear icono', (close) => {
+      const c = h('canvas.pixel', { width: 16, height: 16, style: { width: '160px', height: '160px', imageRendering: 'pixelated', background: '#20242c' } }), said = h('p.hint', { role: 'status' });
+      const show = async () => { try { const photo = await decodePng(await snapshot({ g: this.g, img: this.img, size: 512, views: [v.view], clear: true, labels: false })); icon = makeIcon(photo, { ...v, dark: st.dark }); c.width = c.height = v.size; c.getContext('2d').putImageData(new ImageData(icon.data, v.size, v.size), 0, 0); said.textContent = st.from ? `Estilo tomado de los iconos del addon: ${st.from}` : ''; } catch (e) { icon = null; said.textContent = e.message; } };
+      const pick = (k, label, l) => h('label.field', {}, label, h('select', { onchange: (e) => { v[k] = k === 'size' ? +e.target.value : e.target.value; show(); } }, l.map(([a, t]) => h('option', { value: a, selected: a === v[k] }, t))));
+      const go = async (e) => { e.preventDefault(); if (!icon) return; const rel = `textures/items/${v.name.trim().replace(/\.png$/i, '')}.png`; try { const w = await api('write', rp.id, rel, await encodePng(icon), null); if (w.exists) { said.textContent = `«${rel}» ya existe: escribe otro nombre`; return; } close(); toast('Icono creado: ' + rel); } catch (x) { fail(x); } };
+      show();
+      return h('form', { onsubmit: go }, h('div.row', {}, c, h('div.grow', {}, pick('size', 'Tamaño', [[16, '16 × 16'], [32, '32 × 32']]), pick('view', 'Lado', [['front', 'Frente'], ['left', 'Lado izquierdo'], ['right', 'Lado derecho'], ['three_quarter', 'Tres cuartos']]), h('label.field', {}, 'Tonos', h('input', { type: 'number', min: 3, max: 32, value: v.colors, oninput: (e) => { v.colors = Math.max(3, Math.min(32, +e.target.value || 3)); show(); } })), h('label.check', {}, h('input', { type: 'checkbox', checked: v.outline, onchange: (e) => { v.outline = e.target.checked; show(); } }), h('span', {}, 'Borde oscuro')))), h('label.field', {}, 'Nombre', h('input', { value: v.name, required: true, pattern: '[\\w.\\/\\-]+', spellcheck: false, oninput: (e) => { v.name = e.target.value; } })), said, h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, 'Crear icono')));
+    });
   }
   remove() {
     if (this.mode !== 'edit' || !this.sel.length) return;
@@ -663,31 +743,20 @@ export class Modeler {
     await this.setTexture(r.p);
     if (!this.users?.length) toast('Textura creada. Para verla en el juego, asígnala en la entidad, el bloque o el objeto que use este modelo.');
   }
-  /** Imagen de referencia dentro de la escena, para calcar proporciones. */
-  async addReference(file) {
-    const b = await createImageBitmap(file), k = Math.min(1, 1024 / Math.max(b.width, b.height)), c = h('canvas', { width: Math.max(1, Math.round(b.width * k)), height: Math.max(1, Math.round(b.height * k)) });
-    c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close();
-    memory.refs.set(this.geoId, { canvas: c, view: 'front', size: 32, x: 0, y: 16, opacity: 0.5 });
-    this.showReference(); this.panels();
-  }
-  showReference() {
-    if (this.refMesh) { this.refMesh.removeFromParent(); this.refMesh.geometry.dispose(); this.refMesh.material.map.dispose(); this.refMesh.material.dispose(); this.refMesh = null; }
-    const r = memory.refs.get(this.geoId);
-    if (r) {
-      const t = new THREE.CanvasTexture(r.canvas), w = (r.size / 16) * (r.canvas.width / r.canvas.height);
-      t.colorSpace = THREE.NoColorSpace;
-      const m = this.refMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, r.size / 16), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: r.opacity, side: THREE.DoubleSide, depthWrite: false }));
-      m.renderOrder = -1;
-      const x = r.x / 16, y = r.y / 16;
-      if (r.view === 'front') { m.rotation.y = Math.PI; m.position.set(-x, y, 1.5); } else if (r.view === 'side') { m.rotation.y = -Math.PI / 2; m.position.set(1.5, y, -x); } else { m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI; m.position.set(-x, -0.01, y - r.size / 32); }
-      this.view.scene.add(m);
-    }
-    this.view.draw();
-  }
   async exportAs(kind) {
     const name = this.geoId.replace(/^geometry\./, '');
     if (kind === 'png') { const { snapshot } = await import('./snapshot.js'); download(name + '.png', await snapshot({ g: this.g, img: this.img, size: 1024 }), 'image/png'); return; }
-    if (kind === 'bbmodel') { const { toBbmodel } = await import('../shared/bbmodel.js'); download(name + '.bbmodel', JSON.stringify(toBbmodel(this.g, this.img ? await encodePng(this.img) : null, this.tex?.path)), 'application/json'); return; }
+    if (kind === 'bbmodel') {
+      const { toBbmodel, bbLosses } = await import('../shared/bbmodel.js'), ids = [...new Set((this.users ?? []).flatMap((u) => u.animations))], files = new Map(), anims = [], lost = [];
+      for (const id of ids) { const x = state.index.get('animation')?.get(id); if (x) files.set(x.join('/'), [x, [...(files.get(x.join('/'))?.[1] ?? []), id]]); }
+      if (this.anim && !files.size) files.set('esta', [null, null]);
+      for (const [x, only] of files.values()) { const t = x ? await this.docs.open(...x) : this.anim.tab, j = t?.model && tryJsonc(t.model.getValue()); if (j?.animations) anims.push(only ? { animations: Object.fromEntries(Object.entries(j.animations).filter(([k]) => only.includes(k))) } : j); }
+      const more = []; for (const p of (this.texPaths ?? []).filter((p) => p !== this.tex?.path).slice(0, 15)) { const f2 = textureFile(p), img = f2 && !f2[0].startsWith('vanilla') && await texture(p); if (img) more.push({ name: p, png: await encodePng(img) }); }
+      const out = toBbmodel(this.g, this.img ? await encodePng(this.img) : null, this.tex?.path, { anims, more, lost }); lost.unshift(...bbLosses(this.g));
+      const ctrl = (this.users ?? []).flatMap((u) => u.animations).filter((x) => x.startsWith('controller.')); if (ctrl.length) lost.push(`Los controladores de animación: ${ctrl.slice(0, 4).join(', ')}`);
+      if (lost.length && !await confirmBox('Exportar .bbmodel', `Esto no se puede guardar en un .bbmodel: ${lost.slice(0, 12).join('. ')}.`, 'Exportar')) return;
+      download(name + '.bbmodel', JSON.stringify(out), 'application/json'); return;
+    }
     resetPose(this.model); this.root.updateMatrixWorld(true);
     const o = this.model.group.clone(), drop = [];
     o.traverse((x) => { if (x.isLine) drop.push(x); else if (x.isMesh) { x.geometry = x.geometry.clone(); x.geometry.deleteAttribute('color'); x.visible = true; x.userData = {}; } });
@@ -734,7 +803,7 @@ export class Modeler {
     this.toolbar(); this.outliner(); this.uv.fill();
     this.opts.hidden = this.mode !== 'paint'; if (this.mode === 'paint') this.painter.options(this.opts);
     this.bottom.hidden = this.mode !== 'animate';
-    this.side.replaceChildren(); this.props = null;
+    this.side.replaceChildren(); this.props = null; if (this.mode !== 'display') this.handView(false);
     if (this.mode === 'edit') this.editPanel(); else if (this.mode === 'paint') this.painter.panel(this.side); else if (this.mode === 'animate') this.time.panel(this.side, light); else this.displayPanel();
     const n = this.g.bones.reduce((a, b) => a + G.cubesOf(b).length, 0), b = G.bounds(this.g);
     this.info.textContent = `${n} cubos · ${this.g.bones.length} huesos${b ? ` · ${b.size.map((x) => G.round(x, 1)).join(' × ')}` : ''}`;
@@ -751,12 +820,14 @@ export class Modeler {
       ...(this.mode === 'edit' && !this.readOnly ? [button('Cubo', () => this.addCube(), { ic: 'plus', title: 'Añadir cubo' }), button('Forma', () => this.addShape(), { ic: 'plus', title: 'Añadir forma redondeada o compleja' }), button('', () => this.mirror(), { ic: 'mirror', title: 'Reflejar en el otro lado' })] : []),
       ['edit', 'animate'].includes(this.mode) && h('span.bar'),
       this.mode === 'edit' && sel('Ejes', memory.space, [['bone', 'Ejes del hueso'], ['global', 'Ejes globales'], ['local', 'Ejes propios']], (v) => { memory.space = v; this.attach(); this.view.draw(); }),
-      this.mode === 'animate' && this.tool === 'ik' && sel('Huesos que se doblan', memory.chain, [1, 2, 3, 4, 5, 6].map((n) => [n, `${n} huesos`]), (v) => { memory.chain = v; }),
+      this.mode === 'animate' && this.tool === 'ik' && sel('Huesos que se doblan', memory.chain, [1, 2, 3, 4, 5, 6].map((n) => [n, `${n} huesos`]), (v) => { memory.chain = v; this.overlay(); this.view.draw(); }),
+      this.mode === 'animate' && this.tool === 'ik' && h('button.btn.ghost.small', { type: 'button', 'aria-pressed': String(!!this.time.poling), title: 'Mover el punto hacia el que se doblan el codo o la rodilla', onclick: () => this.time.guide() }, 'Guía'),
+      this.mode === 'animate' && this.tool === 'ik' && this.time.poling && button('Quitar guía', () => this.time.guide(false, true), { cls: 'ghost small' }),
       ['edit', 'animate'].includes(this.mode) && sel('Ajuste al mover', memory.snap, [[1, '1 px'], [0.5, '0,5 px'], [0.25, '0,25 px'], [0.1, '0,1 px'], [0, 'Libre']], (v) => { memory.snap = v; }),
       ['edit', 'animate'].includes(this.mode) && sel('Ajuste al girar', memory.turn, [[45, '45°'], [22.5, '22,5°'], [15, '15°'], [5, '5°'], [1, '1°'], [0, 'Libre']], (v) => { memory.turn = v; this.attach(); }),
       h('span.sep'),
       !this.readOnly && button('', () => this.undo(), { ic: 'undo', title: 'Deshacer (Ctrl+Z)' }), !this.readOnly && button('', () => this.redo(), { ic: 'redo', title: 'Rehacer (Ctrl+Y)' }),
-      button('Vista', (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, [...VIEWS.map(([l, d]) => ({ label: l, run: () => this.look(d) })), '-', { label: memory.ortho ? 'Usar perspectiva' : 'Quitar la perspectiva', run: () => { memory.ortho = !memory.ortho; this.view.camera.fov = memory.ortho ? 5 : 45; this.look(this.dir); } }, { label: 'Mostrar u ocultar la cuadrícula', run: () => { this.grid.visible = !this.grid.visible; this.view.draw(); } }, '-', ...[['texture', 'Con textura'], ['solid', 'Color liso'], ['wire', 'Solo aristas']].map(([v, l]) => ({ label: (memory.shade === v ? '✓ ' : '') + l, run: () => { memory.shade = v; this.build(); } }))]); }, { ic: 'eye' }),
+      button('Vista', (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, [...VIEWS.map(([l, d]) => ({ label: l, run: () => this.look(d) })), '-', { label: memory.ortho ? 'Usar perspectiva' : 'Quitar la perspectiva', run: () => { memory.ortho = !memory.ortho; this.view.camera.fov = memory.ortho ? 5 : 45; this.look(this.dir); } }, { label: this.quad.on ? 'Volver a una sola vista' : 'Cuatro vistas a la vez', key: '5', run: () => this.quads() }, ...this.work.data.cameras.map((c) => ({ label: `Ir a «${c.name}»`, run: () => this.work.goCamera(c) })), this.work.own && { label: 'Guardar esta vista…', run: () => this.work.addCamera() }, this.work.data.cameras.length > 0 && { label: 'Quitar las vistas guardadas', run: () => { this.work.data.cameras = []; this.work.save(); } }, { label: memory.locators === false ? 'Mostrar los localizadores' : 'Ocultar los localizadores', run: () => { memory.locators = memory.locators === false; this.overlay(); this.view.draw(); } }, { label: memory.bounds ? 'Ocultar los límites visibles' : 'Mostrar los límites visibles', run: () => { memory.bounds = !memory.bounds; this.overlay(); this.view.draw(); } }, { label: 'Mostrar u ocultar la cuadrícula', run: () => { this.grid.visible = !this.grid.visible; this.view.draw(); } }, '-', ...[['texture', 'Con textura'], ['game', 'Como en el juego'], ['pbr', 'Brillo y relieve (aproximado)'], ['solid', 'Color liso'], ['parts', 'Color de cada pieza'], ['wire', 'Solo aristas']].map(([v, l]) => ({ label: (memory.shade === v ? '✓ ' : '') + l, run: () => this.setShade(v) })), ...(memory.shade === 'game' ? ['-', ...['day', 'sunset', 'night', 'cave'].map((k) => ({ label: (this.skins.env === k ? '✓ ' : '') + ENVS[k].label, run: () => { this.skins.env = k; this.build(); } }))] : [])]); }, { ic: 'eye' }),
       button('Más', (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, this.actions()); }, { ic: 'gear' }),
       h('div.seg.modes', { role: 'tablist' }, modes.map(([id, ic, label]) => h('button.tool', { role: 'tab', class: 'm-' + id, 'aria-selected': String(id === this.mode), 'aria-pressed': String(id === this.mode), onclick: () => this.setMode(id) }, icon(ic, 17), h('span', {}, label)))),
     ].filter(Boolean));
@@ -767,16 +838,33 @@ export class Modeler {
       own && { label: 'Nuevo hueso', key: 'Ctrl+G', run: () => this.addBone() }, own && this.sel.length > 0 && { label: 'Duplicar', key: 'Ctrl+D', run: () => this.duplicate() },
       ...(own ? [['Voltear de izquierda a derecha', 'x'], ['Voltear de arriba abajo', 'y'], ['Voltear de delante atrás', 'z']].map(([label, a]) => ({ label, run: () => this.flip(a) })) : []),
       ...(own && this.sel.length ? [['Girar 90° en X', 0], ['Girar 90° en Y', 1], ['Girar 90° en Z', 2]].map(([label, a]) => ({ label, run: () => this.turn(a, 90) })) : []),
+      own && (this.mainCube || (this.mainBone && G.cubesOf(this.mainBone).length === 1)) && { label: 'Cortar cubo…', key: 'K', run: () => cutCube(this) }, own && { label: 'Cambiar nombres en lote…', run: () => renameMany(this) }, this.work.own && this.sel.length > 0 && { label: 'Guardar la selección como grupo…', run: () => this.work.addGroup() },
+      own && { label: 'Añadir desde una imagen…', run: () => imageToCubes((cubes, img, o) => this.fromImage(cubes, img, o)) },
+      own && this.mainBone && G.cubesOf(this.mainBone).length > 0 && { label: 'Repartir sobre una esfera…', run: () => this.onSphere().catch(fail) },
       own && this.sel.length > 0 && { label: 'Centrar el pivote', run: () => this.centerPivot() },
       own && { label: 'Centrar el modelo y apoyarlo en el suelo', run: () => this.edit([{ op: 'center', ground: true }]) }, own && { label: 'Escalar…', run: async () => { const v = await prompt('Escalar', 'Factor (2 = el doble)', '1.5', { check: (x) => (+x > 0 && +x <= 64 ? null : 'Escribe un número mayor que 0') }); if (v) this.edit([{ op: 'scale', factor: +v, ...(this.main ? { bones: [...new Set(this.sel.flatMap((s) => [s.bone, ...G.descendants(this.g, s.bone).map((b) => b.name)]))], around: G.vec(this.mainBone.pivot) } : {}) }]); } },
-      own && '-', own && { label: 'Repartir la textura (UV)…', run: () => this.autoUv() }, own && { label: 'Nueva textura…', run: () => this.newTexture() }, { label: 'Imagen de referencia…', run: () => this.pickReference() },
+      own && '-', own && { label: 'Repartir la textura (UV)…', run: () => this.autoUv() }, own && { label: 'Nueva textura…', run: () => this.newTexture() }, own && this.img && { label: 'Buscar sitio en la textura…', run: () => this.skins.place().catch(fail) }, own && this.img && { label: 'Limpiar lo que no se usa…', run: () => this.skins.clean().catch(fail) }, { label: 'Imagen de referencia…', run: () => this.pickReference() },
       { label: 'Revisar el modelo', run: () => this.report() }, '-',
       ...(own ? pluginCommands('model').map((c) => ({ label: `${c.label} (${c.plugin})`, run: c.run })) : []),
-      { label: 'Exportar GLB (glTF)', run: () => this.exportAs('glb') }, { label: 'Exportar OBJ', run: () => this.exportAs('obj') }, { label: 'Exportar .bbmodel', run: () => this.exportAs('bbmodel') }, { label: 'Guardar captura PNG', run: () => this.exportAs('png') },
+      { label: 'Exportar GLB (glTF)', run: () => this.exportAs('glb') }, { label: 'Exportar OBJ', run: () => this.exportAs('obj') }, { label: 'Exportar .bbmodel', run: () => this.exportAs('bbmodel') }, { label: 'Guardar captura PNG', run: () => this.exportAs('png') }, { label: 'Crear icono…', run: () => this.makeIcon().catch(fail) },
     ];
   }
-  pickReference() { const i = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', onchange: () => i.files[0] && this.addReference(i.files[0]).catch(() => toast('Esa imagen no se puede leer', 'error')) }); i.click(); }
-  report() { const block = this.users?.some((u) => u.kind === 'block') || /^models\/blocks\//.test(this.file.rel), l = G.check(this.g, { block }); dialog('Revisión del modelo', () => (l.length ? h('ul', {}, l.map((x) => h('li', {}, x))) : h('p', {}, 'No se encontró ningún problema.'))); }
+  pickReference() { const i = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', onchange: () => i.files[0] && this.work.addRef(i.files[0]).catch(() => toast('Esa imagen no se puede leer', 'error')) }); i.click(); }
+  /** Añade una imagen como pieza con grosor. Su dibujo se copia debajo del que ya hay, sin mover nada. */
+  async fromImage(cubes, img, o) {
+    const [w, hh] = this.uv.size, own = this.img && (await this.texReady()) && !this.tex.ed.readOnly, k = own ? this.img.width / w : 1;
+    if (own && (k !== Math.round(k) || this.img.height / hh !== k)) { toast('La textura no encaja con el tamaño del UV del modelo. Iguálalos antes en «Tamaño del UV».', 'error'); return; }
+    const W = Math.max(w, img.width), H = hh + img.height, name = G.uniqueName(this.g, o.name), at = this.mainBone ? G.vec(this.mainBone.pivot) : [0, 0, 0];
+    if (W > 4096 || H > 4096) { toast('No cabe: la textura pasaría de 4096 píxeles', 'error'); return; }
+    for (const c of cubes) { c.origin = c.origin.map((x, i) => G.round(x + at[i])); for (const q of Object.values(c.uv)) q.uv[1] += hh; }
+    try { G.applyOps(this.g, [{ op: 'texture_size', width: W, height: H }, { op: 'add_bone', name, pivot: at, cubes }]); } catch (e) { fail(e); return; }
+    const more = [];
+    if (own) { const src = Paint.newImage(img.width * k, img.height * k); for (let y = 0; y < src.height; y++) for (let x = 0; x < src.width; x++) { const a = (Math.floor(y / k) * img.width + Math.floor(x / k)) * 4; src.data.set(img.data.subarray(a, a + 4), (y * src.width + x) * 4); } this.tex.ed.grow(W * k, H * k, src, 0, hh * k); more.push(this.tex.tab); }
+    this.sel = [{ bone: name, index: null }]; this.commit(more); this.syncTexture(true); this.uv.fit(); this.build(); this.panels();
+    if (!own) toast('Las piezas están puestas, pero este modelo no tiene una textura propia donde copiar el dibujo.', 'info', 8000);
+  }
+  get isBlock() { return !!this.users?.some((u) => u.kind === 'block') || /^models\/blocks\//.test(this.file.rel); }
+  report() { const l = [...new Set([...G.check(this.g, { block: this.isBlock }), ...inspect(this.g, { block: this.isBlock, img: this.img }).map((x) => x.text)])]; dialog('Revisión del modelo', () => (l.length ? h('ul', {}, l.map((x) => h('li', {}, x))) : h('p', {}, 'No se encontró ningún problema.'))); }
 
   outliner() {
     const top = this.tree.scrollTop, rows = [], g = this.g, seen = new Set(), typing = document.activeElement === this.find, filter = this.find.value.trim().toLowerCase();
@@ -789,6 +877,8 @@ export class Modeler {
       seen.add(b.name);
       const kids = G.childrenOf(g, b.name), cubes = this.mode === 'animate' ? [] : G.cubesOf(b), full = kids.length + cubes.length > 0, open = this.open.has(b.name), hid = this.hidden.has(b.name);
       const el = row(depth, { bone: b.name, index: null }, 'folder', b.name, h('button.chev', { class: open ? 'open' : '', 'aria-label': 'Desplegar', style: { visibility: full ? 'visible' : 'hidden' }, onclick: (e) => { e.stopPropagation(); if (open) this.open.delete(b.name); else this.open.add(b.name); this.outliner(); } }, icon('chevron', 12)));
+      const shut = this.work.data.locked.includes(b.name), tone = this.work.data.colors[b.name];
+      if (this.work.own && this.mode === 'edit') el.append(h('button.tone', { type: 'button', title: 'Color de la pieza', 'aria-label': 'Color de la pieza', class: tone ? 'has' : '', style: tone ? { '--tone': tone } : null, onclick: (e) => { e.stopPropagation(); this.work.pickColor(b.name, e.clientX, e.clientY); } }), h('button.eye.lock', { title: shut ? 'Desbloquear' : 'Bloquear', 'aria-label': shut ? 'Desbloquear' : 'Bloquear', 'aria-pressed': String(shut), class: shut ? 'off' : '', onclick: (e) => { e.stopPropagation(); this.work.lock(b.name); } }, icon('lock', 14)));
       el.append(h('button.eye', { 'aria-label': hid ? 'Mostrar' : 'Ocultar', title: hid ? 'Mostrar' : 'Ocultar', class: hid ? 'off' : '', onclick: (e) => { e.stopPropagation(); for (const x of [b, ...G.descendants(g, b.name)]) if (hid) this.hidden.delete(x.name); else this.hidden.add(x.name); this.build(); this.outliner(); } }, icon(hid ? 'hide' : 'eye', 14)));
       if (own) drop(el, b.name);
       rows.push(el);
@@ -804,15 +894,18 @@ export class Modeler {
     for (const b of g.bones) if (!b.parent || !G.boneOf(g, b.parent)) walk(b, 0);
     for (const b of g.bones) walk(b, 0); // padres en círculo: se muestran igualmente
     const ids = this.json['minecraft:geometry'].map((x) => x?.description?.identifier).filter((x) => typeof x === 'string');
-    this.tree.replaceChildren(...[ids.length > 1 && h('select', { 'aria-label': 'Modelo', onchange: (e) => { this.geoId = ids[e.target.selectedIndex]; this.geoText = null; this.sel = []; this.tex = null; this.map = null; this.linkedOnce = false; this.model = null; this.refresh(); } }, ids.map((x) => h('option', { selected: x === this.geoId }, x))), h('div.row.objhead', {}, h('strong', {}, 'Piezas'), h('small.dim', {}, `${this.sel.length} / ${g.bones.reduce((n, b) => n + 1 + (this.mode === 'animate' ? 0 : G.cubesOf(b).length), 0)}`), h('span.grow'), g.bones.length > 1 && button('', () => { const all = g.bones.some((b) => !this.open.has(b.name)); this.open = new Set(all ? g.bones.map((b) => b.name) : []); this.outliner(); }, { ic: 'list', cls: 'ghost small', title: 'Desplegar o plegar todo' }), own && button('', () => this.addBone(), { ic: 'bone', cls: 'ghost small', title: 'Nuevo hueso (Ctrl+G)' })), this.find, ...rows, !rows.length && h('p.empty', {}, filter ? 'Ninguna pieza se llama así.' : own ? 'Pulsa «Cubo» para empezar.' : 'Sin piezas.')].filter(Boolean));
+    this.tree.replaceChildren(...[ids.length > 1 && h('select', { 'aria-label': 'Modelo', onchange: (e) => { this.geoId = ids[e.target.selectedIndex]; this.geoText = null; this.sel = []; this.tex = null; this.map = null; this.linkedOnce = false; this.model = null; this.refresh(); } }, ids.map((x) => h('option', { selected: x === this.geoId }, x))), h('div.row.objhead', {}, h('strong', {}, 'Piezas'), h('small.dim', {}, `${this.sel.length} / ${g.bones.reduce((n, b) => n + 1 + (this.mode === 'animate' ? 0 : G.cubesOf(b).length), 0)}`), h('span.grow'), g.bones.length > 1 && button('', () => { const all = g.bones.some((b) => !this.open.has(b.name)); this.open = new Set(all ? g.bones.map((b) => b.name) : []); this.outliner(); }, { ic: 'list', cls: 'ghost small', title: 'Desplegar o plegar todo' }), this.work.own && this.mode === 'edit' && this.sel.length > 0 && button('', () => this.work.addGroup(), { ic: 'select', cls: 'ghost small', title: 'Guardar la selección como grupo' }), own && button('', () => this.addBone(), { ic: 'bone', cls: 'ghost small', title: 'Nuevo hueso (Ctrl+G)' })), this.find, this.mode === 'edit' && this.work.groupsRow(), ...rows, !rows.length && h('p.empty', {}, filter ? 'Ninguna pieza se llama así.' : own ? 'Pulsa «Cubo» para empezar.' : 'Sin piezas.')].filter(Boolean));
     this.tree.scrollTop = top;
     if (typing) this.find.focus();
     if (!typing) this.tree.querySelector('.obj.on')?.scrollIntoView({ block: 'nearest' });
   }
-  async rename(n) { const v = await prompt('Cambiar nombre', 'Nombre', n, { check: (x) => (!/^[\w .:-]{1,80}$/.test(x) ? 'Usa letras sin acentos, números, _ . y -' : x.toLowerCase() !== n.toLowerCase() && G.boneOf(this.g, x) ? 'Ya existe un hueso con ese nombre' : null) }); if (v && v !== n) this.edit([{ op: 'set_bone', bone: n, rename: v }], [{ bone: v, index: null }]); }
+  async rename(n) { const v = await prompt('Cambiar nombre', 'Nombre', n, { check: (x) => (!/^[\w .:-]{1,80}$/.test(x) ? 'Usa letras sin acentos, números, _ . y -' : x.toLowerCase() !== n.toLowerCase() && G.boneOf(this.g, x) ? 'Ya existe un hueso con ese nombre' : null) }); if (v && v !== n) await applyRename(this, [{ op: 'set_bone', bone: n, rename: v }], { [n]: v }); }
 
   vec(label, value, set, step = 1, placeholder) {
-    const l = [0, 1, 2].map((i) => h('input', { type: 'number', step, value: value?.[i] ?? '', placeholder: placeholder?.[i] ?? '', disabled: this.readOnly || this.geoRead, 'aria-label': `${label} ${'XYZ'[i]}`, onchange: () => set(l.map((x, k) => (x.value === '' ? placeholder?.[k] ?? 0 : +x.value))) }));
+    // Se puede escribir una cuenta: «16/3», «*2» o «+=1» sobre el valor que hay
+    const l = [0, 1, 2].slice(0, Array.isArray(value) && value.length === 2 ? 2 : 3).map((i) => h('input.calc', { type: 'text', inputMode: 'decimal', step, value: value?.[i] ?? '', placeholder: placeholder?.[i] ?? '', disabled: this.readOnly || this.geoRead, 'aria-label': `${label} ${'XYZ'[i]}`, title: 'Admite cuentas: 16/3, (4+2)*1,5, *2, +=1', spellcheck: false, autocomplete: 'off',
+      onkeydown: (e) => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); const x = e.target, n = calc(x.value || x.placeholder, 0); if (n !== null) { x.value = G.round(n + d * step * (e.shiftKey ? 10 : 1)); x.dispatchEvent(new Event('change', { bubbles: true })); } },
+      onchange: (e) => { const x = e.target, now = +(value?.[i] ?? placeholder?.[i] ?? 0); if (x.value.trim() !== '') { const n = calc(x.value, now); if (n === null) { toast(`No entiendo «${x.value}». Escribe un número o una cuenta como 16/3.`, 'error'); x.value = value?.[i] ?? ''; return; } x.value = G.round(n); } set(l.map((q, k) => (q.value === '' ? placeholder?.[k] ?? 0 : +q.value))); } }));
     return h('div.field.inline', {}, h('span', {}, label), h('div.vec', {}, l));
   }
   editPanel() {
@@ -833,7 +926,7 @@ export class Modeler {
           h('strong', {}, bone.name), this.vec('Pivote', bone.pivot ?? [0, 0, 0], (pivot) => this.edit([{ op: 'pivot', bone: s.bone, pivot }]), memory.snap || 0.1), this.vec('Rotación', bone.rotation ?? [0, 0, 0], (rotation) => set({ rotation }), memory.turn || 1),
           h('label.field.inline', {}, h('span', {}, 'Cuelga de'), h('select', { disabled: off, onchange: (e) => set({ parent: e.target.value || null }) }, h('option', { value: '' }, 'Nada'), this.g.bones.filter((x) => x !== bone && !G.descendants(this.g, bone.name).includes(x)).map((x) => h('option', { value: x.name, selected: x.name.toLowerCase() === bone.parent?.toLowerCase() }, x.name)))),
           h('label.field.inline', {}, h('span', { title: 'Expresión Molang que une el hueso a la mano u otra parte del jugador. Ejemplo: q.item_slot_to_bone_name(c.item_slot)' }, 'Unión'), h('input', { value: bone.binding ?? '', spellcheck: false, disabled: off, onchange: (e) => set({ binding: e.target.value.trim() }) })),
-          this.locators(bone, off),
+          this.locators(bone, off), textureMeshes(this, bone, off),
         ]).filter(Boolean));
       };
       fill();
@@ -845,25 +938,30 @@ export class Modeler {
           h('div.row.wrap', {}, [['min', 'Al mínimo'], ['center', 'Al centro'], ['max', 'Al máximo']].map(([to, l]) => button(l, () => run({ op: 'align', to }), { cls: 'small' })), this.sel.length > 2 && button('Repartir', () => run({ op: 'distribute' }), { cls: 'small', title: 'Deja el mismo hueco entre todas las piezas' })), h('p.hint', {}, 'Se alinean con la última pieza elegida.'))));
       }
     }
-    const r = memory.refs.get(this.geoId);
-    if (r) kids.push(h('details.fold', { open: true }, h('summary', {}, 'Imagen de referencia'), h('div.foldbody', {}, h('label.field.inline', {}, h('span', {}, 'Vista'), h('select', { onchange: (e) => { r.view = e.target.value; this.showReference(); } }, [['front', 'Frente'], ['side', 'Lado'], ['top', 'Arriba']].map(([v, l]) => h('option', { value: v, selected: v === r.view }, l)))), ...[['size', 'Altura', 0.5], ['x', 'Mover X', 0.5], ['y', 'Mover Y', 0.5]].map(([k, l, step]) => h('label.field.inline', {}, h('span', {}, l), h('input', { type: 'number', step, value: r[k], oninput: (e) => { const v = +e.target.value; if (k !== 'size' || v > 0) { r[k] = v; this.showReference(); } } }))), h('label.field', {}, 'Opacidad', h('input', { type: 'range', min: 0.05, max: 1, step: 0.05, value: r.opacity, oninput: (e) => { r.opacity = +e.target.value; this.showReference(); } })), button('Quitar', () => { memory.refs.delete(this.geoId); this.showReference(); this.panels(); }, { cls: 'small' }))));
-    if (r && !this.refMesh) this.showReference();
+    kids.push(this.work.refsPanel());
     this.side.append(...kids.filter(Boolean));
   }
   locators(bone, off) {
     const l = Object.entries(bone.locators ?? {});
     return h('details.fold', { open: l.length > 0 }, h('summary', { title: 'Puntos con nombre para partículas, correas y efectos' }, `Localizadores (${l.length})`), h('div.foldbody', {}, l.map(([k, v]) => h('div', {}, h('div.row', {}, h('strong.grow', {}, k), !off && button('', () => this.edit([{ op: 'locator', bone: bone.name, name: k, offset: null }]), { ic: 'trash', cls: 'ghost small', title: 'Eliminar' })), this.vec('Posición', Array.isArray(v) ? v : v?.offset, (offset) => this.edit([{ op: 'locator', bone: bone.name, name: k, offset, rotation: v?.rotation }])))), !off && button('Añadir', async () => { const n = await prompt('Nuevo localizador', 'Nombre', 'efecto', { check: (x) => (/^[\w.-]+$/.test(x) ? null : 'Usa letras sin acentos, números, _ . y -') }); if (n) this.edit([{ op: 'locator', bone: bone.name, name: n }]); }, { ic: 'plus', cls: 'small' })));
   }
+  bounds(o) { if (!this.can()) return; Object.assign(this.g.description, o); memory.bounds = true; this.commit(); this.build(); this.panels(); }
   modelBox() {
     const d = this.g.description, off = this.readOnly || this.geoRead, u = this.users ?? [];
     return section('model', 'Modelo', h('div.pp', {}, h('label.field', {}, 'Identificador', h('input', { value: d.identifier, spellcheck: false, disabled: off || u.length > 0, title: u.length ? 'Lo usan otros archivos del addon: cámbialo desde el código' : null, onchange: (e) => { const id = e.target.value.trim(); if (this.edit([{ op: 'identifier', id }])) this.geoId = id; } })),
-      h('p.hint', {}, u.length ? `Lo usa: ${u.map((x) => x.id).join(', ')}` : 'Todavía no lo usa ninguna entidad, bloque ni objeto.'), !off && button('Ajustar los límites visibles', () => this.edit([{ op: 'visible_bounds' }]), { cls: 'small', title: 'Evita que el modelo desaparezca al mirarlo de cerca o desde un lado' })));
+      h('p.hint', {}, u.length ? `Lo usa: ${u.map((x) => x.id).join(', ')}` : 'Todavía no lo usa ninguna entidad, bloque ni objeto.'), this.vec('Límites: ancho y alto', [d.visible_bounds_width ?? 0, d.visible_bounds_height ?? 0], ([w, hh]) => this.bounds({ visible_bounds_width: Math.max(0, w), visible_bounds_height: Math.max(0, hh) }), 0.5), this.vec('Centro de los límites', d.visible_bounds_offset, (v) => this.bounds({ visible_bounds_offset: v }), 0.5),
+      !off && button('Ajustar los límites visibles', () => { memory.bounds = true; this.edit([{ op: 'visible_bounds' }]); }, { cls: 'small', title: 'Evita que el modelo desaparezca al mirarlo de cerca o desde un lado' })));
   }
   textureRow() {
     const cur = this.tex?.path, l = [...new Set([...(this.texPaths ?? []), cur].filter(Boolean))], list = h('datalist#model-textures', {}, idx('texture').filter((t) => state.index.get('texture')?.has(t)).slice(0, 3000).map((t) => h('option', { value: t })));
-    return h('div.field', {}, h('div.row.texrow', {}, thumb(this.tex?.ed?.buffer), h('div.texinfo.grow', {}, h('strong', {}, cur?.split('/').pop() ?? 'Sin textura'), h('small.dim', {}, this.img ? `${this.img.width} × ${this.img.height} px` : '')), !this.readOnly && !this.geoRead && button('', () => this.newTexture(), { ic: 'plus', cls: 'ghost small', title: 'Nueva textura' })), l.length > 1 && h('div.texlist', {}, l.filter((x) => x !== cur).map((x) => h('button.link', { type: 'button', title: x, onclick: () => this.setTexture(x) }, icon('image', 13), h('span', {}, x.split('/').pop())))), h('div.row', {}, h('input', { value: cur ?? '', list: 'model-textures', placeholder: l[0] ?? 'textures/entity/…', spellcheck: false, 'aria-label': 'Textura', onchange: (e) => { const v = e.target.value.trim(); if (v) this.setTexture(v); } })), list);
+    return h('div.field', {}, h('div.row.texrow', {}, thumb(this.tex?.ed?.buffer), h('div.texinfo.grow', {}, h('strong', {}, cur?.split('/').pop() ?? 'Sin textura'), h('small.dim', {}, this.img ? `${this.img.width} × ${this.img.height} px` : '')), !this.readOnly && !this.geoRead && button('', () => this.newTexture(), { ic: 'plus', cls: 'ghost small', title: 'Nueva textura' })), this.skins.rows(), h('div.row', {}, h('input', { value: cur ?? '', list: 'model-textures', placeholder: l[0] ?? 'textures/entity/…', spellcheck: false, 'aria-label': 'Textura', onchange: (e) => { const v = e.target.value.trim(); if (v) this.setTexture(v); } })), list);
   }
+  /** El objeto o la armadura que usa este modelo, sobre un jugador. */
+  handView(on) { if (on && !this.hand) this.hand = new HandPose(this, this.users.filter((u) => u.kind === 'attachable' && state.index.get('attachable')?.has(u.id))); else if (!on && this.hand) { const x = this.hand; this.hand = null; x.dispose(); } }
   displayPanel() {
+    const worn = this.users?.some((u) => u.kind === 'attachable' && state.index.get('attachable')?.has(u.id)); this.handView(worn && this.asBlock !== true);
+    if (worn) add(this.side, h('div.seg', { role: 'group', 'aria-label': 'Qué se coloca' }, [[false, 'En la mano o puesto'], [true, 'Como bloque']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String((this.asBlock ?? false) === v), onclick: () => { this.asBlock = v; this.panels(); } }, l))));
+    if (this.hand) { this.hand.panel(this.side); return; }
     const t = this.g.item_display_transforms ?? {}, cur = { ...DISPLAY_DEFAULT[this.slot], ...t[this.slot] }, set = (o) => this.edit([{ op: 'display', slot: this.slot, rotation: G.vec(cur.rotation), translation: G.vec(cur.translation), scale: G.vec(cur.scale, [1, 1, 1]), ...o }]);
     add(this.side, h('label.field', {}, 'Dónde se ve', h('select', { onchange: (e) => { this.slot = Object.keys(SLOTS)[e.target.selectedIndex]; this.build(); this.panels(); this.look(this.slot === 'gui' || this.slot === 'fixed' ? [0, 0, 1] : VIEWS[0][1]); } }, Object.entries(SLOTS).map(([k, l]) => h('option', { selected: k === this.slot }, l + (t[k] ? ' ·' : ''))))),
       this.vec('Rotación', cur.rotation, (rotation) => set({ rotation }), 5), this.vec('Posición', cur.translation, (translation) => set({ translation }), 0.5), this.vec('Escala', cur.scale, (scale) => set({ scale }), 0.05),
@@ -875,8 +973,9 @@ export class Modeler {
     this.dead = true;
     removeEventListener('keydown', this.keys);
     this.off.forEach((f) => f());
-    if (this.tex?.ed) this.tex.ed.onEdit = null;
+    if (this.tex?.ed) this.tex.ed.onEdit = this.tex.ed.onSel = null; this.paintU.pxSel.value?.dispose();
     cancelAnimationFrame(this.raf);
+    this.handView(false); if (this.quad.on) this.quad.close(); this.check.dispose(); this.work.dispose(); this.skins.dispose();
     this.time.dispose(); this.uv.dispose();
     this.gizmo.detach(); this.gizmo.dispose();
     this.view.dispose(); this.map?.dispose();

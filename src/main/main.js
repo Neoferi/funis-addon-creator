@@ -7,6 +7,9 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import * as P from './packs.js';
+import { createChanges } from './changes.js';
+import { createErrorLog } from './errorlog.js';
+import os from 'node:os';
 import { createLibs, MODULES } from './libs.js';
 import { createClaudeServer } from './claude.js';
 import { createTools } from './tools.js';
@@ -14,14 +17,18 @@ import { createAssistant, checkUrl, PROVIDERS, EFFORTS } from './ai.js';
 import { createPlugins } from './plugins.js';
 import { createDebugger } from './debugger.js';
 import { createGameLog } from './gamelog.js';
+import { cleanKeys, cleanLook } from '../shared/shortcuts.js';
 import { isPng } from '../shared/image.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { targets, checkProject } from '../shared/project.js';
 import { IPC } from '../shared/ipc.js';
 import { createGit } from './git.js';
 import { createExporter } from './export.js';
+import { createServerTester } from './bds.js';
+import { writeZip, readZipDirectory } from './archive.js';
 import { createDrafts, readSafe, writeSafe } from './drafts.js';
 import { createLayers } from './layers.js';
+import { printOf, flatMark, unpackLayers } from '../shared/layers.js';
 import { createAppUpdate } from './appupdate.js';
 import { spawn } from 'node:child_process';
 import realFs from 'original-fs';
@@ -35,11 +42,23 @@ const ORIGIN = 'app://funis';
 
 app.setPath('userData', path.join(dataDir, 'app'));
 
+// ---------- Registro de errores: solo en este equipo ----------
+const errors = createErrorLog({
+  file: path.join(dataDir, 'errores.json'),
+  about: () => [`Funis Addon Creator ${app.getVersion()}`, `Electron ${process.versions.electron} · Windows ${os.release()} · ${lang}${software ? ' · dibujo por software' : ''}`],
+  secret: () => [secrets.token, ...secrets.ai.values(), ...P.allPacks().flatMap((p) => [p.path, path.basename(p.path), p.user])],
+});
+/** Un fallo del programa o del disco, no un aviso normal como «ya existe ese archivo». */
+const unexpected = (e) => !(e instanceof Error) || ['TypeError', 'RangeError', 'ReferenceError', 'SyntaxError', 'AssertionError'].includes(e.name) || (!!e.syscall && e.code !== 'ENOENT');
+process.on('uncaughtExceptionMonitor', (e) => { errors.add('programa', e); errors.flush(); });
+process.on('unhandledRejection', (e) => errors.add('programa', e));
+
 // Si la tarjeta gráfica no arranca (por ejemplo, con el programa en una ruta demasiado larga),
 // se reinicia una vez con dibujo por software para que los visores 3D sigan funcionando.
 const SOFT = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const software = process.argv.includes(SOFT[0]);
 app.on('child-process-gone', (_e, d) => {
+  if (d.reason !== 'clean-exit' && d.reason !== 'killed') errors.add('proceso ' + d.type, { message: `${d.reason} (${d.exitCode})` });
   if (d.type !== 'GPU' || d.reason === 'clean-exit' || software || dirty || process.uptime() > 15) return;
   app.releaseSingleInstanceLock();
   app.relaunch({ args: [...process.argv.slice(1), ...SOFT] });
@@ -52,7 +71,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 // ---------- Ajustes ----------
 const settingsFile = path.join(dataDir, 'settings.json');
-const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {} };
+const DEFAULTS = { usersDir: '', autoCheck: true, appCheck: false, claudeOn: false, claudeWrite: false, claudePort: 47821, claudeToken: '', recent: [], exportDir: '', bdsDir: '', lang: 'es', ai: {}, aiKeys: {}, plugins: {}, ignored: {}, allow: {}, refDir: '', testServer: '', mcEula: false, keys: {}, look: { zoom: 100, contrast: 'auto' } };
 let settings = { ...DEFAULTS };
 try {
   const s = readSafe(settingsFile) ?? {};
@@ -60,7 +79,7 @@ try {
   settings.recent = Array.isArray(settings.recent) ? settings.recent.filter((x) => typeof x === 'string').slice(0, 12) : [];
   if (!Number.isInteger(settings.claudePort) || settings.claudePort < 1024 || settings.claudePort > 65535) settings.claudePort = DEFAULTS.claudePort;
 } catch { /* primer arranque */ }
-settings.lang = lang;
+settings.lang = lang; settings.keys = cleanKeys(settings.keys); settings.look = cleanLook(settings.look);
 /** Si el disco está lleno o el archivo ocupado, los ajustes siguen valiendo en esta sesión. */
 function saveSettings() {
   try { writeSafe(settingsFile, settings); } catch (e) { console.error('No se guardaron los ajustes:', e.code); }
@@ -112,7 +131,7 @@ function startWorker() {
     waiting.delete(s);
     if (error) w?.reject(new Error(error)); else w?.resolve(result);
   });
-  worker.on('error', (e) => { for (const w of waiting.values()) w.reject(e); waiting.clear(); startWorker(); if (current && Date.now() - crashed > 30000) openIndex(); crashed = Date.now(); });
+  worker.on('error', (e) => { errors.add('hilo de trabajo', e); for (const w of waiting.values()) w.reject(e); waiting.clear(); startWorker(); if (current && Date.now() - crashed > 30000) openIndex(); crashed = Date.now(); });
 }
 const work = (op, args) => new Promise((resolve, reject) => { waiting.set(++seq, { resolve, reject }); worker.postMessage({ seq, op, args }); });
 
@@ -139,13 +158,14 @@ async function serve(req) {
   try { return new Response(await fsp.readFile(file), { headers: { ...headers, 'Content-Type': type } }); } catch { return new Response('', { status: 404, headers }); }
 }
 
-const EXTERNAL = new Set(['learn.microsoft.com', 'wiki.bedrock.dev', 'bedrock.dev', 'www.npmjs.com', 'github.com', 'jaylydev.github.io', 'ollama.com', 'lmstudio.ai', 'platform.claude.com', 'platform.openai.com', 'aistudio.google.com', 'openrouter.ai', 'git-scm.com']);
+const EXTERNAL = new Set(['www.minecraft.net', 'learn.microsoft.com', 'wiki.bedrock.dev', 'bedrock.dev', 'www.npmjs.com', 'github.com', 'jaylydev.github.io', 'ollama.com', 'lmstudio.ai', 'platform.claude.com', 'platform.openai.com', 'aistudio.google.com', 'openrouter.ai', 'git-scm.com']);
 function openExternal(u) {
   try { const x = new URL(u); if (x.protocol === 'https:' && EXTERNAL.has(x.hostname)) shell.openExternal(x.href); } catch { /* enlace no válido */ }
 }
 
 app.on('web-contents-created', (_e, wc) => {
   wc.on('will-navigate', (e) => e.preventDefault());
+  wc.on('will-frame-navigate', (e) => e.preventDefault());
   wc.on('will-redirect', (e) => e.preventDefault());
   wc.on('will-attach-webview', (e) => e.preventDefault());
   wc.setWindowOpenHandler(({ url }) => { openExternal(url); return { action: 'deny' }; });
@@ -167,6 +187,7 @@ function createWindow() {
   // Si el proceso de la ventana se cae, se vuelve a cargar en lugar de dejarla en blanco
   win.webContents.on('render-process-gone', async (_e, d) => {
     if (d.reason === 'clean-exit') return;
+    errors.add('ventana', { message: `${d.reason} (${d.exitCode})` });
     dirty = false;
     closeProject();
     for (const a of asks.values()) a.reject(new Error('La ventana se cerró'));
@@ -175,6 +196,7 @@ function createWindow() {
     if (!win) return;
     if (r.response === 0) win.loadURL(ORIGIN + '/index.html'); else app.exit(0);
   });
+  win.webContents.on('did-finish-load', () => win?.webContents.setZoomFactor(settings.look.zoom / 100));
   win.loadURL(ORIGIN + '/index.html');
 }
 
@@ -209,6 +231,7 @@ function watch(id, tries = 0) {
       const removed = [...new Set(before.filter((x) => !set.has(x)).concat(rels.filter((r) => !set.has(r) && !dirs.has(r))))];
       const index = await work('change', { id, rels: list, files: l.files }).catch(() => null);
       if (n === visit) send('changed', { id, rels: list.concat(removed), files: l, index, removed });
+      for (const r of list.concat(removed)) fresh.delete(id + '/' + r);
     } catch { if (n === visit && !fs.existsSync(root)) send('gone', { id }); }
   };
   const later = () => {
@@ -276,18 +299,73 @@ const askUi = (type, args, ms = 20000) => new Promise((resolve, reject) => {
   asks.set(n, { resolve: (v) => { clearTimeout(t); resolve(v); }, reject: (e) => { clearTimeout(t); reject(e); } });
   send('ask', { n, type, args });
 });
+/** Lo que acaban de guardar las herramientas y el índice todavía no conoce. */
+const fresh = new Map();
+async function settle() { for (let i = 0; i < 160 && fresh.size; i++) { for (const [k, t] of fresh) if (Date.now() - t > 7000) fresh.delete(k); if (fresh.size) await new Promise((r) => setTimeout(r, 50)); } }
 const tools = createTools({
-  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi,
-  search: (q, ids) => work('search', searchArgs(q, ids)),
+  project: () => current, files: (id) => fileCache.get(id) ?? [], askUi: async (type, ...a) => { if (['names', 'entityshot', 'itemshot', 'particleshot', 'effectshot', 'validateMany', 'scripts'].includes(type)) await settle(); return type === 'create' ? recent.lend(() => askUi(type, ...a)) : askUi(type, ...a); },
+  search: (o, ids) => work('find', { ...o, packs: searchArgs('', ids).packs }),
+  allowed: (k) => settings.allow?.[k] === true,
+  host: {
+    layers: async (img, rel) => { const k = await printOf(img), b = await layers.read(k); return b && !await layers.read(await flatMark(rel, k)) ? unpackLayers(b)?.layers.length ?? 0 : 0; },
+    past: (which) => recent.past(which), createProject: (o) => createProject(o), users: async () => (await P.scanPacks()).users,
+    projects: async () => (await P.scanPacks()).projects, trash: (id, rel) => trashIn(id, rel), git: { available: () => git.available(), status: (id) => git.status(id), log: (id) => git.log(id), changes: (id, h) => git.changes(id, h), file: (...a) => git.file(...a), commit: (...a) => git.commit(...a), restore: (id, h) => git.restore(id, h) },
+    touch: (id, rel) => fresh.set(id + '/' + rel, Date.now()), log: () => gamelog.recent(),
+    serverTest: async (plan, o) => { if (!settings.mcEula) throw new Error('El usuario no ha aceptado la EULA de Minecraft. Puede hacerlo en el botón Claude de la aplicación.'); return bds.run(settings.testServer, await packList(), plan, o); }, refDir: () => settings.refDir || null, addRef: (png, label) => assistant.addRef(png, label),
+    ignored: () => (current && Array.isArray(settings.ignored[current.ids[0]]) ? settings.ignored[current.ids[0]] : []),
+    defs: async (id, rels) => { await settle(); return work('defs', { id, rels }); }, relations: async (o) => { await settle(); return work('relations', { ...o, packs: searchArgs('', current?.ids ?? []).packs }); }, whereDefined: async (name) => { await settle(); return work('defined', { name }); }, usages: (names, own, max) => work('usages', { names, own, max, packs: searchArgs('', current?.ids ?? []).packs }),
+    targets: async () => targets(await refreshLibs(), tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''))),
+    find: async (o, ids) => (await work('find', { ...o, packs: searchArgs('', ids).packs })).list, replace: (text, list) => work('replace', { text, list }), backup: () => backupProject(), lastBackup: async () => { const l = await backupList(); return l.length ? new Date(l[0].time).toLocaleString('es') : null; },
+  },
   libs: async () => ({ dir: libsDir, versions: (await libs.activeDir()).meta?.versions }),
+  ignored: {
+    get: () => { const l = current && Object.hasOwn(settings.ignored, current.ids[0]) ? settings.ignored[current.ids[0]] : []; return Array.isArray(l) ? l.filter((r) => typeof r?.message === 'string' && r.message) : []; },
+    set: (l) => { if (l.length) settings.ignored[current.ids[0]] = l; else delete settings.ignored[current.ids[0]]; saveSettings(); },
+  },
 });
+
+async function createProject(o) {
+  const bad = checkProject(o);
+  if (bad) throw new Error(bad.message);
+  const meta = await refreshLibs(), types = tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''));
+  const api = targets(meta, types).find((t) => t.v === o.target);
+  if (!api) throw new Error('Versión del juego desconocida');
+  const own = o.icon instanceof Uint8Array ? o.icon : null;
+  if (own && (own.length > 2 * 1024 * 1024 || Buffer.from(own.subarray(0, 8)).toString('hex') !== '89504e470d0a1a0a')) throw new Error('El icono no es un PNG válido');
+  return P.createProject(o, { api, version: app.getVersion(), icon: own ?? await fsp.readFile(path.join(DIST, 'ui', 'icon.png')), lib: (rel) => fsp.readFile(path.join(libsDir, rel)).catch(() => null) });
+}
+
+// ---------- Copia completa del proyecto, fuera de la carpeta de Minecraft ----------
+const BACKUPS = path.join(dataDir, 'copias'), KEEP_BACKUPS = 10;
+const backupTag = () => { const id = current?.ids[0]; return id ? `${path.basename(P.packById(id).path).replace(/[^\p{L}\p{N} _-]+/gu, '_').slice(0, 60)}~${id.slice(0, 6)}~` : null; };
+async function backupList() {
+  const tag = backupTag(), out = [];
+  if (tag) for (const n of await fsp.readdir(BACKUPS).catch(() => [])) if (n.startsWith(tag) && n.endsWith('.zip')) { const st = await fsp.stat(path.join(BACKUPS, n)).catch(() => null); if (st?.isFile()) out.push({ file: path.join(BACKUPS, n), time: st.mtimeMs, size: st.size }); }
+  return out.sort((a, b) => b.time - a.time);
+}
+async function backupProject() {
+  if (!current) throw new Error('No hay ningún proyecto abierto');
+  const tag = backupTag(), entries = [], file = path.join(BACKUPS, tag + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.zip'), tmp = file + '.tmp';
+  for (const id of current.ids) { const p = P.packById(id); for (const rel of (await P.listFiles(id)).files) entries.push({ name: `${path.basename(p.path)}/${rel}`, data: async () => (await P.readFile(id, rel)).data }); }
+  await fsp.mkdir(BACKUPS, { recursive: true });
+  try {
+    await writeZip(tmp, entries);
+    // Se vuelve a abrir antes de darla por buena
+    const fd = await fsp.open(tmp, 'r');
+    try { const size = (await fd.stat()).size, dir = await readZipDirectory({ size, read: async (o, l) => { const b = Buffer.alloc(l), r = await fd.read(b, 0, l, o); return b.subarray(0, r.bytesRead); } }); if (dir.entries.length !== entries.length) throw new Error('La copia no salió completa'); } finally { await fd.close(); }
+    await fsp.rename(tmp, file);
+  } catch (e) { await fsp.rm(tmp, { force: true }).catch(() => {}); throw e; }
+  for (const old of (await backupList()).slice(KEEP_BACKUPS)) await fsp.rm(old.file, { force: true }).catch(() => {});
+  return { file, files: entries.length, size: (await fsp.stat(file)).size, keep: KEEP_BACKUPS };
+}
 
 const claude = createClaudeServer({
   version: app.getVersion(),
   canWrite: () => settings.claudeWrite,
   onEvent: (e) => send('claude', { ...e, time: Date.now() }),
   canAsk: () => !!settings.ai.fromClaude && assistant.ready(),
-  call: async (tool, a) => (tool === 'ask_assistant' ? { text: await assistant.run(a.task, { auto: true, from: 'claude' }), images: [] } : tools.call(tool, a, { vision: true, refs: assistant.refs })),
+  onSession: (who) => recent.startTask(who),
+  call: async (tool, a, who) => (tool === 'start_task' ? (recent.startTask(who, a.title), { text: `Encargo «${a.title.trim().slice(0, 120)}» empezado. Lo que cambies desde ahora se podrá deshacer junto.`, images: [] }) : tool === 'ask_assistant' ? { text: await recent.run(`Asistente: ${a.task}`, () => assistant.run(a.task, { auto: true, from: 'claude' })), images: [] } : recent.runTask(who, `Claude: ${tool}`, () => tools.call(tool, a, { vision: true, refs: assistant.refs })).catch((e) => { if (unexpected(e)) errors.add('herramienta ' + tool, e); throw e; })),
 });
 
 // ---------- Asistente ----------
@@ -349,17 +427,20 @@ async function setAiKey(provider, key) {
 function aiSend(text, list) {
   if (!text.trim()) throw new Error('Escribe qué quieres hacer');
   if (!Array.isArray(list) || list.length > 8) throw new Error('Como máximo 8 imágenes cada vez');
-  return assistant.run(text.trim(), { newRefs: list.map((r) => { if (!(r?.png instanceof Uint8Array) || r.png.length > 12 * 1024 * 1024 || !isPng(r.png)) throw new Error('Una de las imágenes no es válida'); return { label: String(r.label ?? '').slice(0, 60), png: r.png }; }) });
+  return recent.run(`Asistente: ${text.trim()}`, () => assistant.run(text.trim(), { newRefs: list.map((r) => { if (!(r?.png instanceof Uint8Array) || r.png.length > 12 * 1024 * 1024 || !isPng(r.png)) throw new Error('Una de las imágenes no es válida'); return { label: String(r.label ?? '').slice(0, 60), png: r.png }; }) }));
 }
 const plugins = createPlugins({
-  dir: path.join(dataDir, 'complementos'), tools, enabled: () => settings.plugins, setEnabled: (v) => { settings.plugins = v; saveSettings(); },
+  dir: path.join(dataDir, 'complementos'), tools: { ...tools, call: (name, ...a) => recent.run(`Complemento: ${name}`, () => tools.call(name, ...a)) }, enabled: () => settings.plugins, setEnabled: (v) => { settings.plugins = v; saveSettings(); },
   trash: toTrash, open: (p) => shell.openPath(p),
 });
 
-const git = createGit({ dir: path.join(dataDir, 'git'), root: (id) => P.packById(id).real, keep: P.keepCopy, unsaved: () => dirty });
+const git = createGit({ dir: path.join(dataDir, 'git'), root: (id) => P.packById(id).real, keep: P.keepCopy, note: P.noteAll, unsaved: () => dirty });
 
 // Dentro del paquete, los .exe quedan fuera del archivo .asar para que Windows pueda abrirlos
 const exporter = createExporter({ exe: path.join(DIST.replace(/app\.asar(?=[\\/]|$)/, 'app.asar.unpacked'), 'esbuild.exe'), sha: __ESBUILD_SHA__, temp: path.join(dataDir, 'temp'), copies: path.join(dataDir, 'mundos') });
+const bds = createServerTester({ root: path.join(dataDir, 'temp'), exporter, ...(dev && process.env.FAC_FAKE_SERVER ? { launch: (_exe, cwd) => spawn(process.execPath, [process.env.FAC_FAKE_SERVER], { cwd, windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }) } : {}) });
+/** Packs del proyecto abierto, como los pide el exportador. */
+const packList = () => Promise.all(current.ids.map((id) => P.packById(id)).filter((p) => p.kind !== 'WT').map(async (p) => ({ name: path.basename(p.path), kind: p.kind, path: p.path, files: (await P.listFiles(p.id)).files })));
 let lastExport = '', exporting = false;
 async function exportAddon({ profile, to, world }) {
   if (!Object.hasOwn(PROFILES, profile) || !['mcaddon', 'mcpack', 'world', 'bds'].includes(to)) throw new Error('Argumentos no válidos');
@@ -370,7 +451,7 @@ async function exportAddon({ profile, to, world }) {
     const target = to === 'world' ? P.worldDir(String(world)) : null;
     if (to === 'world' && !target) throw new Error('El mundo elegido ya no existe');
     // La plantilla de mundo no va dentro de un .mcaddon
-    const list = await Promise.all(current.ids.map((id) => P.packById(id)).filter((p) => p.kind !== 'WT').map(async (p) => ({ name: path.basename(p.path), kind: p.kind, path: p.path, files: (await P.listFiles(p.id)).files })));
+    const list = await packList();
     const b = await exporter.build(list, profile), res = { problems: b.problems, bad: b.bad, files: b.files, skipped: b.skipped };
     if (b.bad) return res;
     const start = settings.exportDir && fs.existsSync(settings.exportDir) ? settings.exportDir : app.getPath('documents'), auto = dev && process.env.FAC_EXPORT_DIR, name = path.basename(list[0].path).replace(/[\s_-]*(BP|RP)$/i, '') || 'addon';
@@ -412,13 +493,22 @@ const debug = createDebugger({ emit: (e) => send('debug', e) });
 const gamelog = createGameLog({ emit: (e) => send('gamelog', e), dirs: () => [...new Set([P.getUsersDir(), ...(dev && process.env.FAC_USERS_DIR ? [] : [defaultUsers])].map((d) => path.join(path.dirname(d), 'logs')))] });
 
 const claudeState = () => ({
-  on: claude.running, write: settings.claudeWrite, port: claude.port || settings.claudePort,
+  on: claude.running, write: settings.claudeWrite, allow: { trash: settings.allow?.trash === true, server: settings.allow?.server === true }, refDir: settings.refDir || null, server: settings.testServer || null, eula: settings.mcEula === true, port: claude.port || settings.claudePort,
   command: claude.running ? `claude mcp add --transport http --scope user funis-addon-creator http://127.0.0.1:${claude.port}/mcp --header "Authorization: Bearer ${secrets.token}"` : '',
 });
 
 // ---------- IPC: cada mensaje comprueba quién lo envía y el tipo de sus argumentos ----------
 /** A la papelera. Si otra limpieza se adelantó y el archivo ya no está, no es un fallo. */
 async function toTrash(p) { try { await shell.trashItem(p); } catch (e) { if (fs.existsSync(p)) throw e; } }
+async function trashIn(id, rel) {
+  const p = await P.resolveIn(id, rel);
+  if (!fs.existsSync(p)) throw new Error('«' + rel + '» ya no está en el disco');
+  const note = await P.keepAll(id, rel);
+  await toTrash(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
+  note();
+}
+/** Todo lo que se escribe en una sola acción, para deshacerlo de una vez. */
+const recent = createChanges({ file: path.join(dataDir, 'cambios.json'), trash: trashIn, ids: () => current?.ids ?? [], dirty: () => askUi('dirtyList', {}) });
 const T = {
   t: (v) => typeof v === 'string' && v.length < 200000,
   s: (v) => typeof v === 'string' && v.length < 4096, S: (v) => v === null || v === undefined || (typeof v === 'string' && v.length < 4096),
@@ -432,7 +522,7 @@ function handle(name, fn) {
     const f = ev.senderFrame;
     if (!win || ev.sender !== win.webContents || !f || f !== win.webContents.mainFrame || !f.url.startsWith(ORIGIN + '/')) throw new Error('Origen no permitido');
     if (args.length > types.length || [...types].some((t, i) => !T[t](args[i]))) throw new Error('Argumentos no válidos');
-    try { return { ok: await fn(...args) }; } catch (x) { const e = P.friendly(x); return { error: e.message || 'Error desconocido', code: e.code }; }
+    try { return { ok: await fn(...args) }; } catch (x) { if (unexpected(x)) errors.add('petición ' + name, x); const e = P.friendly(x); return { error: e.message || 'Error desconocido', code: e.code }; }
   });
 }
 
@@ -441,7 +531,7 @@ function registerIpc() {
   handle('openProject', (bp, rp, sp, wt) => openProject({ bp, rp, sp, wt }));
   handle('closeProject', () => closeProject());
   handle('list', async (id) => { const l = await P.listFiles(id); fileCache.set(id, l.files); return l; });
-  handle('read', (id, rel) => P.readFile(id, rel));
+  handle('read', (id, rel, max) => P.readFile(id, rel, Number.isFinite(max) ? Math.min(max, P.MAX_READ) : P.MAX_READ));
   handle('write', (id, rel, data, expected, keep) => P.writeFile(id, rel, data, expected, keep === true));
   handle('draftSave', (id, rel, data, mtime) => { P.packById(id); P.checkRel(rel); return drafts.save(id, rel, data, mtime); });
   handle('draftDrop', (id, rel) => drafts.drop(id, rel));
@@ -454,27 +544,21 @@ function registerIpc() {
   handle('mkdir', (id, rel) => P.makeDir(id, rel));
   handle('rename', (id, a, b, toId) => P.renamePath(id, a, b, toId ?? id));
   handle('copy', (id, a, toId, b) => P.copyPath(id, a, toId, b));
-  handle('trash', async (id, rel) => {
-    const p = await P.resolveIn(id, rel);
-    if (!fs.existsSync(p)) throw new Error('«' + rel + '» ya no está en el disco');
-    await toTrash(p).catch(() => { throw new Error('Windows no pudo enviar «' + rel + '» a la papelera: puede estar en uso por otro programa'); });
-  });
+  handle('trash', trashIn);
+  handle('changeBegin', (label) => recent.begin(label));
+  handle('changeEnd', (n) => recent.end(n));
+  handle('changeList', () => recent.list());
+  handle('changeUndo', (n, later, label) => { if (typeof later !== 'boolean' && later !== 'task') throw new Error('Argumentos no válidos'); if (assistant.busy) throw new Error('Detén antes al asistente'); return recent.undo(n, later, label); });
   handle('reveal', async (id, rel) => shell.showItemInFolder(await P.resolveIn(id, rel, { allowEmpty: true })));
-  handle('createProject', async (o) => {
-    const bad = checkProject(o);
-    if (bad) throw new Error(bad.message);
-    const meta = await refreshLibs(), types = tryJsonc(await fsp.readFile(path.join(libsDir, 'types/index.json'), 'utf8').catch(() => ''));
-    const api = targets(meta, types).find((t) => t.v === o.target);
-    if (!api) throw new Error('Versión del juego desconocida');
-    const own = o.icon instanceof Uint8Array ? o.icon : null;
-    if (own && (own.length > 2 * 1024 * 1024 || Buffer.from(own.subarray(0, 8)).toString('hex') !== '89504e470d0a1a0a')) throw new Error('El icono no es un PNG válido');
-    return P.createProject(o, { api, version: app.getVersion(), icon: own ?? await fsp.readFile(path.join(DIST, 'ui', 'icon.png')), lib: (rel) => fsp.readFile(path.join(libsDir, rel)).catch(() => null) });
-  });
+  handle('createProject', createProject);
+  handle('checkEntity', async (id) => { await settle(); return tools.review.entity(String(id)); });
+  handle('checkWorldgen', async () => { await settle(); return tools.review.worldgen(); });
   handle('worlds', () => P.listWorlds());
   handle('search', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o?.exact, word: o?.word })));
   handle('searchFiles', (q, o) => work('search', searchArgs(q, current?.ids ?? [], { exact: o.exact, word: o.word, count: true })));
   handle('review', () => work('review', { packs: searchArgs('', current?.ids ?? []).packs }));
-  handle('uses', (names) => { if (!Array.isArray(names) || names.length > 2000) throw new Error('Argumentos no válidos'); return work('uses', { names, packs: searchArgs('', current?.ids ?? []).packs }); });
+  handle('relations', async (o) => { if (!current || (o.rel !== undefined && !current.ids.includes(o.id))) throw new Error('Argumentos no válidos'); await settle(); return work('relations', { id: o.id, rel: o.rel === undefined ? undefined : String(o.rel), name: o.name === undefined ? undefined : String(o.name).slice(0, 300), packs: searchArgs('', current.ids).packs }); });
+  handle('renameId', async (from, to) => (await tools.call('rename_id', { from, to }, {})).text);
   handle('appStarted', () => appUpdate.started(process.argv));
   handle('appCheck', () => appUpdate.check());
   handle('appDownload', () => appUpdate.download((message, fraction) => send('appProgress', { message, fraction })));
@@ -501,8 +585,8 @@ function registerIpc() {
   handle('gitWho', (id, name, email) => git.setWho(id, name, email));
   handle('gitCommit', (id, rels, message) => git.commit(id, rels, message));
   handle('gitBranch', (id, op, name) => { const f = { create: git.createBranch, switch: git.switchBranch, merge: git.merge }; if (!Object.hasOwn(f, op)) throw new Error('Argumentos no válidos'); return f[op](id, name); });
-  handle('gitRestore', (id, hash) => git.restore(id, hash));
-  handle('gitDiscard', (id, rels) => git.discard(id, rels));
+  handle('gitRestore', (id, hash) => recent.run('Volver a una versión', () => git.restore(id, hash)));
+  handle('gitDiscard', (id, rels) => recent.run('Descartar cambios', () => git.discard(id, rels)));
   handle('debugStart', (mode, port) => debug.start(mode, port));
   handle('debugStop', () => debug.stop());
   handle('debugBegin', (uuid, pass) => debug.begin(uuid, pass));
@@ -516,7 +600,8 @@ function registerIpc() {
   handle('libsUpdate', async () => { const m = await libs.update(await wantedTypes(), (message, fraction) => send('progress', { message, fraction })); await refreshLibs(); return m; });
   handle('external', (u) => openExternal(u));
   handle('setDirty', (v) => { dirty = v; });
-  handle('getSettings', () => ({ autoCheck: settings.autoCheck, appCheck: settings.appCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software }));
+  handle('getSettings', () => ({ autoCheck: settings.autoCheck, appCheck: settings.appCheck, usersDir: P.getUsersDir(), version: app.getVersion(), dataDir, software, keys: settings.keys, look: settings.look }));
+  handle('setPrefs', (v) => { settings.keys = cleanKeys(v.keys); settings.look = cleanLook(v.look); win?.webContents.setZoomFactor(settings.look.zoom / 100); saveSettings(); });
   handle('setLang', (l) => {
     if (!LANGS.includes(l)) throw new Error('Argumentos no válidos');
     if (assistant.busy) throw new Error('Espera a que el asistente termine o detenlo antes de cambiar de idioma');
@@ -540,6 +625,16 @@ function registerIpc() {
     return claudeState();
   });
   handle('claudeWrite', (v) => { settings.claudeWrite = v; saveSettings(); return claudeState(); });
+  handle('claudeAllow', (k, v) => { if (!['trash', 'server'].includes(k)) throw new Error('Argumentos no válidos'); if (k === 'server' && v && !(settings.testServer && settings.mcEula)) throw new Error('Primero elige la carpeta del servidor y acepta la EULA'); settings.allow = { ...settings.allow, [k]: v }; saveSettings(); return claudeState(); });
+  handle('claudeServerDir', async (on) => {
+    if (!on) { delete settings.testServer; settings.allow = { ...settings.allow, server: false }; } else { const r = await dialog.showOpenDialog(win, { title: 'Carpeta del servidor dedicado', defaultPath: settings.testServer || settings.bdsDir || undefined, properties: ['openDirectory'] }); if (r.canceled) return claudeState(); await bds.check(r.filePaths[0]); settings.testServer = r.filePaths[0]; }
+    saveSettings(); return claudeState();
+  });
+  handle('claudeEula', (v) => { settings.mcEula = v; if (!v) settings.allow = { ...settings.allow, server: false }; saveSettings(); return claudeState(); });
+  handle('claudeRefDir', async (on) => { if (!on) delete settings.refDir; else { const r = await dialog.showOpenDialog(win, { title: 'Carpeta de imágenes de referencia', properties: ['openDirectory'] }); if (r.canceled) return claudeState(); settings.refDir = r.filePaths[0]; } saveSettings(); return claudeState(); });
+  handle('backupNow', () => backupProject());
+  handle('backupList', async () => (await backupList()).map(({ time, size }) => ({ time, size })));
+  handle('backupReveal', async () => { const l = await backupList(); if (!l.length) throw new Error('Todavía no hay ninguna copia'); shell.showItemInFolder(l[0].file); });
   handle('claudeResetKey', async () => {
     const was = claude.running;
     await claude.stop();
@@ -547,6 +642,10 @@ function registerIpc() {
     if (was) await claude.start(t, settings.claudePort);
     return claudeState();
   });
+  handle('errorAdd', (where, e) => errors.add('ventana: ' + where, { name: e.name, message: e.message, stack: e.stack, code: e.code }));
+  handle('errorList', () => ({ count: errors.count, text: errors.text() }));
+  handle('errorCopy', () => { clipboard.writeText(errors.text()); });
+  handle('errorClear', () => errors.clear());
   handle('claudeCopy', () => { clipboard.writeText(claudeState().command); });
   handle('aiState', () => aiState());
   handle('aiConfig', (o) => setAi(o));
@@ -573,7 +672,7 @@ function registerIpc() {
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());
-app.on('before-quit', () => { closeWatchers(); claude.stop(); debug.stop().catch(() => {}); gamelog.stop(); });
+app.on('before-quit', () => { errors.flush(); closeWatchers(); bds.stop(); claude.stop(); debug.stop().catch(() => {}); gamelog.stop(); });
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);

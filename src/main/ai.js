@@ -219,6 +219,7 @@ export function createAssistant({ fetch, tools, config, key, emit, hasProject, u
     const writes = new Map(), look = new Set(), broken = new Map(), spent = { in: 0, out: 0 };
     let all = auto || c.auto, answer = '', plan = [], reviews = 0;
     const ctx = {
+      self: true, // la conversación se cierra al cambiar de proyecto
       vision: c.vision, get refs() { return refs; },
       onRender: (m) => look.delete(m.toLowerCase()),
       onWrite: (w) => { const k = w.id + '|' + w.rel.toLowerCase(), old = writes.get(k); if (old) old.mtime = w.mtime; else writes.set(k, w); },
@@ -299,6 +300,8 @@ export function createAssistant({ fetch, tools, config, key, emit, hasProject, u
   return {
     get busy() { return !!busy; },
     get refs() { return refs; },
+    /** Añade una referencia desde una herramienta. @returns su número, desde 1 */
+    addRef(png, label) { if (refs.length >= MAX_REFS) throw new Error(`Ya hay ${MAX_REFS} imágenes de referencia, el máximo. Empieza una conversación nueva en el asistente para quitarlas`); refs.push({ png, label }); return refs.length; },
     ready: () => { try { ready(config()); return true; } catch { return false; } },
     run,
     stop: () => busy?.abort(),

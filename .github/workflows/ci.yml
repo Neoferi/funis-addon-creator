@@ -2,7 +2,7 @@
 name: Pruebas
 on:
   push:
-    branches: [main]
+    branches: [main, 'fase-*', cierre, herramientas-claude]
   pull_request:
 permissions:
   contents: read

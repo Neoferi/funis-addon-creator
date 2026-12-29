@@ -6,7 +6,7 @@ export const PROFILES = { desarrollo: 'Desarrollo', produccion: 'Producción' };
 
 /** Trabajo del autor o de un programa: el juego no lo lee. */
 const JUNK = [
-  /(^|\/)[.][^/]*(\/|$)/, /(^|\/)node_modules\//i, /^funis_ui\//i, /(^|\/)(thumbs\.db|desktop\.ini)$/i, /~$/,
+  /(^|\/)[.][^/]*(\/|$)/, /(^|\/)node_modules\//i, /^funis_(ui|work)\//i, /(^|\/)(thumbs\.db|desktop\.ini)$/i, /~$/,
   /\.(ts|tsx|mts|map|tmp|temp|bak|old|orig|log|swp|psd|psb|xcf|kra|ase|aseprite|pdn|blend|blend1|bbmodel|zip|rar|7z|mcaddon|mcpack|mcworld|mctemplate|exe|bat|cmd|ps1|sh|py)$/i,
   /^(scripts\/)?(package(-lock)?|tsconfig|jsconfig)([.][^/]*)?\.json$/i, /(^|\/)(yarn\.lock|pnpm-lock\.yaml|eslint\.config\.[cm]?js|esbuild\.[cm]?js|just\.config\.[cm]?js)$/i,
 ];

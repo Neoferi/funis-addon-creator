@@ -7,7 +7,7 @@ import path from 'node:path';
 import * as acorn from 'acorn';
 import { readTexts } from './texts.js';
 
-const texts = readTexts('.'), SKIP = /[\\/](guides|tools|i18n|start|snippets)\.js$/;
+const texts = readTexts('.'), SKIP = /[\\/](guides|tools|toolcode|apihistory|systemfiles|i18n|start|snippets)\.js$/;
 const all = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => path.join('src', f));
 const spanish = (s) => /[áéíóúñ¿¡«»…]|^[A-ZÁÉÍÓÚ][a-záéíóúñ]+( [a-záéíóúñ«(]|$)/.test(s) && !/^[\w./:#-]+\.\w+$/.test(s) && s.trim().length > 2;
 let n = 0;

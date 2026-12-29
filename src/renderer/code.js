@@ -38,7 +38,7 @@ export async function diagnose(id, rel) {
   if (text == null || isGenerated(text)) return [];
   const s = await service(rel), u = uriOf(id, rel).toString();
   const list = (await Promise.all([s.getSyntacticDiagnostics(u), s.getSemanticDiagnostics(u)])).flat();
-  return list.filter((d) => !IGNORE.has(d.code)).map((d) => ({ line: lineAt(text, d.start ?? 0), severity: d.category === 1 ? 'error' : d.category === 0 ? 'warning' : 'info', message: flat(d.messageText) }));
+  return list.filter((d) => !IGNORE.has(d.code)).map((d) => ({ line: lineAt(text, d.start ?? 0), severity: d.category === 1 ? 'error' : d.category === 0 ? 'warning' : 'info', code: d.code, message: flat(d.messageText) }));
 }
 
 const SEV = { error: MarkerSeverity.Error, warning: MarkerSeverity.Warning, info: MarkerSeverity.Info };

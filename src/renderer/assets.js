@@ -1,5 +1,5 @@
 /** Resuelve texturas, modelos y JSON buscando primero en el addon y después en vanilla. */
-import { api, state, lib, listen, readText } from './core.js';
+import { api, state, lib, listen, emit, readText } from './core.js';
 import { decodeImage } from '../shared/image.js';
 import { parseJsonc, tryJsonc } from '../shared/jsonc.js';
 import { bindsFrom } from '../shared/geo.js';
@@ -11,9 +11,27 @@ export const clearVanilla = () => { for (const m of [images, jsons]) for (const 
 
 const root = (id) => 'vanilla/' + (id === 'vanilla-BP' ? 'behavior_pack/' : 'resource_pack/');
 
+/** Archivos abiertos con cambios sin guardar que una vista quiere ver ya: clave → función que da el JSON. */
+export const live = new Map();
+/** Archivos como estaban antes, solo mientras se hace una foto de «antes»: pack/ruta en minúsculas → contenido, o null si no existía. */
+let past = null, turn = Promise.resolve();
+const before = (id, rel) => past?.get((id + '/' + rel).toLowerCase());
+/** Hace algo viendo unos archivos como estaban. De uno en uno; al acabar, las vistas abiertas se repasan por si leyeron algo antiguo. */
+export function withPast(list, fn) {
+  const go = turn.then(async () => {
+    past = new Map(list.map((f) => [(f.id + '/' + f.rel).toLowerCase(), f.data]));
+    try { return await fn(); } finally { past = null; for (const [id, l] of Map.groupBy(list, (f) => f.id)) emit('fsChange', { id, rels: l.map((f) => f.rel) }); }
+  });
+  turn = go.catch(() => {});
+  return go;
+}
+/** Texto de un archivo del addon, como está o como estaba. */
+export async function textAt(id, rel) { const old = before(id, rel); if (old === null) throw Object.assign(new Error('No existía'), { code: 'ENOENT' }); return old ? new TextDecoder().decode(old) : readText(id, rel); }
 /** Lee un JSON por [pack, ruta]; admite archivos vanilla. */
 export function jsonAt([id, rel]) {
-  const key = id + '/' + rel;
+  if (before(id, rel) !== undefined) return textAt(id, rel).then(parseJsonc);
+  const key = id + '/' + rel, now = live.get(key)?.();
+  if (now) return Promise.resolve(now);
   if (!jsons.has(key)) {
     const p = (id.startsWith('vanilla') ? lib(root(id) + rel, 'text') : readText(id, rel)).then(parseJsonc);
     jsons.set(key, p);
@@ -21,7 +39,9 @@ export function jsonAt([id, rel]) {
   }
   return jsons.get(key);
 }
-export const locate = (list, id) => state.index.get(list)?.get(id) ?? state.vanilla.get(list)?.get(id) ?? null;
+/** Lo creado en una pestaña y aún sin guardar, que el índice no conoce: «lista/identificador» → [pack, ruta]. */
+export const fresh = new Map();
+export const locate = (list, id) => fresh.get(list + '/' + id) ?? state.index.get(list)?.get(id) ?? state.vanilla.get(list)?.get(id) ?? null;
 export async function jsonOf(list, id) { const f = locate(list, id); return f ? jsonAt(f).catch(() => null) : null; }
 
 /** Archivo de una textura a partir de su ruta sin extensión. */
@@ -34,7 +54,8 @@ export function textureFile(path) {
 export function texture(path) {
   const f = textureFile(path);
   if (!f) return Promise.resolve(null);
-  const key = f.join('/');
+  const key = f.join('/'), old = before(...f);
+  if (old !== undefined) return old ? decodeImage(old, f[1]).catch(() => null) : Promise.resolve(null);
   if (!images.has(key)) images.set(key, (f[0].startsWith('vanilla') ? lib(root(f[0]) + f[1], 'bytes') : api('read', ...f).then((r) => r.data)).then((b) => decodeImage(b, f[1])).catch(() => null));
   return images.get(key);
 }

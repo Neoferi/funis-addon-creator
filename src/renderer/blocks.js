@@ -68,7 +68,7 @@ const AO = [1, 0.8, 0.65, 0.5];
 
 const INVISIBLE = /^(air|structure_void|barrier|light_block(_\d+)?|moving_block|invisible_bedrock|bubble_column|piston_arm_collision|sticky_piston_arm_collision|client_request_placeholder_block)$/;
 const PLANTS = /(_|^)(sapling|flower|tulip|daisy|orchid|bluet|allium|poppy|dandelion|cornflower|lily_of_the_valley|wither_rose|torchflower|fern|bush|deadbush|roots|sprouts|fungus|seagrass|kelp|propagule|eyeblossom|web|reeds|sugar_cane|short_grass|tall_grass|tall_dry_grass|short_dry_grass|large_fern|lilac|peony|rose_bush|sunflower|pitcher_plant|cave_vines\w*|weeping_vines|twisting_vines|hanging_moss|pointed_dripstone|sulfur_spike|amethyst_cluster|\w+_amethyst_bud|cactus_flower|closed_eyeblossom|brown_mushroom|red_mushroom|torchflower_crop|sweet_berry_bush|bamboo_sapling|melon_stem|pumpkin_stem|tube_coral|brain_coral|bubble_coral|fire_coral|horn_coral|coral_fan|frog_spawn_x|small_dripleaf_block|fire|soul_fire|firefly_bush|hanging_roots|spore_blossom|brewing_stand|nether_sprouts|crimson_roots|warped_roots)$/;
-const NOT_PLANT = /(_block|^flower_pot|wall_fan)$/;
+const NOT_PLANT = /(_block|^flower_pot|wall_fan|^dirt_with_roots|^(muddy_)?mangrove_roots|^chorus_flower)$/;
 const EMPTY = new Set(['minecraft:air', 'minecraft:structure_void']);
 const vec = (v, d) => (Array.isArray(v) ? [0, 1, 2].map((i) => (Number.isFinite(+v[i]) ? +v[i] : d)) : [d, d, d]);
 export const isAir = (name) => EMPTY.has(name);

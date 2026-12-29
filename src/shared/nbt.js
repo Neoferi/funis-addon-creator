@@ -5,41 +5,44 @@
  * Valores: { t: tipo, v: valor }. Listas: v = { t: tipoHijo, items }. Las listas de enteros
  * usan Int32Array para manejar estructuras grandes sin crear millones de objetos.
  */
+import { Unzlib, zlibSync } from 'three/examples/jsm/libs/fflate.module.js'; // fflate (MIT), incluida en three.js
 export const T = { End: 0, Byte: 1, Short: 2, Int: 3, Long: 4, Float: 5, Double: 6, ByteArray: 7, String: 8, List: 9, Compound: 10, IntArray: 11, LongArray: 12 };
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const enc = new TextEncoder();
 const MAX_DEPTH = 512;
 
-export function readNbt(bytes) {
+/** big: enteros con el byte alto primero, como en Java. */
+export function readNbt(bytes, { big = false } = {}) {
+  const le = !big;
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let p = 0;
   const need = (n) => { if (n < 0 || p + n > bytes.length) throw new Error('NBT incompleto o dañado'); };
   const str = () => {
     need(2);
-    const n = dv.getUint16(p, true);
+    const n = dv.getUint16(p, le);
     p += 2; need(n);
     const b = bytes.subarray(p, p + n);
     p += n;
     try { return utf8.decode(b); } catch { return new Uint8Array(b); } // texto no UTF-8: se guarda tal cual
   };
-  const len = (size) => { need(4); const n = dv.getInt32(p, true); p += 4; need(Math.max(0, n) * size); return Math.max(0, n); };
+  const len = (size) => { need(4); const n = dv.getInt32(p, le); p += 4; need(Math.max(0, n) * size); return Math.max(0, n); };
   const value = (t, d) => {
     if (d > MAX_DEPTH) throw new Error('NBT demasiado anidado');
     let v;
     switch (t) {
       case T.Byte: need(1); v = dv.getInt8(p); p += 1; return v;
-      case T.Short: need(2); v = dv.getInt16(p, true); p += 2; return v;
-      case T.Int: need(4); v = dv.getInt32(p, true); p += 4; return v;
-      case T.Long: need(8); v = dv.getBigInt64(p, true); p += 8; return v;
-      case T.Float: need(4); v = dv.getFloat32(p, true); p += 4; return v;
-      case T.Double: need(8); v = dv.getFloat64(p, true); p += 8; return v;
+      case T.Short: need(2); v = dv.getInt16(p, le); p += 2; return v;
+      case T.Int: need(4); v = dv.getInt32(p, le); p += 4; return v;
+      case T.Long: need(8); v = dv.getBigInt64(p, le); p += 8; return v;
+      case T.Float: need(4); v = dv.getFloat32(p, le); p += 4; return v;
+      case T.Double: need(8); v = dv.getFloat64(p, le); p += 8; return v;
       case T.ByteArray: { const n = len(1); v = bytes.slice(p, p + n); p += n; return v; }
       case T.String: return str();
       case T.List: {
         need(1);
         const ct = bytes[p++];
         if (ct > 12) throw new Error('NBT dañado');
-        if (ct === T.Int) { const n = len(4); const a = new Int32Array(n); for (let i = 0; i < n; i++) a[i] = dv.getInt32(p + i * 4, true); p += n * 4; return { t: ct, items: a }; }
+        if (ct === T.Int) { const n = len(4); const a = new Int32Array(n); for (let i = 0; i < n; i++) a[i] = dv.getInt32(p + i * 4, le); p += n * 4; return { t: ct, items: a }; }
         const n = len(ct === T.End ? 0 : 1);
         const items = [];
         if (ct !== T.End) for (let i = 0; i < n; i++) items.push(value(ct, d + 1));
@@ -55,19 +58,52 @@ export function readNbt(bytes) {
           m.set(k, { t: ct, v: value(ct, d + 1) });
         }
       }
-      case T.IntArray: { const n = len(4); v = new Int32Array(n); for (let i = 0; i < n; i++) v[i] = dv.getInt32(p + i * 4, true); p += n * 4; return v; }
-      case T.LongArray: { const n = len(8); v = new BigInt64Array(n); for (let i = 0; i < n; i++) v[i] = dv.getBigInt64(p + i * 8, true); p += n * 8; return v; }
+      case T.IntArray: { const n = len(4); v = new Int32Array(n); for (let i = 0; i < n; i++) v[i] = dv.getInt32(p + i * 4, le); p += n * 4; return v; }
+      case T.LongArray: { const n = len(8); v = new BigInt64Array(n); for (let i = 0; i < n; i++) v[i] = dv.getBigInt64(p + i * 8, le); p += n * 8; return v; }
       default: throw new Error('Tipo NBT desconocido: ' + t);
     }
   };
   need(1);
   const t = bytes[p++];
-  if (t !== T.Compound) throw new Error('No es un NBT de Bedrock (se esperaba un compuesto)');
-  const name = str();
-  return { name, root: value(t, 0) };
+  if (t !== T.Compound) throw new Error(big ? 'El archivo no es un NBT de Java' : 'No es un NBT de Bedrock (se esperaba un compuesto)');
+  const name = str(), root = value(t, 0);
+  return { name, root: big ? root : unpack(root) };
 }
 
-export function writeNbt({ name, root }) {
+// ---------- Estructuras de Minecraft 26.50 en adelante ----------
+// Versión 2: cada capa es un IntArray y la segunda falta si está vacía. Desde la 26.60, compression: 1 guarda
+// «structure» como un ByteArray con zlib. En memoria todas tienen la forma de la versión 1; al escribir vuelve la suya.
+const MAX_OUT = 512 * 1024 * 1024;
+function inflate(bytes) {
+  const out = []; let n = 0;
+  try {
+    const z = new Unzlib((c) => { n += c.length; if (n > MAX_OUT) throw new RangeError(); out.push(c); });
+    for (let i = 0; i < bytes.length; i += 65536) z.push(bytes.subarray(i, i + 65536), i + 65536 >= bytes.length);
+  } catch (e) { throw new Error(e instanceof RangeError ? 'La estructura es demasiado grande' : 'NBT incompleto o dañado'); }
+  const all = new Uint8Array(n); let p = 0; for (const c of out) { all.set(c, p); p += c.length; }
+  return all;
+}
+function unpack(root) {
+  const s = root.get('structure');
+  if (root.get('compression')?.v === 1 && s?.t === T.ByteArray) root.set('structure', { t: T.Compound, v: readNbt(inflate(s.v)).root });
+  const l = root.get('structure')?.v?.get?.('block_indices')?.v;
+  if (l?.t === T.IntArray) {
+    l.t = T.List; l.items = l.items.map((a) => ({ t: T.Int, items: a }));
+    if (l.items.length === 1) l.items.push({ t: T.Int, items: new Int32Array(l.items[0].items.length).fill(-1) });
+  }
+  return root;
+}
+function pack(root) {
+  const s = root.get('structure'), l = s?.v?.get?.('block_indices');
+  if (root.get('format_version')?.v !== 2 || l?.v?.t !== T.List) return root;
+  const items = l.v.items.map((x) => (x.items instanceof Int32Array ? x.items : Int32Array.from(x.items))); while (items.length > 1 && items.at(-1).every((v) => v === -1)) items.pop();
+  const st = new Map(s.v), out = new Map(root); st.set('block_indices', { t: T.List, v: { t: T.IntArray, items } });
+  out.set('structure', root.get('compression')?.v === 1 ? { t: T.ByteArray, v: zlibSync(writeNbt({ name: '', root: st })) } : { t: T.Compound, v: st });
+  return out;
+}
+
+export function writeNbt({ name, root }, { big = false } = {}) {
+  const le = !big;
   let buf = new Uint8Array(1 << 16), dv = new DataView(buf.buffer), p = 0;
   const room = (n) => {
     if (p + n <= buf.length) return;
@@ -75,29 +111,29 @@ export function writeNbt({ name, root }) {
     b.set(buf);
     buf = b; dv = new DataView(b.buffer);
   };
-  const str = (s) => { const b = typeof s === 'string' ? enc.encode(s) : s; if (b.length > 65535) throw new Error('Texto NBT demasiado largo'); room(2 + b.length); dv.setUint16(p, b.length, true); buf.set(b, p + 2); p += 2 + b.length; };
-  const i32 = (n) => { room(4); dv.setInt32(p, n, true); p += 4; };
-  const ints = (a) => { i32(a.length); room(a.length * 4); for (let i = 0; i < a.length; i++) dv.setInt32(p + i * 4, a[i], true); p += a.length * 4; };
+  const str = (s) => { const b = typeof s === 'string' ? enc.encode(s) : s; if (b.length > 65535) throw new Error('Texto NBT demasiado largo'); room(2 + b.length); dv.setUint16(p, b.length, le); buf.set(b, p + 2); p += 2 + b.length; };
+  const i32 = (n) => { room(4); dv.setInt32(p, n, le); p += 4; };
+  const ints = (a) => { i32(a.length); room(a.length * 4); for (let i = 0; i < a.length; i++) dv.setInt32(p + i * 4, a[i], le); p += a.length * 4; };
   const value = (t, v) => {
     switch (t) {
       case T.Byte: room(1); dv.setInt8(p, v); p += 1; break;
-      case T.Short: room(2); dv.setInt16(p, v, true); p += 2; break;
+      case T.Short: room(2); dv.setInt16(p, v, le); p += 2; break;
       case T.Int: i32(v); break;
-      case T.Long: room(8); dv.setBigInt64(p, v, true); p += 8; break;
-      case T.Float: room(4); dv.setFloat32(p, v, true); p += 4; break;
-      case T.Double: room(8); dv.setFloat64(p, v, true); p += 8; break;
+      case T.Long: room(8); dv.setBigInt64(p, v, le); p += 8; break;
+      case T.Float: room(4); dv.setFloat32(p, v, le); p += 4; break;
+      case T.Double: room(8); dv.setFloat64(p, v, le); p += 8; break;
       case T.ByteArray: i32(v.length); room(v.length); buf.set(v, p); p += v.length; break;
       case T.String: str(v); break;
       case T.List: room(1); buf[p++] = v.t; if (v.t === T.Int) ints(v.items); else { i32(v.items.length); for (const x of v.items) value(v.t, x); } break;
       case T.Compound: for (const [k, x] of v) { room(1); buf[p++] = x.t; str(k); value(x.t, x.v); } room(1); buf[p++] = 0; break;
       case T.IntArray: ints(v); break;
-      case T.LongArray: i32(v.length); room(v.length * 8); for (let i = 0; i < v.length; i++) dv.setBigInt64(p + i * 8, v[i], true); p += v.length * 8; break;
+      case T.LongArray: i32(v.length); room(v.length * 8); for (let i = 0; i < v.length; i++) dv.setBigInt64(p + i * 8, v[i], le); p += v.length * 8; break;
       default: throw new Error('Tipo NBT desconocido: ' + t);
     }
   };
   room(1); buf[p++] = T.Compound;
   str(name);
-  value(T.Compound, root);
+  value(T.Compound, big ? root : pack(root));
   return buf.slice(0, p);
 }
 
@@ -113,6 +149,7 @@ export class Structure {
     const size = get(root, 'size')?.items;
     const st = get(root, 'structure');
     const layers = get(st, 'block_indices')?.items;
+    if (get(root, 'format_version') > 2) throw new Error('Esta estructura es de una versión de Minecraft más nueva que este programa');
     if (!size || size.length !== 3 || !layers?.length) throw new Error('El archivo no es una estructura válida');
     this.size = [size[0], size[1], size[2]];
     const n = this.size[0] * this.size[1] * this.size[2];

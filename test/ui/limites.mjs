@@ -9,7 +9,7 @@ put(box.rp + 'entity/azar.entity.json', { format_version: '1.10.0', 'minecraft:c
 const vanilla = R + 'libs/vanilla/resource_pack/', worn = ['bow.json', 'crossbow.entity.json', 'shield.entity.json', 'trident.entity.json', 'iron_chestplate.json'], mobs = ['zombie', 'ghast', 'slime', 'ender_dragon', 'bee', 'creeper', 'armor_stand'].map((n) => fs.readdirSync(vanilla + 'entity').find((f) => f.startsWith(n + '.'))).filter(Boolean);
 for (const f of worn) put(box.rp + 'attachables/' + f, fs.readFileSync(vanilla + 'attachables/' + f)); for (const f of mobs) put(box.rp + 'entity/' + f, fs.readFileSync(vanilla + 'entity/' + f));
 const t = await start(name, { users: box.users, size: [1600, 960] }), { app, w } = t, wait = (n) => w.waitForTimeout(n);
-const go = async (n) => { await w.keyboard.press('Control+p'); await wait(250); await w.keyboard.type(n); await wait(350); await w.keyboard.press('Enter'); await wait(900); }, save = async () => { await w.keyboard.press('Control+s'); await wait(600); };
+const go = async (n) => { await w.keyboard.press('Control+p'); await wait(250); await w.keyboard.type(n); await wait(350); await w.keyboard.press('Enter'); await wait(900); }, save = async () => { await w.keyboard.press('Control+s'); await wait(600); await w.waitForFunction(() => !document.querySelector('.tab[aria-selected=true] .mod')); };
 await t.open('Demo');
 
 // ---------- Capas al azar ----------

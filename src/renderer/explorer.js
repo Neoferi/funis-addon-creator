@@ -1,5 +1,6 @@
 /** Árbol de archivos virtualizado: solo existen en la página las filas visibles. */
 import { h, icon, button, api, state, packs, packOf, packLabel, emit, menu, prompt, confirmBox, dialog, toast, fail, debounce, strictText } from './core.js';
+import { grouped } from './recent.js';
 import { jsonType, viewKind } from '../shared/filetypes.js';
 
 
@@ -110,7 +111,7 @@ export class Explorer {
     let n = 0, last = null;
     const touched = new Set([id]);
     try {
-      for (const x of items) {
+      await grouped(copy ? 'Copiar en el explorador' : 'Mover en el explorador', async () => { for (const x of items) {
         const name = x.rel.split('/').pop(), from = x.rel.split('/').slice(0, -1).join('/');
         if (!copy && x.id === id && from === base) continue;
         if (!copy && x.id !== id && state.unsaved(x.id, x.rel)) throw new Error('Guarda «' + x.rel + '» antes de moverlo a otro pack');
@@ -120,7 +121,7 @@ export class Explorer {
         else { await api('rename', x.id, x.rel, to, id); if (x.id === id) emit('renamed', { id, from: x.rel, to }); else emit('removed', { id: x.id, rel: x.rel }); touched.add(x.id); }
         n++; last = to;
         if (copy) await refresh(id); // para que el siguiente nombre libre lo tenga en cuenta
-      }
+      } });
     } catch (e) { fail(e); }
     for (const t of touched) await refresh(t).catch(fail);
     if (last) { this.reveal(id, last); if (n === items.length) toast((copy ? 'Copiado' : 'Movido') + (n > 1 ? ': ' + n + ' elementos' : ': ' + last)); }
@@ -195,7 +196,7 @@ export class Explorer {
       '-', r.rel && { label: 'Cortar', key: 'Ctrl+X', run: () => this.copy(items, true) }, r.rel && { label: 'Copiar', key: 'Ctrl+C', run: () => this.copy(items, false) }, this.clip && { label: 'Pegar', key: 'Ctrl+V', run: () => this.paste(r) },
       r.rel && { label: many ? 'Duplicar' : 'Duplicar…', key: 'Ctrl+D', run: () => duplicate(this, items) },
       '-', r.rel && { label: 'Copiar ruta', run: () => navigator.clipboard.writeText(items.map((x) => x.rel).join('\n')).catch(fail) }, id && !many && { label: 'Copiar identificador', run: () => navigator.clipboard.writeText(id).then(() => toast('Copiado: ' + id)).catch(fail) }, { label: 'Mostrar en el Explorador de Windows', run: () => api('reveal', r.id, r.rel).catch(fail) },
-      r.rel && !r.dir && !many && { label: '¿Dónde se usa?', run: () => usesOf(r) }, r.rel && !r.dir && !many && { label: 'Historial de versiones…', run: () => emit('history', { id: r.id, rel: r.rel }) },
+      r.rel && !r.dir && !many && { label: 'Relaciones: qué usa y quién lo usa…', run: () => usesOf(r) }, r.rel && !r.dir && !many && { label: 'Historial de versiones…', run: () => emit('history', { id: r.id, rel: r.rel }) },
       r.rel && '-', r.rel && !many && { label: 'Cambiar nombre o mover…', key: 'F2', run: () => rename(r) }, r.rel && { label: many ? `Eliminar ${items.length} elementos` : 'Eliminar', key: 'Supr', danger: true, run: () => remove(items) },
     ]);
   }
@@ -214,7 +215,7 @@ function ownId(r) { for (const m of state.index.values()) for (const [k, v] of m
 async function duplicate(ex, items) {
   if (!items.length) return;
   const by = (x) => ex.free(x.id, x.rel.split('/').slice(0, -1).join('/'), x.rel.split('/').pop(), x.dir);
-  if (items.length > 1) { let n = 0; for (const x of items) try { await api('copy', x.id, x.rel, x.id, by(x)); await refresh(x.id); n++; } catch (e) { fail(e); } if (n) toast(n === 1 ? '1 elemento duplicado' : n + ' elementos duplicados'); return; }
+  if (items.length > 1) { let n = 0; await grouped('Duplicar', async () => { for (const x of items) try { await api('copy', x.id, x.rel, x.id, by(x)); await refresh(x.id); n++; } catch (e) { fail(e); } }); if (n) toast(n === 1 ? '1 elemento duplicado' : n + ' elementos duplicados'); return; }
   const r = items[0], stem = (p) => p.split('/').pop().split('.')[0];
   if (state.unsaved(r.id, r.rel)) toast('Hay cambios sin guardar: se duplica la última versión guardada.');
   let text = null, own = null;
@@ -242,26 +243,19 @@ async function duplicate(ex, items) {
   } catch (e) { fail(e); }
 }
 
-/** Archivos del addon que nombran lo que define este. */
-async function usesOf(r) {
-  const names = [];
-  for (const [list, m] of state.index) for (const [name, [id, rel]] of m) if (id === r.id && rel === r.rel && !['family', 'event', 'property', 'lang', 'blockState'].includes(list)) names.push({ list, name, id, rel });
-  if (!names.length) { toast('Este archivo no define nada que otros puedan nombrar'); return; }
-  const l = await api('uses', names.slice(0, 2000)), to = await dialog(`¿Dónde se usa «${r.rel.split('/').pop()}»?`, (close) => [h('p.hint', {}, names.slice(0, 4).map((n) => n.name).join(' · ') + (names.length > 4 ? ' …' : '')), l.length ? h('div.pick', {}, l.map((x) => h('button', { onclick: () => close(x) }, h('span', {}, x.rel.split('/').pop()), h('small', {}, `${packOf(x.id)?.kind}/${x.rel} : ${x.line}`)))) : h('p.empty', {}, 'Ningún otro archivo del addon lo nombra.')], { wide: true });
-  if (to) emit('open', to);
-}
+const usesOf = async (r) => (await import('./relationsui.js')).relationsDialog({ id: r.id, rel: r.rel }).catch(fail);
 export async function refresh(id) { const l = await api('list', id); state.files.set(id, l); emit('files', id); }
 async function rename(r) {
   const v = await prompt('Cambiar nombre o mover', 'Ruta dentro del pack', r.rel, { check: checkPath, hint: 'Las referencias en otros archivos no se cambian.' });
   if (!v || v === r.rel) return;
-  try { await api('rename', r.id, r.rel, v); await refresh(r.id).catch(fail); emit('renamed', { id: r.id, from: r.rel, to: v }); } catch (e) { fail(e); }
+  try { await grouped('Cambiar nombre', () => api('rename', r.id, r.rel, v)); await refresh(r.id).catch(fail); emit('renamed', { id: r.id, from: r.rel, to: v }); } catch (e) { fail(e); }
 }
 async function remove(items) {
   if (!items.length) return;
   const one = items.length === 1 && items[0], lost = items.some((x) => state.unsaved(x.id, x.rel));
   if (!(await confirmBox('Eliminar', [one ? `«${one.rel}» se moverá a la papelera de Windows${one.dir ? ' con todo su contenido' : ''}.` : `${items.length} elementos se moverán a la papelera de Windows: ${items.slice(0, 6).map((x) => x.rel).join(', ')}${items.length > 6 ? '…' : ''}.`, ' Podrás recuperarlo desde allí.', lost && ' Los cambios sin guardar se perderán.'].filter(Boolean).join(''), 'Enviar a la papelera', true))) return;
   let n = 0;
-  try { for (const x of items) { await api('trash', x.id, x.rel); emit('removed', { id: x.id, rel: x.rel }); n++; } } catch (e) { fail(e); }
+  try { await grouped('Eliminar', async () => { for (const x of items) { await api('trash', x.id, x.rel); emit('removed', { id: x.id, rel: x.rel }); n++; } }); } catch (e) { fail(e); }
   for (const id of new Set(items.map((x) => x.id))) await refresh(id).catch(fail);
   if (n) toast(n === 1 ? 'Enviado a la papelera' : n + ' elementos enviados a la papelera');
 }
@@ -270,7 +264,7 @@ async function remove(items) {
 export function namespace() {
   const n = new Map();
   for (const l of ['entity', 'item', 'block']) for (const id of state.index.get(l)?.keys() ?? []) { const [ns, x] = id.split(':'); if (x && ns !== 'minecraft') n.set(ns, (n.get(ns) ?? 0) + 1); }
-  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'custom';
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? state.ns ?? 'custom';
 }
 
 export const newFile = (id, base) => import('./newfile.js').then((m) => m.newFile(id, base)).catch(fail);

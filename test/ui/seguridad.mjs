@@ -1,0 +1,24 @@
+/** La lista de seguridad de Electron comprobada con la ventana abierta, y el registro de errores. */
+import fs from 'node:fs'; import { start, sandbox, S } from './lib.mjs';
+const box = sandbox('seguridad'); let bad = 0; const ok = (c, m, x = '') => { console.log((c ? 'ok    ' : 'FALLO ') + m, x); if (!c) bad++; };
+const t = await start('seguridad', { users: box.users }), { w, app } = t, url = w.url();
+await app.evaluate(({ shell, clipboard }) => { globalThis.__out = []; shell.openExternal = async (u) => { globalThis.__out.push(u); }; globalThis.__clip = ''; clipboard.writeText = (x) => { globalThis.__clip = x; }; });
+const has = await w.evaluate(() => ({ node: typeof require + typeof process + typeof module, bridge: Object.keys(window.funis).sort().join() })); ok(has.node === 'undefined'.repeat(3), 'la ventana no tiene Node'); ok(has.bridge === 'call,lang,on', 'el puente solo da tres cosas', has.bridge);
+ok(await w.evaluate(async () => { try { await window.funis.call('__proto__'); return false; } catch { try { await window.funis.call('inventada'); return false; } catch { return true; } } }), 'una función inventada se rechaza');
+ok(await w.evaluate(() => new Promise((r) => setTimeout(() => { try { r((0, eval)('1+1') !== 2); } catch { r(true); } }, 50))), 'eval está bloqueado');
+ok(await w.evaluate(async () => { const r = []; for (const u of ['https://example.com/', 'http://127.0.0.1:1/', 'file:///C:/Windows/win.ini']) r.push(await fetch(u).then(() => true, () => false)); return r.every((x) => !x); }), 'no puede salir a internet ni leer file://');
+ok(await w.evaluate(async () => { const s = document.createElement('script'); s.textContent = 'window.__mal = 1'; document.head.append(s); await new Promise((r) => setTimeout(r, 50)); return !window.__mal; }), 'un script escrito en la página no se ejecuta');
+await w.evaluate(() => { window.open('https://example.com/'); window.open('https://github.com/x'); window.open('file:///C:/x'); }); await w.waitForTimeout(300);
+ok(app.windows().length === 1, 'no se abren ventanas'); ok((await app.evaluate(() => globalThis.__out)).join() === 'https://github.com/x', 'solo se abre fuera lo de la lista');
+ok((await w.evaluate(async () => { const r = []; for (const n of ['geolocation', 'notifications', 'camera', 'microphone']) r.push((await navigator.permissions.query({ name: n }).catch(() => ({ state: 'denied' }))).state); return r; })).every((x) => x !== 'granted'), 'sin permisos de cámara, micrófono, avisos ni ubicación');
+for (const [n, a] of [['read', ['../x', 'a']], ['read', [1, 2]], ['external', [{}]], ['write', ['x', 'y', 'z', 'no', 1, 2]]]) ok(await w.evaluate(([x, y]) => window.funis.call(x, ...y).then((v) => !!v.error, () => true), [n, a]), `${n} con datos no válidos se rechaza`);
+await t.open('Demo'); const id = await w.evaluate(async () => { const r = await window.funis.call('scan'); return r.ok.projects[0].bp.id; });
+for (const p of ['../../x.json', 'C:/Windows/win.ini', '..\\x', 'a/../../b', 'con.json', 'x.json:oculto']) ok(!!(await w.evaluate(([i, x]) => window.funis.call('read', i, x), [id, p])).error, 'ruta rechazada: ' + p);
+// Registro de errores
+await w.evaluate((f) => { setTimeout(() => { throw new TypeError(`No se pudo leer '${f}'`); }); Promise.reject(new RangeError('valor «mi trol secreto» raro')); }, box.bp.replaceAll('/', '\\') + 'entities\\trol secreto.json'); await w.waitForTimeout(500);
+await w.locator('header button', { hasText: 'v1.' }).click(); await w.locator('summary', { hasText: 'Registro de errores (2)' }).click(); const text = await w.locator('.foldbody pre').innerText(); await t.shot('registro');
+ok(/TypeError/.test(text) && /RangeError/.test(text), 'los dos fallos están en el registro'); ok(!/trol|secreto|Demo|Admin|funis-pruebas|Users/i.test(text), 'sin rutas ni nombres', text.split('\n').slice(3).join(' | ').slice(0, 300));
+await w.locator('.foldbody button', { hasText: 'Copiar' }).click(); await w.waitForTimeout(200); ok((await app.evaluate(() => globalThis.__clip)) === text.replace(/\r/g, ''), '«Copiar» copia lo mismo que se ve');
+await w.waitForTimeout(1200); const raw = fs.readFileSync(S + 'data-seguridad/errores.json', 'utf8'); ok(!/trol|secreto|Demo/i.test(raw), 'en el disco tampoco hay nombres'); await w.locator('.foldbody button', { hasText: 'Vaciar' }).click(); await w.locator('summary', { hasText: 'Registro de errores (0)' }).waitFor(); ok(true, '«Vaciar» lo deja a cero');
+await w.evaluate(() => { setTimeout(() => { location.href = 'https://example.com/'; }); }); await new Promise((r) => setTimeout(r, 600)); ok((await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.getURL())) === url, 'no se puede navegar a otra página');
+console.log(bad ? bad + ' fallos' : 'Todo bien'); await app.evaluate(({ app: x }) => x.exit(0)).catch(() => {}); fs.rmSync(box.users, { recursive: true, force: true, maxRetries: 5 }); process.exit(bad ? 1 : 0);

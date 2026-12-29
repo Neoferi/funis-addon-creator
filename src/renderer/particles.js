@@ -1,10 +1,15 @@
 /** Vista en vivo de partículas: reproduce el efecto y aloja el panel de edición. */
-import { h, button, icon, state } from './core.js';
+import { h, button, icon, state, debounce } from './core.js';
 import { Scene3D, THREE, makeTexture, missingTexture } from './scene.js';
 import { jsonOf, texture } from './assets.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { ParticleSystem, compileEffect, childEffects, billboardAxes, MAX_PER_EMITTER } from '../shared/particles.js';
+import { particleCost } from '../shared/particlecost.js';
 import { ParticlePanel } from './particlepanel.js';
+import { Surround } from './particlescene.js';
+import { Rig } from './particlerig.js';
+import { EventLine } from './particleevents.js';
+import { Effects } from './effects.js';
 
 const BACK = { oscuro: 0x101318, cielo: 0x78a7ff, claro: 0xe8ebf0 };
 /** Tipo de mezcla según el material. */
@@ -26,18 +31,19 @@ export class Batch {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = kind === 'add' ? 2 : kind === 'blend' ? 1 : 0;
   }
-  update(list, cam) {
+  /** light: color de la luz del sitio; solo cuenta si al efecto le afecta. */
+  update(list, cam, light) {
     if (list.length > this.cap) this.make(Math.ceil(list.length / 256) * 256);
     const g = this.mesh.geometry, P = g.attributes.position.array, U = g.attributes.uv.array, C = g.attributes.color.array, mode = this.fx.billboard?.facing;
     if (this.kind === 'blend') { for (const q of list) q.d = (q.pos[0] - cam.pos[0]) ** 2 + (q.pos[1] - cam.pos[1]) ** 2 + (q.pos[2] - cam.pos[2]) ** 2; list.sort((a, b) => b.d - a.d); }
-    const solid = this.kind === 'alpha' || this.kind === 'opaque';
-    list.forEach(({ pos, p }, i) => {
-      const [x, y] = billboardAxes(mode, pos, p.dir, p.rot, cam), [w, hh] = p.size, [u0, v0, u1, v1] = p.uv;
+    const solid = this.kind === 'alpha' || this.kind === 'opaque', L = this.fx.lit && light ? light : [1, 1, 1];
+    list.forEach(({ pos, p, e }, i) => {
+      const [x, y] = billboardAxes(mode, pos, e ? e.facing(p) : p.dir, p.rot, cam, e?.rot ?? null), [w, hh] = p.size, [u0, v0, u1, v1] = p.uv;
       for (let k = 0; k < 4; k++) {
         const sx = k & 1 ? w : -w, sy = k & 2 ? -hh : hh, o = i * 4 + k;
         for (let a = 0; a < 3; a++) P[o * 3 + a] = pos[a] + x[a] * sx + y[a] * sy;
         U[o * 2] = k & 1 ? u1 : u0; U[o * 2 + 1] = k & 2 ? v1 : v0;
-        C[o * 4] = p.color[0]; C[o * 4 + 1] = p.color[1]; C[o * 4 + 2] = p.color[2]; C[o * 4 + 3] = solid ? 1 : p.color[3];
+        C[o * 4] = p.color[0] * L[0]; C[o * 4 + 1] = p.color[1] * L[1]; C[o * 4 + 2] = p.color[2] * L[2]; C[o * 4 + 3] = solid ? 1 : p.color[3];
       }
     });
     for (const a of Object.values(g.attributes)) a.needsUpdate = true;
@@ -56,7 +62,7 @@ export function givenVars(json) {
   return { vars: [...read].filter((k) => !set.has(k) && !/^(emitter|particle)_(age|lifetime|random_[1-4])$|^entity_scale$/.test(k)).sort(), queries: [...q].sort() };
 }
 
-const memory = { ground: true, repeat: true, path: 'still', back: 'oscuro', speed: 1, guide: true };
+const memory = { ground: true, repeat: true, path: 'still', back: 'oscuro', speed: 1, guide: true, line: true, sound: false };
 
 export class ParticlePreview {
   constructor(host, { getText, onNote, apply, history, file }) {
@@ -64,16 +70,22 @@ export class ParticlePreview {
     this.opt = { ...memory, height: null };
     if (state.particlePath) { this.opt.path = state.particlePath; state.particlePath = null; } // la estela recién creada se ve en movimiento
     this.stat = h('div.overlay');
-    this.stage = h('div.stage', {}, this.stat);
+    this.said = h('ul.simlog.over', { 'aria-live': 'off' });
+    this.stage = h('div.stage', {}, this.stat, this.said);
     this.playBtn = button('', () => this.toggle(), { ic: 'pause', title: 'Pausar' });
     const speed = h('select', { 'aria-label': 'Velocidad', title: 'Velocidad', onchange: (e) => { this.opt.speed = memory.speed = +e.target.value; } }, [[0.1, '0,1×'], [0.25, '0,25×'], [0.5, '0,5×'], [1, '1×'], [2, '2×']].map(([v, l]) => h('option', { value: v, selected: v === this.opt.speed }, l)));
     const flag = (k, ic, label) => { const b = button(label, () => { this.opt[k] = memory[k] = !this.opt[k]; b.setAttribute('aria-pressed', String(this.opt[k])); this.sync(); }, { ic, cls: 'small', 'aria-pressed': String(this.opt[k]) }); return b; };
     const pick = (k, label, list) => h('select', { 'aria-label': label, title: label, onchange: (e) => { this.opt[k] = memory[k] = e.target.value; this.sync(); } }, list.map(([v, l]) => h('option', { value: v, selected: v === this.opt[k] }, l)));
-    this.bar = h('div.tools', {}, this.playBtn, button('', () => this.restart(), { ic: 'refresh', title: 'Reiniciar' }), speed, flag('repeat', 'swap', 'Repetir'), flag('ground', 'rect', 'Suelo'), flag('guide', 'eye', 'Guía'),
-      pick('path', 'Movimiento del emisor', [['still', 'Emisor quieto'], ['circle', 'En círculo'], ['line', 'De lado a lado'], ['jump', 'Saltando']]), pick('back', 'Fondo', [['oscuro', 'Fondo oscuro'], ['cielo', 'Fondo cielo'], ['claro', 'Fondo claro']]), button('', () => this.frame(true), { ic: 'fill', title: 'Centrar la cámara' }),
+    this.bar = h('div.tools', {}, this.playBtn, button('', () => this.restart(), { ic: 'refresh', title: 'Reiniciar' }), speed, flag('repeat', 'swap', 'Repetir'), flag('ground', 'rect', 'Suelo'), flag('guide', 'eye', 'Guía'), flag('line', 'clock', 'Eventos'), flag('sound', 'sound', 'Sonido'),
+      pick('path', 'Movimiento del emisor', [['still', 'Emisor quieto'], ['circle', 'En círculo'], ['line', 'De lado a lado'], ['jump', 'Saltando']]), pick('back', 'Fondo', [['oscuro', 'Fondo oscuro'], ['cielo', 'Fondo cielo'], ['claro', 'Fondo claro'], ['bloque', 'Fondo de bloque']]), button('', () => this.frame(true), { ic: 'fill', title: 'Centrar la cámara' }),
       h('span.sep'), apply && button('', () => history.undo(), { ic: 'undo', title: 'Deshacer' }), apply && button('', () => history.redo(), { ic: 'redo', title: 'Rehacer' }));
     this.side = h('div.side.wide');
-    host.append(h('div.particlebox', {}, this.bar, h('div.particlemain', {}, this.stage, this.side)));
+    const left = h('div.particleleft', {}, this.stage);
+    const box = h('div.particlebox', {}, this.bar, h('div.particlemain', {}, left, this.side)); box.view = this; host.append(box);
+    // Mientras se arrastra no se rehace el panel: un aviso del disco dejaría el gesto a medias
+    box.addEventListener('pointerdown', (e) => { if (e.target.closest?.('.graph, .gradbar, .evtrack, canvas.uv')) this.held = true; }, true);
+    this.free = () => { if (!this.held) return; this.held = false; if (this.late) setTimeout(() => this.dead || this.held || this.refresh()); };
+    addEventListener('pointerup', this.free); addEventListener('pointercancel', this.free);
     this.view = new Scene3D(this.stage);
     this.grid = new THREE.GridHelper(16, 16, 0x4a5568, 0x2a313d);
     this.guide = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffc800, transparent: true, opacity: 0.55 }));
@@ -82,11 +94,40 @@ export class ParticlePreview {
     this.sys = new ParticleSystem((id) => this.children.get(id) ?? null);
     this.view.before = () => this.draw();
     this.panel = new ParticlePanel(this.side, this);
+    this.line = new EventLine(this); left.append(this.line.el);
+    this.audio = new Effects(this.view); this.around = new Surround(this);
+    if (apply) { this.rig = new Rig(this); this.bar.append(h('span.sep'), ...this.rig.buttons); }
+    this.sys.onEvent = (name, e, p) => { if (e.fx === this.fx) this.line.flash(name, !!p); };
+    this.sys.onSound = (id) => { this.say('♪ ' + id); if (this.opt.sound) this.audio.play(id); };
+    this.sys.onLog = (text) => this.say(text);
+    this.count = debounce(() => this.cost(), 350);
     this.sync();
-    this.refresh(true);
+    this.refresh(true).then(() => this.dead || this.around.load());
+  }
+  /** Sonidos y mensajes que lanzan los eventos, los últimos arriba. */
+  say(text) { this.said.prepend(h('li', {}, text)); while (this.said.childElementCount > 5) this.said.lastChild.remove(); clearTimeout(this.hush); this.hush = setTimeout(() => this.said.replaceChildren(), 2500); }
+  /** Carga la textura de un efecto. Devuelve lo que falte por avisar. */
+  async image(f) {
+    const atlas = f.texture.startsWith('atlas.'), img = f.texture ? await texture(atlas ? 'textures/blocks/dirt' : f.texture) : null; // atlas: el juego pone la textura del bloque
+    this.textures.set(f.texture, img);
+    return [atlas && 'El juego usa aquí la textura del bloque; se muestra tierra como ejemplo.', !img && (f.texture ? `No se encontró la textura «${f.texture}».` : 'Falta la textura.')].filter(Boolean);
+  }
+  /** Lanza un evento a mano, desde una partícula si es de los suyos. */
+  fireNow(name) {
+    const m = this.sys.main ?? (this.sys.restart(), this.sys.main); if (!m) return;
+    const own = [this.fx.particleEvents.creation, this.fx.particleEvents.expiration, this.fx.particleEvents.timeline.map((t) => t[1])].flat(3).includes(name) || this.fx.collision?.events.some(([e]) => e.includes(name));
+    m.fire([name], own ? m.particles.at(-1) : undefined); this.view.draw();
+  }
+  /** Partículas a la vez, superficie y texturas, con sus avisos. */
+  cost() {
+    if (this.dead || !this.fx) return;
+    const used = new Set([...this.children.values()].map((f) => f.texture));
+    this.panel.showCost(particleCost(this.json, { resolve: (id) => this.children.get(id) ?? null, images: new Map([...this.textures].filter(([k]) => used.has(k))), given: this.sys.given }));
   }
 
   async refresh(first = false) {
+    if (this.held) { this.late = true; return; }
+    this.late = false;
     const n = this.gen + 1;
     try { await this.rebuild(first); } catch (e) { if (n === this.gen && !this.dead) this.onNote('No se pudo mostrar el efecto: ' + e.message); }
   }
@@ -108,15 +149,12 @@ export class ParticlePreview {
     this.children = kids;
     this.fx = fx;
     this.given = givenVars(json);
-    this.sys.origin = [0, this.height, 0];
+    if (!this.around.model) this.sys.origin = [0, this.height, 0];
     this.sys.setEffect(fx);
-    await Promise.all([...kids.values()].map(async (f) => {
-      const atlas = f.texture.startsWith('atlas.'), img = f.texture ? await texture(atlas ? 'textures/blocks/dirt' : f.texture) : null; // atlas: el juego pone la textura del bloque
-      if (atlas) missing.push('El juego usa aquí la textura del bloque; se muestra tierra como ejemplo.');
-      this.textures.set(f.texture, img);
-      if (!img) missing.push(f.texture ? `No se encontró la textura «${f.texture}».` : 'Falta la textura.');
-    }));
+    this.life = this.guess();
+    missing.push(...(await Promise.all([...kids.values()].map((f) => this.image(f)))).flat());
     if (gen !== this.gen || this.dead) return;
+    if (this.held) { this.late = true; return; }
     this.resetBatches();
     if (!fx.billboard) missing.push('Sin «particle_appearance_billboard» las partículas no se ven.');
     if (!fx.plife) missing.push('Sin «particle_lifetime_expression» las partículas desaparecen al instante.');
@@ -126,22 +164,34 @@ export class ParticlePreview {
     this.panel.skip = null;
     this.drawGuide();
     this.sync();
+    this.rig?.sync(); this.count();
     if (first || !this.framed) this.frame();
   }
 
   /** Altura del emisor: automática salvo que se elija una. */
   get height() { return this.opt.height ?? (this.fx?.collision || this.fx?.inBlocks || this.fx?.notInBlocks ? 1 : 0); }
   sync() {
-    Object.assign(this.sys, { ground: this.opt.ground, repeat: this.opt.repeat, path: this.opt.path, origin: [0, this.height, 0] });
+    Object.assign(this.sys, { ground: this.opt.ground, repeat: this.opt.repeat, path: this.around.model ? 'still' : this.opt.path });
+    if (!this.around.model) this.sys.origin = [0, this.height, 0]; else this.around.step(0, this.sys);
+    this.around.apply(this.sys); this.audio.mute(!this.opt.sound);
+    if (this.json) this.line.render();
     this.sys.given = new Map((this.given?.vars ?? []).map((k) => ['variable.' + k, this.values['v.' + k] ?? 1]));
     for (const k of this.given?.queries ?? []) this.sys.queries[k] = this.values['q.' + k] ?? 0;
     this.grid.visible = this.opt.ground; this.guide.visible = this.opt.guide;
-    this.view.renderer.setClearColor(BACK[this.opt.back] ?? BACK.oscuro);
+    this.view.renderer.setClearColor(BACK[this.opt.back] ?? BACK.oscuro); this.wall();
     this.run();
   }
-  run() { if (this.playing) this.view.play((dt) => this.sys.advance(Math.min(0.1, dt) * this.opt.speed)); else { this.view.frame = null; this.view.draw(); } }
+  /** Pared de piedra detrás del efecto, para el fondo de bloque. */
+  async wall() {
+    const on = this.opt.back === 'bloque'; if (on && !this.stone) { const img = await texture('textures/blocks/stone'); if (this.dead || !img || this.stone) return; this.stone = makeTexture({ width: img.width, height: img.width, data: img.data.slice(0, img.width * img.width * 4) }); this.stone.repeat.set(8, 6); }
+    this.view.scene.background = on && this.opt.back === 'bloque' ? this.stone ?? null : null; this.view.draw();
+  }
+  /** Lo que suele vivir una partícula, para la escala de la línea de tiempo. */
+  guess() { const s = new ParticleSystem(); s.given = this.sys.given; s.queries = { ...this.sys.queries }; s.setEffect({ ...this.fx, events: {} }); let m = 0; for (let i = 0; i < 20; i++) { s.step(0.1); for (const e of s.emitters) for (const p of e.particles) if (Number.isFinite(p.life)) m = Math.max(m, p.life); } return m; }
+  tick(dt) { const t = Math.min(0.1, dt) * this.opt.speed; this.around.step(t, this.sys); this.sys.advance(t); this.around.advance(t, this.sys); this.line.tick(); if (this.rig?.mode && (this.around.model || this.opt.path !== 'still')) this.rig.place(); }
+  run() { if (this.playing) this.view.play((dt) => this.tick(dt)); else { this.view.frame = null; this.view.draw(); } }
   toggle() { this.playing = !this.playing; this.playBtn.replaceChildren(icon(this.playing ? 'pause' : 'play')); this.playBtn.title = this.playing ? 'Pausar' : 'Reproducir'; this.run(); }
-  restart() { this.sys.restart(); this.view.draw(); }
+  restart() { this.sys.restart(); this.around.restart(); this.view.draw(); }
 
   resetBatches() {
     for (const b of this.batches.values()) { this.view.scene.remove(b.mesh); b.dispose(); }
@@ -161,13 +211,14 @@ export class ParticlePreview {
     if (!this.fx) return;
     const m = this.view.camera.matrixWorld.elements, cam = { right: [m[0], m[1], m[2]], up: [m[4], m[5], m[6]], back: [m[8], m[9], m[10]], pos: [m[12], m[13], m[14]] };
     this.view.camera.updateMatrixWorld();
-    this.sys.prepare();
-    const lists = new Map();
-    for (const e of this.sys.emitters) { if (!e.fx.billboard) continue; let l = lists.get(e.fx); if (!l) lists.set(e.fx, l = []); for (const p of e.particles) l.push({ p, pos: e.world(p) }); }
+    const lists = new Map(), k = this.around.shade, light = [k, k, k];
+    for (const s of [this.sys, ...this.around.more.map((x) => x.sys)]) { s.prepare(); for (const e of s.emitters) { if (!e.fx.billboard) continue; let l = lists.get(e.fx); if (!l) lists.set(e.fx, l = []); for (const p of e.particles) l.push({ p, e, pos: e.world(p) }); } }
     for (const fx of lists.keys()) this.batch(fx);
-    for (const [fx, b] of this.batches) b.update(lists.get(fx) ?? [], cam);
+    for (const [fx, b] of this.batches) b.update(lists.get(fx) ?? [], cam, light);
     const main = this.sys.main, n = this.sys.count;
     this.guide.position.set(...(main?.pos ?? this.sys.origin));
+    const R = this.sys.rot; if (R) this.guide.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...R.map((a) => new THREE.Vector3(...a)))); else this.guide.quaternion.identity();
+    if (this.rig?.gizmo.dragging) return;
     this.stat.textContent = `${n} partículas${n >= MAX_PER_EMITTER ? ' (tope del juego)' : ''}${this.sys.emitters.length > 1 ? ` · ${this.sys.emitters.length} emisores` : ''}${main ? ` · ${main.age.toFixed(1)} s` : ''}`;
   }
 
@@ -203,5 +254,5 @@ export class ParticlePreview {
     this.view.fit(box, [0.6, 0.45, 1.4]);
     this.framed = true;
   }
-  dispose() { this.dead = true; this.gen++; this.resetBatches(); this.view.dispose(); this.panel.dispose(); }
+  dispose() { this.dead = true; this.gen++; this.stone?.dispose(); removeEventListener('pointerup', this.free); removeEventListener('pointercancel', this.free); clearTimeout(this.hush); this.rig?.dispose(); this.around.dispose(); this.audio.dispose(); this.resetBatches(); this.view.dispose(); this.panel.dispose(); }
 }
