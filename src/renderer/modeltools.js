@@ -6,6 +6,7 @@ import { rewriteJson } from '../shared/jsonpatch.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { decodeImage } from '../shared/image.js';
 import * as G from '../shared/geo.js';
+import { renameKeys } from '../shared/visible.js';
 import { inspect, renamesOf, extrude } from '../shared/geotools.js';
 import { renameBones } from '../shared/anim.js';
 
@@ -59,7 +60,7 @@ export async function applyRename(m, ops, map) {
   const more = [];
   const g = structuredClone(m.g); G.applyOps(g, ops); // si algo falla, falla antes de tocar nada
   if (Object.keys(map).length) for (const f of files.values()) { const t = await m.docs.open(...f), j = t?.model && !t.vanilla && tryJsonc(t.model.getValue()); if (!j || !renameBones(j, map)) continue; const old = t.model.getValue(); m.docs.apply(t, rewriteJson(old, j)); more.push(t); }
-  G.applyOps(m.g, ops); m.sel = m.sel.map((s) => ({ ...s, bone: map[s.bone] ?? s.bone })); m.work.renamed(map); m.commit(more); m.time.read?.(); m.build(); m.panels();
+  const was = m.seen(); G.applyOps(m.g, ops); m.sel = m.sel.map((s) => ({ ...s, bone: map[s.bone] ?? s.bone })); m.hidden = renameKeys(m.hidden, map); m.only = renameKeys(m.only, map); m.work.renamed(map); m.commit([...more, ...m.visStep(was)]); m.time.read?.(); m.build(); m.panels();
   const named = await usedInRender(m, Object.keys(map)); if (named.length) toast(`Estos controladores de renderizado nombran huesos que han cambiado: ${named.join(', ')}. Cámbialos a mano.`, 'info', 12000);
   return true;
 }

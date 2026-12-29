@@ -333,7 +333,7 @@ export class Painter {
   async apply(ops) {
     const m = this.m;
     if (!(await this.ready())) return;
-    const l = m.sel.length ? [...Map.groupBy(m.sel, (s) => s.bone)].map(([bone, x]) => (x.some((s) => s.index == null) ? { bones: [bone, ...G.descendants(m.g, bone).map((b) => b.name)] } : { bone, cubes: x.map((s) => s.index) })) : [{}];
+    const l = m.sel.length ? [...Map.groupBy(m.sel, (s) => s.bone)].map(([bone, x]) => (x.some((s) => s.index == null) ? { bones: [bone, ...G.descendants(m.g, bone).map((b) => b.name)] } : { bone, cubes: x.map((s) => s.index) })) : m.hidden.size ? m.g.bones.map((b) => ({ bone: b.name, cubes: m.shownIn(b.name) })).filter((x) => x.cubes.length) : [{}];
     if (!m.tex.ed.canPaint()) return;
     const img = { width: m.img.width, height: m.img.height, data: m.tex.ed.paper.slice() };
     try { Paint.paintOps(img, m.g, l.flatMap((z) => ops.map((o) => ({ ...o, ...z })))); } catch (e) { toast(e.message, 'error'); return; }
@@ -465,7 +465,7 @@ export class Painter {
     const m = this.m, img = this.job.ed.img, c = () => [...memory.color], k = memory.opacity, all = (l) => { for (const q of l) for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) this.px(...q.at(x, y), q, k, c); };
     if (memory.fill === 'face' && z.at) return all([z]);
     if (memory.fill === 'cube' && bone) return all(Paint.regions(m.g, img, { bone, index }));
-    if (memory.fill === 'bone' && bone) return all(Paint.regions(m.g, img, { bone }));
+    if (memory.fill === 'bone' && bone) return all(Paint.regions(m.g, img, { bone, cubes: m.shownIn(bone) }));
     const from = Paint.getPx({ ...img, data: this.job.ed.before }, ...p)?.join(), same = (x, y) => Paint.getPx({ ...img, data: this.job.ed.before }, x, y)?.join() === from;
     if (memory.fill === 'color') { const full = { X: 0, Y: 0, w: img.width, h: img.height }; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (same(x, y)) this.px(x, y, full, k, c); return undefined; }
     const W = this.turned(z) ? z.h : z.w, H = this.turned(z) ? z.w : z.h, st = [p], seen = new Set();
