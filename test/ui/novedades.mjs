@@ -39,7 +39,11 @@ ok(diff === 1, 'se pinta en la capa y el PNG sale mezclado (' + diff + ' píxel)
 await w.locator('.layers li').first().locator('button').first().click(); await wait(300); await save(); ok(Buffer.compare(Buffer.from(await px()), Buffer.from(before)) === 0, 'al ocultar la capa, el PNG vuelve a ser el de antes');
 await w.keyboard.press('Control+w'); await wait(500); await go('textures/entity/caja.png'); await wait(500); ok(await w.locator('.layers li').count() === 2 && await w.locator('.layers li.off').count() === 1, 'al volver a abrir la textura siguen las capas');
 await w.locator('.layers li').first().locator('button').first().click(); await wait(200); await w.click('.layers button:has-text("Unir todas")'); await wait(300); ok(await w.locator('.layers li').count() === 0, 'unir todas deja una sola imagen'); await save(); ok(Buffer.compare(Buffer.from(await px()), Buffer.from(one)) === 0, 'y con los mismos píxeles');
-await w.keyboard.press('Control+w'); await wait(500); await go('textures/entity/caja.png'); await wait(500); ok(await w.locator('.layers li').count() === 0, 'y al volver a abrirla no reaparecen las capas'); await w.keyboard.press('Control+w'); await wait(400);
+await w.keyboard.press('Control+w'); await wait(500); await go('textures/entity/caja.png'); await wait(500); ok(await w.locator('.layers li').count() === 0, 'y al volver a abrirla no reaparecen las capas');
+// Con un disco lento, cerrar justo al guardar no puede dejar a medias el quitar las capas
+await w.click('.layers button:has-text("Añadir capa")'); await wait(300); await save(); await w.click('.layers button:has-text("Unir todas")'); await wait(300);
+await app.evaluate(({ ipcMain }) => { const h = ipcMain._invokeHandlers.get('trash'); ipcMain._invokeHandlers.set('trash', async (...a) => { await new Promise((r) => setTimeout(r, 4000)); ipcMain._invokeHandlers.set('trash', h); return h(...a); }); });
+await save(); await w.keyboard.press('Control+w'); await wait(100); await go('textures/entity/caja.png'); await wait(300); ok(await w.locator('.layers li').count() === 0, 'ni cerrando mientras se guarda en un disco lento'); await wait(4000); await w.keyboard.press('Control+w'); await wait(400);
 
 // ---------- Bloque animado ----------
 await go('blocks/brasa.png'); await wait(500); await w.click('.flipbook button:has-text("Crear fotogramas")'); await wait(500); await w.fill('.flipbook input[type=number]', '5'); await w.click('.flipbook button:has-text("Animar en el juego")'); await wait(1200); await t.shot('flipbook');

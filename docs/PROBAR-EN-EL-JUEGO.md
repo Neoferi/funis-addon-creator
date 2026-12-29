@@ -74,6 +74,11 @@ Están en `ejemplos/para-probar`. Si no los tienes, créalos con `node test/ui/t
 
 Apunta también cualquier línea roja del panel **Juego**.
 
+## Partículas y Blockbench, al lado de Funis
+
+- `ejemplos/para-probar/particulas`: ocho efectos con su foto y los pasos en `LEEME.md`.
+- `ejemplos/para-probar/blockbench`: dos modelos con textura, giros y animaciones, y los pasos en `LEEME.md`.
+
 ## Estructura guardada por el juego
 
 Con Minecraft 26.60 o posterior, exporta algo con un bloque de estructura, ábrelo en Funis, cambia un bloque, guarda y cárgalo con `/structure load`. Tiene que salir igual, con tu cambio.

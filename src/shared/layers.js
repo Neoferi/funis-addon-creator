@@ -74,6 +74,6 @@ export async function printOf({ width, height, data }) {
   v.setUint32(0, width); v.setUint32(4, height); b.set(data, 8);
   return [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(hex).join('');
 }
-const hex = (n) => n.toString(16).padStart(2, '0');
+export const hex = (n) => n.toString(16).padStart(2, '0');
 /** Marca de «esta textura se dejó en una sola capa». El dibujo es el mismo, así que sin ella volverían las capas viejas. */
 export const flatMark = async (rel, print) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(print + rel.toLowerCase())))].map(hex).join('');

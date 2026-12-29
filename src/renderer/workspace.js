@@ -441,7 +441,7 @@ export class Workspace {
     if (a === 'yes') { for (const t of d) if (!(await this.save(t))) return false; return true; }
     return a === 'no';
   }
-  async close(list) { if (!(await this.askClose(list))) return false; for (const t of list) this.drop(t); return true; }
+  async close(list) { if (!(await this.askClose(list))) return false; await Promise.all(list.map((t) => t.saving)); for (const t of list) this.drop(t); return true; }
   drop(t) {
     if (!this.tabs.includes(t)) return;
     // La textura y las animaciones que abrió este modelo se cierran con él, salvo que tengan cambios o las use el que se está viendo

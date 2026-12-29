@@ -10,6 +10,7 @@
 - Las listas largas llegan a Claude por páginas y ninguna respuesta pasa de un tope.
 - Corregido: los túneles redondos excavados de este a oeste salían cuadrados.
 - Corregido: `ik` sin destino apuntaba al origen sin avisar.
+- Corregido: con un disco lento, cerrar una textura justo al guardarla podía devolver capas que ya habías unido.
 - Corregido: las piezas jigsaw de 64 bloques justos ya no dan una falsa alarma.
 
 **Para todos**

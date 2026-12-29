@@ -1,7 +1,7 @@
 /** Visor y editor de texturas PNG/TGA. Trabaja sobre los bytes RGBA, sin pasar por el lienzo, para no perder color. */
 import { h, api, button, icon, toast, dialog, fail, state } from './core.js';
 import { decodeImage, encodePng, encodeTga, isPng } from '../shared/image.js';
-import { compose, effective, packLayers, unpackLayers, printOf, flatMark, MAX_LAYERS } from '../shared/layers.js';
+import { compose, effective, packLayers, unpackLayers, printOf, flatMark, hex, MAX_LAYERS } from '../shared/layers.js';
 import { WORK } from '../shared/workfile.js';
 import { refresh } from './explorer.js';
 import { PixSel, SEL_TOOLS } from './pixsel.js';
