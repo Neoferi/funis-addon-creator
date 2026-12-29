@@ -1,7 +1,7 @@
 /** Dibuja una interfaz diseñada como se verá en el juego: la usan el editor, las miniaturas y las fotos para la IA. */
 import { h } from './core.js';
 import { texture } from './assets.js';
-import { rectOf, buttonParts, wrapText, charWidth, textWidth, plain, fillSample, sampleRatio, skin, SLICE, LINE, FIELDS } from '../shared/ui.js';
+import { rectOf, clipOf, flow, SLIDE, buttonParts, wrapText, charWidth, textWidth, plain, fillSample, sampleRatio, skin, SLICE, LINE, FIELDS } from '../shared/ui.js';
 
 // ---------- Letra de píxeles propia: siete filas (ocho con rasgo bajo) de cinco columnas, en base 32 ----------
 const GLYPHS = { A: 'ehvhhhh', B: 'uhuhhhu', C: 'ehggghe', D: 'uhhhhhu', E: 'vgsgggv', F: 'vgsgggg', G: 'fgjhhhe', H: 'hhvhhhh', I: 's88888s', J: '11111he', K: 'hisihhh', L: 'ggggggv', M: 'hrlhhhh', N: 'hpljhhh', O: 'ehhhhhe', P: 'uhugggg', Q: 'ehhhhid', R: 'uhuhhhh', S: 'fge11he', T: 'v444444', U: 'hhhhhhe', V: 'hhhhaa4', W: 'hhhhlrh', X: 'ha4ahhh', Y: 'ha44444', Z: 'v1248gv',
@@ -15,7 +15,7 @@ const FONT = new Map(Object.entries(GLYPHS).map(([k, v]) => [k, rows(v)]));
 const dark = (c) => '#' + [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) >> 2).toString(16).padStart(2, '0')).join('');
 
 /** Pinta en píxeles de interfaz sobre un lienzo a cualquier aumento, sin huecos entre rectángulos vecinos. */
-class Pen {
+export class Pen {
   constructor(ctx, k, ox, oy) { Object.assign(this, { ctx, k, ox, oy }); ctx.imageSmoothingEnabled = false; }
   edges(x, y, w, hh) { const a = Math.round(this.ox + x * this.k), b = Math.round(this.oy + y * this.k); return [a, b, Math.round(this.ox + (x + w) * this.k) - a, Math.round(this.oy + (y + hh) * this.k) - b]; }
   rect(x, y, w, hh, c) { this.ctx.fillStyle = c; this.ctx.fillRect(...this.edges(x, y, w, hh)); }
@@ -44,11 +44,11 @@ class Pen {
   /** Imagen de 16 × 16 estirada por el centro, con las esquinas intactas. */
   nine(img, n, x, y, w, hh) {
     if (!n) { this.image(img, x, y, w, hh); return; }
-    const a = Math.min(n, w / 2), b = Math.min(n, hh / 2), N = img.width, X = [[0, n, x, a], [n, N - 2 * n, x + a, w - 2 * a], [N - n, n, x + w - a, a]], Y = [[0, n, y, b], [n, N - 2 * n, y + b, hh - 2 * b], [N - n, n, y + hh - b, b]];
-    for (const [sx, sw, dx, dw] of X) for (const [sy, sh, dy, dh] of Y) this.image(img, dx, dy, dw, dh, [sx, sy, sw, sh]);
+    const a = Math.min(n, w / 2), b = Math.min(n, hh / 2), N = img.width, M = img.height, X = [[0, n, x, a], [n, N - 2 * n, x + a, w - 2 * a], [N - n, n, x + w - a, a]], Y = [[0, n, y, b], [n, M - 2 * n, y + b, hh - 2 * b], [M - n, n, y + hh - b, b]];
+    for (const [sx, sw, dx, dw] of X) for (const [sy, sh, dy, dh] of Y) if (sw > 0 && sh > 0 && dw > 0 && dh > 0) this.image(img, dx, dy, dw, dh, [sx, sy, sw, sh]);
   }
 }
-const canvasOf = (img) => { const c = h('canvas', { width: img.width, height: img.height }); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0); return c; };
+export const canvasOf = (img) => { const c = h('canvas', { width: img.width, height: img.height }); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0); return c; };
 const skins = new Map();
 function skinOf(style, color, state) { const k = style + color + state; if (!skins.has(k)) { if (skins.size > 600) skins.clear(); skins.set(k, canvasOf(skin(style, color, state))); } return skins.get(k); }
 
@@ -87,26 +87,40 @@ function field(p, f, x, y, w) {
   return 35;
 }
 
+/** Cuánto se aparta una pieza y qué parte se ve de ella a los t segundos de abrirse: [x, y, opacidad]. Lo que lleva dentro un contenedor va con él. */
+export function moveOf(d, e, t) {
+  const out = [0, 0, 1];
+  for (let q = e; q; q = q.in === undefined ? null : d.elements.find((x) => x.id === q.in)) {
+    const a = q.anim; if (!a) continue;
+    if (a.type === 'pulse') { out[2] *= 0.675 + 0.325 * Math.cos((t / a.time) * Math.PI * 2); continue; }
+    const k = Math.max(0, Math.min(1, (t - (a.delay ?? 0)) / a.time)), rest = (1 - k) ** 3 * SLIDE;
+    if (a.type === 'fade') out[2] *= k; else { const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] }[a.type]; out[0] += dx * rest; out[1] += dy * rest; }
+  }
+  return out;
+}
+
 /**
  * Pinta el diseño entero.
  * @param {object} o W, H: pantalla en píxeles de interfaz; k: aumento; ox, oy: posición de la pantalla en el lienzo;
  *  pics: imágenes de loadPics; hover y press: elemento bajo el cursor y pulsado; bg: pintar el paisaje
  */
-export function paintUi(ctx, d, { W, H, k, ox = 0, oy = 0, pics = new Map(), hover, press, bg = true }) {
+export function paintUi(ctx, d, { W, H, k, ox = 0, oy = 0, pics = new Map(), hover, press, bg = true, moved, time, say = fillSample, focus }) {
   const p = new Pen(ctx, k, ox, oy), [wx, wy, ww, wh] = windowOf(d, W, H);
   if (bg) p.image(scene(W, H), 0, 0, W, H);
   if (bg && d.kind === 'hud') { for (let i = 0; i < 9; i++) { p.rect(W / 2 - 91 + i * 20, H - 22, 21, 22, '#00000090'); p.rect(W / 2 - 90 + i * 20, H - 21, 19, 20, i ? '#6b6b7060' : '#c8c8d060'); } }
   if (d.dim) p.rect(0, 0, W, H, '#0000008c');
   for (const e of d.elements) {
-    const [rx, ry, w, hh] = rectOf(d, e, ww, wh), x = wx + rx, y = wy + ry;
-    ctx.globalAlpha = e.alpha ?? 1;
+    const [rx, ry, w, hh] = rectOf(d, e, ww, wh, moved), mv = time === undefined ? null : moveOf(d, e, time), x = wx + rx + (mv?.[0] ?? 0), y = wy + ry + (mv?.[1] ?? 0), cut = clipOf(d, e, ww, wh, moved);
+    ctx.save(); if (cut) { ctx.beginPath(); ctx.rect(...p.edges(wx + cut[0], wy + cut[1], cut[2], cut[3])); ctx.clip(); }
+    ctx.globalAlpha = (e.alpha ?? 1) * (mv?.[2] ?? 1);
+    if (e.type === 'box' && e.layout === 'scroll') { const all = flow(d, e).size[1]; if (all > hh) { const s = Math.max(8, (hh - 4) * hh / all), at = ((moved?.get(e.id) ?? 0) / (all - hh)) * (hh - 4 - s); p.rect(x + w - 6, y + 2, 5, hh - 4, '#1b1c20'); p.rect(x + w - 6, y + 2 + at, 5, s, '#c6c7cc'); } }
     if (e.type === 'panel') p.nine(skinOf(e.style, e.color, 'n'), SLICE[e.style], x, y, w, hh);
-    else if (e.type === 'text') p.text(fillSample(e.text), x, y, w, e);
+    else if (e.type === 'text') p.text(say(e.text), x, y, w, e);
     else if (e.type === 'image' || e.type === 'button') {
       if (e.type === 'button') p.nine(skinOf(e.style, e.color, press === e.id ? 'p' : hover === e.id ? 'h' : 'n'), SLICE[e.style], x, y, w, hh);
       const parts = e.type === 'button' ? buttonParts(e) : { icon: [0, 0, 0] }, at = parts.icon && (e.type === 'image' ? [x, y, w, hh] : [x + parts.icon[0], y + parts.icon[1], parts.icon[2], parts.icon[2]]), path = e.type === 'image' ? e.texture : e.icon, img = pics.get(path);
-      if (at && img) p.image(img, ...at); else if (at) { const s = Math.max(2, Math.min(at[2], at[3]) / 4); p.rect(...at, '#3b2a4c'); p.rect(at[0], at[1], at[2] / 2, at[3] / 2, '#7d4fae'); p.rect(at[0] + at[2] / 2, at[1] + at[3] / 2, at[2] / 2, at[3] / 2, '#7d4fae'); if (!path) p.rect(at[0] + at[2] / 2 - s / 2, at[1] + at[3] / 2 - s / 2, s, s, '#ffffff'); }
-      if (parts.text) p.text(fillSample(e.text), x + parts.text[0], y + parts.text[1], parts.text[2], { scale: e.scale, color: e.textColor, align: parts.text[4] });
+      if (at && img && e.slice) p.nine(img, Math.min(e.slice, Math.floor(Math.min(img.width, img.height) / 2)), ...at); else if (at && img) p.image(img, ...at); else if (at) { const s = Math.max(2, Math.min(at[2], at[3]) / 4); p.rect(...at, '#3b2a4c'); p.rect(at[0], at[1], at[2] / 2, at[3] / 2, '#7d4fae'); p.rect(at[0] + at[2] / 2, at[1] + at[3] / 2, at[2] / 2, at[3] / 2, '#7d4fae'); if (!path) p.rect(at[0] + at[2] / 2 - s / 2, at[1] + at[3] / 2 - s / 2, s, s, '#ffffff'); }
+      if (parts.text) p.text(say(e.text), x + parts.text[0], y + parts.text[1], parts.text[2], { scale: e.scale, color: e.textColor, align: parts.text[4] });
     } else if (e.type === 'bar') {
       p.rect(x, y, w, hh, e.back);
       const n = Math.round(sampleRatio(e) * e.steps);
@@ -120,14 +134,38 @@ export function paintUi(ctx, d, { W, H, k, ox = 0, oy = 0, pics = new Map(), hov
       const by = Math.max(y, y + hh - 26); p.nine(skinOf('classic', '#4c9a3f', 'n'), 3, x + 2, by, w - 4, 24); p.text('Enviar', x + 2, by + 8, w - 4, { align: 'center' });
       ctx.restore();
     }
-    ctx.globalAlpha = 1;
+    if (focus === e.id) { const [a, b, c2, d2] = p.edges(x, y, w, hh); ctx.globalAlpha = 1; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, k); ctx.strokeRect(a - 1, b - 1, c2 + 2, d2 + 2); }
+    ctx.restore();
   }
 }
 
 /** Foto de una interfaz. Con crop solo sale la ventana. @returns {Promise<HTMLCanvasElement>} */
-export async function shootUi(d, { W = 480, H = 270, k = 2, crop = false } = {}) {
+export async function shootUi(d, { W = 480, H = 270, k = 2, crop = false, say } = {}) {
   const pics = await loadPics(d), [x, y, w, hh] = crop ? windowOf(d, W, H) : [0, 0, W, H], c = h('canvas', { width: Math.round(w * k), height: Math.round(hh * k) });
-  paintUi(c.getContext('2d'), d, { W, H, k, ox: -x * k, oy: -y * k, pics });
+  paintUi(c.getContext('2d'), d, { W, H, k, ox: -x * k, oy: -y * k, pics, say });
+  return c;
+}
+/** Foto orientativa de un formulario oficial en una pantalla: el aspecto real lo decide el juego. */
+export async function shootForm(d, { W = 480, H = 270, k = 2, say = fillSample, locked = false } = {}) {
+  const rows = [], add = (e) => rows.push(e);
+  for (const e of [...(d.kind === 'message' ? [{ type: 'label', text: d.body }] : []), ...d.items]) {
+    if (locked && e.need && e.fail === 'hide') continue; const why = (x) => (locked && x.need ? x.reason || d.messages.locked : '');
+    if (e.type === 'list') { const l = e.entries ?? (e.source === 'players' ? ['Alex', 'Steve'] : ['Fila de ejemplo']).map((text) => ({ text })); if (l.length > e.per) add({ type: 'text', label: d.messages.search, value: '', placeholder: '' }); l.slice(0, e.per).forEach((x) => add({ ...x, type: 'button', why: why(x) })); if (l.length > e.per) add({ type: 'label', text: `< ${d.messages.page.replace('{page}', 1).replace('{pages}', Math.ceil(l.length / e.per))} >` }); } else add({ ...e, why: why(e) });
+  }
+  if (d.kind === 'form') add({ type: 'button', text: d.send, send: true });
+  const pics = new Map(), w = Math.min(225, W - 20), top = 22; await Promise.all([...new Set(rows.flatMap((e) => [e.texture, e.icon]).filter(Boolean))].map(async (p) => { pics.set(p, await texture(p).then((i) => i && canvasOf(i)).catch(() => null)); }));
+  const high = (e) => { const n = (t, x) => wrapText(say(t), x).length * LINE; return { header: () => n(e.text, w - 16) + 6, label: () => n(e.text, w - 16) + 4, divider: () => 8, spacer: () => 8, button: () => Math.max(24, n(e.text + (e.why ? '\n' + e.why : ''), w - (e.icon ? 48 : 24)) + 10) + 3, image: () => (w - 16) * (e.width / 100) + 4, toggle: () => 24, slider: () => 30, text: () => 35, dropdown: () => 35 }[e.type]?.() ?? 12; };
+  const all = rows.reduce((a, e) => a + high(e), 0) + top + 8, hh = Math.min(all, H - 12), c = h('canvas', { width: Math.round(W * k), height: Math.round(H * k) }), x = c.getContext('2d'), p = new Pen(x, k, 0, 0), wx = Math.round((W - w) / 2), wy = Math.round((H - hh) / 2);
+  p.image(scene(W, H), 0, 0, W, H); p.rect(wx, wy, w, hh, '#1e1e1f'); p.rect(wx + 1, wy + 1, w - 2, hh - 2, '#313233'); p.rect(wx + 1, wy + 1, w - 2, 17, '#48494a'); p.text(say(d.title), wx + 8, wy + 6, w - 30, { align: 'center', max: 1 }); if (d.kind !== 'message') p.text('x', wx + w - 13, wy + 6, 10);
+  x.save(); x.beginPath(); x.rect(...p.edges(wx, wy + 19, w, hh - 21)); x.clip(); let y = wy + top;
+  for (const e of rows) {
+    const t = high(e), X = wx + 8, Q = w - 16;
+    if (e.type === 'header') p.text(say(e.text), X, y + 2, Q, { color: '#ffffff' }); else if (e.type === 'label') p.text(say(e.text), X, y, Q, { color: '#d0d1d4' }); else if (e.type === 'divider') p.rect(X, y + 3, Q, 1, '#1e1e1f');
+    else if (e.type === 'button') { p.nine(skinOf('classic', e.send ? '#3c8527' : e.why ? '#4a4b4c' : '#6a6b6c', 'n'), 3, X, y, Q, t - 3); const img = pics.get(e.icon); if (img) p.image(img, X + 4, y + (t - 19) / 2, 16, 16, [0, 0, img.width, img.width]); const s = say(e.text) + (e.why ? '\n§c' + say(e.why) : ''), z = Q - (e.icon ? 32 : 8); p.text(s, X + (e.icon ? 24 : 4), y + (t - 3 - wrapText(s, z).length * LINE) / 2 + 1, z, { align: 'center', color: e.why ? '#9a9b9c' : '#ffffff' }); }
+    else if (e.type === 'image') { const img = pics.get(e.texture), s = t - 4; if (img) p.image(img, X, y, s, s); else p.rect(X, y, s, s, '#7d4fae'); } else if (e.type !== 'spacer') field(p, { ...e, label: say(e.label ?? '') }, X, y, Q);
+    y += t;
+  }
+  x.restore(); if (all > hh) { p.rect(wx + w - 5, wy + 20, 3, hh - 24, '#1b1c20'); p.rect(wx + w - 5, wy + 20, 3, (hh - 24) * hh / all, '#c6c7cc'); }
   return c;
 }
 export const pngOf = async (c) => new Uint8Array(await (await new Promise((y) => c.toBlob(y, 'image/png'))).arrayBuffer());

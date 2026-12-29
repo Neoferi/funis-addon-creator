@@ -1,27 +1,27 @@
 /** Editor de interfaces con formularios oficiales: una lista de piezas, qué hace cada una y una vista aproximada. */
 import { h, api, button, icon, add, fail, toast, listen, debounce, confirmBox, state, strictText, fillWith } from './core.js';
-import { UiDesigner, systemsOf } from './uidesigner.js';
+import { UiDesigner, LOOK, systemsOf } from './uidesigner.js';
 import { designs, askAi } from './newui.js';
 import { texture, textureFile } from './assets.js';
-import { parseDesign, printDesign, uiOps, checkDesign, fillSample, moduleVersions, uiVersion, TOKENS } from '../shared/ui.js';
+import { parseDesign, printDesign, uiOps, checkDesign, sayer, SCREENS, moduleVersions, uiVersion, TOKENS } from '../shared/ui.js';
 import { FORM_KINDS, ITEMS, ALLOWED, PATTERNS, FORM_TEMPLATES, SOURCES, CUSTOM_MIN, isField, nameOf, atLeast, classic } from '../shared/uiforms.js';
 
 const ICONS = { header: 'pencil', label: 'pencil', divider: 'line', spacer: 'fill', image: 'image', button: 'select', text: 'pencil', toggle: 'check', slider: 'line', dropdown: 'list', list: 'grid' };
 const MESSAGE_NAMES = { ok: 'Al completarla', money: 'Si falta dinero', items: 'Si falta el objeto', required: 'Si falta un campo', invalid: 'Si un campo no es válido', yes: 'Respuesta afirmativa', no: 'Respuesta negativa', locked: 'Si no cumple las condiciones', wait: 'Si hay que esperar', back: 'Botón de volver', search: 'Buscar en una lista', all: 'Todas las categorías', next: 'Página siguiente', prev: 'Página anterior', page: 'Número de página', empty: 'Lista vacía' };
 /** Colores del juego (§) en la vista previa. */
 const COLORS = { 0: '#000000', 1: '#0000aa', 2: '#00aa00', 3: '#00aaaa', 4: '#aa0000', 5: '#aa00aa', 6: '#ffaa00', 7: '#c6c6c6', 8: '#555555', 9: '#5555ff', a: '#55ff55', b: '#55ffff', c: '#ff5555', d: '#ff55ff', e: '#ffff55', f: '#ffffff' };
-function rich(text) {
+function paint(text) {
   let color, bold = false;
-  return fillSample(text).split(/(§.)/u).filter(Boolean).map((p) => { if (/^§.$/u.test(p)) { const c = p[1].toLowerCase(); if (c === 'l') bold = true; else if (c === 'r') { color = undefined; bold = false; } else color = COLORS[c] ?? color; return null; } return h('span', { style: { color: color ?? '', fontWeight: bold ? '700' : '' } }, p); });
+  return text.split(/(§.)/u).filter(Boolean).map((p) => { if (/^§.$/u.test(p)) { const c = p[1].toLowerCase(); if (c === 'l') bold = true; else if (c === 'r') { color = undefined; bold = false; } else color = COLORS[c] ?? color; return null; } return h('span', { style: { color: color ?? '', fontWeight: bold ? '700' : '' } }, p); });
 }
 
 export class FormDesigner {
   constructor(host, { getText, onNote, apply, history, file }) {
-    Object.assign(this, { getText, onNote, apply, history, file, readOnly: !apply, sel: null, others: [], versions: {} });
+    Object.assign(this, { getText, onNote, apply, history, file, readOnly: !apply, sel: null, others: [], versions: {}, say: sayer(), langs: new Map(), screen: '' });
     this.bar = h('div.tools'); this.side = h('div.side.wide'); this.list = h('div.uilayers'); this.palette = h('div.uipalette'); this.stage = h('div.stage.formstage', { tabindex: 0, 'aria-label': 'Vista aproximada' });
     host.append(h('div.particlebox.designer', {}, this.bar, h('div.particlemain', {}, h('div.uileft', {}, !this.readOnly && h('strong', {}, 'Añadir'), !this.readOnly && this.palette, h('strong', {}, 'Contenido'), this.list), this.stage, this.side)));
     host.addEventListener('keydown', (e) => this.key(e));
-    this.reload = debounce(() => { if (!this.dead) this.around().catch(() => {}); }, 250);
+    this.reload = debounce(() => { if (!this.dead) { this.around().catch(() => {}); this.loadLangs().catch(() => {}); } }, 250);
     this.off = [listen('index', () => this.reload()), listen('files', () => this.reload())];
     this.refresh(); this.reload();
   }
@@ -57,8 +57,9 @@ export class FormDesigner {
   get item() { return this.d.items.find((e) => e.id === this.sel); }
   get fixed() { return this.d.kind === 'message'; } // siempre dos respuestas
   key(e) {
-    if (this.readOnly || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+    if (this.play && this.stage.contains(e.target) && /^arrow(up|down|left|right)$/.test(k)) { e.preventDefault(); const l = [...this.stage.querySelectorAll('button:not(:disabled)')], i = l.indexOf(document.activeElement); l[Math.max(0, Math.min(l.length - 1, i < 0 ? 0 : i + (/up|left/.test(k) ? -1 : 1)))]?.focus(); return; }
+    if (this.readOnly || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const f = c ? { z: () => (e.shiftKey ? this.redo() : this.undo()), y: () => this.redo(), d: () => this.item && !this.fixed && this.duplicate() }[k] : e.altKey && this.sel ? { arrowup: () => this.run({ op: 'order', id: this.sel, to: 'up' }), arrowdown: () => this.run({ op: 'order', id: this.sel, to: 'down' }) }[k] : k === 'delete' && this.sel && !this.fixed ? () => this.remove() : null;
     if (f) { e.preventDefault(); e.stopPropagation(); f(); }
   }
@@ -67,12 +68,12 @@ export class FormDesigner {
   pic(path, size) { const c = h('canvas', { width: 16, height: 16, style: { width: size + 'px' } }); if (path) texture(path).then((i) => { if (!i) return; c.width = i.width; c.height = i.width; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(i.data), i.width, i.height), 0, 0); }).catch(() => {}); return c; }
   draw() {
     if (!this.d || this.dead) return;
-    const d = this.d, part = (e) => {
+    const d = this.d, rich = (t) => paint(this.say(t)), part = (e) => {
       const at = { 'aria-current': String(e.id === this.sel), onclick: (x) => { x.stopPropagation(); if (this.play && e.type === 'button') this.act(e.action); else this.select(e.id); } }, no = this.locked && e.need && h('small.freason', {}, e.reason || d.messages.locked);
       if (this.locked && e.need && e.fail === 'hide') return h('div.fpart.fhidden', at, h('small', {}, `${nameOf(e)}: no se ve`));
       if (e.type === 'list') return this.listPart(e, at, no);
       if (e.type === 'header') return h('h3.fpart', at, rich(e.text)); if (e.type === 'label') return h('p.fpart', at, rich(e.text)); if (e.type === 'divider') return h('div.fpart.fline', at, h('hr')); if (e.type === 'spacer') return h('div.fpart.fspace', at);
-      if (e.type === 'image') return h('div.fpart', at, this.pic(e.texture, Math.min(220, e.width)));
+      if (e.type === 'image') return h('div.fpart', at, this.pic(e.texture, Math.round(3 * e.width)));
       if (e.type === 'button') return h('button.fpart.fbtn', { type: 'button', class: no ? 'off' : '', ...at }, e.icon && this.pic(e.icon, 28), h('span', {}, rich(e.text), no && [h('br'), no]));
       const label = h('span', {}, rich(e.label), e.required && h('em', {}, ' *'));
       if (e.type === 'text') return h('div.fpart.ffield', at, label, h('div.fbox', {}, e.value || h('i', {}, e.placeholder)));
@@ -81,12 +82,13 @@ export class FormDesigner {
       return h('div.fpart.ffield', at, label, h('div.fbox.fdrop', {}, e.options[e.value]));
     };
     const top = this.stage.querySelector('.fbody')?.scrollTop ?? 0;
-    fillWith(this.stage, h('div.fwin', { class: d.kind, onclick: () => this.select(null) }, h('header', {}, h('span', {}, rich(d.title)), d.kind !== 'message' && h('b', {}, '×')), h('div.fbody', {}, d.kind === 'message' && h('p.fpart', {}, rich(d.body)), d.items.map(part), d.kind === 'form' && h('button.fpart.fbtn.fsend', { type: 'button', onclick: (e) => { e.stopPropagation(); if (this.play) this.act(d.submit); } }, d.send))), h('p.hint', {}, 'Vista orientativa: el aspecto y el tamaño los decide Minecraft.'));
+    const s = SCREENS[this.screen], z = s ? Math.min(1.5, (this.stage.clientWidth - 40) / (s[1] * 1.5) * 1.5, (this.stage.clientHeight - 60) / (s[2] * 1.5) * 1.5) / 1.5 : 1, frame = (w) => (s ? h('div.fscreen', { style: { width: s[1] * 1.5 + 'px', height: s[2] * 1.5 + 'px', zoom: z, padding: `${s[4] * 1.5}px ${s[3] * 1.5}px` } }, w) : w);
+    fillWith(this.stage, frame(h('div.fwin', { class: 'k-' + d.kind, onclick: () => this.select(null) }, h('header', {}, h('span', {}, rich(d.title)), d.kind !== 'message' && h('b', {}, '×')), h('div.fbody', {}, d.kind === 'message' && h('p.fpart', {}, rich(d.body)), d.items.map(part), d.kind === 'form' && h('button.fpart.fbtn.fsend', { type: 'button', onclick: (e) => { e.stopPropagation(); if (this.play) this.act(d.submit); } }, rich(d.send))))), h('p.hint', {}, 'Vista orientativa: el aspecto y el tamaño los decide Minecraft.'));
     this.stage.querySelector('.fbody').scrollTop = top;
   }
   /** Una lista larga: buscador, categorías, la primera página y los botones para pasar. */
   listPart(e, at, no) {
-    const m = this.d.messages, all = e.entries ?? (e.source === 'players' ? ['Alex', 'Steve', 'Luna'].map((text) => ({ text })) : e.source === 'missions' ? [{ text: 'Primeros pasos\n0 / 3' }, { text: 'Leñador\nDisponibles' }] : [{ text: 'Fila de tu script' }]), cats = [...new Set(all.map((x) => x.category).filter(Boolean))], pages = Math.ceil(all.length / e.per);
+    const m = this.d.messages, all = e.entries ?? (e.source === 'players' ? ['Alex', 'Steve', 'Luna'].map((text) => ({ text })) : e.source === 'missions' ? [{ text: 'Primeros pasos\n0 / 3' }, { text: 'Leñador\nDisponibles' }] : [{ text: 'Fila de tu script' }]), rich = (t) => paint(this.say(t)), cats = [...new Set(all.map((x) => x.category).filter(Boolean))], pages = Math.ceil(all.length / e.per);
     if (this.at_?.id !== e.id || this.at_.page >= pages) this.at_ = { id: e.id, page: 0 };
     const turn = (by) => (x) => { x.stopPropagation(); this.at_.page += by; this.draw(); }, page = this.at_.page;
     return h('div.fpart.flist', at, no, pages > 1 && (e.search || cats.length > 1) && h('div.fbox', {}, `${m.search}${cats.length > 1 ? ' · ' + cats.join(', ') : ''}`), !all.length && h('p', {}, m.empty),
@@ -100,7 +102,7 @@ export class FormDesigner {
     const off = this.readOnly;
     fillWith(this.palette, this.fixed ? h('p.hint', {}, 'Una pregunta tiene siempre dos respuestas.') : ALLOWED[this.d.kind].map((t) => h('button', { type: 'button', onclick: () => this.insert(t) }, icon(ICONS[t], 20), h('span', {}, ITEMS[t]))));
     this.bar.replaceChildren();
-    add(this.bar, h('strong', {}, FORM_KINDS[this.d.kind]), button('Probar', () => { this.play = !this.play; this.tools(); }, { ic: this.play ? 'stop' : 'play', 'aria-pressed': String(!!this.play), title: 'Al pulsar un botón dice qué haría' }), button('Bloqueado', () => { this.locked = !this.locked; this.tools(); this.draw(); }, { ic: 'lock', 'aria-pressed': String(!!this.locked), title: 'Ver la interfaz como la ve quien no cumple las condiciones' }), h('span.sep'),
+    add(this.bar, h('strong', {}, FORM_KINDS[this.d.kind]), h('select', { 'aria-label': 'Pantalla', title: 'Tamaño de pantalla con el que se ve', onchange: (e) => { this.screen = e.target.value; this.draw(); } }, h('option', { value: '' }, 'Sin pantalla'), Object.entries(SCREENS).map(([k, [l]]) => h('option', { value: k, selected: k === this.screen }, l))), button('Probar', () => { this.play = !this.play; this.tools(); if (this.play) this.stage.focus(); }, { ic: this.play ? 'stop' : 'play', 'aria-pressed': String(!!this.play), title: 'Al pulsar un botón dice qué haría. Con las flechas se pasa de uno a otro, como con un mando' }), button('Bloqueado', () => { this.locked = !this.locked; this.tools(); this.draw(); }, { ic: 'lock', 'aria-pressed': String(!!this.locked), title: 'Ver la interfaz como la ve quien no cumple las condiciones' }), ...this.looks(), h('span.sep'),
       !off && button('', () => this.undo(), { ic: 'undo', title: 'Deshacer (Ctrl+Z)' }), !off && button('', () => this.redo(), { ic: 'redo', title: 'Rehacer (Ctrl+Y)' }), !off && button('Asistente', askAi, { ic: 'spark', title: 'Pedir cambios al asistente' }));
   }
   row(e, i) {
@@ -184,4 +186,5 @@ export class FormDesigner {
   dispose() { this.dead = true; this.off.forEach((f) => f()); }
 }
 // Los controles sueltos son los mismos que los del diseñador libre
+Object.assign(FormDesigner.prototype, LOOK);
 for (const k of ['input', 'num', 'pick', 'check', 'fold', 'image', 'action', 'money', 'gate']) FormDesigner.prototype[k] = UiDesigner.prototype[k];

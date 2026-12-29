@@ -14,12 +14,13 @@ const { editor: med, KeyMod, KeyCode, Uri } = monaco;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const maxViews = () => (lite.on ? 2 : 6);
 /** Tipos que se abren en su editor visual, y dónde se recuerda si se prefiere ver el código. */
-const VISUAL = { rp_particle: 'particleCode', rp_model: 'modelCode', rp_animation: 'modelCode', rp_controller: 'controllerCode', bp_controller: 'controllerCode', rp_ui_design: 'uiCode', bp_ui_design: 'uiCode' };
+const VISUAL = { rp_particle: 'particleCode', rp_model: 'modelCode', rp_animation: 'modelCode', rp_controller: 'controllerCode', bp_controller: 'controllerCode', rp_ui_design: 'uiCode', bp_ui_design: 'uiCode', rp_ui: 'jsonUiCode' };
+state.jsonUiCode = true; // un JSON UI escrito a mano se abre con su código a la vista
 /** Editor de una interfaz: libre o con los formularios oficiales. */
 const uiEditor = async (text) => (isOfficial(tryJsonc(text.replace(/^\uFEFF/, ''))) ? (await import('./formdesigner.js')).FormDesigner : (await import('./uidesigner.js')).UiDesigner);
 /** ¿Hay algo que enseñar al lado del código? El formulario, si se eligió, o la vista de ese tipo de archivo. */
 const formOn = (t) => FORM.has(t.type) && (t.form ??= localStorage.getItem('form') === '1'), hasView = (t) => formOn(t) || (PREVIEW.has(t.type) && !t.noPreview);
-const VIEW = { rp_ui_design: ['Diseño', 'window'], bp_ui_design: ['Diseño', 'window'] };
+const VIEW = { rp_ui: ['Diseño', 'window'], rp_ui_design: ['Diseño', 'window'], bp_ui_design: ['Diseño', 'window'] };
 const GRAPH = new Set(['rp_controller', 'bp_controller']);
 /** Texto de un archivo. Los antiguos en windows-1252 se leen bien, pero solo para verlos. */
 function decode(data) {
@@ -320,7 +321,7 @@ export class Workspace {
     const form = formOn(t), visual = !form && VISUAL[t.type];
     this.preview.classList.toggle('big', !!visual);
     let Preview;
-    try { Preview = form ? (await import('./jsonform.js')).JsonForm : t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : /_ui_design$/.test(t.type) ? await uiEditor(t.model.getValue()) : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
+    try { Preview = form ? (await import('./jsonform.js')).JsonForm : t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : /_ui_design$/.test(t.type) ? await uiEditor(t.model.getValue()) : t.type === 'rp_ui' ? (await import('./jsonuiview.js')).JsonUiView : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
     if (this.previewJob !== job) return;
     // Cambios hechos desde el panel visual: pasan por el editor, así que se pueden deshacer
     const apply = t.readOnly ? null : (text) => this.applyText(t, text);

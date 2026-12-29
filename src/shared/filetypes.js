@@ -97,7 +97,7 @@ export function viewKind(rel) {
 }
 
 /** Tipos con vista previa o editor visual. */
-export const PREVIEW = new Set(['bp_entity', 'rp_entity', 'rp_attachable', 'rp_model', 'bp_block', 'rp_animation', 'rp_particle', 'rp_controller', 'bp_controller', 'rp_ui_design', 'bp_ui_design']);
+export const PREVIEW = new Set(['bp_entity', 'rp_entity', 'rp_attachable', 'rp_model', 'bp_block', 'rp_animation', 'rp_particle', 'rp_controller', 'bp_controller', 'rp_ui_design', 'bp_ui_design', 'rp_ui']);
 
 /** Plantillas de «Nuevo archivo». {ns} y {id} se sustituyen. */
 const j = (o) => JSON.stringify(o, null, 2) + '\n';

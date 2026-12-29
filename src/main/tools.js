@@ -25,6 +25,7 @@ import { MODEL_TOOLS, modelRun } from './toolmodel.js';
 import { TEX_TOOLS, texRun } from './tooltex.js'; // también añade adjust, recolor y clean a edit_texture
 import { SERVER_TOOLS, serverRun } from './toolserver.js';
 import { LOOK_TOOLS, lookRun } from './toollook.js';
+import { UI_TOOLS, uiRun } from './toolui.js';
 import { CODE_TOOLS, codeRun } from './toolcode.js';
 import { FORM_TEMPLATES, FORM_KINDS, isOfficial } from '../shared/uiforms.js';
 
@@ -61,8 +62,8 @@ export const TOOLS = [
   { name: 'compare_reference', description: 'Compara el modelo con una imagen de referencia: parecido de silueta y de colores, e imagen de las dos juntas. Úsala tras cada cambio importante.', input: obj({ index: n('Número de la imagen, desde 1'), model: MODEL, geometry: GEOID, texture: TEX, view: s('Vista equivalente a la imagen', { enum: VIEWS }) }, ['index', 'model', 'view']) },
   { name: 'ui_info', description: 'Interfaces diseñadas en el proyecto (menús, tiendas, formularios, HUD). Con id devuelve su diseño completo.', input: obj({ id: s('Identificador de la interfaz') }) },
   { name: 'edit_ui', write: true, description: `Crea o cambia una interfaz de Minecraft y genera todo lo que necesita para funcionar en el juego (JSON UI, texturas y script). Al crearla indica template. Con los formularios oficiales de Minecraft, lo recomendado para menús, tiendas y formularios: ${Object.entries(FORM_TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. De diseño libre, con JSON UI, para HUD o un aspecto propio: ${Object.entries(U.TEMPLATES).map(([k, t]) => `${k} (${t.label})`).join(', ')}. Operaciones: ${U.UI_OPS.join(', ')}. No escribas JSON UI a mano. Lee get_guide interfaz.`, input: obj({ id: s('Identificador en minúsculas, sin prefijo'), template: s('Plantilla, solo al crear', { enum: [...Object.keys(FORM_TEMPLATES), ...Object.keys(U.TEMPLATES)] }), title: s('Título, solo al crear'), ops: OPSLIST('Operaciones en orden') }, ['id']) },
-  { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1') }, ['id']) },
-  ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS, ...CODE_TOOLS, ...MODEL_TOOLS, ...TEX_TOOLS, ...SERVER_TOOLS,
+  { name: 'render_ui', description: 'Fotografía una interfaz como se verá en el juego y dice qué problemas tiene. Con reference la pone al lado de esa imagen del usuario. Úsala siempre para revisar tu trabajo.', input: obj({ id: s('Identificador de la interfaz'), screen: s('Pantalla', { enum: Object.keys(U.SCREENS) }), reference: n('Número de la imagen de referencia, desde 1'), long: b('Con textos y datos largos, para ver si algo se sale'), locked: b('Como la ve quien no cumple las condiciones (formularios oficiales)') }, ['id']) },
+  ...UI_TOOLS, ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS, ...CODE_TOOLS, ...MODEL_TOOLS, ...TEX_TOOLS, ...SERVER_TOOLS,
 ];
 /** Permisos aparte: apagados hasta que el usuario los enciende. */
 export const DENIED = { trash: 'El usuario no ha permitido enviar archivos a la papelera. Puede activarlo en el botón Claude de la aplicación.', server: 'El usuario no ha permitido usar el servidor de pruebas. Puede activarlo en el botón Claude de la aplicación.' };
@@ -162,8 +163,9 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     },
     async render_ui(a, ctx) {
       const id = uiHome(), rel = uiRel(a.id), d = U.parseDesign(text8(await load(id, rel))), ref = a.reference === undefined || a.reference === null ? null : await refOf(ctx, a.reference);
-      const r = await askUi('ui', { design: d, shot: true, screen: U.SCREENS[a.screen ?? 'pc'].slice(1) }, 60000);
-      if (isOfficial(d)) return `Es una interfaz con formularios oficiales: su aspecto lo decide el juego y no se puede fotografiar. Contenido, de arriba abajo: ${d.items.map((e) => `${e.id} (${e.type})`).join(', ')}. ${uiReport(r.problems)}`;
+      const r = await askUi('ui', { design: d, shot: true, screen: U.SCREENS[a.screen ?? 'pc'].slice(1, 3), long: a.long === true, locked: a.locked === true }, 60000);
+      if (isOfficial(d) && ctx.vision && r.png) { ctx.onRender?.(rel); return { text: `Vista orientativa: los formularios oficiales los dibuja Minecraft y el aspecto final será otro. ${uiReport(r.problems)}`, images: [ref ? await encodePng(sideBySide(ref.img, await decodePng(r.png))) : r.png] }; }
+      if (isOfficial(d)) return `Es una interfaz con formularios oficiales: su aspecto lo decide el juego. Contenido, de arriba abajo: ${d.items.map((e) => `${e.id} (${e.type})`).join(', ')}. ${uiReport(r.problems)}`;
       const [W, H] = d.size;
       ctx.onRender?.(rel);
       const text = `${d.kind === 'hud' ? 'Pantalla entera' : `Ventana de ${W} × ${H}`}. ${uiReport(r.problems)}`;
@@ -328,7 +330,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     return fsp.readFile(p);
   }
   const kit = { refFiles, refFile, need, idOf, real, absent, load, ext, save, askUi, files, libs, text8, problems, report, search };
-  Object.assign(RUN, structRun(kit), fileRun(kit, host), lookRun(kit, host), codeRun(kit, host), modelRun(kit), texRun(kit), serverRun(kit, host));
+  Object.assign(RUN, uiRun(kit), structRun(kit), fileRun(kit, host), lookRun(kit, host), codeRun(kit, host), modelRun(kit), texRun(kit), serverRun(kit, host));
 
   return {
     /** @returns {Promise<{text:string, images:Uint8Array[]}>} */

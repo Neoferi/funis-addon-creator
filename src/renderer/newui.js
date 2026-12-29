@@ -2,9 +2,9 @@
 import { h, api, button, icon, dialog, state, emit, listen, toast, fail, idx, isOwn, indexReady, packOf, fillWith, debounce, strictText, prompt } from './core.js';
 import { namespace, refresh, checkPath } from './explorer.js';
 import { textureFile, texture } from './assets.js';
-import { shootUi, pngOf } from './uidraw.js';
+import { shootUi, shootForm, pngOf } from './uidraw.js';
 import { TARGETS, FORM_KINDS, FORM_TEMPLATES, isOfficial, convert } from '../shared/uiforms.js';
-import { FOLDER, KINDS, TEMPLATES, fromTemplate, templateSet, parseDesign, printDesign, normalize, isDesign, isMade, buildUi, checkDesign, moduleVersions, uiVersion, canLive } from '../shared/ui.js';
+import { FOLDER, KINDS, TEMPLATES, fromTemplate, templateSet, parseDesign, printDesign, normalize, isDesign, isMade, buildUi, checkDesign, moduleVersions, uiVersion, canLive, sayer } from '../shared/ui.js';
 import { planSystems, systemById, NeedsVersion } from '../shared/systems.js';
 import { systemsOf } from './uidesigner.js';
 import { packIo } from './batch.js';
@@ -81,15 +81,16 @@ listen('fsChange', ({ id, rels }) => { if ((id === home() && rels.some(isDesign)
 async function manifestOf() { const r = bp() && await api('read', bp(), 'manifest.json').catch(() => null); return r ? strictText(r.data) : null; }
 async function versions() { const t = await manifestOf(); return { ...moduleVersions(t), ui: t ? uiVersion(t) : undefined }; }
 /** Comprueba un diseño con los archivos del proyecto. */
-export async function problemsOf(d) {
+export async function problemsOf(d, say) {
   await indexReady();
   const others = (await designs()).filter((x) => x.design).map((x) => x.design);
-  return checkDesign(d, { ...await versions(), systems: systemsOf(), texture: (t) => !!textureFile(t), screens: [...others.filter((x) => x.id !== d.id), d].map((x) => ({ id: x.id, kind: x.kind })) });
+  return checkDesign(d, { say, ...await versions(), systems: systemsOf(), texture: (t) => !!textureFile(t), screens: [...others.filter((x) => x.id !== d.id), d].map((x) => ({ id: x.id, kind: x.kind })) });
 }
 /** Para el asistente: problemas del diseño y, si se pide, su foto. */
-export async function askUi({ design, shot, screen = [480, 270] }) {
-  const d = normalize(design), out = { problems: (await problemsOf(d)).map((p) => p.message) };
-  if (shot && !isOfficial(d)) out.png = await pngOf(await shootUi(d, { W: screen[0], H: screen[1], k: d.kind === 'hud' ? 2 : 3, crop: d.kind !== 'hud' }));
+export async function askUi({ design, shot, screen = [480, 270], long, locked }) {
+  const d = normalize(design), out = { problems: (await problemsOf(d, long ? sayer({ long }) : undefined)).map((p) => p.message) }, say = sayer({ long });
+  if (shot && isOfficial(d)) out.png = await pngOf(await shootForm(d, { W: screen[0], H: screen[1], say, locked }));
+  if (shot && !isOfficial(d)) out.png = await pngOf(await shootUi(d, { W: screen[0], H: screen[1], k: d.kind === 'hud' ? 2 : 3, crop: d.kind !== 'hud', say }));
   return out;
 }
 

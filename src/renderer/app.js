@@ -196,12 +196,14 @@ listen('active', (t) => { if (t && !t.vanilla) explorer.reveal(t.id, t.rel); els
 // ---------- Ir a archivo ----------
 async function quickOpen() {
   if (!state.project) return;
-  const all = packs().flatMap((p) => (state.files.get(p.id)?.files ?? []).map((rel) => ({ id: p.id, rel, kind: p.kind, low: rel.toLowerCase() })));
+  const every = () => packs().flatMap((p) => (state.files.get(p.id)?.files ?? []).map((rel) => ({ id: p.id, rel, kind: p.kind, low: rel.toLowerCase() })));
+  let all = every(), off = [];
   const r = await dialog('Ir a archivo', (close) => {
     const list = h('div.pick', { role: 'listbox' });
-    let hits = [], sel = 0;
+    let hits = [], sel = 0, asked = '';
     const mark = () => [...list.children].forEach((b, i) => { b.setAttribute('aria-selected', String(i === sel)); if (i === sel) b.scrollIntoView({ block: 'nearest' }); });
     const show = (q) => {
+      asked = q;
       const w = q.toLowerCase().split(/[\s/]+/).filter(Boolean);
       hits = all.filter((f) => w.every((x) => f.low.includes(x))).map((f) => { const n = f.low.split('/').pop(); return [(w[0] && n.startsWith(w[0]) ? -40 : w[0] && n.includes(w[0]) ? -20 : 0) + f.rel.length / 10, f]; }).sort((a, b) => a[0] - b[0]).slice(0, 100).map((x) => x[1]);
       sel = 0;
@@ -209,8 +211,11 @@ async function quickOpen() {
       mark();
     };
     show('');
+    // Un archivo recién creado aparece sin tener que cerrar y volver a abrir
+    off = ['files', 'fsChange'].map((e) => listen(e, () => { const keep = hits[sel]; all = every(); show(asked); const i = hits.findIndex((f) => f.id === keep?.id && f.rel === keep.rel); if (i > 0) { sel = i; mark(); } }));
     return [h('input', { autofocus: true, placeholder: 'Nombre del archivo', spellcheck: false, oninput: (e) => show(e.target.value), onkeydown: (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(hits.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); mark(); } else if (e.key === 'Enter') { e.preventDefault(); if (hits[sel]) close(hits[sel]); } } }), list];
   }, { wide: true });
+  off.forEach((f) => f());
   if (r) emit('open', r);
 }
 

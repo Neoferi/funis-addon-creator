@@ -1,24 +1,41 @@
 /** Diseñador de interfaces: se arrastran elementos y se elige qué hacen. El JSON lo escribe el programa. */
-import { h, button, icon, add, fail, toast, menu, idx, state, fillWith, listen, emit, debounce, confirmBox } from './core.js';
-import { loadPics, paintUi, windowOf } from './uidraw.js';
+import { h, button, icon, add, fail, toast, menu, idx, state, fillWith, api, strictText, listen, emit, debounce, confirmBox } from './core.js';
+import { loadPics, paintUi, windowOf, moveOf } from './uidraw.js';
 import { designs, pickTexture, askAi, convertUi } from './newui.js';
 import { textureFile } from './assets.js';
-import { parseDesign, printDesign, uiOps, rectOf, placeAt, checkDesign, KINDS, TYPES, STYLES, ACTIONS, FIELDS, ANCHORS, SCREENS, TOKENS, TEMPLATES, hasSystem } from '../shared/ui.js';
+import { parseDesign, printDesign, uiOps, rectOf, placeAt, checkDesign, KINDS, TYPES, STYLES, ACTIONS, FIELDS, ANCHORS, SCREENS, TOKENS, TEMPLATES, LAYOUTS, ANIMS, childrenOf, withInside, flow, clipOf, sayer, readLang, hasSystem } from '../shared/ui.js';
 import { NEEDS, FAIL, OPS, MISSION_STATES, ECONOMY, needText } from '../shared/uineed.js';
 
-const ICONS = { panel: 'rect', text: 'pencil', button: 'select', image: 'image', bar: 'line', fields: 'list' };
+const ICONS = { panel: 'rect', text: 'pencil', button: 'select', image: 'image', bar: 'line', box: 'grid', fields: 'list' };
 const HANDLES = [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]], CURSORS = ['nwse-resize', 'ns-resize', 'nesw-resize', 'ew-resize'];
 const ANCHOR_NAMES = ['Arriba a la izquierda', 'Arriba', 'Arriba a la derecha', 'A la izquierda', 'En el centro', 'A la derecha', 'Abajo a la izquierda', 'Abajo', 'Abajo a la derecha'];
 const COLORS = ['#3b4256', '#1f2a33', '#5a3d28', '#d9c394', '#5b6b8c', '#3f7a4d', '#7a3f3f', '#8b5cf6', '#2f8f8b', '#e0a030', '#8b8b8b', '#ffffff'];
 const NEED_LABELS = { min: 'Mínimo', objective: 'Marcador', item: 'Objeto', amount: 'Cantidad', tag: 'Etiqueta', mission: 'Id de la misión', state: 'Estado', property: 'Propiedad', op: 'Comparación', value: 'Valor', entity: 'Criatura', name: 'Nombre' };
 /** Sistemas de juego que tiene el addon abierto. */
 export const systemsOf = () => { const all = new Set(state.files.get(state.project?.bp?.id)?.files ?? []), has = (_p, f) => all.has(f); return { economia: hasSystem(has, 'economia'), misiones: hasSystem(has, 'misiones') }; };
+/** Idiomas del addon: código → textos. Los del RP y, si falta, los del BP. */
+async function langsOf() {
+  const out = new Map();
+  for (const id of [state.project?.rp?.id, state.project?.bp?.id].filter(Boolean)) for (const f of state.files.get(id)?.files ?? []) { const code = /^texts\/([a-z]{2,3}_[A-Z]{2})\.lang$/.exec(f)?.[1]; if (code) try { out.set(code, new Map([...readLang(strictText((await api('read', id, f)).data) ?? ''), ...out.get(code) ?? []])); } catch { /* no se puede leer: sin ese idioma */ } }
+  return out;
+}
+/** Con qué se mira una interfaz: zona segura, textos largos e idioma. Lo comparten los dos diseñadores. */
+export const LOOK = {
+  async loadLangs() { this.langs = await langsOf(); if (this.dead) return; if (!this.langs.has(this.lang)) this.lang = ['es_MX', 'es_ES', 'en_US'].find((k) => this.langs.has(k)) ?? [...this.langs.keys()][0] ?? ''; this.look(); this.tools(); },
+  /** Cómo se lee cada texto con lo que se ha elegido. */
+  look() { this.say = sayer({ long: this.long, lang: this.langs?.get(this.lang) }); this.panel(); this.draw(); },
+  looks() {
+    const l = [...this.langs?.keys() ?? []];
+    return [button('Textos largos', () => { this.long = !this.long; this.look(); this.tools(); }, { ic: 'move', 'aria-pressed': String(!!this.long), title: 'Alarga los textos y los datos, como en los idiomas que ocupan más' }),
+      l.length > 1 && h('select', { 'aria-label': 'Idioma del addon', title: 'Idioma con el que se leen los textos que empiezan por %', onchange: (e) => { this.lang = e.target.value; this.look(); } }, l.sort().map((k) => h('option', { value: k, selected: k === this.lang }, k)))];
+  },
+};
 let clip = null, folds = new Set();
 
 export class UiDesigner {
   constructor(host, { getText, onNote, apply, history, file }) {
     Object.assign(this, { getText, onNote, apply, history, file, readOnly: !apply });
-    this.sel = new Set(); this.pics = new Map(); this.screen = 'pc'; this.others = []; this.snap = true;
+    this.sel = new Set(); this.pics = new Map(); this.moved = new Map(); this.say = sayer(); this.langs = new Map(); this.screen = 'pc'; this.others = []; this.snap = true;
     this.bar = h('div.tools'); this.side = h('div.side.wide'); this.canvas = h('canvas.uicanvas', { tabindex: 0, 'aria-label': 'Interfaz' });
     this.stage = h('div.stage', {}, this.canvas); this.layers = h('div.uilayers');
     this.left = h('div.uileft', {}, !this.readOnly && h('strong', {}, 'Añadir'), !this.readOnly && (this.palette = h('div.uipalette')), h('strong', {}, 'Capas'), this.layers);
@@ -26,16 +43,16 @@ export class UiDesigner {
     const c = this.canvas;
     c.addEventListener('pointerdown', (e) => this.down(e)); c.addEventListener('pointermove', (e) => this.move(e)); c.addEventListener('pointerup', (e) => this.up(e)); c.addEventListener('pointercancel', () => this.cancel());
     c.addEventListener('pointerleave', () => { if (!this.drag) { this.hover = null; this.draw(); } });
-    c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(e.deltaY > 0 ? 0.87 : 1.15, e); }, { passive: false });
+    c.addEventListener('wheel', (e) => { e.preventDefault(); if (!e.ctrlKey && this.slide(e)) return; this.zoom(e.deltaY > 0 ? 0.87 : 1.15, e); }, { passive: false });
     c.addEventListener('dblclick', (e) => { if (!this.play && this.hit(e)) this.side.querySelector('textarea, input')?.focus(); });
     c.addEventListener('contextmenu', (e) => { e.preventDefault(); if (this.readOnly || this.play) return; const x = this.hit(e); if (x && !this.sel.has(x.id)) this.select([x.id]); this.context(e); });
     c.addEventListener('keydown', (e) => this.key(e));
     this.ro = new ResizeObserver(() => { if (!this.touched) this.fit(); else this.draw(); }); this.ro.observe(this.stage);
     this.off = [listen('index', () => this.reload()), listen('files', () => this.reload())];
-    this.reload = debounce(() => { if (this.dead) return; designs().then((l) => { if (this.dead) return; this.others = l.filter((x) => x.design && x.rel !== this.file.rel).map((x) => x.design); this.images(true); this.panel(); }).catch(() => {}); }, 250);
+    this.reload = debounce(() => { if (this.dead) return; designs().then((l) => { if (this.dead) return; this.others = l.filter((x) => x.design && x.rel !== this.file.rel).map((x) => x.design); this.images(true); this.panel(); }).catch(() => {}); this.loadLangs().catch(() => {}); }, 250);
     this.refresh(); this.reload();
   }
-  get size() { return SCREENS[this.screen].slice(1); }
+  get size() { return SCREENS[this.screen].slice(1, 3); }
   get picked() { return this.d?.elements.filter((e) => this.sel.has(e.id)) ?? []; }
 
   // ---------- Datos ----------
@@ -57,7 +74,7 @@ export class UiDesigner {
   commit(d) { const t = printDesign(d); this.apply(this.file.eol === '\r\n' ? t.replaceAll('\n', '\r\n') : t); this.refresh(); }
   run(ops) { if (this.readOnly) return false; try { this.commit(uiOps(this.d, [].concat(ops))); return true; } catch (e) { fail(e); this.panel(); return false; } }
   set(o) { return this.run({ op: 'set', ids: [...this.sel], ...o }); }
-  select(ids) { this.sel = new Set(ids); this.panel(); this.draw(); }
+  select(ids) { this.sel = new Set(ids); if (this.picked.length === 1) this.reveal(this.picked[0]); this.panel(); this.draw(); }
   undo() { this.history.undo(); this.refresh(); }
   redo() { this.history.redo(); this.refresh(); }
   /** Añade un elemento en el centro de lo que se ve, o donde se suelte. */
@@ -68,6 +85,8 @@ export class UiDesigner {
     try { next = uiOps(this.d, [{ op: 'add', type, ...base }]); } catch (e) { fail(e); return; }
     const e = next.elements.find((q) => !have.has(q.id));
     placeAt(next, e, clampIn(x[0] - box[0] - e.w / 2, e.w, box[2]), clampIn(x[1] - box[1] - e.h / 2, e.h, box[3]), box[2], box[3]);
+    const into = this.picked.length === 1 && !at && type !== 'fields' ? (this.picked[0].type === 'box' ? this.picked[0].id : this.picked[0].in) : undefined;
+    if (into) next = uiOps(next, [{ op: 'into', id: e.id, box: into }]);
     this.sel = new Set([e.id]);
     this.commit(next);
     this.canvas.focus({ preventScroll: true });
@@ -88,15 +107,36 @@ export class UiDesigner {
   }
   zoom(f, e) { const r = this.canvas.getBoundingClientRect(), x = e ? e.clientX - r.left : r.width / 2, y = e ? e.clientY - r.top : r.height / 2, k = Math.max(0.4, Math.min(12, this.k * f)); this.ox = x - ((x - this.ox) / this.k) * k; this.oy = y - ((y - this.oy) / this.k) * k; this.k = k; this.touched = true; this.draw(); }
   draw() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; if (!this.dead && this.d && this.k) this.paint(); }); }
-  box(e) { const [W, H] = this.size, w = windowOf(this.d, W, H), r = rectOf(this.d, e, w[2], w[3]); return [w[0] + r[0], w[1] + r[1], r[2], r[3]]; }
+  box(e) { const [W, H] = this.size, w = windowOf(this.d, W, H), r = rectOf(this.d, e, w[2], w[3], this.moved); return [w[0] + r[0], w[1] + r[1], r[2], r[3]]; }
+  /** Baja o sube la lista que hay bajo el cursor. Devuelve si había alguna. */
+  slide(e) {
+    const [x, y] = this.point(e), b = this.d?.elements.findLast((q) => { const r = this.box(q); return q.type === 'box' && q.layout === 'scroll' && x >= r[0] && y >= r[1] && x <= r[0] + r[2] && y <= r[1] + r[3]; });
+    if (!b || flow(this.d, b).size[1] <= b.h) return false;
+    this.roll(b, (this.moved.get(b.id) ?? 0) + Math.sign(e.deltaY) * 20); this.draw(); return true;
+  }
+  roll(b, v) { this.moved.set(b.id, Math.max(0, Math.min(v, flow(this.d, b).size[1] - b.h))); }
+  /** Baja las listas lo justo para que se vea una pieza que está dentro. */
+  reveal(e) { for (let q = e; q?.in !== undefined;) { const b = this.d.elements.find((x) => x.id === q.in); if (b.layout === 'scroll') { const r = this.box(e), t = this.box(b), now = this.moved.get(b.id) ?? 0; if (r[1] < t[1]) this.roll(b, now + r[1] - t[1]); else if (r[1] + r[3] > t[1] + t[3]) this.roll(b, now + r[1] + r[3] - t[1] - t[3]); } q = b; } }
+  /** Mueve el foco con las flechas, como la cruceta de un mando. */
+  steer(k) {
+    const l = this.d.elements.filter((q) => q.type === 'button'), c = (q) => { const b = this.box(q); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }, now = l.find((q) => q.id === this.focus);
+    if (!l.length) return;
+    if (!now) this.focus = l.toSorted((a, b) => c(a)[1] - c(b)[1] || c(a)[0] - c(b)[0])[0].id;
+    else { const [x, y] = c(now), [ax, s] = { arrowup: [1, -1], arrowdown: [1, 1], arrowleft: [0, -1], arrowright: [0, 1] }[k]; const best = l.filter((q) => q !== now).map((q) => { const p = c(q), far = (p[ax] - [x, y][ax]) * s, off = Math.abs(p[1 - ax] - [x, y][1 - ax]); return { q, far, n: far + off * 2 }; }).filter((o) => o.far > 1).sort((a, b) => a.n - b.n)[0]; if (best) this.focus = best.q.id; }
+    this.reveal(l.find((q) => q.id === this.focus)); this.draw();
+  }
   paint() {
     const c = this.canvas, dpr = devicePixelRatio || 1, w = Math.round(this.stage.clientWidth * dpr), hh = Math.round(this.stage.clientHeight * dpr), x = c.getContext('2d'), [W, H] = this.size;
     if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
     x.clearRect(0, 0, w, hh);
     const k = this.k * dpr, ox = this.ox * dpr, oy = this.oy * dpr;
-    paintUi(x, this.d, { W, H, k, ox, oy, pics: this.pics, hover: this.play ? this.hover : null, press: this.play ? this.pressed : null });
+    paintUi(x, this.d, { W, H, k, ox, oy, pics: this.pics, moved: this.moved, say: this.say, focus: this.play ? this.focus : null, time: this.play ? (performance.now() - this.since) / 1000 : undefined, hover: this.play ? this.hover : null, press: this.play ? this.pressed : null });
+    // Mientras se prueba, las animaciones siguen hasta acabar
+    if (this.play && this.d.elements.some((e) => e.anim && (e.anim.type === 'pulse' || (performance.now() - this.since) / 1000 < e.anim.time + (e.anim.delay ?? 0)))) this.draw();
     const win = windowOf(this.d, W, H), R = (b) => [ox + b[0] * k, oy + b[1] * k, b[2] * k, b[3] * k];
     if (this.guide) { x.globalAlpha = this.guideAlpha ?? 0.45; x.imageSmoothingEnabled = true; const s = Math.min(win[2] / this.guide.width, win[3] / this.guide.height), gw = this.guide.width * s, gh = this.guide.height * s; x.drawImage(this.guide, ...R([win[0] + (win[2] - gw) / 2, win[1] + (win[3] - gh) / 2, gw, gh])); x.globalAlpha = 1; }
+    const [, , , sx, sy] = SCREENS[this.screen];
+    if (this.safe && (sx || sy)) { x.fillStyle = '#ff4fa333'; for (const b of [[0, 0, W, sy], [0, H - sy, W, sy], [0, sy, sx, H - 2 * sy], [W - sx, sy, sx, H - 2 * sy]]) x.fillRect(...R(b)); }
     if (this.play) return;
     const line = (b, col, dash = [], lw = 1) => { x.setLineDash(dash.map((q) => q * dpr)); x.lineWidth = lw * dpr; x.strokeStyle = col; x.strokeRect(...R(b)); x.setLineDash([]); };
     line(win, '#ffffff66', [4, 4]);
@@ -111,7 +151,7 @@ export class UiDesigner {
   // ---------- Ratón y teclado ----------
   point(e) { const r = this.canvas.getBoundingClientRect(); return [(e.clientX - r.left - this.ox) / this.k, (e.clientY - r.top - this.oy) / this.k]; }
   /** Elemento bajo el cursor: el de más arriba que no esté bloqueado. */
-  hit(e, only = () => true) { const [x, y] = this.point(e); return this.d?.elements.findLast((q) => { const b = this.box(q); return !q.locked && only(q) && x >= b[0] && y >= b[1] && x <= b[0] + b[2] && y <= b[1] + b[3]; }) ?? null; }
+  hit(e, only = () => true) { const [x, y] = this.point(e); return this.d?.elements.findLast((q) => { const b = this.box(q); const c = clipOf(this.d, q, ...windowOf(this.d, ...this.size).slice(2), this.moved), o = c && windowOf(this.d, ...this.size); return !q.locked && only(q) && (!c || (x >= o[0] + c[0] && y >= o[1] + c[1] && x <= o[0] + c[0] + c[2] && y <= o[1] + c[1] + c[3])) && x >= b[0] && y >= b[1] && x <= b[0] + b[2] && y <= b[1] + b[3]; }) ?? null; }
   grip(e) { if (this.sel.size !== 1 || this.readOnly) return -1; const b = this.box(this.picked[0]), [x, y] = this.point(e), r = 7 / this.k; return HANDLES.findIndex(([px, py]) => Math.abs(b[0] + b[2] * px - x) <= r && Math.abs(b[1] + b[3] * py - y) <= r); }
   down(e) {
     if (!this.d) return;
@@ -140,7 +180,7 @@ export class UiDesigner {
     if (g.kind === 'pan') { this.ox = e.clientX - g.x; this.oy = e.clientY - g.y; this.touched = true; this.draw(); return; }
     if (g.kind === 'area') { g.to = p; this.draw(); return; }
     let dx = p[0] - g.p[0], dy = p[1] - g.p[1];
-    if (!g.live) { if (Math.hypot(dx, dy) * this.k < 3) return; g.live = true; this.d = structuredClone(g.base); }
+    if (!g.live) { if (Math.hypot(dx, dy) * this.k < 3) return; g.live = true; this.d = structuredClone(g.base); if (g.kind === 'move') for (const q of this.picked) delete q.in; }
     const [W, H] = this.size, win = windowOf(this.d, W, H), free = e.altKey || !this.snap;
     this.lines = [];
     if (g.kind === 'move') {
@@ -175,14 +215,23 @@ export class UiDesigner {
     if (this.play) { const x = this.hit(e, (q) => q.type === 'button'); if (x && x.id === this.pressed) this.act(x); this.pressed = null; this.draw(); return; }
     if (!g) return;
     if (g.kind === 'area') { if (g.to) { const [x0, x1] = [g.p[0], g.to[0]].sort((a, b) => a - b), [y0, y1] = [g.p[1], g.to[1]].sort((a, b) => a - b); this.select([...g.keep, ...this.d.elements.filter((q) => { const b = this.box(q); return !q.locked && b[0] >= x0 && b[1] >= y0 && b[0] + b[2] <= x1 && b[1] + b[3] <= y1; }).map((q) => q.id)]); } else this.draw(); return; }
-    if (g.live) { const d = this.d; this.d = g.base; try { this.commit(d); } catch (x) { fail(x); } }
+    if (g.live) { const d = this.d, to = g.kind === 'move' && !e.altKey ? this.drop(e) : null; this.d = g.base; try { this.commit(to ? uiOps(d, [{ op: 'into', ids: [...this.sel], ...to }]) : d); } catch (x) { fail(x); } }
     this.draw();
+  }
+  /** Contenedor y lugar en el que caería lo que se arrastra. */
+  drop(e) {
+    const d = this.d, [x, y] = this.point(e), mine = new Set(withInside(d, this.picked).map((q) => q.id)), b = d.elements.findLast((q) => { const r = this.box(q); return q.type === 'box' && !q.locked && !mine.has(q.id) && x >= r[0] && y >= r[1] && x <= r[0] + r[2] && y <= r[1] + r[3]; });
+    if (!b) return null;
+    const kids = childrenOf(d, b.id), at = kids.findIndex((q) => { const r = this.box(q); return b.layout === 'row' ? x < r[0] + r[2] / 2 : b.layout === 'grid' ? y < r[1] + r[3] && x < r[0] + r[2] / 2 || y < r[1] : y < r[1] + r[3] / 2; });
+    return { box: b.id, at: at < 0 ? kids.length : at };
   }
   cancel() { if (this.drag?.live) this.d = this.drag.base; this.drag = null; this.lines = null; this.pressed = null; this.draw(); }
   key(e) {
     const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey, step = e.shiftKey ? 10 : 1, go = { arrowleft: [-step, 0], arrowright: [step, 0], arrowup: [0, -step], arrowdown: [0, step] }[k];
     if (k === ' ') { e.preventDefault(); this.space = true; this.canvas.style.cursor = 'grab'; addEventListener('keyup', () => { this.space = false; this.canvas.style.cursor = 'default'; }, { once: true }); return; }
     if (k === 'escape') { if (this.drag) this.cancel(); else if (this.play) this.toggle(); else this.select([]); return; }
+    if (this.play && go) { e.preventDefault(); this.steer(k); return; }
+    if (this.play && k === 'enter' && this.focus) { e.preventDefault(); this.act(this.d.elements.find((q) => q.id === this.focus)); return; }
     if (this.readOnly || this.play) return;
     const f = c ? { z: () => (e.shiftKey ? this.redo() : this.undo()), y: () => this.redo(), c: () => this.copy(), x: () => { this.copy(); this.remove(); }, v: () => this.paste(), d: () => this.duplicate(), a: () => this.select(this.d.elements.filter((q) => !q.locked).map((q) => q.id)) }[k] : go ? () => this.sel.size && this.run({ op: 'move', ids: [...this.sel], dx: go[0], dy: go[1] }) : { delete: () => this.remove(), backspace: () => this.remove() }[k];
     if (!f) return;
@@ -196,7 +245,7 @@ export class UiDesigner {
   kinds() { return Object.keys(TYPES).filter((t) => (this.d.kind === 'hud' ? !['button', 'fields'].includes(t) : this.d.kind === 'form' ? t !== 'bar' && (t !== 'fields' || !this.d.elements.some((e) => e.type === 'fields')) : t !== 'fields')); }
 
   // ---------- Probar ----------
-  toggle() { this.play = !this.play; this.hover = this.pressed = null; this.select([]); this.tools(); this.fit(); }
+  toggle() { this.play = !this.play; this.since = performance.now(); this.focus = this.hover = this.pressed = null; if (this.play) this.canvas.focus({ preventScroll: true }); this.select([]); this.tools(); this.fit(); }
   act(e) {
     const a = e.action;
     if (a.type === 'open') { const d = this.others.find((x) => x.id === a.target); if (d) { emit('open', { id: this.file.id, rel: `funis_ui/${d.id}.json` }); return; } }
@@ -210,7 +259,8 @@ export class UiDesigner {
     const file = h('input', { type: 'file', hidden: true, accept: 'image/*', onchange: async () => { try { this.guide = await createImageBitmap(file.files[0]); this.tools(); this.panel(); this.draw(); } catch { toast('Esa imagen no se puede leer', 'error'); } } });
     this.bar.replaceChildren();
     add(this.bar, h('select', { 'aria-label': 'Pantalla', title: 'Tamaño de pantalla con el que se ve', onchange: (e) => { this.screen = e.target.value; this.fit(); this.panel(); } }, Object.entries(SCREENS).map(([k, [l]]) => h('option', { value: k, selected: k === this.screen }, l))),
-      button('Probar', () => this.toggle(), { ic: this.play ? 'stop' : 'play', 'aria-pressed': String(!!this.play), title: 'Ver cómo responde al pasar el cursor y al pulsar' }),
+      button('Zona segura', () => { this.safe = !this.safe; this.tools(); this.draw(); this.panel(); }, { ic: 'rect', 'aria-pressed': String(!!this.safe), title: 'Marca lo que puede tapar la cámara del teléfono, los bordes del televisor o los controles' }), ...this.looks(),
+      button('Probar', () => this.toggle(), { ic: this.play ? 'stop' : 'play', 'aria-pressed': String(!!this.play), title: 'Ver cómo responde al pasar el cursor, al pulsar y con las flechas, como un mando' }),
       !off && button('', () => { this.snap = !this.snap; this.tools(); }, { ic: 'magnet', title: 'Alinear al arrastrar (Alt lo evita)', 'aria-pressed': String(this.snap) }),
       !off && button(this.guide ? 'Quitar guía' : 'Imagen de guía', () => { if (this.guide) { this.guide.close(); this.guide = null; this.tools(); this.panel(); this.draw(); } else file.click(); }, { ic: 'image', title: 'Pone una imagen encima, medio transparente, para calcarla. No se guarda en el addon.' }), file,
       h('span.sep'), button('', () => this.zoom(0.8), { cls: 'ghost', ic: 'minus', title: 'Alejar' }), button('', () => this.fit(), { ic: 'fill', cls: 'ghost', title: 'Encuadrar' }), button('', () => this.zoom(1.25), { ic: 'plus', cls: 'ghost', title: 'Acercar' }),
@@ -226,10 +276,11 @@ export class UiDesigner {
     const end = (x) => { removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); ghost.remove(); if (x.type === 'pointercancel' || this.dead) return; const r = this.canvas.getBoundingClientRect(); if (!far) this.insert(type); else if (x.clientX > r.left && x.clientX < r.right && x.clientY > r.top && x.clientY < r.bottom) this.insert(type, this.point(x)); };
     addEventListener('pointermove', mv); addEventListener('pointerup', end); addEventListener('pointercancel', end);
   }
+  depth(e) { let n = 0; for (let q = e; q?.in !== undefined; q = this.d.elements.find((x) => x.id === q.in)) n++; return n; }
   nameOf(e) { return e.name || (e.text?.trim() && e.text.replace(/§./g, '').replace(/\s+/g, ' ').slice(0, 26)) || (e.texture && e.texture.split('/').pop()) || TYPES[e.type]; }
   panel() {
     if (!this.d || this.dead) return;
-    this.layers.replaceChildren(...[...this.d.elements].reverse().map((e) => h('div.uilayer', { 'aria-current': String(this.sel.has(e.id)) }, h('button', { type: 'button', title: this.nameOf(e), onclick: (x) => { const s = new Set(x.shiftKey || x.ctrlKey ? this.sel : []); if (!s.delete(e.id)) s.add(e.id); this.select(s); } }, icon(ICONS[e.type], 14), h('span', {}, this.nameOf(e))), !this.readOnly && button('', () => this.run({ op: 'set', id: e.id, locked: !e.locked }), { ic: 'lock', cls: 'ghost small' + (e.locked ? ' on' : ''), title: e.locked ? 'Desbloquear' : 'Bloquear', 'aria-pressed': String(!!e.locked) }))));
+    this.layers.replaceChildren(...[...this.d.elements].reverse().map((e) => h('div.uilayer', { 'aria-current': String(this.sel.has(e.id)), style: { paddingLeft: this.depth(e) * 14 + 'px' } }, h('button', { type: 'button', title: this.nameOf(e), onclick: (x) => { const s = new Set(x.shiftKey || x.ctrlKey ? this.sel : []); if (!s.delete(e.id)) s.add(e.id); this.select(s); } }, icon(ICONS[e.type], 14), h('span', {}, this.nameOf(e))), !this.readOnly && button('', () => this.run({ op: 'set', id: e.id, locked: !e.locked }), { ic: 'lock', cls: 'ghost small' + (e.locked ? ' on' : ''), title: e.locked ? 'Desbloquear' : 'Bloquear', 'aria-pressed': String(!!e.locked) }))));
     const top = this.side.scrollTop, focus = this.side.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     this.side.replaceChildren();
     const l = this.picked;
@@ -256,15 +307,23 @@ export class UiDesigner {
     add(S, h('div.row', {}, icon(ICONS[e.type]), h('strong.grow', {}, TYPES[e.type]), !this.readOnly && button('', () => this.duplicate(), { ic: 'copy', cls: 'ghost small', title: 'Duplicar (Ctrl+D)' }), !this.readOnly && button('', () => this.remove(), { ic: 'trash', cls: 'ghost small', title: 'Eliminar (Supr)' })));
     if (e.type === 'text') add(S, this.input('Texto', e.text, (v) => set({ text: v }), { area: 4 }), this.tokens(e), this.color('Color', e.color, (v) => set({ color: v })), this.pick('Alineación', e.align, [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']], (v) => set({ align: v })), this.range('Tamaño de letra', e.scale, 0.5, 4, 0.5, (v) => set({ scale: v })), this.check('Sombra', e.shadow, (v) => set({ shadow: v })));
     if (e.type === 'button') add(S, this.input('Texto', e.text, (v) => set({ text: v }), { area: 2 }), this.tokens(e), this.image('Icono', e.icon, (v) => set({ icon: v })), this.fold('act', '¿Qué hace al pulsarlo?', true, this.action(e.action, (a) => set({ action: a })), !['close', 'open'].includes(e.action.type) && this.check('Mantener la interfaz abierta', e.keep, (v) => set({ keep: v }))), this.gate(e, set, { hide: false, wait: true }));
+    if (e.type === 'box') add(S, this.pick('Reparto', e.layout, Object.entries(LAYOUTS), (v) => set({ layout: v })), this.num('Separación', e.gap, (v) => set({ gap: v }), { min: 0 }), e.layout === 'grid' && this.num('Columnas', e.columns, (v) => set({ columns: v }), { min: 1, max: 20 }), this.pick('Alineación', e.align, e.layout === 'row' ? [['left', 'Arriba'], ['center', 'Centro'], ['right', 'Abajo']] : [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']], (v) => set({ align: v })),
+      h('p.hint', {}, 'Arrastra piezas dentro y se colocan solas. Al borrarlo se va también lo que lleva.'), h('strong', {}, `Dentro: ${childrenOf(this.d, e.id).length}`), h('div.uilayers.rows', {}, childrenOf(this.d, e.id).map((q, i) => h('div.uilayer', {}, h('button', { type: 'button', onclick: () => this.select([q.id]) }, icon(ICONS[q.type], 14), h('span', {}, this.nameOf(q))), !this.readOnly && i > 0 && button('', () => this.run({ op: 'into', id: q.id, box: e.id, at: i - 1 }), { ic: 'up', cls: 'ghost small', title: 'Subir' })))));
+    if (e.type === 'image') add(S, this.num('Borde que no se estira (nine-slice)', e.slice ?? 0, (v) => set({ slice: v }), { min: 0, max: 64 }), h('p.hint', {}, 'En píxeles de la imagen: las esquinas conservan su tamaño y solo crece el centro. 0 estira toda la imagen.'));
     if (e.type === 'image') add(S, this.image('Imagen', e.texture, (v) => set({ texture: v })), this.pics.get(e.texture) && button('Tamaño original', () => { const i = this.pics.get(e.texture); place({ w: i.width, h: i.height }); }, { cls: 'small', disabled: this.readOnly }));
     if (e.type === 'bar') add(S, this.input('Qué mide', e.value, (v) => set({ value: v.trim() || '0' }), { list: 'uidata' }), this.input('Valor cuando está llena', e.max, (v) => set({ max: v.trim() || '1' }), { list: 'uidata', hint: 'Un dato como health o score:monedas, o un número.' }), h('datalist#uidata', {}, TOKENS.map(([v, l]) => h('option', { value: v }, l))), this.color('Color', e.color, (v) => set({ color: v })), this.color('Fondo', e.back, (v) => set({ back: v })), this.range('Tramos', e.steps, 2, 20, 1, (v) => set({ steps: v })));
     if (e.type === 'fields') this.fieldList();
     if (e.style) add(S, this.pick('Estilo', e.style, Object.entries(STYLES), (v) => set({ style: v })), this.color('Color', e.color, (v) => set({ color: v })));
     if (e.type === 'button') add(S, this.color('Color del texto', e.textColor, (v) => set({ textColor: v })), this.range('Tamaño de letra', e.scale, 0.5, 4, 0.5, (v) => set({ scale: v })));
     if (e.alpha !== undefined) add(S, this.range('Opacidad', e.alpha, 0, 1, 0.05, (v) => set({ alpha: v })));
-    add(S, this.fold('pos', 'Posición y tamaño', false, h('div.uixy', {}, this.num('X', r[0], (v) => place({ x: v })), this.num('Y', r[1], (v) => place({ y: v })), this.num('Ancho', e.w, (v) => place({ w: v }), { min: 1 }), this.num('Alto', e.h, (v) => place({ h: v }), { min: 1 })),
+    const holders = this.d.elements.filter((b) => b.type === 'box' && !withInside(this.d, [e]).includes(b));
+    if (e.type !== 'box' || holders.length) if (holders.length) add(S, this.pick('Dentro de', e.in ?? '', [['', 'Suelto en la ventana'], ...holders.map((b) => [b.id, this.nameOf(b)])], (v) => this.run({ op: 'into', id: e.id, box: v || null })));
+    add(S, this.fold('anim', 'Animación', !!e.anim, this.pick('Al abrirse', e.anim?.type ?? '', [['', 'Ninguna'], ...Object.entries(ANIMS)], (v) => set({ anim: v ? { type: v } : null })), e.anim && this.num('Segundos', e.anim.time, (v) => set({ anim: { ...e.anim, time: v } }), { min: 0.05, max: 10, step: 0.05 }), e.anim && e.anim.type !== 'pulse' && this.num('Empezar después de (s)', e.anim.delay ?? 0, (v) => set({ anim: { ...e.anim, delay: v } }), { min: 0, max: 10, step: 0.05 }), e.anim && h('p.hint', {}, 'Pulsa «Probar» para verla.')));
+    if (e.in !== undefined) add(S, h('div.row', {}, this.num('Ancho', e.w, (v) => set({ w: v }), { min: 1 }), this.num('Alto', e.h, (v) => set({ h: v }), { min: 1 })));
+    else add(S, this.fold('pos', 'Posición y tamaño', false, h('div.uixy', {}, this.num('X', r[0], (v) => place({ x: v })), this.num('Y', r[1], (v) => place({ y: v })), this.num('Ancho', e.w, (v) => place({ w: v }), { min: 1 }), this.num('Alto', e.h, (v) => place({ h: v }), { min: 1 })),
       this.d.kind === 'hud' && this.pick('Enganchado a', e.anchor, ANCHORS.map((a, i) => [a, ANCHOR_NAMES[i]]), (v) => { const d = structuredClone(this.d), q = d.elements.find((x) => x.id === e.id); q.anchor = v; const n = rectOf(d, q, box[2], box[3]); q.x = Math.round(q.x + r[0] - n[0]); q.y = Math.round(q.y + r[1] - n[1]); this.commit(d); }),
-      this.input('Nombre de la capa', e.name ?? '', (v) => set({ name: v.trim() }), { maxLength: 60 })), this.arrange());
+      this.input('Nombre de la capa', e.name ?? '', (v) => set({ name: v.trim() }), { maxLength: 60 })));
+    add(S, this.arrange());
     this.review(e.id);
   }
   arrange() {
@@ -328,7 +387,8 @@ export class UiDesigner {
   screenPanel() {
     const d = this.d, S = this.side, set = (o) => this.run({ op: 'screen', ...o }), lines = (v) => v.split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
     add(S, h('strong', {}, KINDS[d.kind]), this.input('Título', d.title, (v) => set({ title: v.trim() || d.id })),
-      d.kind !== 'hud' && h('div.row', {}, this.num('Ancho', d.size[0], (v) => set({ size: [v, d.size[1]] }), { min: 16 }), this.num('Alto', d.size[1], (v) => set({ size: [d.size[0], v] }), { min: 16 })), d.kind !== 'hud' && this.check('Oscurecer lo de detrás', d.dim, (v) => set({ dim: v })), d.kind === 'hud' && this.check('Mostrar al entrar en el mundo', d.auto, (v) => set({ auto: v })),
+      d.kind !== 'hud' && h('div.row', {}, this.num('Ancho', d.size[0], (v) => set({ size: [v, d.size[1]] }), { min: 16 }), this.num('Alto', d.size[1], (v) => set({ size: [d.size[0], v] }), { min: 16 })), d.kind !== 'hud' && this.check('Oscurecer lo de detrás', d.dim, (v) => set({ dim: v })), d.kind === 'hud' && !d.boss && this.check('Mostrar al entrar en el mundo', d.auto, (v) => set({ auto: v })),
+      d.kind === 'hud' && this.check('Es la barra de un jefe', !!d.boss, (v) => set({ boss: v ? { type: '' } : null })), d.boss && [this.input('Criatura', d.boss.type, (v) => set({ boss: { ...d.boss, type: v.trim() } }), { list: 'uiboss', hint: 'Sale al acercarse y se va cuando muere. Vacío: la elige tu script con ui.boss(player, entity).' }), h('datalist#uiboss', {}, [...idx('entity')].map((v) => h('option', { value: v }))), this.num('Distancia a la que sale', d.boss.radius, (v) => set({ boss: { ...d.boss, radius: v } }), { min: 4, max: 128 })],
       this.guide && this.range('Opacidad de la guía', this.guideAlpha ?? 0.45, 0.05, 1, 0.05, (v) => { this.guideAlpha = v; this.draw(); }));
     if (d.kind === 'form' && !d.elements.some((e) => e.type === 'fields' && this.sel.has(e.id))) add(S, button('Editar los campos', () => { const f = d.elements.find((e) => e.type === 'fields'); if (f) this.select([f.id]); else this.insert('fields'); }, { ic: 'list' }));
     if (d.kind !== 'hud') add(S, this.fold('open', '¿Cómo se abre?', true, this.input('Al usar estos objetos', d.open.items.join('\n'), (v) => set({ open: { ...d.open, items: lines(v) } }), { area: 2, placeholder: 'minecraft:compass' }), this.input('Al tocar estas criaturas', d.open.entities.join('\n'), (v) => set({ open: { ...d.open, entities: lines(v) } }), { area: 2, placeholder: 'minecraft:villager_v2' }), this.input('Al tocar estos bloques', d.open.blocks.join('\n'), (v) => set({ open: { ...d.open, blocks: lines(v) } }), { area: 2, placeholder: 'minecraft:lectern' })));
@@ -340,11 +400,14 @@ export class UiDesigner {
     add(S, h('p.hint', {}, 'Usa el JSON UI de Minecraft. Mojang lo está sustituyendo poco a poco: una versión futura del juego podría cambiar cómo se ve.'));
   }
   review(id) {
-    const all = checkDesign(this.d, { name: (e) => this.nameOf(e), texture: (t) => !!textureFile(t), screens: [...this.others, this.d].map((x) => ({ id: x.id, kind: x.kind })), systems: systemsOf() }), l = id ? all.filter((p) => p.id === id) : all;
+    const all = checkDesign(this.d, { say: this.long ? this.say : undefined, name: (e) => this.nameOf(e), texture: (t) => !!textureFile(t), screens: [...this.others, this.d].map((x) => ({ id: x.id, kind: x.kind })), systems: systemsOf() }), l = id ? all.filter((p) => p.id === id) : all;
+    const [, W, H, sx, sy] = SCREENS[this.screen];
+    if (this.safe && (sx || sy)) for (const e of this.d.elements) { const b = this.box(e); if (e.in === undefined && e.type !== 'panel' && (!id || id === e.id) && (b[0] < sx || b[1] < sy || b[0] + b[2] > W - sx || b[1] + b[3] > H - sy)) l.push({ id: e.id, message: `${TYPES[e.type]} «${this.nameOf(e)}»: en esta pantalla queda fuera de la zona segura.` }); }
     if (id && !l.length) return;
     add(this.side, h('strong', {}, 'Revisión'), l.length ? h('ul.uireview', {}, l.map((p) => h('li', {}, p.id && !id ? h('button.link', { type: 'button', onclick: () => this.select([p.id]) }, p.message) : p.message))) : h('p.hint', {}, 'No se encontró ningún problema.'));
   }
   dispose() { this.dead = true; this.ro.disconnect(); this.off.forEach((f) => f()); cancelAnimationFrame(this.raf); this.guide?.close(); }
 }
+Object.assign(UiDesigner.prototype, LOOK);
 /** Mantiene un elemento dentro de su ventana al añadirlo. */
 const clampIn = (v, size, max) => Math.round(Math.max(0, Math.min(Math.max(0, max - size), v)));

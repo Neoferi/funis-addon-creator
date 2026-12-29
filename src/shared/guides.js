@@ -105,12 +105,16 @@ FORMULARIOS OFICIALES (items, de arriba abajo; no hay x, y ni colores)
 - official_menu y official_shop: button {text, icon, action, keep, confirm}, label {text}, header {text}, divider. confirm es una pregunta previa: ponla en lo que cuesta mucho o no se deshace.
 - official_form: text {id, label, placeholder, value, required, pattern: ""|"number"|"name", min, max}, toggle, slider {min, max, step, value}, dropdown {options, value}. Lo que no cumple las reglas se vuelve a pedir sin perder lo escrito. En un número min y max son su valor; en un texto, sus letras.
 - official_confirm: screen {body} y dos button con id si y no.
-- official_panel: todo lo anterior junto, más image y spacer; los textos con datos cambian mientras está abierto. Necesita @minecraft/server-ui 2.4.0.
+- Otras plantillas completas: official_market (tienda con categorías y búsqueda), official_missions, official_dialog (con ramas), official_skills, official_classes, official_bestiary, official_travel, official_settings, official_teams, official_admin. Algunas crean varias interfaces enlazadas. official_missions necesita el sistema «misiones»: añádelo antes con add_system.
+- Panel en vivo (target custom-form): junta campos, botones e image, y todo cambia mientras está abierto. Con @minecraft/server-ui 2.1.0 o posterior las plantillas ya se crean así; con una anterior, como formularios clásicos. {op:"target", to:"custom-form"|"forms"} cambia de uno a otro. image {texture, width: 5 a 100, en % del ancho}.
+- list {source, per, search, entries}: lista larga con páginas, búsqueda y categorías. source: entries (filas escritas: {id, text, icon, category, action, keep, confirm, need, reason, wait}), players (action, y {target} es el elegido), missions, script (ui.rows). Una fila se cambia con {op:"entry", list, id, …, at, remove}.
+- CONDICIONES en botones, filas, textos y en screen (quién puede abrirla): need:[{type, …, not}], fail: lock (se ve con su reason) | hide, wait: segundos entre usos. Tipos: level {min, take} · score {objective, min, take} · item {item, amount, take} · tag {tag} · mission {mission, state: done|active|none} · property {property, op: is|min|max, value} · kills {entity, amount} · count {tag, op, amount} · operator · script {name} (ui.test). take lo gasta al pulsar. El juego lo comprueba otra vez al pulsar. objective "@economia" usa el sistema «economia».
+- help: explicación corta de un campo o botón. Un texto "%clave" sale en el idioma de cada jugador.
 - Operaciones: screen {title, send, submit, body, messages, open:{items, entities, blocks, command:true}}, add {type, id, at, …}, set {id, …, rename}, remove {id}, order {id, to: up|down|número}, template {name}. open.command crea un comando para cualquier jugador, sin trucos.
-Datos, acciones y campos {field:id} funcionan igual que abajo. render_ui solo devuelve los problemas. Lo que sigue es para el diseño libre.
+Datos, acciones y campos {field:id} funcionan igual que abajo. render_ui da una foto orientativa: el aspecto real lo decide el juego; usa locked y long para ver bloqueos y textos largos. Lo que sigue es para el diseño libre.
 
 PROCESO
-1. Decide para qué es y elige template: menu, shop, dialog, confirm, info, profile, form, hud, objective o blank. Es más rápido retocar una plantilla que empezar de cero.
+1. Decide para qué es y elige template: menu, shop, dialog, confirm, info, profile, form, scroll, hud, objective, boss o blank. Es más rápido retocar una plantilla que empezar de cero.
 2. Con una imagen de referencia: mírala, mide sus colores con analyze_reference (usa area para una zona), y anota en una lista cada zona con su posición y tamaño como fracción de la ventana. Multiplica por el tamaño que elijas. Recrea primero los paneles grandes, luego textos y botones, y al final los detalles.
 3. Aplica las operaciones, llama a render_ui (con reference si la hay), busca tres defectos concretos y corrígelos.
 4. Comprueba que cada botón hace algo real y que hay uno para cerrar.
@@ -122,25 +126,31 @@ ELEMENTOS (se pintan en orden: el último queda encima)
 - panel {x, y, w, h, style, color, alpha}. Estilos: classic (relieve), flat, border, glass (translúcido), slot (hundido), paper (pergamino), gem (marco marcado), line (solo borde).
 - text {text, scale 0.5 a 6, color, align left|center|right, shadow}. Una línea mide 10 × scale de alto y cada letra unos 6 × scale de ancho: calcula w y h para que quepa. § y una letra cambia el color.
 - button {text, icon, style, color, textColor, scale, keep, action}. icon es una ruta como textures/items/diamond (sin extensión). keep: la interfaz sigue abierta tras pulsar.
-- image {texture}. Comprueba que la textura existe con list_vanilla o list_files; se puede crear con edit_texture en textures/ui.
+- box {x, y, w, h, layout: stack|row|grid|scroll, gap, columns, align}: contenedor. Las piezas con in:"id_del_box" se colocan solas dentro, en su orden; scroll se desplaza (no en un hud). Se meten y sacan con into {ids, box, at}.
+- Cualquier pieza: anim {type: fade|left|right|up|down|pulse, time, delay}.
+- image {texture, slice}. slice: borde en píxeles que no se estira (nine-slice). Comprueba que la textura existe con list_vanilla o list_files; se puede crear con edit_texture en textures/ui.
 - bar {value, max, color, back, steps 2 a 20}: value es un dato como health o score:monedas.
 - fields {x, y, w, h}: la zona donde salen los campos de un form, con su botón de enviar. Cada campo ocupa unos 30 de alto.
 - En un hud cada elemento lleva anchor (top_left, top_middle, top_right, left_middle, center, right_middle, bottom_left, bottom_middle, bottom_right) y x, y se miden desde ese punto: en la derecha y abajo son negativos.
 
-DATOS en textos: {player} {health} {max_health} {level} {x} {y} {z} {online} {clock} {score:marcador} {var:nombre}. Los de var los da un script con ui.set(player, "nombre", valor). En un form no se actualizan.
+DATOS en textos: {player} {health} {max_health} {level} {x} {y} {z} {online} {clock} {score:marcador} {count:etiqueta} {kills:minecraft:zombie} {saved:interfaz.campo} {boss} {boss_max} {boss_name} {var:nombre}. Los de var los da un script con ui.set(player, "nombre", valor). En un form no se actualizan.
 
 ACCIONES de un botón
 - {type:"close"} · {type:"open", target:"otra"} · {type:"command", command:"give @s diamond"} (varias líneas; @s es quien pulsa)
 - {type:"buy", item:"minecraft:bread", amount:1, price:5, objective:"monedas"} · sell igual. El dinero es un scoreboard.
+- {type:"back"} vuelve a la anterior · {type:"info", text} · {type:"mission", mission} la empieza o la entrega · {type:"save"} guarda las respuestas del jugador (ui.saved)
 - {type:"hud", target:"mi_hud", show:true} · {type:"event", name:"algo"}: avisa a un script con ui.on("interfaz", "algo", (player, datos) => {…}).
 
 OPERACIONES (cada una es {op, …})
-- screen {title, size:[w,h], dim, auto (hud: se muestra al entrar), open:{items:[…], entities:[…], blocks:[…]} (con qué se abre), messages:{ok, money, items}, fields:[…], submit:{acción}}
+- screen {title, size:[w,h], dim, auto (hud: se muestra al entrar), boss:{type, radius} (hud: barra de ese jefe al acercarse; o ui.boss(player, entity)), open:{items:[…], entities:[…], blocks:[…]} (con qué se abre), messages:{ok, money, items}, fields:[…], submit:{acción}}
 - add {type, id, …} o add {elements:[…]}; at = posición en el orden (0 es el fondo). Pon ids claros: titulo, comprar_pan.
 - set {id o ids, …lo que cambia, rename}; remove {ids}; order {ids, to: front|back|up|down}
+- into {ids, box, at}: mete en un box, o saca si no hay box
 - move {ids, dx, dy}; duplicate {ids, count, dx, dy}; align {ids, to: left|center|right|top|middle|bottom} (uno solo se alinea con la ventana)
 - grid {ids, columns, gap, x, y}: coloca en cuadrícula; template {name}: sustituye todo por una plantilla
 - Campos de un form: {id, type:"text", label, placeholder} · {type:"toggle", label, value} · {type:"slider", label, min, max, step, value} · {type:"dropdown", label, options:[…]}. Sus respuestas se usan en submit como {field:id}.
+
+JSON UI YA ESCRITO A MANO (hud_screen.json, server_form.json…): read_json_ui para ver sus piezas y edit_json_ui para cambiar solo lo justo. No lo conviertas ni lo reescribas entero. Avisa de que puede romperse con versiones futuras.
 
 BUEN DISEÑO
 - Un color de fondo, uno para los botones y uno de acento para títulos. Texto claro sobre fondo oscuro o al revés; nunca parecido.
