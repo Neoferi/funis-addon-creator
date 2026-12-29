@@ -502,10 +502,15 @@ const commandCode = (list) => `
 // ---------- Comandos propios ----------
 system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
   for (const id of ${q(list.map((d) => d.id))}) {
-    customCommandRegistry.registerCommand({ name: NS + ":" + id, description: SCREENS[id].title, permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false }, ({ sourceEntity }) => {
-      if (sourceEntity?.typeId === "minecraft:player") system.run(() => ui.open(/** @type {Player} */ (sourceEntity), id));
-      return undefined;
-    });
+    try {
+      customCommandRegistry.registerCommand({ name: NS + ":" + id, description: SCREENS[id].title, permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false }, ({ sourceEntity }) => {
+        if (sourceEntity?.typeId === "minecraft:player") system.run(() => ui.open(/** @type {Player} */ (sourceEntity), id));
+        return undefined;
+      });
+    } catch (e) {
+      // Otro script ya tiene un comando con ese nombre: las demás interfaces siguen funcionando
+      console.warn("[interfaces] /" + NS + ":" + id + ": " + e);
+    }
   }
 });
 `;

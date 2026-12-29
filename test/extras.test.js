@@ -73,3 +73,13 @@ test('complementos: apagados hasta aceptarlos, y solo con sus permisos', async (
   assert.deepEqual([await p.list(), on], [[], {}]);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('en un proyecto nuevo manda el prefijo elegido al crearlo', async () => {
+  const { ownPrefix, FILES } = await import('../src/shared/project.js');
+  assert.equal(ownPrefix({ resource_pack_name: 'cripta' }), 'cripta'); for (const n of ['vanilla', 'minecraft', 'Mi Addon', '', undefined, 3]) assert.equal(ownPrefix({ resource_pack_name: n }), null);
+  assert.equal(ownPrefix(null), null); const atlas = FILES.find((x) => x.id === 'item_texture'); assert.equal(ownPrefix(JSON.parse(atlas.body({ namespace: 'cripta', name: 'Cripta' }))), 'cripta');
+});
+test('clear en una imagen sin modelo la vacía entera o solo una zona', async () => {
+  const { paintOps } = await import('../src/shared/paint.js'); const img = { width: 4, height: 4, data: new Uint8ClampedArray(64).fill(255) };
+  paintOps(img, null, [{ op: 'clear', x: 1, y: 1, w: 2, h: 2 }]); assert.equal(img.data.filter((v, i) => i % 4 === 3 && v === 0).length, 4); paintOps(img, null, [{ op: 'clear' }]); assert.ok(img.data.every((v, i) => i % 4 !== 3 || v === 0));
+});

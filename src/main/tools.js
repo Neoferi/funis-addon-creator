@@ -149,7 +149,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       const ns = all[0]?.ns ?? (String((await askUi('active', {}))?.namespace ?? '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 40) || 'custom');
       const manifest = c.bp ? text8(await load(c.bp, 'manifest.json')) : '', set = old ? [U.parseDesign(text8(old))] : U.templateSet(a.template ?? 'blank', { ns, id: a.id, title: a.title, live: U.canLive(manifest) }), more = set.slice(1);
       const clash = more.find((x) => all.some((y) => y.id === x.id)); if (clash) throw new Error(`Ya existe la interfaz «${clash.id}», que esta plantilla también crea`);
-      const d = U.uiOps(set[0], a.ops ?? []);
+      const d = U.uiOps(set[0], [...(old && a.title ? [{ op: 'screen', title: a.title }] : []), ...(a.ops ?? [])]);
       if (!c.rp && !isOfficial(d)) throw new Error('Las interfaces de diseño libre necesitan un resource pack');
       const meta = new Map(), at = { RP: c.rp, BP: c.bp };
       const read = async (pack, r) => { const f = at[pack] && await load(at[pack], r).catch(absent); if (!f) return null; meta.set(pack + r, f); return text8(f); };

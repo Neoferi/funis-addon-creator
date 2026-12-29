@@ -57,6 +57,27 @@ Las pruebas automáticas comprueban los archivos. Lo que ocurre dentro del juego
 | Rendimiento | Diez criaturas a la vez durante un minuto | No hay tirones | Sin `watchdog` |
 | Salir y volver | Cierra el mundo y ábrelo otra vez | Se conservan los datos | Igual que al principio |
 
+## Los tres addons completos
+
+Están en `ejemplos/para-probar`. Si no los tienes, créalos con `node test/ui/tres-addons.mjs --guardar`. Pruébalos en un **mundo nuevo de pruebas**, primero en ordenador y después en móvil.
+
+| Addon | Qué hacer | Tiene que pasar |
+| --- | --- | --- |
+| `rey-escarcha` | `/summon escarcha:rey_escarcha` | Rey azul con corona y capa. Camina, golpea y sale su barra de vida |
+| | Bájale la vida a la mitad | Avisa antes de cada ataque, suelta nieve, cambia de fase y llama ayudantes |
+| | Derrótalo y fabrica la espada: dos núcleos de hielo sobre un palo | La espada y el bastón se ven en 3D y bien cogidos, en primera y tercera persona |
+| `aldea-viva` | `/summon aldea:tendera` y tócala | Se abre la tienda y las compras cuestan monedas |
+| | Fabrica el diario (libro y pluma) y úsalo | Salen las misiones. Al matar 3 zombis, la primera se puede entregar y paga |
+| | Sal del mundo y vuelve | Conservas monedas y misiones |
+| `cripta-ecos` | `/locate structure cripta:cripta` en un mundo nuevo | La encuentra. Bajo tierra hay salas, pasillos cerrados, cofres y generadores |
+| | `/cripta:mazmorra` y luego `/cripta:salir` | Construye salas, salen criaturas con bruma y te devuelve a tu sitio |
+
+Apunta también cualquier línea roja del panel **Juego**.
+
+## Estructura guardada por el juego
+
+Con Minecraft 26.60 o posterior, exporta algo con un bloque de estructura, ábrelo en Funis, cambia un bloque, guarda y cárgalo con `/structure load`. Tiene que salir igual, con tu cambio.
+
 ## Pruebas automáticas dentro del juego (GameTest)
 
 1. **Exportar → Crear pruebas automáticas** crea un pack aparte llamado «… Pruebas BP». No lo publiques: usa una API beta.

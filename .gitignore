@@ -7,3 +7,5 @@ libs/
 # Ajustes, claves y copias del usuario
 data/
 *.log
+# Addons de prueba: llevan archivos derivados de Minecraft y se vuelven a crear con node test/ui/tres-addons.mjs --guardar
+ejemplos/para-probar/

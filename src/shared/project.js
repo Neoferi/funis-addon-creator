@@ -76,3 +76,5 @@ export function checkProject(o) {
   if (o.world != null && !s('world', 64)) return { field: 'world', message: 'Mundo no válido' };
   return null;
 }
+/** Prefijo que se eligió al crear el proyecto: queda en resource_pack_name de los atlas del RP. */
+export function ownPrefix(atlas) { const n = atlas?.resource_pack_name; return typeof n === 'string' && /^[a-z0-9_]{2,32}$/.test(n) && !['minecraft', 'vanilla', 'pack', 'resource_pack'].includes(n) ? n : null; }

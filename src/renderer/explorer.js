@@ -264,7 +264,7 @@ async function remove(items) {
 export function namespace() {
   const n = new Map();
   for (const l of ['entity', 'item', 'block']) for (const id of state.index.get(l)?.keys() ?? []) { const [ns, x] = id.split(':'); if (x && ns !== 'minecraft') n.set(ns, (n.get(ns) ?? 0) + 1); }
-  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'custom';
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? state.ns ?? 'custom';
 }
 
 export const newFile = (id, base) => import('./newfile.js').then((m) => m.newFile(id, base)).catch(fail);

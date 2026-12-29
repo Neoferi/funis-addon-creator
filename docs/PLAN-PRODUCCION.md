@@ -160,14 +160,16 @@ Escrito el 28/12/2026 leyendo el código de la rama `herramientas-claude` (1.7.0
 
 | Punto | Estado | Prueba o hueco |
 | --- | --- | --- |
-| Teclado y foco visible | 🟡 | Sin revisión completa ni medida de contraste |
-| Tamaño de texto y atajos configurables | ❌ | |
-| Ayuda dentro del programa y proyecto guiado | ❌ | Hay manual y addon de ejemplo |
+| Teclado y foco visible | ✅ | `test/ui/accesible.mjs`: contraste de 4,5 o más en todo, 7 con «Más contraste», y foco siempre a la vista |
+| Tamaño de texto y atajos configurables | ✅ | `shared/shortcuts.js`, `renderer/prefs.js`: de 80 a 175 % y unos 70 atajos, con aviso de choques |
+| Ayuda dentro del programa y proyecto guiado | ✅ | `shared/help.js`, `shared/firstaddon.js`, `test/ui/guia.mjs` |
 | Seis idiomas | 🟡 | Interfaz completa. El editor de código en portugués, a medias; sin revisar por nativos |
-| Actualizar y volver atrás | 🟡 | `main/appupdate.js`, `test/ui/actualizar.mjs`. Falta desde dos versiones reales |
+| Actualizar y volver atrás | ✅ | `test/ui/versiones.mjs`, con los programas reales 1.6.0 y 1.7.0 |
 | Dependencias y licencias | ✅ | `docs/TERCEROS.md`, `test/licenses.test.js`. El programa lleva `LICENCIAS.txt` |
 | Vulnerabilidades | ✅ | `npm audit`: 0 el 28/12/2026 |
-| Publicación en borrador | 🟡 | `release.yml`, sin ejecutar |
+| Publicación en borrador | 🟡 | `release.yml`, sin ejecutar: hace falta permiso para subir |
+| Tres addons completos | 🟡 | `test/ui/tres-addons.mjs`: hechos solo con el programa, revisados y jugados en un Minecraft simulado. Falta un servidor de verdad y el juego |
+| Comparación con otros programas | ✅ | `docs/COMPARACION.md`, sobre páginas oficiales. Sin medir lado a lado |
 
 ## Riesgos principales
 
@@ -322,3 +324,28 @@ A3, A4 y A6 arreglan pérdidas de datos: van primero después de medir.
 | Errores corregidos | Barra de jefe que podía no salir nunca; imágenes de los paneles siempre a todo el ancho; el formulario heredaba el estilo de los menús del programa y se salía de la pantalla del teléfono; «Ir a archivo» no veía lo recién creado |
 
 **Sin comprobar en el juego:** iconos e imágenes de los paneles en vivo, textos `%clave`, barra de jefe, zonas que se desplazan, animaciones y bordes que no se estiran. El significado de `imagePackId` no está documentado: si un icono no sale, es lo primero que hay que mirar.
+
+## Fase J · Resultado (28/12/2026)
+
+| Qué | Resultado real |
+| --- | --- |
+| Pruebas | `npm test`: 353 de 353. Batería de ventanas: pasan las 35. Aparte, primer arranque y cambio de versión, bien |
+| Accesibilidad | Contraste medido en paneles, editores y diálogos: 4,5 o más, y 7 o más con «Más contraste». Todo control tiene nombre |
+| Actualizar y volver atrás | Desde la 1.6.0 y la 1.7.0 reales: se conservan ajustes, clave, proyecto e historial; una versión rota vuelve sola a la anterior |
+| Tres addons completos | Jefe con objetos 3D, misiones con tienda y cripta generada. Creados desde cero con la ventana y las herramientas, sin errores ni advertencias, y exportados |
+| Addon grande | Copia de 5.007 archivos: abre en 1,3 s y se revisa sin fallos del programa. Encuentra 3 piezas de más de 64 bloques, que Minecraft no genera |
+| Rendimiento con 5.000 archivos | Medidas alternadas en el mismo momento: fase G, 2.776 y 2.812 ms; fase J, 2.849 y 2.909. RAM final, 916 a 951 MB |
+| Vulnerabilidades | `npm audit`: 0 |
+
+**Errores encontrados al hacer los tres addons**, todos corregidos y con prueba:
+
+- Las estructuras guardadas por Minecraft 26.50 o posterior (versión 2, y comprimidas desde la 26.60) no se abrían.
+- En un proyecto recién creado, lo primero se creaba con el prefijo «custom» y no con el elegido.
+- Una interfaz y un sistema podían registrar el mismo comando sin ningún aviso. Ahora se avisa y las demás interfaces siguen funcionando.
+- `check_entity` daba por error animaciones que ya le faltan al propio Minecraft (20 en sus criaturas).
+- El armador jigsaw decía «todo cerrado» con una puerta abierta si su conector no tenía pool.
+- El bastón y el hacha 3D salían con icono de espada. `edit_ui` ignoraba el título nuevo de una interfaz que ya existía.
+
+**Sin comprobar:** los tres addons en un servidor real y en el juego; un `.mcstructure` sacado de Minecraft 26.60 (se ha probado con archivos hechos según la especificación de la Bedrock Wiki, no se pudo leer la nota oficial); `release.yml`; las traducciones, por nativos; la sesión de 2 horas, aplazada.
+
+**¿Está en «producción»?** Todavía no. Falta que los tres addons funcionen en un servidor y en tu Minecraft, en ordenador y en móvil.

@@ -146,7 +146,7 @@ export function indexing(on) {
   if (on) { indexDone?.(); indexed = new Promise((y) => { indexDone = y; setTimeout(y, 60000); }); } else { indexDone?.(); indexDone = null; }
 }
 /** Se cumple cuando ya se leyó todo el addon (los identificadores ya son fiables). */
-export const indexReady = () => indexed;
+export const indexReady = () => Promise.all([indexed, state.nsReady]);
 /** part: data solo trae las listas que cambiaron. */
 export function setIndex(which, data, part = false) {
   const lists = Object.entries(data ?? {}).map(([k, v]) => [k, new Map(v)]);

@@ -223,7 +223,7 @@ export const PRESETS = [
         out.write.push(['RP', `models/entity/${c.sub}${c.id}.geo.json`, pretty(m.json)], ['RP', tex + '.png', c.files.texture ?? await checker()], ['RP', `animations/${c.sub}${c.id}.animation.json`, pretty(holdAnims(id, bone))]);
         out.write.push(['RP', `attachables/${c.sub}${c.id}.json`, js({ format_version: '1.10.0', 'minecraft:attachable': { description: { identifier: full(c), materials: { default: 'entity_alphatest', enchanted: 'entity_alphatest_glint' }, textures: { default: tex, enchanted: 'textures/misc/enchanted_item_glint' }, geometry: { default: m.id }, animations: { first_person: `animation.${id}.hold_first_person`, third_person: `animation.${id}.hold_third_person` }, scripts: { animate: [{ first_person: 'context.is_first_person == 1.0' }, { third_person: 'context.is_first_person == 0.0' }] }, render_controllers: ['controller.render.item_default'] } } })]);
       }
-      iconOf(c, out, id, c.files.icon, 'textures/items/iron_sword');
+      iconOf(c, out, id, c.files.icon, 'textures/items/' + (own ? 'iron_sword' : { staff: 'blaze_rod', axe: 'iron_axe' }[c0.opt.base] ?? 'iron_sword'));
       out.lang[`item.${full(c)}`] = c.name;
       return out;
     },

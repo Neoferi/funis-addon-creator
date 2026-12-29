@@ -202,6 +202,8 @@ It is optional, and off until you set it up.
 
 ## Plugins and updates
 
+- Follow a guide that walks you through your first add-on, and open the help with F1.
+- Change the text size, the contrast and almost every shortcut.
 - Install plugins, which ask for permission and run isolated.
 - Use the program in six languages.
 - Work without internet after the first download.

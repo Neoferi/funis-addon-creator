@@ -80,7 +80,7 @@ export function structRun(kit) {
       const r = assemble({ start: o.start, startName: o.startName, depth: a.depth ?? o.depth ?? 7, distance: a.distance ?? o.far ?? 80, seed: Math.round(a.seed ?? 1), pools: src.pools, piece: (k) => files.get(k) ?? null });
       const by = [...Map.groupBy(r.placed, (p) => p.key)].sort((x, y) => y[1].length - x[1].length), L = [`${r.placed.length} piezas, ${r.placed.length ? r.hi.map((v, i) => v - r.lo[i] + 1).join(' × ') : 'vacío'}.`, ...by.slice(0, 40).map(([k, l]) => `- ${k} ×${l.length}`)];
       if (r.problems.length) L.push('Problemas:', ...r.problems.slice(0, 20).map((x) => '- ' + x));
-      L.push(r.open.length ? `Salidas sin cerrar: ${r.open.length}. ${r.open.slice(0, 8).map((x) => `${x.at.join(',')} (${x.pool}: ${x.why})`).join('; ')}` : 'Todas las salidas quedan cerradas.', 'No cuenta el terreno ni los procesadores, y Minecraft hará otro reparto con la misma semilla.');
+      L.push(r.open.length ? `Salidas sin cerrar: ${r.open.length}. ${r.open.slice(0, 8).map((x) => `${x.at.join(',')} (${x.pool}: ${x.why})`).join('; ')}` : 'Todas las salidas con pool quedan cerradas.', ...(r.loose?.length ? [`Conectores sin usar y sin pool: ${r.loose.length} (${r.loose.slice(0, 8).map((x) => x.join(',')).join('; ')}). Ahí no se coloca nada: si son puertas, quedarán abiertas. Ponles un target_pool.`] : []), 'No cuenta el terreno ni los procesadores, y Minecraft hará otro reparto con la misma semilla.');
       if (!r.placed.length) return L.join('\n');
       const whole = joinPieces(r, files).toBytes(); let images = [];
       if (to && !a.dry_run) { await save(ctx, id, to, Buffer.from(whole), null); L.unshift(`Guardado: ${to}.`); }

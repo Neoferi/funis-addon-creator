@@ -13,6 +13,7 @@ import { pluginPanel } from './plugins.js';
 import { clearVanilla } from './assets.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { newProject } from './newproject.js';
+import { ownPrefix } from '../shared/project.js';
 import { particleList } from './newparticle.js';
 import { uiList, askUi } from './newui.js';
 import { gitPanel } from './git.js';
@@ -159,10 +160,12 @@ async function openProject(p) {
     title.textContent = p.name;
     const files = await api('openProject', p.bp?.id ?? null, p.rp?.id ?? null, p.sp?.id ?? null, p.wt?.id ?? null);
     if (n !== opening) return;
-    state.project = p;
+    state.project = p; state.ns = null;
     state.files = new Map(Object.entries(files));
+    // Nada de esperas entre recibir los archivos y esto: el índice llega enseguida y se perdería
     setIndex('index', {});
     indexing(true);
+    state.nsReady = chosenPrefix(p).then((ns) => { if (n === opening) state.ns = ns; }, () => {});
     home.hidden = true; work.hidden = false; homeBtn.hidden = exportBtn.hidden = recentBtn.hidden = false;
     explorer.reset(); search.clear();
     showPanel('files');
@@ -171,6 +174,11 @@ async function openProject(p) {
     state.scriptsReady = loadScripts().catch(() => {});
     ws.offerDrafts().catch(fail);
   } catch (e) { if (n !== opening) return; if (!state.project) title.textContent = 'Funis Addon Creator'; fail(e); }
+}
+/** En un proyecto sin nada propio manda el prefijo que se eligió al crearlo. */
+async function chosenPrefix(p) {
+  for (const f of ['textures/item_texture.json', 'textures/terrain_texture.json']) if (state.files.get(p.rp?.id)?.files.includes(f)) { const ns = ownPrefix(tryJsonc(await readText(p.rp.id, f).catch(() => ''))); if (ns) return ns; }
+  return null;
 }
 async function goHome() {
   if (!(await ws.close([...ws.tabs]))) return;

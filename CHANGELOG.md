@@ -2,6 +2,17 @@
 
 ## Sin publicar
 
+**Para todos**
+- **Ayuda dentro del programa** (F1), con buscador, y una **guía del primer addon** que acompaña desde crear el proyecto hasta probarlo.
+- **Ajustes** (Ctrl+,): tamaño de texto de 80 a 175 %, más contraste y **atajos configurables**, con aviso si dos chocan.
+- Todos los textos y controles cumplen el contraste recomendado, y el foco del teclado se ve siempre.
+- **Estructuras de Minecraft 26.50 y 26.60**: se abren, se editan y conservan su formato nuevo, también comprimidas.
+- Aviso cuando dos scripts registran el mismo comando.
+- El armador de edificios jigsaw dice qué puertas quedarán abiertas.
+- Corregido: en un proyecto nuevo, lo primero que se creaba no usaba el prefijo elegido.
+- Corregido: el bastón y el hacha 3D tenían icono de espada.
+- Corregido: `check_entity` marcaba como error animaciones que ya faltan en Minecraft.
+
 **Interfaces**
 - **Condiciones** en botones, filas, textos o en toda la interfaz: nivel, dinero, objeto, etiqueta, misión, propiedad, criaturas vencidas, operador o lo que diga tu script. Lo que no se cumple sale bloqueado con su motivo o no sale. El juego lo comprueba otra vez al pulsar.
 - **Listas largas** con páginas, búsqueda y categorías; botón de volver; esperas entre usos y preguntas previas.

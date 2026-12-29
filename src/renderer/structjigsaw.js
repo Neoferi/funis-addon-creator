@@ -47,7 +47,8 @@ export async function openJigsaw(which = null) {
     const n = [...Map.groupBy(r.placed, (p) => p.key)].sort((a, b) => b[1].length - a[1].length);
     info.replaceChildren(...[h('strong', {}, `${r.placed.length} piezas · ${r.hi.map((v, i) => v - r.lo[i] + 1).join(' × ')}`), ...n.map(([k, l]) => h('div.row', {}, h('i.swatch', { style: { background: '#' + hue.get(k).getHexString() } }), h('span.grow', {}, k), h('span.dim', {}, '×' + l.length))),
       r.problems.length ? h('div.card', {}, h('strong', {}, 'Problemas'), r.problems.map((x) => h('p.error', {}, x))) : null,
-      r.open.length ? h('details.fold', {}, h('summary', {}, `Salidas sin cerrar: ${r.open.length}`), h('div.foldbody', {}, r.open.slice(0, 60).map((x) => h('p.hint', {}, `${x.at.join(', ')} · ${x.pool}: ${x.why}`)))) : h('p.hint', {}, 'Todas las salidas quedan cerradas.')].filter(Boolean));
+      r.open.length ? h('details.fold', {}, h('summary', {}, `Salidas sin cerrar: ${r.open.length}`), h('div.foldbody', {}, r.open.slice(0, 60).map((x) => h('p.hint', {}, `${x.at.join(', ')} · ${x.pool}: ${x.why}`)))) : h('p.hint', {}, 'Todas las salidas quedan cerradas.'),
+      r.loose?.length ? h('p.hint', {}, `Conectores sin usar y sin pool: ${r.loose.length}. Ahí no se coloca nada: si son puertas, quedarán abiertas.`) : null].filter(Boolean));
     if (fit || !view.touched) { const b = new THREE.Box3(new THREE.Vector3(...r.lo), new THREE.Vector3(...r.hi.map((v) => v + 1))); view.fit(b, [1, 0.9, 1.3]); view.touched = false; }
     view.draw();
   };

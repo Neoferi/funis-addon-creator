@@ -202,6 +202,8 @@ Es opcional y está apagada hasta que la configuras.
 
 ## Extras y actualizaciones
 
+- Seguir una guía que te acompaña a hacer tu primer addon, y consultar la ayuda con F1.
+- Cambiar el tamaño del texto, el contraste y casi todos los atajos.
 - Instalar complementos, que piden permiso y funcionan aislados.
 - Usar el programa en seis idiomas.
 - Trabajar sin internet después de la primera descarga.

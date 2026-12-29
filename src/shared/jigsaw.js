@@ -78,7 +78,9 @@ export function assemble({ start, startName = '', depth = 7, distance = 80, heig
     }
   }
   const lo = [0, 1, 2].map((i) => Math.min(...placed.map((p) => p.lo[i]))), hi = [0, 1, 2].map((i) => Math.max(...placed.map((p) => p.hi[i])));
-  return { placed: placed.map(({ key, at, turn, depth: d, from }) => ({ key, at, turn, depth: d, from })), problems: [...problems], open, lo, hi };
+  // Conectores que nadie usó y que no piden nada: si están en una puerta, se queda abierta
+  const loose = placed.flatMap((p) => p.jig.filter((j) => p.entry !== j.at.join() && !p.used.has(j.at.join()) && (!j.pool || j.pool === 'minecraft:empty') && j.target && j.target !== 'minecraft:empty').map((j) => j.at.map((v, i) => v + p.at[i])));
+  return { placed: placed.map(({ key, at, turn, depth: d, from }) => ({ key, at, turn, depth: d, from })), problems: [...problems], open, loose, lo, hi };
 }
 
 /** Trozo listo para dibujar o pegar: girado y con cada jigsaw cambiado por su bloque final. */

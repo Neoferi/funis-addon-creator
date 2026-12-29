@@ -65,6 +65,7 @@ test('una criatura completa no da errores ni advertencias', async () => {
 test('una criatura rota dice qué falla en cada parte', async () => {
   const l = await checkEntity('x:t', kit({ server: mob({ 'minecraft:behavior.melee_attack': {}, 'minecraft:loot': { table: 'loot_tables/no.json' } }, { component_groups: { 'x:a': {} }, events: { 'x:e': { add: { component_groups: ['x:b'] } } } }), client: look({ textures: { default: 'textures/no' }, animations: { andar: 'animation.no' }, scripts: { animate: ['correr'] } }), langs: [{ rel: 'texts/en_US.lang', keys: new Set() }], sounds: null }));
   for (const re of [/navigation/, /minecraft:attack/, /no elige objetivo/, /«x:b», que no existe/, /no\.json/, /textures\/no/, /animation\.no/, /«correr»/, /entity\.x:t\.name/]) assert.ok(l.some((x) => re.test(x.message) && x.severity !== 'ok'), String(re));
+  const own = await checkEntity('x:t', kit({ server: mob({}), client: look({ animations: { andar: 'animation.t.andar', cama: 'animation.villager.get_in_bed_baby' } }), game: (x) => x === 'animation.villager.get_in_bed_baby' })); assert.ok(own.some((x) => x.severity === 'info' && /también la nombran/.test(x.message)) && !own.some((x) => x.severity === 'error'), 'lo que ya le falta a Minecraft no es un error');
   assert.match((await checkEntity('x:t', kit({ server: mob({}), client: null }))).map((x) => x.message).join(), /será invisible/);
 });
 

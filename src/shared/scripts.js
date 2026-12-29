@@ -69,6 +69,15 @@ export function checkScript(rel, text, manifest, has) {
   return out;
 }
 
+/** Comandos propios que registra un script: [{ name, line }]. Entiende registerCommand, el «comando» de los sistemas y las interfaces generadas. */
+export function commandsOf(text) {
+  const out = [], lineAt = (i) => text.slice(0, i).split('\n').length, comment = (i) => /^\s*(\/\/|\*|\/\*)/.test(text.slice(text.lastIndexOf('\n', i - 1) + 1, i));
+  for (const m of text.matchAll(/(?:\bregisterCommand|\bcomando)\(\s*\{\s*(?:name|nombre):\s*(['"`])([\w.-]+:[\w.-]+)\1/g)) if (!comment(m.index)) out.push({ name: m[2], line: lineAt(m.index) });
+  const ns = /^const NS = "([\w.-]+)";/m.exec(text)?.[1], own = ns && /for \(const id of (\["[^\]]*\])\) \{\s*(?:try \{\s*)?customCommandRegistry\.registerCommand\(/.exec(text);
+  if (own) for (const id of JSON.parse(own[1])) out.push({ name: ns + ':' + id, line: lineAt(own.index) });
+  return out;
+}
+
 /** Revisión del conjunto. sources: Map(ruta -> texto) */
 export function checkAll(sources, manifest, has) {
   const out = [], entry = entryOf(manifest);
@@ -83,6 +92,8 @@ export function checkAll(sources, manifest, has) {
       seen.add(r);
       for (const i of imports(sources.get(r))) if (i.from.startsWith('.')) { const t = target(r, i.from, has); if (t) todo.push(src(t)); }
     }
+    const cmds = new Map();
+    for (const rel of seen) if (sources.has(rel)) for (const c of commandsOf(sources.get(rel))) { const first = cmds.get(c.name); if (!first) cmds.set(c.name, { rel, ...c }); else out.push({ rel, line: c.line, severity: 'warning', message: `El comando «/${c.name}» ya se registra en ${first.rel}:${first.line} y el juego solo acepta uno. Cambia el nombre de uno de los dos.` }); }
     if (seen.size) for (const [rel, text] of sources) if (CODE.test(rel) && !seen.has(rel) && !isGenerated(text)) out.push({ rel, line: 1, severity: 'info', message: 'Ningún script lo importa: el juego no lo ejecutará.' });
   }
   return out;

@@ -82,9 +82,29 @@ test('un edificio jigsaw se arma, casa sus piezas y no se pisa', async () => {
     boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => assert.ok(a[0].some((v, k) => v > b[1][k] || a[1][k] < b[0][k]), 'dos piezas se pisan')));
     assert.ok(Math.max(...r.placed.map((p) => p.depth)) <= 5);
   }
-  assert.ok(most > 7, 'crece');
+  assert.ok(most > 7, 'crece'); const plain = run(1); assert.ok(Array.isArray(plain.loose)); const half = assemble({ start: 'x:pasillos', depth: 1, seed: 2, pools: new Map([['x:pasillos', { elements: [el('pasillo')] }], ['x:salas', { elements: [el('sala')] }]]), piece: (k) => files[k] ?? null }); assert.ok(half.loose.length >= 1, 'dice qué conectores se quedan sin pieza y sin pool');
   assert.deepEqual(run(3), run(3), 'misma semilla, mismo edificio');
   assert.equal(pieceClip(room, 0).blocks[pieceClip(room, 0).layers[0][(0 * 4 + 1) * 5 + 2]].name, 'minecraft:glass', 'el jigsaw se cambia por su bloque final');
   const bad = assemble({ start: 'x:inicio', seed: 1, pools: new Map([['x:inicio', { elements: [el('sala')] }]]), piece: (k) => files[k] ?? null }); assert.match(bad.problems.join(), /No existe el pool «x:pasillos»/); assert.equal(bad.open.length, 2);
   assert.match(assemble({ start: 'x:nada', pools, piece: () => null }).problems.join(), /x:nada/);
+});
+test('las estructuras de Minecraft 26.50 y 26.60 se abren, se editan y conservan su formato', async () => {
+  const { writeNbt: W, readNbt: R, Structure: S, T } = await import('../src/shared/nbt.js'); const { deflateSync, inflateSync } = await import('node:zlib');
+  const base = R(make([4, 3, 2], [{ op: 'fill', from: [0, 0, 0], to: [3, 0, 1], block: 'stone' }]).bytes), n = 24;
+  const second = (full) => { const a = new Int32Array(n).fill(-1); if (full) a[5] = 0; return a; };
+  // Se arma a mano, sin usar el escritor que se prueba
+  const file = ({ wet = false, two = wet, zip = false, version = 2 } = {}) => {
+    const st = new Map(base.root.get('structure').v), first = st.get('block_indices').v.items[0].items; st.set('block_indices', { t: T.List, v: { t: T.IntArray, items: [first, ...(two ? [second(wet)] : [])] } });
+    const root = new Map(base.root); root.set('format_version', { t: T.Int, v: version === 2 ? 1 : version }); root.set('structure', zip ? { t: T.ByteArray, v: new Uint8Array(deflateSync(W({ name: '', root: st }))) } : { t: T.Compound, v: st }); if (zip) root.set('compression', { t: T.Int, v: 1 });
+    const out = W({ name: '', root }); if (version === 2) { const at = Buffer.from(out).indexOf('format_version') + 14; out[at] = 2; } return out;
+  };
+  for (const o of [{}, { two: true }, { wet: true }, { zip: true }, { zip: true, wet: true }]) {
+    const s = new S(R(file(o))); assert.deepEqual(s.size, [4, 3, 2]); assert.equal(s.layers.length, 2); assert.equal(name(s, 1, 0, 1), 'stone'); assert.equal(s.layers[1][5], o.wet ? 0 : -1);
+    const { bytes } = editStructure(file(o), [{ op: 'set', at: [2, 2, 1], block: 'dirt' }]), again = new S(R(bytes)); assert.equal(name(again, 2, 2, 1), 'dirt'); assert.equal(name(again, 1, 0, 1), 'stone'); assert.equal(again.layers[1][5], o.wet ? 0 : -1);
+    // Lo escrito sigue siendo versión 2, con su compresión y sin segunda capa vacía
+    const flat = Buffer.from(bytes); assert.equal(flat[flat.indexOf('format_version') + 14], 2); assert.equal(flat.includes('block_palette'), !o.zip);
+    const body = o.zip ? inflateSync(flat.subarray(flat.indexOf(Buffer.from([0x78, 0x9c])))) : flat, at = body.indexOf('block_indices') + 13; assert.equal(body[at], T.IntArray); assert.equal(body.readInt32LE(at + 1), o.wet ? 2 : 1);
+    assert.deepEqual(W(R(bytes)), bytes, 'leer y escribir no cambia nada');
+  }
+  assert.throws(() => new S(R(file({ version: 3 }))), /más nueva/); const broken = file({ zip: true }); broken.fill(9, broken.length - 60, broken.length - 40); assert.throws(() => new S(R(broken)));
 });

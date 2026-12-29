@@ -30,6 +30,8 @@ test('scripts: módulos sin declarar, archivos que faltan y scripts sueltos', ()
   const l = C.checkAll(src, man, (r) => src.has(r));
   assert.deepEqual(l.filter((x) => x.severity === 'error').map((x) => x.line), [2, 5, 6, 7, 8]);
   assert.deepEqual(l.filter((x) => x.severity === 'info').map((x) => x.rel).sort(), ['scripts/solo.js']);
+  const cmd = (n) => `registry.registerCommand({ name: '${n}' }, () => {});\n`, both = new Map([['scripts/main.js', `import './a.js';\nimport './funis_ui.js';\nimport './suelto.js';`], ['scripts/a.js', "// comando({ nombre: 'x:no' })\ncomando({ nombre: 'x:misiones', hacer() {} });"], ['scripts/funis_ui.js', 'const NS = "x";\nfor (const id of ["tienda","misiones"]) {\n    try {\n      customCommandRegistry.registerCommand({ name: NS + ":" + id }, () => {});\n} catch (e) {} }'], ['scripts/suelto.js', cmd('x:otro')]]);
+  const twice = C.checkAll(both, { modules: [{ type: 'script', entry: 'scripts/main.js' }] }, (r) => both.has(r)).filter((x) => /ya se registra/.test(x.message)); assert.equal(twice.length, 1); assert.match(twice[0].message, /«\/x:misiones»/); assert.deepEqual(C.commandsOf(both.get('scripts/a.js')).map((x) => x.name), ['x:misiones']);
   assert.match(C.checkAll(new Map([['scripts/m.js', '']]), { modules: [] }, () => true)[0].message, /no tiene un módulo/);
   assert.match(C.checkAll(new Map(), man, () => false)[0].message, /no existe/);
   assert.deepEqual(C.checkAll(src, null, (r) => src.has(r)).filter((x) => /manifest/.test(x.message)), []);

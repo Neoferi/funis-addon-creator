@@ -11624,3 +11624,31 @@ Cronologia
 历史
 履歴
 Histórico
+
+Conectores sin usar y sin pool: {0}. Ahí no se coloca nada: si son puertas, quedarán abiertas.
+Unused connectors without a pool: {0}. Nothing is placed there: if they are doorways, they will stay open.
+Connettori non usati e senza pool: {0}. Lì non viene messo nulla: se sono porte, resteranno aperte.
+未使用且没有池的连接点：{0}。那里不会放置任何东西：如果是门口，就会敞开。
+未使用でプールのないコネクター：{0}。そこには何も置かれません。出入口なら開いたままになります。
+Conectores sem uso e sem pool: {0}. Ali nada é colocado: se forem portas, ficarão abertas.
+
+El comando «/{0}» ya se registra en {1}:{2} y el juego solo acepta uno. Cambia el nombre de uno de los dos.
+The command “/{0}” is already registered in {1}:{2} and the game only accepts one. Rename one of them.
+Il comando «/{0}» è già registrato in {1}:{2} e il gioco ne accetta solo uno. Cambia il nome di uno dei due.
+命令“/{0}”已在 {1}:{2} 注册，游戏只接受一个。请给其中一个改名。
+コマンド「/{0}」はすでに {1}:{2} で登録されています。ゲームは 1 つしか受け付けません。どちらかの名前を変えてください。
+O comando «/{0}» já é registrado em {1}:{2} e o jogo só aceita um. Mude o nome de um dos dois.
+
+Esta estructura es de una versión de Minecraft más nueva que este programa
+This structure is from a Minecraft version newer than this program
+Questa struttura è di una versione di Minecraft più nuova di questo programma
+此结构来自比本程序更新的 Minecraft 版本
+この構造物は、このプログラムより新しいバージョンの Minecraft のものです
+Esta estrutura é de uma versão do Minecraft mais nova que este programa
+
+La estructura es demasiado grande
+The structure is too large
+La struttura è troppo grande
+结构过大
+構造物が大きすぎます
+A estrutura é grande demais

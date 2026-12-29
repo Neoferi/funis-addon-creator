@@ -58,9 +58,9 @@ export function lookRun(kit, host) {
   async function vanillaMaterials() {
     const { dir } = await libs();
     if (mat?.dir === dir) return mat.set;
-    const set = new Set();
-    for (const sub of ['entity', 'attachables']) { const base = path.join(dir, 'vanilla/resource_pack', sub); await pool(await fsp.readdir(base).catch(() => []), 12, async (f) => { const j = tryJsonc(await fsp.readFile(path.join(base, f), 'utf8').catch(() => '')), d = (j?.['minecraft:client_entity'] ?? j?.['minecraft:attachable'])?.description; for (const m of Object.values(d?.materials ?? {})) set.add(String(m).toLowerCase()); }); }
-    return (mat = { dir, set }).set;
+    const set = new Set(), links = new Set();
+    for (const sub of ['entity', 'attachables']) { const base = path.join(dir, 'vanilla/resource_pack', sub); await pool(await fsp.readdir(base).catch(() => []), 12, async (f) => { const j = tryJsonc(await fsp.readFile(path.join(base, f), 'utf8').catch(() => '')), d = (j?.['minecraft:client_entity'] ?? j?.['minecraft:attachable'])?.description; for (const m of Object.values(d?.materials ?? {})) set.add(String(m).toLowerCase()); for (const x of [d?.animations, ...[].concat(d?.animation_controllers ?? [])]) for (const m of typeof x === 'string' ? [x] : Object.values(x ?? {})) links.add(String(m).toLowerCase()); }); }
+    return (mat = { dir, set, links }).set;
   }
   /** Etiquetas y biomas de Minecraft. */
   async function vanillaBiomes() {
@@ -119,7 +119,7 @@ export function lookRun(kit, host) {
       const rules = c.bp ? files(c.bp).filter((f) => /^spawn_rules\/.+\.json$/i.test(f)) : [], langs = c.rp ? files(c.rp).filter((f) => /^texts\/[a-z]{2}_[A-Z]{2}\.lang$/i.test(f)) : [];
       const spawn = (await pool(rules, 24, (r) => jsonOf([c.bp, r]))).filter((j) => j?.['minecraft:spawn_rules']?.description?.identifier === a.id);
       const l = await checkEntity(a.id, {
-        server: sv && await jsonOf(sv), client: cl && await jsonOf(cl), has, spawn, sounds: c.rp && files(c.rp).includes('sounds.json') ? await jsonOf([c.rp, 'sounds.json']) : null,
+        server: sv && await jsonOf(sv), client: cl && await jsonOf(cl), has, game: (x) => mat.links.has(x.toLowerCase()), spawn, sounds: c.rp && files(c.rp).includes('sounds.json') ? await jsonOf([c.rp, 'sounds.json']) : null,
         json: async (list, x) => { const f = L[list].get(x), j = f && await jsonOf(f); if (!j) return null; if (list === 'geometry') { const g = j['minecraft:geometry']?.find((q) => q?.description?.identifier === x); return g ? { bones: g.bones, tw: +g.description.texture_width, th: +g.description.texture_height } : { bones: Object.entries(j).filter(([k]) => k.startsWith('geometry.')).flatMap(([, v]) => v?.bones ?? []) }; } return j.animations?.[x] ?? null; },
         image: async (t) => { const f = L.texture.get(t.replace(/\.(png|tga)$/i, '')); return f ? fileOf(f).then((d) => decodeImage(d, f[1])).catch(() => null) : null; },
         langs: await pool(langs, 8, async (rel) => ({ rel, keys: new Set(text8(await load(c.rp, rel)).split(/\r?\n/).filter((x) => x.includes('=') && x[0] !== '#').map((x) => x.slice(0, x.indexOf('=')))) })),

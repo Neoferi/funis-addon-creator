@@ -11,6 +11,7 @@ Al compilar, `scripts/licenses.js` reúne el texto de las licencias de lo que va
 | `electron` | Ventana y acceso al sistema | MIT; Chromium y Node con las suyas |
 | `monaco-editor` | Editor de código. Incluye TypeScript, `marked` y los iconos Codicon, con sus avisos | MIT |
 | `three` | Vistas 3D | MIT |
+| `fflate` | Comprime y descomprime las estructuras de Minecraft 26.60. Viene dentro de `three`, no es una dependencia nueva | MIT |
 | `esbuild` | Une los scripts del addon del usuario | MIT |
 | `@anthropic-ai/sdk` | Asistente con clave propia | Apache-2.0 y MIT |
 | `acorn` | Lee JavaScript para las acciones y las revisiones | MIT |

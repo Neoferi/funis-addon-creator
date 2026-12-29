@@ -5,6 +5,7 @@
  * Valores: { t: tipo, v: valor }. Listas: v = { t: tipoHijo, items }. Las listas de enteros
  * usan Int32Array para manejar estructuras grandes sin crear millones de objetos.
  */
+import { Unzlib, zlibSync } from 'three/examples/jsm/libs/fflate.module.js'; // fflate (MIT), incluida en three.js
 export const T = { End: 0, Byte: 1, Short: 2, Int: 3, Long: 4, Float: 5, Double: 6, ByteArray: 7, String: 8, List: 9, Compound: 10, IntArray: 11, LongArray: 12 };
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const enc = new TextEncoder();
@@ -65,8 +66,40 @@ export function readNbt(bytes, { big = false } = {}) {
   need(1);
   const t = bytes[p++];
   if (t !== T.Compound) throw new Error(big ? 'El archivo no es un NBT de Java' : 'No es un NBT de Bedrock (se esperaba un compuesto)');
-  const name = str();
-  return { name, root: value(t, 0) };
+  const name = str(), root = value(t, 0);
+  return { name, root: big ? root : unpack(root) };
+}
+
+// ---------- Estructuras de Minecraft 26.50 en adelante ----------
+// Versión 2: cada capa es un IntArray y la segunda falta si está vacía. Desde la 26.60, compression: 1 guarda
+// «structure» como un ByteArray con zlib. En memoria todas tienen la forma de la versión 1; al escribir vuelve la suya.
+const MAX_OUT = 512 * 1024 * 1024;
+function inflate(bytes) {
+  const out = []; let n = 0;
+  try {
+    const z = new Unzlib((c) => { n += c.length; if (n > MAX_OUT) throw new RangeError(); out.push(c); });
+    for (let i = 0; i < bytes.length; i += 65536) z.push(bytes.subarray(i, i + 65536), i + 65536 >= bytes.length);
+  } catch (e) { throw new Error(e instanceof RangeError ? 'La estructura es demasiado grande' : 'NBT incompleto o dañado'); }
+  const all = new Uint8Array(n); let p = 0; for (const c of out) { all.set(c, p); p += c.length; }
+  return all;
+}
+function unpack(root) {
+  const s = root.get('structure');
+  if (root.get('compression')?.v === 1 && s?.t === T.ByteArray) root.set('structure', { t: T.Compound, v: readNbt(inflate(s.v)).root });
+  const l = root.get('structure')?.v?.get?.('block_indices')?.v;
+  if (l?.t === T.IntArray) {
+    l.t = T.List; l.items = l.items.map((a) => ({ t: T.Int, items: a }));
+    if (l.items.length === 1) l.items.push({ t: T.Int, items: new Int32Array(l.items[0].items.length).fill(-1) });
+  }
+  return root;
+}
+function pack(root) {
+  const s = root.get('structure'), l = s?.v?.get?.('block_indices');
+  if (root.get('format_version')?.v !== 2 || l?.v?.t !== T.List) return root;
+  const items = l.v.items.map((x) => (x.items instanceof Int32Array ? x.items : Int32Array.from(x.items))); while (items.length > 1 && items.at(-1).every((v) => v === -1)) items.pop();
+  const st = new Map(s.v), out = new Map(root); st.set('block_indices', { t: T.List, v: { t: T.IntArray, items } });
+  out.set('structure', root.get('compression')?.v === 1 ? { t: T.ByteArray, v: zlibSync(writeNbt({ name: '', root: st })) } : { t: T.Compound, v: st });
+  return out;
 }
 
 export function writeNbt({ name, root }, { big = false } = {}) {
@@ -100,7 +133,7 @@ export function writeNbt({ name, root }, { big = false } = {}) {
   };
   room(1); buf[p++] = T.Compound;
   str(name);
-  value(T.Compound, root);
+  value(T.Compound, big ? root : pack(root));
   return buf.slice(0, p);
 }
 
@@ -116,6 +149,7 @@ export class Structure {
     const size = get(root, 'size')?.items;
     const st = get(root, 'structure');
     const layers = get(st, 'block_indices')?.items;
+    if (get(root, 'format_version') > 2) throw new Error('Esta estructura es de una versión de Minecraft más nueva que este programa');
     if (!size || size.length !== 3 || !layers?.length) throw new Error('El archivo no es una estructura válida');
     this.size = [size[0], size[1], size[2]];
     const n = this.size[0] * this.size[1] * this.size[2];

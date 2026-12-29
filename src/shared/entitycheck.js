@@ -50,7 +50,7 @@ export async function checkEntity(id, k) {
     const shorts = new Set(), anims = [...texts(C.animations), ...arr(C.animation_controllers).flatMap((x) => (typeof x === 'string' ? [[x, x]] : texts(x)))]; let bad = 0;
     for (const [n, a] of anims) {
       shorts.add(n.toLowerCase()); const clip = k.has('animation', a);
-      if (!clip && !k.has('animationController', a)) { bad++; say('error', 'Animaciones', `No existe «${a}» (${n}).`); continue; }
+      if (!clip && !k.has('animationController', a)) { bad++; if (k.game?.(a)) say('info', 'Animaciones', `«${a}» (${n}) no existe, pero las criaturas de Minecraft también la nombran: no pasa nada.`); else say('error', 'Animaciones', `No existe «${a}» (${n}).`); continue; }
       const j = clip ? await k.json('animation', a) : null, lost = Object.keys(obj(j?.bones)).filter((b) => bones.size && !bones.has(b.toLowerCase()));
       if (lost.length) { bad++; say(lost.length === Object.keys(j.bones).length ? 'warning' : 'info', 'Animaciones', `«${a}» mueve huesos que el modelo no tiene: ${lost.slice(0, 6).join(', ')}${lost.length > 6 ? '…' : ''}.`); }
     }

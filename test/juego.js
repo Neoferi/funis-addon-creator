@@ -54,7 +54,7 @@ export function game() {
   }
   const key = (l) => `${Math.floor(l.x)},${Math.floor(l.y)},${Math.floor(l.z)}`, dims = new Map();
   const dim = (id) => { const k = id.includes(':') ? id : 'minecraft:' + id; if (!dims.has(k)) dims.set(k, new Dimension(k)); return dims.get(k); };
-  const world = Object.assign(new Props(), { afterEvents: after, beforeEvents: before, getAllPlayers: () => [...entities.values()].filter((e) => e instanceof Player), getEntity: (id) => entities.get(id), getDimension: dim, getTimeOfDay: () => 6000, scoreboard: { getObjective: board, addObjective: (n) => { boards.set(n, new Map()); return board(n); } } });
+  const world = Object.assign(new Props(), { afterEvents: after, beforeEvents: before, getAllPlayers: () => [...entities.values()].filter((e) => e instanceof Player), getPlayers: () => [...entities.values()].filter((e) => e instanceof Player), getEntity: (id) => entities.get(id), getDimension: dim, getTimeOfDay: () => 6000, scoreboard: { getObjective: board, addObjective: (n) => { boards.set(n, new Map()); return board(n); } } });
   const system = { get currentTick() { return tick; }, beforeEvents: sysBefore, afterEvents: lazy(), run: later, runTimeout: (f, n = 1) => { const t = { at: tick + Math.max(1, n), f }; timers.push(t); return t; }, runInterval: (f, n = 1) => { const t = { at: tick + n, f, every: n }; timers.push(t); return t; }, clearRun: (t) => { t.off = true; }, runJob: (g) => { jobs.push(g); return g; } };
   class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
   const names = (...l) => Object.fromEntries(l.map((x) => [x, x]));
@@ -85,7 +85,7 @@ export function game() {
         if (!(rel in files)) throw new Error('No existe ' + rel);
         const names2 = [], code = files[rel]
           .replace(/^import (.*) from "([^"]+)";$/gm, "import $1 from '$2';").replace(/^import \* as (\w+) from '([^']+)';/gm, "const $1 = __get('$2');")
-          .replace(/^import \{([^}]*)\} from '([^']+)';/gm, (_, l, from) => `const {${l.replace(/ as /g, ': ')}} = __get('${from}');`).replace(/^import '([^']+)';/gm, (_, from) => `__get('${from}');`)
+          .replace(/^import \{([^}]*)\} from '([^']+)';/gm, (_, l, from) => `const {${l.replace(/ as /g, ': ')}} = __get('${from}');`).replace(/^import ['"]([^'"]+)['"];/gm, (_, from) => `__get('${from}');`)
           .replace(/^export (async )?(function\*?|class) (\w+)/gm, (_, a = '', k, n) => { names2.push(n); return `${a}${k} ${n}`; }).replace(/^export (const|let) (\w+)/gm, (_, k, n) => { names2.push(n); return `${k} ${n}`; });
         const fn = new Function('__get', 'console', code + `\nreturn { ${names2.join(', ')} };`);
         return Object.assign(out, fn((from) => (from === '@minecraft/server' ? api : from === '@minecraft/server-ui' ? uiApi : run(join(rel, from))), { error: fail, warn: fail, log() {} }));

@@ -19,6 +19,18 @@ Para actualizarlo, pulsa el número de versión, arriba a la derecha. Solo consu
 
 Si usaste el instalador, puedes quitar el programa desde **Configuración → Aplicaciones**. La carpeta `data` se queda.
 
+**¿Es tu primera vez?** En la pantalla de inicio, la guía del primer addon te acompaña paso a paso: crear el proyecto, pintar, dar comportamiento, revisar y jugar. Puedes dejarla y seguir otro día.
+
+Con **F1** se abre la ayuda, con buscador. Empieza por el tema de lo que tengas delante.
+
+### Ajustes
+
+**Ctrl+,** abre los ajustes:
+
+- **Tamaño del texto y los botones**, de 80 a 175 %. También con Ctrl++ y Ctrl+-.
+- **Más contraste**: fondos más oscuros, texto más claro y bordes visibles. Puede seguir a Windows.
+- **Atajos**: pulsa uno y escribe la combinación nueva. Si ya la usa otro, te lo dice. Siempre puedes volver a los de fábrica.
+
 ## Proyectos
 
 Al iniciar busca los packs de desarrollo de todos los usuarios en `%APPDATA%\Minecraft Bedrock\Users` y empareja cada behavior pack con su resource pack, skin pack y plantilla de mundo. Con **Cambiar carpeta** puedes usar otra ubicación.
@@ -62,6 +74,8 @@ También puedes arrastrar para mover (con Ctrl, copiar), arrastrar archivos desd
 
 | Tecla | Acción |
 | --- | --- |
+| F1 | Ayuda |
+| Ctrl+, | Ajustes |
 | Ctrl+P | Ir a un archivo |
 | Ctrl+N | Nuevo archivo |
 | Ctrl+S / Ctrl+Shift+S | Guardar / guardar todo |
