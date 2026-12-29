@@ -188,6 +188,10 @@ function act(player, id, a, extra) {
 const wait = (ticks) => new Promise((done) => { system.runTimeout(() => done(), ticks); });
 /** @type {Set<string>} */
 const opening = new Set();
+/** Fallos ya escritos en el registro: cada uno sale una sola vez. */
+const reported = new Set();
+/** @param {string} where @param {unknown} e */
+const report = (where, e) => { const m = "[funis_ui] " + where + e; if (reported.has(m) || reported.size > 50) return; reported.add(m); console.warn(m); };
 /** @param {Player} player @param {any} form @returns {Promise<{ canceled: boolean, selection?: number, formValues?: any[] }>} */
 async function show(player, form) {
   // Con el chat u otra ventana abierta el juego contesta «UserBusy»: se insiste unos segundos
@@ -309,7 +313,7 @@ const list = Object.entries(SCREENS), auto = list.filter(([, s]) => s.auto).map(
 const chase = list.filter(([, s]) => s.boss);
 /** @param {Player} player */
 function watch(player) {
-  if (!chase.length || system.currentTick % 6) return;
+  if (!chase.length || system.currentTick % 6 > 2) return;
   for (const [id, s] of chase) {
     const near = s.boss.type ? player.dimension.getEntities({ type: s.boss.type, location: player.location, maxDistance: s.boss.radius, closest: 1 })[0] : undefined;
     if (s.boss.type) { if (near) bosses.set(player.id, near); else bosses.delete(player.id); }
@@ -322,7 +326,7 @@ const start = (player) => { for (const id of auto) ui.show(player, id); };
 if (list.some(([, s]) => s.kind === "hud")) {
   system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
-      try { watch(player); } catch (e) { console.warn("[funis_ui] " + e); }
+      try { watch(player); } catch (e) { report("", e); }
       const h = huds.get(player.id);
       if (!h) continue;
       try {
@@ -330,7 +334,7 @@ if (list.some(([, s]) => s.kind === "hud")) {
         // Un dato cada vez: el juego solo recuerda el último título que recibe
         const next = h.queue.entries().next().value;
         if (next) { h.queue.delete(next[0]); player.onScreenDisplay.setTitle(next[0] + next[1], { fadeInDuration: 0, stayDuration: 20, fadeOutDuration: 0 }); }
-      } catch (e) { console.warn("[funis_ui] " + e); }
+      } catch (e) { report("", e); }
     }
   }, 3);
   world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => { if (initialSpawn) { huds.delete(player.id); system.runTimeout(() => { try { start(player); } catch { /* ya salió */ } }, 40); } });

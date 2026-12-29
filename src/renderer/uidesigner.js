@@ -1,14 +1,18 @@
 /** Diseñador de interfaces: se arrastran elementos y se elige qué hacen. El JSON lo escribe el programa. */
-import { h, button, icon, add, fail, toast, menu, idx, listen, emit, debounce, confirmBox } from './core.js';
+import { h, button, icon, add, fail, toast, menu, idx, state, fillWith, listen, emit, debounce, confirmBox } from './core.js';
 import { loadPics, paintUi, windowOf } from './uidraw.js';
 import { designs, pickTexture, askAi, convertUi } from './newui.js';
 import { textureFile } from './assets.js';
-import { parseDesign, printDesign, uiOps, rectOf, placeAt, checkDesign, KINDS, TYPES, STYLES, ACTIONS, FIELDS, ANCHORS, SCREENS, TOKENS, TEMPLATES } from '../shared/ui.js';
+import { parseDesign, printDesign, uiOps, rectOf, placeAt, checkDesign, KINDS, TYPES, STYLES, ACTIONS, FIELDS, ANCHORS, SCREENS, TOKENS, TEMPLATES, hasSystem } from '../shared/ui.js';
+import { NEEDS, FAIL, OPS, MISSION_STATES, ECONOMY, needText } from '../shared/uineed.js';
 
 const ICONS = { panel: 'rect', text: 'pencil', button: 'select', image: 'image', bar: 'line', fields: 'list' };
 const HANDLES = [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]], CURSORS = ['nwse-resize', 'ns-resize', 'nesw-resize', 'ew-resize'];
 const ANCHOR_NAMES = ['Arriba a la izquierda', 'Arriba', 'Arriba a la derecha', 'A la izquierda', 'En el centro', 'A la derecha', 'Abajo a la izquierda', 'Abajo', 'Abajo a la derecha'];
 const COLORS = ['#3b4256', '#1f2a33', '#5a3d28', '#d9c394', '#5b6b8c', '#3f7a4d', '#7a3f3f', '#8b5cf6', '#2f8f8b', '#e0a030', '#8b8b8b', '#ffffff'];
+const NEED_LABELS = { min: 'Mínimo', objective: 'Marcador', item: 'Objeto', amount: 'Cantidad', tag: 'Etiqueta', mission: 'Id de la misión', state: 'Estado', property: 'Propiedad', op: 'Comparación', value: 'Valor', entity: 'Criatura', name: 'Nombre' };
+/** Sistemas de juego que tiene el addon abierto. */
+export const systemsOf = () => { const all = new Set(state.files.get(state.project?.bp?.id)?.files ?? []), has = (_p, f) => all.has(f); return { economia: hasSystem(has, 'economia'), misiones: hasSystem(has, 'misiones') }; };
 let clip = null, folds = new Set();
 
 export class UiDesigner {
@@ -251,7 +255,7 @@ export class UiDesigner {
     const place = (o) => { const d = structuredClone(this.d), q = d.elements.find((x) => x.id === e.id), b = { x: r[0], y: r[1], w: e.w, h: e.h, ...o }; q.w = Math.max(1, b.w); q.h = Math.max(1, b.h); placeAt(d, q, b.x, b.y, box[2], box[3]); try { this.commit(d); } catch (x) { fail(x); } };
     add(S, h('div.row', {}, icon(ICONS[e.type]), h('strong.grow', {}, TYPES[e.type]), !this.readOnly && button('', () => this.duplicate(), { ic: 'copy', cls: 'ghost small', title: 'Duplicar (Ctrl+D)' }), !this.readOnly && button('', () => this.remove(), { ic: 'trash', cls: 'ghost small', title: 'Eliminar (Supr)' })));
     if (e.type === 'text') add(S, this.input('Texto', e.text, (v) => set({ text: v }), { area: 4 }), this.tokens(e), this.color('Color', e.color, (v) => set({ color: v })), this.pick('Alineación', e.align, [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']], (v) => set({ align: v })), this.range('Tamaño de letra', e.scale, 0.5, 4, 0.5, (v) => set({ scale: v })), this.check('Sombra', e.shadow, (v) => set({ shadow: v })));
-    if (e.type === 'button') add(S, this.input('Texto', e.text, (v) => set({ text: v }), { area: 2 }), this.tokens(e), this.image('Icono', e.icon, (v) => set({ icon: v })), this.fold('act', '¿Qué hace al pulsarlo?', true, this.action(e.action, (a) => set({ action: a })), !['close', 'open'].includes(e.action.type) && this.check('Mantener la interfaz abierta', e.keep, (v) => set({ keep: v }))));
+    if (e.type === 'button') add(S, this.input('Texto', e.text, (v) => set({ text: v }), { area: 2 }), this.tokens(e), this.image('Icono', e.icon, (v) => set({ icon: v })), this.fold('act', '¿Qué hace al pulsarlo?', true, this.action(e.action, (a) => set({ action: a })), !['close', 'open'].includes(e.action.type) && this.check('Mantener la interfaz abierta', e.keep, (v) => set({ keep: v }))), this.gate(e, set, { hide: false, wait: true }));
     if (e.type === 'image') add(S, this.image('Imagen', e.texture, (v) => set({ texture: v })), this.pics.get(e.texture) && button('Tamaño original', () => { const i = this.pics.get(e.texture); place({ w: i.width, h: i.height }); }, { cls: 'small', disabled: this.readOnly }));
     if (e.type === 'bar') add(S, this.input('Qué mide', e.value, (v) => set({ value: v.trim() || '0' }), { list: 'uidata' }), this.input('Valor cuando está llena', e.max, (v) => set({ max: v.trim() || '1' }), { list: 'uidata', hint: 'Un dato como health o score:monedas, o un número.' }), h('datalist#uidata', {}, TOKENS.map(([v, l]) => h('option', { value: v }, l))), this.color('Color', e.color, (v) => set({ color: v })), this.color('Fondo', e.back, (v) => set({ back: v })), this.range('Tramos', e.steps, 2, 20, 1, (v) => set({ steps: v })));
     if (e.type === 'fields') this.fieldList();
@@ -276,13 +280,40 @@ export class UiDesigner {
   }
   /** Qué hace un botón, elegido sin escribir código. */
   action(a, save) {
-    const set = (o) => save({ ...a, ...o }), targets = (hud) => [['', 'Elige una'], ...[...this.others, this.d].filter((d) => (d.kind === 'hud') === hud).map((d) => [d.id, d.title || d.id])], out = [this.pick('Acción', a.type, Object.entries(ACTIONS), (v) => save({ type: v }))];
+    const set = (o) => save({ ...a, ...o }), targets = (hud) => [['', 'Elige una'], ...[...this.others, this.d].filter((d) => (d.kind === 'hud') === hud).map((d) => [d.id, d.title || d.id])], out = [this.pick('Acción', a.type, Object.entries(ACTIONS).filter(([k]) => k !== 'save' || k === a.type || this.d.kind === 'form' || this.d.kind === 'panel'), (v) => save({ type: v }))];
     if (a.type === 'open') out.push(this.pick('Interfaz', a.target, targets(false), (v) => set({ target: v })));
     if (a.type === 'hud') out.push(this.pick('HUD', a.target, targets(true), (v) => set({ target: v })), this.pick('Qué hacer', String(a.show), [['true', 'Mostrarlo'], ['false', 'Ocultarlo']], (v) => set({ show: v === 'true' })));
     if (a.type === 'command') out.push(this.input('Comando', a.command, (v) => set({ command: v }), { area: 2, placeholder: 'give @s diamond 1', hint: 'Uno por línea. @s es quien pulsa. Puedes usar datos como {player}.' }));
-    if (a.type === 'buy' || a.type === 'sell') out.push(this.input('Objeto', a.item, (v) => set({ item: v.trim() }), { list: 'uiitems' }), h('datalist#uiitems', {}, [...new Set([...idx('item'), ...idx('block')])].slice(0, 3000).map((v) => h('option', { value: v }))), h('div.row', {}, this.num('Cantidad', a.amount, (v) => set({ amount: v }), { min: 1 }), this.num('Precio', a.price, (v) => set({ price: v }), { min: 0 })), this.input('Marcador con el dinero', a.objective, (v) => set({ objective: v.trim() || 'monedas' }), { hint: 'Es un scoreboard: se crea solo si no existe. Para dar dinero: /scoreboard players add @s monedas 100' }));
+    if (a.type === 'info') out.push(this.input('Texto que enseña', a.text, (v) => set({ text: v }), { area: 4, hint: 'Sale en una ventana con un botón para volver.' }));
+    if (a.type === 'save') out.push(h('p.hint', {}, `Se guardan por jugador y vuelven a salir puestas. En un texto: {saved:${this.d.id}.campo}. En tu script: ui.saved(player, "${this.d.id}")`));
+    if (a.type === 'mission') out.push(this.input('Id de la misión', a.mission, (v) => set({ mission: v.trim() }), { hint: 'La empieza si no la tiene y la entrega si ya está hecha. Usa el sistema de juego «Misiones».' }));
+    if (a.type === 'buy' || a.type === 'sell') out.push(this.input('Objeto', a.item, (v) => set({ item: v.trim() }), { list: 'uiitems' }), h('datalist#uiitems', {}, [...new Set([...idx('item'), ...idx('block')])].slice(0, 3000).map((v) => h('option', { value: v }))), h('div.row', {}, this.num('Cantidad', a.amount, (v) => set({ amount: v }), { min: 1 }), this.num('Precio', a.price, (v) => set({ price: v }), { min: 0 })), this.money(a.objective, (v) => set({ objective: v })));
     if (a.type === 'event') out.push(this.input('Nombre del aviso', a.name, (v) => set({ name: v.trim() }), { hint: `En tu script: ui.on("${this.d.id}", "${a.name || 'nombre'}", (player) => { … })` }));
     return out.flat();
+  }
+  /** De dónde sale el dinero: un scoreboard o el sistema de juego «Economía». */
+  money(value, save) {
+    const eco = value === ECONOMY;
+    return [this.pick('Dinero', eco ? 'eco' : 'score', [['score', 'Un marcador (scoreboard)'], ['eco', 'El sistema «Economía» del addon']], (v) => save(v === 'eco' ? ECONOMY : 'monedas')), !eco && this.input('Marcador con el dinero', value, (v) => save(v.trim() || 'monedas'), { hint: 'Es un scoreboard: se crea solo si no existe. Para dar dinero: /scoreboard players add @s monedas 100' })].flat().filter(Boolean);
+  }
+  /** Condiciones para ver o usar una pieza, su motivo y la espera entre usos. */
+  gate(e, set, { hide = true, wait = false, title = '¿Cuándo se puede usar?' } = {}) {
+    const need = e.need ?? [], save = (l) => set({ need: l }), upd = (i, o) => save(need.map((n, k) => (k === i ? { ...n, ...o } : n)));
+    const data = (n, i, k) => {
+      const v = n[k], put = (x) => upd(i, { [k]: x }), key = { k: `need${i}${k}` };
+      if (k === 'take') return this.check('Gastarlo al pulsar', n.take === true, (x) => put(x));
+      if (k === 'objective') return this.money(v, put);
+      if (k === 'op') return this.pick(NEED_LABELS.op, v, Object.entries(OPS), put); if (k === 'state') return this.pick(NEED_LABELS.state, v, Object.entries(MISSION_STATES), put);
+      return typeof v === 'number' ? this.num(NEED_LABELS[k], v, put, { min: 0, data: key }) : [this.input(NEED_LABELS[k], v, (x) => put(x.trim()), { ...key, list: k === 'item' || k === 'entity' ? 'need-' + k : undefined }), (k === 'item' || k === 'entity') && h('datalist', { id: 'need-' + k }, [...new Set([...idx(k)])].slice(0, 3000).map((x) => h('option', { value: x })))];
+    };
+    return this.fold('gate' + title, title + (need.length ? ` (${need.length})` : ''), need.length > 0 || !!e.wait,
+      !need.length && h('p.hint', {}, 'Siempre. Añade una condición para pedir nivel, dinero, un objeto, una etiqueta…'),
+      need.map((n, i) => h('div.card.tight', {}, h('div.row', {}, h('strong.grow', { title: needText(n) }, NEEDS[n.type].label), !this.readOnly && button('', () => save(need.toSpliced(i, 1)), { ic: 'trash', cls: 'ghost small', title: 'Quitar la condición' })), Object.keys(NEEDS[n.type].data).map((k) => data(n, i, k)), !n.take && this.check('Al revés: que no se cumpla', n.not === true, (v) => upd(i, { not: v })))),
+      !this.readOnly && h('label.field', {}, 'Añadir una condición', h('select', { data: { k: 'needadd' }, onchange: (x) => x.target.value && save([...need, { type: x.target.value }]) }, h('option', { value: '' }, 'Elige una'), Object.entries(NEEDS).map(([k, n]) => h('option', { value: k }, n.label)))),
+      need.length > 0 && hide && this.pick('Si no se cumple', e.fail ?? 'lock', Object.entries(FAIL), (v) => set({ fail: v })),
+      need.length > 0 && e.fail !== 'hide' && this.input('Motivo que se enseña', e.reason ?? '', (v) => set({ reason: v }), { placeholder: this.d.messages.locked }),
+      wait && this.num('Segundos de espera entre usos', e.wait ?? 0, (v) => set({ wait: v }), { min: 0, max: 86400 }),
+      need.length > 0 && h('p.hint', {}, 'El juego lo vuelve a comprobar al pulsar, aunque la pantalla enseñe otra cosa.'));
   }
   fieldList() {
     const l = this.d.fields, save = (n) => this.run({ op: 'screen', fields: n }), upd = (i, o) => save(l.map((f, k) => (k === i ? { ...f, ...o } : f)));
@@ -309,7 +340,7 @@ export class UiDesigner {
     add(S, h('p.hint', {}, 'Usa el JSON UI de Minecraft. Mojang lo está sustituyendo poco a poco: una versión futura del juego podría cambiar cómo se ve.'));
   }
   review(id) {
-    const all = checkDesign(this.d, { name: (e) => this.nameOf(e), texture: (t) => !!textureFile(t), screens: [...this.others, this.d].map((x) => ({ id: x.id, kind: x.kind })) }), l = id ? all.filter((p) => p.id === id) : all;
+    const all = checkDesign(this.d, { name: (e) => this.nameOf(e), texture: (t) => !!textureFile(t), screens: [...this.others, this.d].map((x) => ({ id: x.id, kind: x.kind })), systems: systemsOf() }), l = id ? all.filter((p) => p.id === id) : all;
     if (id && !l.length) return;
     add(this.side, h('strong', {}, 'Revisión'), l.length ? h('ul.uireview', {}, l.map((p) => h('li', {}, p.id && !id ? h('button.link', { type: 'button', onclick: () => this.select([p.id]) }, p.message) : p.message))) : h('p.hint', {}, 'No se encontró ningún problema.'));
   }

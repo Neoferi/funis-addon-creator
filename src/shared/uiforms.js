@@ -477,7 +477,7 @@ ${can.row ? '    form.multiButtonRow([{ label: words(player, m.prev), onClick: t
     draw(); live.push(draw);
   }
   if (s.rules) form.label(problem, { visible: wrong });
-  const timer = live.length ? system.runInterval(() => { if (!gone(player)) try { for (const f of live) f(); } catch (e) { console.warn("[funis_ui] " + id + ": " + e); } }, 10) : undefined;
+  const timer = live.length ? system.runInterval(() => { if (!gone(player)) try { for (const f of live) f(); } catch (e) { report(id + ": ", e); } }, 10) : undefined;
   try {
     for (let i = 0; i < 40 && !gone(player); i++) {
       if ((await form.show()) !== DataDrivenScreenClosedReason.UserBusy) break;

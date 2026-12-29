@@ -4,7 +4,10 @@ import { namespace, refresh, checkPath } from './explorer.js';
 import { textureFile, texture } from './assets.js';
 import { shootUi, pngOf } from './uidraw.js';
 import { TARGETS, FORM_KINDS, FORM_TEMPLATES, isOfficial, convert } from '../shared/uiforms.js';
-import { FOLDER, KINDS, TEMPLATES, fromTemplate, parseDesign, printDesign, normalize, isDesign, isMade, buildUi, checkDesign, moduleVersions } from '../shared/ui.js';
+import { FOLDER, KINDS, TEMPLATES, fromTemplate, templateSet, parseDesign, printDesign, normalize, isDesign, isMade, buildUi, checkDesign, moduleVersions, uiVersion, canLive } from '../shared/ui.js';
+import { planSystems, systemById, NeedsVersion } from '../shared/systems.js';
+import { systemsOf } from './uidesigner.js';
+import { packIo } from './batch.js';
 
 const rp = () => state.project?.rp?.id, bp = () => state.project?.bp?.id, enc = new TextEncoder();
 /** Pack donde se guardan los diseños: el de recursos o, si no hay, el de comportamiento. */
@@ -32,7 +35,7 @@ export function holdUi(p) { chain = chain.then(() => p).catch(() => {}); return 
 async function sync(quiet) {
   const R = rp(), B = bp(), H = home();
   if (!H) return null;
-  const list = await designs(), sign = H + JSON.stringify(list);
+  const list = await designs(), sign = H + JSON.stringify([list, systemsOf(), uiVersion(await manifestOf())]);
   if (quiet && sign === lastTry) return null;
   lastTry = sign;
   const bad = list.find((x) => x.error);
@@ -72,15 +75,16 @@ const later = debounce(() => syncUi({ quiet: true }).then(() => { again = 0; }, 
   for (const id of [rp(), bp()]) if (id) await refresh(id).catch(() => {});
   later();
 }), 500);
-listen('fsChange', ({ id, rels }) => { if (id === home() && rels.some(isDesign)) later(); });
+listen('fsChange', ({ id, rels }) => { if ((id === home() && rels.some(isDesign)) || (id === bp() && rels.some((r) => r === 'manifest.json' || /^scripts\/sistemas\/(economia|misiones)\/index\.[jt]s$/.test(r)))) later(); });
 
 /** Versiones de los módulos de scripts que pide el addon. */
-async function versions() { const r = bp() && await api('read', bp(), 'manifest.json').catch(() => null); return moduleVersions(r ? strictText(r.data) : null); }
+async function manifestOf() { const r = bp() && await api('read', bp(), 'manifest.json').catch(() => null); return r ? strictText(r.data) : null; }
+async function versions() { const t = await manifestOf(); return { ...moduleVersions(t), ui: t ? uiVersion(t) : undefined }; }
 /** Comprueba un diseño con los archivos del proyecto. */
 export async function problemsOf(d) {
   await indexReady();
   const others = (await designs()).filter((x) => x.design).map((x) => x.design);
-  return checkDesign(d, { ...await versions(), texture: (t) => !!textureFile(t), screens: [...others.filter((x) => x.id !== d.id), d].map((x) => ({ id: x.id, kind: x.kind })) });
+  return checkDesign(d, { ...await versions(), systems: systemsOf(), texture: (t) => !!textureFile(t), screens: [...others.filter((x) => x.id !== d.id), d].map((x) => ({ id: x.id, kind: x.kind })) });
 }
 /** Para el asistente: problemas del diseño y, si se pide, su foto. */
 export async function askUi({ design, shot, screen = [480, 270] }) {
@@ -108,13 +112,14 @@ export const askAi = () => emit('askAi', 'Crea una interfaz para ');
 
 export async function newUi() {
   if (!home()) { toast('Este proyecto no tiene ningún pack donde guardar interfaces', 'error'); return; }
-  const ns = await uiNamespace(), taken = new Set(filesOf(home()).map((f) => f.toLowerCase()));
+  const ns = await uiNamespace(), live = canLive(await manifestOf() ?? ''), taken = new Set(filesOf(home()).map((f) => f.toLowerCase()));
   const r = await dialog('Nueva interfaz', (close) => {
     let free_ = false, key = 'official_menu', typed = false;
     const err = h('p.error', { role: 'alert' }), cards = h('div.basecards.uicards'), id = h('input', { spellcheck: false, maxLength: 40, placeholder: 'mi_interfaz', oninput: () => { typed = !!id.value; } }), title = h('input', { maxLength: 100, autofocus: true, oninput: () => { if (!typed) id.value = slug(title.value); } });
     const free = (s) => { let n = s, i = 2; while (taken.has(`${FOLDER}${n}.json`)) n = `${s}_${i++}`; return n; };
-    const draw = () => { fillWith(kinds, [[false, TARGETS.forms], [true, TARGETS['json-ui']]].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === free_), disabled: v && !rp(), title: v && !rp() ? 'Las interfaces de diseño libre necesitan un resource pack' : '', onclick: () => { free_ = v; pick(v ? 'menu' : 'official_menu'); } }, l))); note.textContent = free_ ? 'Colocas y coloreas cada pieza. Usa JSON UI, que Mojang está sustituyendo: una versión futura del juego podría cambiarlo.' : 'Usa los formularios de Minecraft: funciona en todos los dispositivos y no depende del JSON UI. El aspecto lo decide el juego.'; fillWith(cards, Object.entries(free_ ? TEMPLATES : FORM_TEMPLATES).map(([k, t]) => { if (!free_) return h('button.basecard', { type: 'button', 'aria-pressed': String(k === key), title: t.desc, onclick: () => pick(k) }, h('span.aicard', {}, icon(t.ic, 34)), h('span', {}, t.label)); const img = h('img', { alt: '', width: 150, height: 91 }); thumb(k).then((u) => { img.src = u; }).catch(() => {}); return h('button.basecard', { type: 'button', 'aria-pressed': String(k === key), title: t.desc, onclick: () => pick(k) }, img, h('span', {}, t.label)); }), h('button.basecard', { type: 'button', 'aria-pressed': 'false', title: 'El asistente la crea a partir de lo que le cuentes o de una imagen', onclick: () => close('ai') }, h('span.aicard', {}, icon('spark', 34)), h('span', {}, 'Con una imagen o descripción'))); info.textContent = def().desc; };
+    const draw = () => { fillWith(kinds, [[false, TARGETS.forms], [true, TARGETS['json-ui']]].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === free_), disabled: v && !rp(), title: v && !rp() ? 'Las interfaces de diseño libre necesitan un resource pack' : '', onclick: () => { free_ = v; pick(v ? 'menu' : 'official_menu'); } }, l))); note.textContent = free_ ? 'Colocas y coloreas cada pieza. Usa JSON UI, que Mojang está sustituyendo: una versión futura del juego podría cambiarlo.' : live ? 'Usa los formularios nuevos de Minecraft: los datos cambian mientras está abierta y funciona en todos los dispositivos. El aspecto lo decide el juego.' : 'Usa los formularios de Minecraft: funciona en todos los dispositivos y no depende del JSON UI. El aspecto lo decide el juego.'; fillWith(cards, Object.entries(free_ ? TEMPLATES : FORM_TEMPLATES).map(([k, t]) => { if (!free_) return h('button.basecard', { type: 'button', 'aria-pressed': String(k === key), title: t.desc, onclick: () => pick(k) }, h('span.aicard', {}, icon(t.ic, 34)), h('span', {}, t.label)); const img = h('img', { alt: '', width: 150, height: 91 }); thumb(k).then((u) => { img.src = u; }).catch(() => {}); return h('button.basecard', { type: 'button', 'aria-pressed': String(k === key), title: t.desc, onclick: () => pick(k) }, img, h('span', {}, t.label)); }), h('button.basecard', { type: 'button', 'aria-pressed': 'false', title: 'El asistente la crea a partir de lo que le cuentes o de una imagen', onclick: () => close('ai') }, h('span.aicard', {}, icon('spark', 34)), h('span', {}, 'Con una imagen o descripción'))); const sys = def().needs && systemById(def().needs), missing = sys && bp() && !systemsOf()[sys.id]; info.textContent = def().desc; addBox.hidden = !missing; if (missing) addName.textContent = `Añadir también el sistema de juego «${sys.label}», que hace falta`; };
     const def = () => TEMPLATES[key] ?? FORM_TEMPLATES[key], kinds = h('div.seg.full'), note = h('p.hint');
+    const addSys = h('input', { type: 'checkbox', checked: true }), addName = h('span'), addBox = h('label.check', { hidden: true }, addSys, addName);
     const info = h('p.hint'), pick = (k) => { key = k; title.placeholder = def().label; if (!typed && !title.value) id.placeholder = free(slug(def().label) || k); draw(); };
     pick(key);
     const go = async (e) => {
@@ -123,21 +128,30 @@ export async function newUi() {
       err.textContent = !/^[a-z0-9_]{1,40}$/.test(name) ? 'El identificador solo admite minúsculas, números y _' : taken.has(`${FOLDER}${name}.json`) ? 'Ya existe una interfaz con ese identificador' : '';
       if (err.textContent) return;
       try {
-        const rel = `${FOLDER}${name}.json`, d = fromTemplate(key, { ns, id: name, title: title.value.trim() });
-        const w = await api('write', home(), rel, enc.encode(printDesign(d)), null);
-        if (w.exists) throw new Error('Ya existe una interfaz con ese identificador');
+        const rel = `${FOLDER}${name}.json`, all = templateSet(key, { ns, id: name, title: title.value.trim(), live }), clash = all.find((d) => taken.has(`${FOLDER}${d.id}.json`));
+        if (clash) throw new Error(`Ya existe la interfaz «${clash.id}», que esta plantilla también crea. Usa otro identificador.`);
+        if (!addBox.hidden && addSys.checked) await addSystem(def().needs, ns);
+        // La principal, la última: al abrirse ya existen las que enlaza
+        for (const d of all.toReversed()) { const w = await api('write', home(), `${FOLDER}${d.id}.json`, enc.encode(printDesign(d)), null); if (w.exists) throw new Error('Ya existe una interfaz con ese identificador'); }
         await refresh(home());
         close(rel);
       } catch (x) { err.textContent = x.message; }
     };
     return h('form', { onsubmit: go }, h('p.hint', {}, '¿Para qué es? Elige lo más parecido: después podrás mover y cambiar todo.'), kinds, note, cards, info,
-      h('div.formgrid', {}, h('label.field', {}, 'Título', title), h('label.field', {}, 'Identificador', id)), !bp() && h('p.hint', {}, 'Este proyecto no tiene behavior pack: se creará el diseño, pero hace falta un script para abrirlo en el juego.'), err,
+      h('div.formgrid', {}, h('label.field', {}, 'Título', title), h('label.field', {}, 'Identificador', id)), addBox, !bp() && h('p.hint', {}, 'Este proyecto no tiene behavior pack: se creará el diseño, pero hace falta un script para abrirlo en el juego.'), err,
       h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, icon('plus'), h('span', {}, 'Crear'))));
   }, { wide: true });
   if (r === 'ai') { askAi(); return; }
   if (!r) return;
   emit('open', { id: home(), rel: r });
   await syncUi().catch(fail);
+}
+
+/** Añade un sistema de juego que necesita una plantilla. */
+async function addSystem(id, ns) {
+  const io = packIo(bp());
+  try { await io.write('Añadir sistemas de juego', (await planSystems({ ids: [id], ns }, io)).writes); } catch (e) { throw e instanceof NeedsVersion ? new Error(`${e.message} Puedes hacerlo en «Sistemas de juego», o quitar la marca y añadirlo después.`) : e; }
+  await refresh(bp());
 }
 
 /** Crea una copia de un diseño libre con formularios oficiales. Antes enseña qué se conserva y qué no. */
