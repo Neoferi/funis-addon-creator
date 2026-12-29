@@ -47,7 +47,7 @@ export function fileRun(kit, host) {
       for (const f of list) { const w = []; await save({ onWrite: (x) => w.push(x) }, f.id, f.rel, f.data, f.old, true); done.push(...w); }
     } catch (e) {
       const lost = [];
-      for (const w of done.reverse()) { const r = await P.writeFile(w.id, w.rel, Buffer.from(w.before), w.mtime).catch(() => ({ conflict: true })); if (r.conflict) lost.push(w.rel); }
+      for (const w of done.reverse()) { const r = await (w.before ? P.writeFile(w.id, w.rel, Buffer.from(w.before), w.mtime) : host.trash(w.id, w.rel).then(() => ({}))).catch(() => ({ conflict: true })); if (r.conflict) lost.push(w.rel); }
       throw new Error(`${e.message} ${lost.length ? `Estos archivos quedaron cambiados y su versión anterior está en el historial: ${lost.join(', ')}` : 'No se ha cambiado ninguno.'}`, { cause: e });
     }
     for (const w of done) ctx.onWrite?.(w);

@@ -54,8 +54,8 @@ OPERACIONES
 - shell {from, to, thickness}: vacía lo macizo y deja la cáscara. smooth {from, to, times}: quita picos y tapa hoyos. water {mode: "fill" o "drain", from, to, block}: llena de agua el aire y los bloques que la admiten, o la quita.
 - brush {points, radius, shape: sphere, cube o disc, mode: paint, place, erase o smooth, block, density, surface}: como pasar un pincel.
 - tunnel {points, width, height, round, wall, floor}. stairs {from, to, block, width, headroom, under}: orienta los escalones sola.
-- carve {from, to o center, radii, seed, roughness 0 a 1, scale, floor, flat, wall}: cueva irregular con suelo por el que se camina y toda unida.
-- expand_room {at, size: [ancho, alto, largo], thickness, exit: [ancho, alto], floor, wall, protect, grow, seed}: agranda un hueco. Empuja la pared hacia fuera con sus mismos materiales, deja al menos thickness de roca, conserva cofres, vaults, generadores, muebles y la entrada, y recoloca lo que colgaba del techo. at es el centro. Si no cabe, lo dice; grow amplía la estructura.
+- carve {from, to o center, radii, seed, roughness 0 a 1, scale, floor_y, flat, wall}: cueva irregular con suelo por el que se camina y toda unida.
+- expand_room {at, size: [ancho, alto, largo], thickness, exit: [ancho, alto], floor_y, wall, protect, grow, seed}: agranda un hueco. floor_y es la altura del suelo (un número); en tunnel, floor es un bloque. Empuja la pared hacia fuera con sus mismos materiales, deja al menos thickness de roca, conserva cofres, vaults, generadores, muebles y la entrada, y recoloca lo que colgaba del techo. at es el centro. Si no cabe, lo dice; grow amplía la estructura.
 - copy {from, to, name} o {boxes: [{from, to}, …], name} para varias zonas a la vez, paste {name, at, degrees, mirror, skip_air}, move {from, to, at u offset}, rotate {degrees}, mirror {axis: "x" o "z"}, resize {size, offset, fill, allow_loss}, crop {} o {from, to}, join {path, at, degrees, mirror}: une otra estructura. Al girar cambian también escaleras, puertas, troncos, antorchas, datos y entidades.
 - scatter {on: "floor", "ceiling" o "wall", blocks, density 0 a 1, spacing, support, from, to, seed}: reparte adornos donde se sostienen.
 - set_block_data {at, …}: loot_table e items (cofres, barriles), text y back_text (carteles), key_item y loot_table (vault), spawner {entity o entities, spawn_range, total_mobs, simultaneous_mobs, player_range, loot_tables, only: "normal" u "ominous"}, o data con los nombres del juego. Pon antes el bloque con set.
@@ -190,7 +190,8 @@ OPERACIONES (cada una es {op, …})
 - set_bone {bone, parent, pivot, rotation, rename}; remove_bone {bone, keep_children}; clear_bone {bone}
 - shape {bone, parent, pivot, type, center, size, axis:'x|y|z', …, tilt:[x,y,z]}; crea el hueso si falta.
   cylinder {radius, length, sides} · cone {radius, radius_top, length, steps} · sphere {size, steps, sides} · tube/ring {radius, thickness, length, sides} · arch {radius, thickness, arc, start} · rounded_box {size, bevel} · wedge {size} · pyramid {size, steps} · stairs {size, steps} · gear {radius, teeth, length} · crystal {size} · spiral {radius, length, turns, width}
-  curve {points:[[x,y,z],…], width, width_end, steps}: cuernos, colas, tentáculos, ramas y cables.
+  curve {points:[[x,y,z],…], width, width_end, steps}: cuernos, colas, tentáculos, ramas y cables. curve, spiral y ring admiten además round:true (sección de ocho lados), widths:[un grosor por punto], overlap (cuánto se pisan los tramos, para que las esquinas no se abran) y groups:['a','b'] con every (reparte tramos alternos en huesos hijos para pintarlos distinto).
+- on_sphere {bone, radius, count, center, half:'+z'}: repite la pieza del hueso sobre una esfera, con su +Y hacia fuera y su +Z hacia la vecina. Con count 12, 42, 92 o 162 encajan hexágonos (cylinder con sides:6).
 - duplicate {bone, index, count, offset} en línea, o {count, axis, angle, around} en círculo. duplicate_bone {bone, name, offset}
 - mirror_bone {bones:[…]} crea el lado contrario con todo lo que cuelga. flip {axis}
 - move {bone, by}; scale {bone, factor, around}; center {ground:true}; pivot {bone, pivot}; center_pivot {bone}
@@ -224,7 +225,7 @@ CRITERIOS
 
 OPERACIONES. Todas admiten bones:[…] o bone, index o cubes:[…], y faces: north|south|east|west|up|down|sides|all.
 - fill {material, color | colors:[oscuro…claro], contrast, tones, shading, edges, gradient, seed, opacity}. gradient oscurece hacia abajo según la altura real en el modelo.
-- pixels {rows:['..oo','.o..'], palette:{o:'#112233'}, x, y, mirror}: cada letra es un píxel; el punto no pinta. Es la forma de dibujar caras, símbolos y detalles.
+- pixels {rows:['..oo','.o..'], palette:{o:'#112233'}, x, y, mirror}: cada carácter es un píxel y vale cualquiera (letras, números o signos); el punto y el espacio no pintan. Los colores admiten transparencia: '#RRGGBBAA'. Es la forma de dibujar caras, símbolos y detalles.
 - rect {x, y, w, h, color, outline, opacity}; line {from:[x,y], to:[x,y], color}; gradient {from, to, axis, dither}
 - edges {strength}; shade {strength}; noise {strength}; spots {color, density, size}; clear; replace {from, to, tolerance}
 - image {…} pinta sobre la imagen sin modelo: {rows, palette, scale, x, y}, {material, color} o {color, x, y, w, h}. Para iconos de 16 × 16 y texturas de bloque.
@@ -335,15 +336,16 @@ Empieza con i_blank, i_sword, i_food, i_armor… o i_model {base:'sword|staff|ax
 
 MODELO EN LA MANO
 - Míralo con render_item: primera y tercera persona, mano secundaria y posturas de arco y escudo.
+- Si es largo (bastón, lanza, espada grande) lee get_guide objeto_largo.
 - Constrúyelo vertical, con la punta hacia +Y. El centro del agarre va en (0, 24, 0), que es el pivote del hueso raíz. Ese hueso lleva binding para unirse a la mano; no lo quites.
 - Una espada mide unas 26-32 unidades, un bastón 32-40.
 - Las animaciones hold_first_person y hold_third_person colocan la pieza. Si en el juego queda torcida, se corrigen ahí, no en el modelo.
-- El icono del inventario es una imagen de 16 × 16 aparte: píntala con edit_texture image y registra su nombre en item_texture.json.
+- El icono del inventario es una imagen de 16 × 16 aparte: make_icon la saca del modelo con el estilo de los demás iconos, y se retoca con edit_texture. Registra su nombre en item_texture.json.
 
 COMPONENTES: max_stack_size, damage, durability, hand_equipped, enchantable, digger, repairable, food + use_modifiers + use_animation, cooldown, throwable + projectile, wearable, block_placer, glint, rarity.
 Acciones al usarlo: componente personalizado registrado con itemComponentRegistry.registerCustomComponent, o world.afterEvents.itemUse.
 Recetas en BP recipes/: shaped, shapeless, furnace. Llevan "unlock" en las versiones nuevas.
-Prueba: /give @s prefijo:id.` },
+Prueba: /give @s prefijo:id, o server_test con steps give y use.` },
 
   script: { title: 'API de scripts, estado y rendimiento', text: `SCRIPTS (@minecraft/server)
 - El manifest del BP necesita un módulo «script» con entry y la dependencia @minecraft/server con una versión. Mira la que ya usa el proyecto y no la cambies sin motivo. Usa versiones estables salvo que se pida una función beta.
@@ -356,6 +358,7 @@ Prueba: /give @s prefijo:id.` },
 - Componentes personalizados de bloque e ítem: se registran en system.beforeEvents.startup.
 - Valores ajustables (daños, tiempos, distancias) juntos en un objeto CONFIG al principio.
 - Añade tus módulos importándolos desde el archivo de entrada que ya existe; no lo reemplaces.
+- Si hace daño lee get_guide combate. Para guardar varios archivos que dependen unos de otros usa write_files: o entran todos o ninguno.
 - Para jefes, misiones, dinero, habilidades, armas, mascotas, oleadas o mazmorras empieza por add_system (get_guide sistemas) en lugar de escribirlo desde cero.
 COMPRUEBA con check_scripts: sintaxis, importaciones, funciones que no existen o que se quitaron, lo que un before-event no permite, y cuántas tareas se repiten por segundo. Para subir de versión usa upgrade_addon, solo si el usuario lo pide. Con server_test, si el usuario lo permite, se ejecuta en un servidor de verdad. Después de que el usuario pruebe en el juego, read_game_log dice los errores.` },
 
@@ -396,5 +399,39 @@ EVENTOS: sequence hace todos los pasos; randomize [{weight, …}] hace uno; se e
 CURVAS: curve {name:"variable.t", type:"catmull_rom", nodes:[0,0,1,0,0]} y usa v.t en size. bezier_chain lleva tiempo, valor y pendiente por punto.
 CHOQUE: collision {radius:0.1, bounce:0.4} y míralo con render_particle {scene:"escalon"}. light: 3 enseña cómo queda a oscuras si tiene la operación light.
 MÓVILES: render_particle dice cuántas hay a la vez y cuánta pantalla cubre lo transparente; haz caso a sus avisos.
-Se lanza con /particle prefijo:id, desde una animación (effect) o con dimension.spawnParticle.` },
+Se lanza con /particle prefijo:id, desde una animación (effect) o con dimension.spawnParticle.
+VARIAS A LA VEZ: míralas juntas con render_effect; lee get_guide magia_con_volumen.` },
+
+  objeto_largo: { title: 'bastones, lanzas y espadas grandes: que no apunten hacia atrás al andar o golpear', text: `OBJETO LARGO EN LA MANO
+1. Inclínalo hacia delante en la postura de tercera persona, no lo dejes vertical: al golpear el brazo gira hacia atrás y la punta de un objeto vertical acaba a la espalda. Entre 25 y 45 grados suele bastar.
+2. Comprueba quieto, andando y golpeando. render_item enseña los tres en tercera persona y avisa si la punta queda hacia atrás. EJEMPLO: render_item {id:'miaddon:hacha', views:['third'], angles:['left','three_quarter']}
+3. Postura propia al lanzar un hechizo: es una animación del jugador. Un valor fijo se suma al movimiento del juego y el brazo se pasa. Para sustituirlo usa (objetivo - this) * mezcla: «this» es lo que ya había puesto el juego, objetivo son los grados que quieres y mezcla va de 0 a 1. EJEMPLO: edit_animation {path:'animations/lanzar.animation.json', ops:[{op:'create', id:'animation.miaddon.lanzar', loop:'hold', length:0.8}, {op:'constant', id:'animation.miaddon.lanzar', bone:'rightarm', channel:'rotation', value:['(-95 - this) * math.clamp(q.anim_time * 4, 0, 1)', '(0 - this) * math.clamp(q.anim_time * 4, 0, 1)', '(0 - this) * math.clamp(q.anim_time * 4, 0, 1)']}]}
+4. Mírala encima de cada postura del juego y mirando arriba y abajo. EJEMPLO: render_item {id:'miaddon:hacha', views:['third'], player_animation:'animation.miaddon.lanzar', times:[0, 0.2, 0.6], look:{x:-30, y:0}}
+5. Desde un script se lanza con player.playAnimation('animation.miaddon.lanzar', { blendOutTime: 0.2 }).
+6. En primera persona la pieza no debe tapar el centro de la pantalla.` },
+
+  magia_con_volumen: { title: 'rayos, círculos y auras que no parecen una lámina', text: `MAGIA CON VOLUMEN
+- Varias capas suaves en lugar de una lámina: un núcleo claro y estrecho, un halo ancho y tenue, y chispas sueltas. Cada capa con su tamaño, su color y su ritmo.
+- Puntas apagadas: la textura llega a transparente antes de su borde. render_particle avisa si el dibujo queda cortado.
+- Rayos: facing {mode:'lookat_direction', direction:[x,y,z]}: el largo sigue tu dirección y la cara gira hacia quien mira. Tamaño [medio ancho, medio largo]. No uses rotate_xyz para un rayo.
+- Círculos en el suelo o de frente: facing {mode:'direction_z', direction:[0,1,0]}: la cara mira a donde dices y no gira con la cámara. En el suelo, direction es hacia arriba.
+- Dos que decidan lo mismo se estorban: no mezcles parametric con dynamic para mover, ni dos formas de emisor.
+- La luz sumada (particles_add) desaparece sobre el cielo de día. Pon al menos una capa con particles_blend.
+- Míralo entero, con el jugador como medida, en varios momentos y fondos. EJEMPLO: render_effect {effects:[{path:'particles/tajo.json', at:[0,1.4,-1]}, {path:'particles/tajo.json', at:[0,1.4,-3], start:0.1}], times:[0.05, 0.2], backgrounds:['dark','sky','block'], item:'miaddon:hacha'}
+- La respuesta da el coste de todo junto. Si un script la repite, dilo con every y until: cuenta lo que se acumula.` },
+
+  combate: { title: 'daño desde scripts: golpes seguidos, mascotas y otros jugadores', text: `COMBATE CON SCRIPTS
+- Golpes seguidos: durante medio segundo tras un golpe, a una criatura solo le entra lo que el nuevo pase del anterior. Cinco golpes de 4 en el mismo instante quitan 4, no 20. Junta el daño en una sola llamada, o separa los golpes 10 ticks o más.
+- No hieras a quien no toca: ni al que lanza, ni a sus mascotas, ni a otros jugadores salvo que el usuario lo pida. Una criatura domada tiene minecraft:is_tamed; el componente minecraft:tameable desaparece al domarla, así que no sirve para saberlo.
+- Pon siempre damagingEntity: sin él la criatura no sabe a quién responder y no cuenta la muerte.
+EJEMPLO de a quién se hiere:
+function objetivos(player, center, radius) {
+  return player.dimension.getEntities({ location: center, maxDistance: radius, excludeTypes: ['minecraft:item', 'minecraft:xp_orb', 'minecraft:player'] })
+    .filter((e) => e.isValid && e.id !== player.id && !e.hasComponent('minecraft:is_tamed') && e.hasComponent('minecraft:health'));
+}
+FIN
+- Una llamada por criatura y lanzamiento: e.applyDamage(8, { cause: EntityDamageCause.entityAttack, damagingEntity: player }).
+- Enfriamiento con el componente cooldown del objeto y player.startItemCooldown, no con contadores propios.
+- Limpia lo que dejas: al terminar, sin criaturas de ayuda ni tareas repetidas. Si el jugador se va a mitad, la tarea se para.
+- Pruébalo de verdad con server_test y steps: give, look, use, wait. Dice la vida que quita cada paso y lo que sobra al final.` },
 };

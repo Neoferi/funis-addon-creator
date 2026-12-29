@@ -607,14 +607,14 @@ export class Modeler {
     const NAMES = { cylinder: 'Cilindro', cone: 'Cono', sphere: 'Esfera', tube: 'Tubo hueco', ring: 'Anillo', wedge: 'Rampa', pyramid: 'Pirámide', rounded_box: 'Caja biselada', stairs: 'Escalera', spiral: 'Espiral', arch: 'Arco', gear: 'Engranaje', crystal: 'Cristal' };
     const c = this.mainCube, at = c ? G.center(c) : this.mainBone ? G.vec(this.mainBone.pivot) : [0, 8, 0];
     const r = await dialog('Añadir forma', (close) => {
-      const v = { type: 'cylinder', axis: 'y', w: 8, h: 8, d: 8, sides: 8, steps: 6, thickness: 1, turns: 2 }, box = h('div.formgrid'), count = h('p.hint', { role: 'status' });
-      const get = () => ({ type: v.type, axis: v.axis, size: [v.w, v.h, v.d], sides: v.sides, steps: v.steps, thickness: v.thickness, turns: v.turns, center: at, ...(ROUND.includes(v.type) ? { radius: v.w / 2, length: v.h } : {}) });
+      const v = { type: 'cylinder', axis: 'y', w: 8, h: 8, d: 8, sides: 8, steps: 6, thickness: 1, turns: 2, round: false, overlap: 0 }, box = h('div.formgrid'), count = h('p.hint', { role: 'status' });
+      const get = () => ({ type: v.type, axis: v.axis, size: [v.w, v.h, v.d], sides: v.sides, steps: v.steps, thickness: v.thickness, turns: v.turns, center: at, ...(ROUND.includes(v.type) ? { radius: v.w / 2, length: v.h } : {}), ...(['ring', 'spiral'].includes(v.type) ? { ...(v.round && { round: true }), ...(v.overlap > 0 && { overlap: v.overlap }), ...(v.type === 'spiral' && { width: v.thickness }) } : {}) });
       const show = () => { try { count.textContent = `${G.shape(get()).length} cubos`; } catch (e) { count.textContent = e.message; } };
       const num = (k, label, min, max, step = 1) => h('label.field', {}, label, h('input', { type: 'number', min, max, step: step === 0.5 ? 'any' : step, value: v[k], oninput: (e) => { v[k] = Math.min(max, Math.max(min, +e.target.value || min)); show(); } }));
       const draw = () => {
         const round = ROUND.includes(v.type);
         box.replaceChildren(...[h('label.field', {}, 'Forma', h('select', { onchange: (e) => { v.type = e.target.value; draw(); } }, Object.entries(NAMES).map(([k, l]) => h('option', { value: k, selected: k === v.type }, l)))), !['wedge', 'stairs', 'rounded_box'].includes(v.type) && h('label.field', {}, 'Eje', h('select', { onchange: (e) => { v.axis = e.target.value; show(); } }, ['x', 'y', 'z'].map((a) => h('option', { value: a, selected: a === v.axis }, a.toUpperCase())))),
-          num('w', round ? 'Diámetro' : 'Ancho', 0.1, 256, 0.5), num('h', round ? 'Largo' : 'Alto', 0.1, 256, 0.5), !round && num('d', 'Fondo', 0.1, 256, 0.5), ['cylinder', 'cone', 'sphere', 'tube', 'ring', 'arch', 'spiral'].includes(v.type) && num('sides', 'Lados', 4, 24, 2), ['cone', 'sphere', 'pyramid', 'stairs', 'wedge'].includes(v.type) && num('steps', 'Pasos', 2, 24), ['tube', 'ring', 'arch', 'gear', 'wedge'].includes(v.type) && num('thickness', 'Grosor', 0.1, 64, 0.5), v.type === 'spiral' && num('turns', 'Vueltas', 0.5, 12, 0.5)].filter(Boolean));
+          num('w', round ? 'Diámetro' : 'Ancho', 0.1, 256, 0.5), num('h', round ? 'Largo' : 'Alto', 0.1, 256, 0.5), !round && num('d', 'Fondo', 0.1, 256, 0.5), ['cylinder', 'cone', 'sphere', 'tube', 'ring', 'arch', 'spiral'].includes(v.type) && num('sides', 'Lados', 4, 24, 2), ['cone', 'sphere', 'pyramid', 'stairs', 'wedge'].includes(v.type) && num('steps', 'Pasos', 2, 24), ['tube', 'ring', 'arch', 'gear', 'wedge', 'spiral'].includes(v.type) && num('thickness', 'Grosor', 0.1, 64, 0.5), v.type === 'spiral' && num('turns', 'Vueltas', 0.5, 12, 0.5), ['ring', 'spiral'].includes(v.type) && num('overlap', 'Cuánto se pisan los tramos', 0, 16, 0.5), ['ring', 'spiral'].includes(v.type) && h('label.check', {}, h('input', { type: 'checkbox', checked: v.round, onchange: (e) => { v.round = e.target.checked; show(); } }), h('span', {}, 'Sección redonda'))].filter(Boolean));
         show();
       };
       draw();
@@ -623,6 +623,33 @@ export class Modeler {
     if (!r) return;
     const name = G.uniqueName(this.g, r.type);
     this.edit([{ op: 'add_bone', name, parent: this.mainBone?.name, pivot: at }, { op: 'shape', bone: name, ...r }], [{ bone: name, index: null }]);
+  }
+  /** Repite la pieza elegida sobre una esfera, mirando hacia fuera. */
+  async onSphere() {
+    const b = this.mainBone; if (!this.can() || !b) return;
+    const r = await dialog('Repartir sobre una esfera', (close) => {
+      const v = { count: 42, radius: 16, half: '' }, count = h('p.hint', { role: 'status' }), op = () => ({ op: 'on_sphere', bone: b.name, count: v.count, radius: v.radius, ...(v.half && { half: v.half }) });
+      const show = () => { try { const w = structuredClone(this.g); count.textContent = G.applyOps(w, [op()])[0]; } catch (e) { count.textContent = e.message; } };
+      const num = (k, label, min, max) => h('label.field', {}, label, h('input', { type: 'number', min, max, step: 'any', value: v[k], oninput: (e) => { v[k] = +e.target.value || min; show(); } }));
+      show();
+      return h('form', { onsubmit: (e) => { e.preventDefault(); close(op()); } }, num('count', 'Piezas (12, 42, 92 y 162 encajan hexágonos)', 2, 642), num('radius', 'Radio', 0.1, 512), h('label.field', {}, 'Qué parte', h('select', { onchange: (e) => { v.half = e.target.value; show(); } }, [['', 'Toda la esfera'], ['+y', 'Media, hacia arriba'], ['-z', 'Media, hacia delante']].map(([k, l]) => h('option', { value: k }, l)))), count, h('p.hint', {}, 'La parte de arriba de la pieza queda hacia fuera.'), h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, 'Repartir')));
+    });
+    if (r) this.edit([r], [{ bone: b.name, index: null }]);
+  }
+  /** Icono del objeto a partir del modelo, con el estilo de los iconos del addon. */
+  async makeIcon() {
+    const rp = state.project?.rp; if (!rp || !this.img) { toast('Hace falta un resource pack y la textura del modelo', 'error'); return; }
+    const [{ snapshot }, { makeIcon, styleOf }, { decodePng }] = await Promise.all([import('./snapshot.js'), import('../shared/iconmaker.js'), import('../shared/image.js')]), icons = [];
+    for (const f of (state.files.get(rp.id)?.files ?? []).filter((x) => /^textures\/items\/.+\.png$/i.test(x)).slice(0, 40)) { const i = await api('read', rp.id, f).then((d) => decodePng(new Uint8Array(d.data))).catch(() => null); if (i && i.width === i.height && i.width >= 8 && i.width <= 64) icons.push(i); }
+    const st = styleOf(icons), v = { size: 16, view: 'front', colors: st.colors, outline: st.outline, name: this.geoId.replace(/^geometry\./, '').replace(/\W+/g, '_').toLowerCase() }; let icon = null;
+    await dialog('Crear icono', (close) => {
+      const c = h('canvas.pixel', { width: 16, height: 16, style: { width: '160px', height: '160px', imageRendering: 'pixelated', background: 'var(--bg2, #20242c)' } }), said = h('p.hint', { role: 'status' });
+      const show = async () => { try { const photo = await decodePng(await snapshot({ g: this.g, img: this.img, size: 512, views: [v.view], clear: true, labels: false })); icon = makeIcon(photo, { ...v, dark: st.dark }); c.width = c.height = v.size; c.getContext('2d').putImageData(new ImageData(icon.data, v.size, v.size), 0, 0); said.textContent = st.from ? `Estilo tomado de los iconos del addon: ${st.from}` : ''; } catch (e) { icon = null; said.textContent = e.message; } };
+      const pick = (k, label, l) => h('label.field', {}, label, h('select', { onchange: (e) => { v[k] = k === 'size' ? +e.target.value : e.target.value; show(); } }, l.map(([a, t]) => h('option', { value: a, selected: a === v[k] }, t))));
+      const go = async (e) => { e.preventDefault(); if (!icon) return; const rel = `textures/items/${v.name.trim().replace(/\.png$/i, '')}.png`; try { const w = await api('write', rp.id, rel, await encodePng(icon), null); if (w.exists) { said.textContent = `«${rel}» ya existe: escribe otro nombre`; return; } close(); toast('Icono creado: ' + rel); } catch (x) { fail(x); } };
+      show();
+      return h('form', { onsubmit: go }, h('div.row', {}, c, h('div.grow', {}, pick('size', 'Tamaño', [[16, '16 × 16'], [32, '32 × 32']]), pick('view', 'Lado', [['front', 'Frente'], ['left', 'Lado izquierdo'], ['right', 'Lado derecho'], ['three_quarter', 'Tres cuartos']]), h('label.field', {}, 'Tonos', h('input', { type: 'number', min: 3, max: 32, value: v.colors, oninput: (e) => { v.colors = Math.max(3, Math.min(32, +e.target.value || 3)); show(); } })), h('label.check', {}, h('input', { type: 'checkbox', checked: v.outline, onchange: (e) => { v.outline = e.target.checked; show(); } }), h('span', {}, 'Borde oscuro')))), h('label.field', {}, 'Nombre', h('input', { value: v.name, required: true, pattern: '[\\w.\\/\\-]+', spellcheck: false, oninput: (e) => { v.name = e.target.value; } })), said, h('footer', {}, button('Cancelar', () => close()), h('button.btn.primary', { type: 'submit' }, 'Crear icono')));
+    });
   }
   remove() {
     if (this.mode !== 'edit' || !this.sel.length) return;
@@ -813,12 +840,13 @@ export class Modeler {
       ...(own && this.sel.length ? [['Girar 90° en X', 0], ['Girar 90° en Y', 1], ['Girar 90° en Z', 2]].map(([label, a]) => ({ label, run: () => this.turn(a, 90) })) : []),
       own && (this.mainCube || (this.mainBone && G.cubesOf(this.mainBone).length === 1)) && { label: 'Cortar cubo…', key: 'K', run: () => cutCube(this) }, own && { label: 'Cambiar nombres en lote…', run: () => renameMany(this) }, this.work.own && this.sel.length > 0 && { label: 'Guardar la selección como grupo…', run: () => this.work.addGroup() },
       own && { label: 'Añadir desde una imagen…', run: () => imageToCubes((cubes, img, o) => this.fromImage(cubes, img, o)) },
+      own && this.mainBone && G.cubesOf(this.mainBone).length > 0 && { label: 'Repartir sobre una esfera…', run: () => this.onSphere().catch(fail) },
       own && this.sel.length > 0 && { label: 'Centrar el pivote', run: () => this.centerPivot() },
       own && { label: 'Centrar el modelo y apoyarlo en el suelo', run: () => this.edit([{ op: 'center', ground: true }]) }, own && { label: 'Escalar…', run: async () => { const v = await prompt('Escalar', 'Factor (2 = el doble)', '1.5', { check: (x) => (+x > 0 && +x <= 64 ? null : 'Escribe un número mayor que 0') }); if (v) this.edit([{ op: 'scale', factor: +v, ...(this.main ? { bones: [...new Set(this.sel.flatMap((s) => [s.bone, ...G.descendants(this.g, s.bone).map((b) => b.name)]))], around: G.vec(this.mainBone.pivot) } : {}) }]); } },
       own && '-', own && { label: 'Repartir la textura (UV)…', run: () => this.autoUv() }, own && { label: 'Nueva textura…', run: () => this.newTexture() }, own && this.img && { label: 'Buscar sitio en la textura…', run: () => this.skins.place().catch(fail) }, own && this.img && { label: 'Limpiar lo que no se usa…', run: () => this.skins.clean().catch(fail) }, { label: 'Imagen de referencia…', run: () => this.pickReference() },
       { label: 'Revisar el modelo', run: () => this.report() }, '-',
       ...(own ? pluginCommands('model').map((c) => ({ label: `${c.label} (${c.plugin})`, run: c.run })) : []),
-      { label: 'Exportar GLB (glTF)', run: () => this.exportAs('glb') }, { label: 'Exportar OBJ', run: () => this.exportAs('obj') }, { label: 'Exportar .bbmodel', run: () => this.exportAs('bbmodel') }, { label: 'Guardar captura PNG', run: () => this.exportAs('png') },
+      { label: 'Exportar GLB (glTF)', run: () => this.exportAs('glb') }, { label: 'Exportar OBJ', run: () => this.exportAs('obj') }, { label: 'Exportar .bbmodel', run: () => this.exportAs('bbmodel') }, { label: 'Guardar captura PNG', run: () => this.exportAs('png') }, { label: 'Crear icono…', run: () => this.makeIcon().catch(fail) },
     ];
   }
   pickReference() { const i = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', onchange: () => i.files[0] && this.work.addRef(i.files[0]).catch(() => toast('Esa imagen no se puede leer', 'error')) }); i.click(); }

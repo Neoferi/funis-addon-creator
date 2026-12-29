@@ -272,7 +272,7 @@ export const OPS = {
     return { text: `${n} escalones, el último en ${[a[0] + sx * (n - 1), b[1], a[2] + sz * (n - 1)].join(', ')}` };
   },
   carve(e, o) {
-    const [lo, hi] = o.center ? radii(point(o.center, 'center'), point(o.radii, 'radii')) : e.zone(o, false), c = lo.map((v, i) => (v + hi[i]) / 2), r = lo.map((v, i) => Math.max(1, (hi[i] - v + 1) / 2)), rough = num(o.roughness, 'roughness', 0.35, 0, 1), seed = num(o.seed, 'seed', 1), n = noise(seed), sc = num(o.scale, 'scale', 5, 1, 64), floor = Math.round(num(o.floor, 'floor', lo[1])), air = e.spec(o.block ?? 'air'), step = o.flat ? 0 : 1, in3 = new Map(), safe = o.protect_data === false ? null : e.match('data');
+    const [lo, hi] = o.center ? radii(point(o.center, 'center'), point(o.radii, 'radii')) : e.zone(o, false), c = lo.map((v, i) => (v + hi[i]) / 2), r = lo.map((v, i) => Math.max(1, (hi[i] - v + 1) / 2)), rough = num(o.roughness, 'roughness', 0.35, 0, 1), seed = num(o.seed, 'seed', 1), n = noise(seed), sc = num(o.scale, 'scale', 5, 1, 64), floor = Math.round(num(floorY(o), 'floor_y', lo[1])), air = e.spec(o.block ?? 'air'), step = o.flat ? 0 : 1, in3 = new Map(), safe = o.protect_data === false ? null : e.match('data');
     const ground = (x, z) => floor + (step && n(x / 6 + 91, 7, z / 6 - 13) > 0.62 ? 1 : 0);
     e.each([lo, hi], (x, y, z) => { if (y < ground(x, z)) return; const dy = Math.max(0, (y - floor) / Math.max(1, hi[1] - floor + 0.5)), d = Math.abs((x - c[0]) / r[0]) ** 2.4 + dy ** 2.4 + Math.abs((z - c[2]) / r[2]) ** 2.4; if (d <= 1 - rough * (n(x / sc, y / sc, z / sc) * 0.9 + 0.1 * n(x / 2, y / 2, z / 2)) * 1.1) in3.set(e.s.index(x, y, z), [x, y, z]); });
     // Los huecos sueltos que deja el ruido no se excavan: todo lo excavado queda unido
@@ -380,6 +380,8 @@ Object.assign(StructEditor.prototype, {
 });
 
 /** Recubre de pared lo que rodea a unas casillas, sin tapar lo que ya era aire. */
+/** Altura del suelo: «floor_y». «floor», el nombre antiguo, sigue valiendo si es un número; en tunnel «floor» es un bloque. */
+const floorY = (o) => { if (o.floor_y !== undefined && o.floor !== undefined && +o.floor !== +o.floor_y) throw new Error('floor_y y floor son lo mismo: pon solo floor_y'); const v = o.floor_y ?? o.floor; if (v !== undefined && !Number.isFinite(+v)) throw new Error(`Aquí el suelo es una altura: floor_y es un número${typeof v === 'string' ? `. Para cambiar el bloque del suelo usa después replace o fill con «${v}»` : ''}`); return v; };
 function lining(e, cells, o) {
   const th = num(o.thickness, 'thickness', 1, 1, 8), put = e.pick(o.wall, rng(o.seed), 'wall'), was = e.match('void'), inside = new Set();
   for (let i = 0; i < cells.length; i += 3) inside.add(cells[i] + ',' + cells[i + 1] + ',' + cells[i + 2]);
@@ -399,14 +401,14 @@ function expandRoom(e, o) {
   for (let r = 0; r <= 3 && !seed; r++) for (let b = 0; b <= r && !seed; b++) for (let a = -r; a <= r && !seed; a++) for (let c = -r; c <= r && !seed; c++) if (Math.max(Math.abs(a), b, Math.abs(c)) === r && open(at[0] + a, at[1] + b, at[2] + c)) seed = [at[0] + a, at[1] + b, at[2] + c];
   if (!seed) throw new Error(`En «at» hay ${label(e.at(...at))} y no hay ningún hueco cerca. Indica una casilla de aire dentro de la sala`);
   let fy = seed[1];
-  if (o.floor !== undefined) fy = Math.round(num(o.floor, 'floor')); else while (fy > 0 && open(seed[0], fy - 1, seed[2])) fy--;
+  if (floorY(o) !== undefined) fy = Math.round(num(floorY(o), 'floor_y')); else while (fy > 0 && open(seed[0], fy - 1, seed[2])) fy--;
   const lo = [at[0] - Math.floor(w / 2), fy, at[2] - Math.floor(d / 2)], hi = [lo[0] + w - 1, fy + h - 1, lo[2] + d - 1], need = [lo.map((v) => v - th), hi.map((v) => v + th)];
   if (o.floor_thickness !== undefined) need[0][1] = fy - num(o.floor_thickness, 'floor_thickness', 1, 1, 16);
   if (need[0].some((v) => v < 0) || need[1].some((v, i) => v >= s.size[i])) {
     const a = need[0].map((v) => Math.max(0, -v)), b = need[1].map((v, i) => Math.max(0, v - s.size[i] + 1));
     if (a[1] && !a[0] && !a[2] && !b.some(Boolean) && o.floor_thickness === undefined && fy >= 1) need[0][1] = 0; // el suelo no puede ser más grueso que lo que hay debajo
     else if (o.grow !== true) throw new Error(`La sala con sus paredes no cabe: faltan ${a.map((v, i) => `${'xyz'[i]}: ${v} antes y ${b[i]} después`).join('; ')}. Mueve «at», baja thickness, o usa grow: true para ampliar la estructura`);
-    else { const size = s.size.map((v, i) => v + a[i] + b[i]), c = e.whole(); e.rebuild(size, a, c); const r = expandRoom(e, { ...o, at: at.map((v, i) => v + a[i]), floor: fy + a[1], grow: false }); e.notes.add(`La estructura creció a ${size.join(' × ')}; todo se desplazó ${a.join(', ')}`); return r; }
+    else { const size = s.size.map((v, i) => v + a[i] + b[i]), c = e.whole(); e.rebuild(size, a, c); const r = expandRoom(e, { ...o, at: at.map((v, i) => v + a[i]), floor: undefined, floor_y: fy + a[1], grow: false }); e.notes.add(`La estructura creció a ${size.join(' × ')}; todo se desplazó ${a.join(', ')}`); return r; }
   }
   // La sala de ahora: lo que está unido a «at» dentro de la zona de trabajo, y de qué está hecha
   const [nl, nh] = need, near = (x, y, z) => x >= nl[0] - 1 && x <= nh[0] + 1 && y >= nl[1] - 1 && y <= nh[1] + 1 && z >= nl[2] - 1 && z <= nh[2] + 1;

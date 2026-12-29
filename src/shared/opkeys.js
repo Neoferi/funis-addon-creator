@@ -15,7 +15,8 @@ export const OP_KEYS = {
   modelo: make({
     add_bone: 'name parent pivot rotation binding mirror cubes', set_bone: 'bone name parent rename pivot rotation binding mirror', remove_bone: 'bone name keep_children',
     add_cube: 'bone origin center size pivot rotation inflate mirror uv', set_cube: 'bone index origin size pivot rotation inflate mirror uv', remove_cube: 'bone index', move_cube: 'bone index to', clear_bone: 'bone',
-    shape: 'bone parent pivot tilt inflate type center axis size radius length sides steps rotation radius_top thickness bevel arc start teeth turns points smooth width width_end height height_end',
+    shape: 'bone parent pivot tilt inflate type center axis size radius length sides steps rotation radius_top thickness bevel arc start teeth turns points smooth width width_end height height_end widths round overlap groups every',
+    on_sphere: 'bone radius count center half',
     duplicate: 'bone index count offset axis angle around', duplicate_bone: 'bone name offset', mirror_bone: 'bone bones to', flip: 'bone bones axis', move: 'bone bones index by offset only',
     scale: 'bone bones factor around keep_uv', align: 'axis items to at', distribute: 'axis items', center: 'axis ground', center_pivot: PIECE, pivot: 'pivot keep index bone', display: 'slot clear rotation translation scale',
     set_uv: 'bone index face uv uv_size rotation material', face_uv: 'bone bones', auto_uv: 'mode density share bones', texture_size: 'width height', uv_resize: 'width height adjust',

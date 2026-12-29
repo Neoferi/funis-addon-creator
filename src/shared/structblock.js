@@ -60,7 +60,7 @@ export function makeBlock(spec, blocks) {
 
 /** ¿Deja pasar a una criatura? own(nombre) responde por los bloques del addon, o undefined si no se sabe. */
 const OPEN = /^((cave_|void_)?air|structure_void|light_block.*|.*(sapling|torch|button|pressure_plate|_sign|banner|carpet|rail|tulip|orchid|roots|sprouts|fungus|fern|_grass|vines?|vines_.*|lichen|vein|clump|coral|coral_fan|wall_fan|flower|petals|wildflowers|bush|daisy|bluet|allium|poppy|dandelion|valley|rose|propagule|eyeblossom|seagrass|kelp|wart|wheat|carrots|potatoes|beetroot|stem|mushroom|moss|litter|lilac|peony|reeds|web|wire|tripwire_hook|lever|fire|portal|redstone_torch|ladder|cobweb|snow_layer|frame|dripleaf|pickle|egg|blossom))$/;
-const SOLID = /^(.*(_block|_stem_block)|moss_block|pale_moss_block|(crimson|warped|mushroom)_stem|stripped_.*_stem|big_dripleaf|dragon_egg|turtle_egg|sniffer_egg|sea_pickle|nether_wart_block|warped_wart_block|melon_block|snow|dried_ghast|rail_.*)$/;
+const SOLID = /^(.*(_block|_stem_block)|moss_block|pale_moss_block|(crimson|warped|mushroom)_stem|stripped_.*_stem|big_dripleaf|dragon_egg|turtle_egg|sniffer_egg|sea_pickle|nether_wart_block|warped_wart_block|melon_block|snow|dried_ghast|rail_.*|dirt_with_roots|(muddy_)?mangrove_roots|chorus_flower|end_portal_frame)$/;
 export function passable(b, own) {
   if (!b) return false;
   if (AIR.has(b.name)) return true;

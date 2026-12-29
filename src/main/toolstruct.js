@@ -14,6 +14,8 @@ import { pieceKey } from '../shared/worldcheck.js';
 import { gunzipSync } from 'node:zlib';
 import { S as s, N as n, B as b, ARR as arr, OBJ as obj, OPSLIST, FROM } from './toolkit.js';
 
+/** El paso existe solo si el terreno del mundo pone el suelo o el hueco. */
+const WORLD_WAY = 'depende del terreno: por ahí la pieza lleva structure_void o casillas sin bloque, y el suelo lo pone el mundo';
 const FILE = s('Ruta del .mcstructure en el BP. Ejemplo: structures/miaddon/cueva.mcstructure'), POS = (d) => arr(n('Coordenada'), d + ' [x, y, z]');
 export const SHOTS = ['northeast', 'northwest', 'southeast', 'southwest', 'top', 'bottom', 'north', 'south', 'east', 'west'];
 export const STRUCT_TOOLS = [
@@ -123,9 +125,9 @@ export function structRun(kit) {
       return sizes.slice(0, 6).map((q) => {
         const r = mobSpace(st, { width: q.width, height: q.height, own: w.own, exit: pos(a.exit, 'exit'), from: pos(a.from, 'from') });
         const L = [`${a.mob ?? 'Criatura'}${q.name ? `, grupo «${q.name}»` : ''}: ${q.width} × ${q.height}${q.guess ? ' (no tiene collision_box; se usa la medida normal)' : ''}. Necesita ${r.w} de ancho y ${r.h} de alto libres.`, `Cabe en ${r.cells} posiciones, de ${r.area} casillas de suelo libres.`];
-        if (r.best) L.push(`La zona más amplia tiene ${r.best.n} posiciones, empieza en ${r.best.at.join(', ')} y ${r.best.exit ? 'llega a la salida' : 'no llega a ninguna salida'}.`);
-        for (const x of r.spawners) L.push(`- ${x.kind} en ${x.at.join(', ')} (genera ${x.mobs.join(', ') || 'nada'}, a ${x.range} bloques): ${x.spots ? `cabe en ${x.spots} posiciones y ${x.exit ? `puede salir por ${x.exit.join(', ')}` : 'no puede llegar a la salida'}` : 'NO cabe a su alrededor: no aparecerá'}`);
-        if (r.point) L.push(`Desde ${a.from.join(', ')}: ${r.point.fits ? `cabe y ${r.point.exit ? 'llega a la salida' : 'no llega a la salida'}` : 'no cabe'}.`);
+        if (r.best) L.push(`La zona más amplia tiene ${r.best.n} posiciones, empieza en ${r.best.at.join(', ')} y ${r.best.exit ? 'llega a la salida' : r.best.maybe ? WORLD_WAY : 'no llega a ninguna salida'}.`);
+        for (const x of r.spawners) L.push(`- ${x.kind} en ${x.at.join(', ')} (genera ${x.mobs.join(', ') || 'nada'}, a ${x.range} bloques): ${x.spots ? `cabe en ${x.spots} posiciones y ${x.exit ? `puede salir por ${x.exit.join(', ')}` : x.maybe ? WORLD_WAY : 'no hay paso hasta la salida'}` : 'NO cabe a su alrededor: no aparecerá'}`);
+        if (r.point) L.push(`Desde ${a.from.join(', ')}: ${r.point.fits ? `cabe y ${r.point.exit ? 'llega a la salida' : r.point.maybe ? WORLD_WAY : 'no hay paso hasta la salida'}` : 'no cabe'}.`);
         return L.join('\n');
       }).join('\n\n');
     },

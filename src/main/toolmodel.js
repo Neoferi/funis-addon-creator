@@ -1,7 +1,8 @@
 /** Herramientas de modelado que usan la misma lógica que el taller 3D: imagen a modelo, objeto en la mano y .bbmodel. */
 import { parseJsonc } from '../shared/jsonc.js';
 import { rewriteJson } from '../shared/jsonpatch.js';
-import { decodeImage } from '../shared/image.js';
+import { decodeImage, decodePng, encodePng } from '../shared/image.js';
+import { makeIcon, styleOf } from '../shared/iconmaker.js';
 import * as G from '../shared/geo.js';
 import { extrude } from '../shared/geotools.js';
 import { SLOTS, clipsOf, addHold, splitSlot, shiftPose } from '../shared/holdpose.js';
@@ -10,6 +11,7 @@ import { S as s, N as n, B as b, ARR as arr, OBJ as obj } from './toolkit.js';
 const V3 = (d) => arr(n('Número'), d);
 export const MODEL_TOOLS = [
   { name: 'image_to_model', write: true, description: 'Convierte una textura del RP en un modelo con grosor, juntando los píxeles visibles en pocos cubos. Crea un modelo nuevo que usa esa misma textura. Hasta 256 × 256 píxeles.', input: obj({ texture: s('Ruta de la textura en el RP'), path: s('Ruta del .geo.json que se crea'), identifier: s('geometry.algo; si falta sale del nombre'), depth: n('Grosor en unidades; por defecto 1'), scale: n('Unidades por píxel; por defecto 1'), bone: s('Nombre del hueso; por defecto item'), at: V3('Centro de abajo [x, y, z]; por defecto [0, 24, 0], el agarre de un objeto') }, ['texture', 'path']) },
+  { name: 'make_icon', write: true, description: 'Dibuja el icono de un objeto a partir de su modelo: en diagonal, con pocos tonos y borde oscuro. Copia del addon cuántos tonos y qué borde usan sus iconos. Es un punto de partida: míralo y retócalo con edit_texture.', input: obj({ model: s('Ruta del .geo.json en el RP'), geometry: s('Identificador de geometría, si el archivo tiene varias'), texture: s('Ruta de su textura en el RP'), path: s('Ruta del PNG. Ejemplo: textures/items/baston.png'), size: n('16 o 32; por defecto 16'), view: s('Lado que se dibuja; por defecto front', { enum: ['front', 'back', 'left', 'right', 'top', 'three_quarter'] }), colors: n('Tonos, de 3 a 32; por defecto los de los iconos del addon'), outline: b('Con borde oscuro; por defecto como los iconos del addon'), diagonal: b('Lo largo va en diagonal; por defecto sí'), replace: b('Reemplaza un icono que ya existe') }, ['model', 'texture', 'path']) },
   { name: 'pose_item', write: true, description: 'Coloca un objeto en la mano (o una armadura puesta) moviendo su hueso en la animación de esa vista. Si la vista no tiene animación, la crea y la enlaza en el attachable. Los valores se suman a la postura actual; las expresiones y los fotogramas se respetan. Sin cambios, dice qué animación usa cada vista. Revísalo con render_item.', input: obj({ attachable: s('Ruta del attachable en el RP'), first: b('true: primera persona; false: tercera'), slot: s('Dónde va; por defecto main_hand', { enum: SLOTS }), bone: s('Hueso del modelo que se mueve'), position: V3('Cambio de posición [x, y, z] en unidades'), rotation: V3('Cambio de giro [x, y, z] en grados'), scale: V3('Por cuánto se multiplica [x, y, z]'), split: b('Con off_hand: darle su propia postura, en espejo, en vez de compartir la de la mano principal') }, ['attachable']) },
 ];
 
@@ -26,6 +28,16 @@ export function modelRun(kit) {
       G.applyOps(g, [{ op: 'add_bone', name: bone, pivot: at, cubes }, { op: 'visible_bounds' }]);
       const out = await save(ctx, id, rel, G.pretty(json));
       return `Guardado: ${out}. ${cubes.length} cubos en el hueso «${bone}», ${ident}, textura ${img.width} × ${img.height}. Enlázalo en un attachable, una entidad o un bloque para usarlo.`;
+    },
+    async make_icon(a, ctx) {
+      const id = idOf('RP'), size = a.size ?? 16; if (![16, 32].includes(size)) throw new Error('size es 16 o 32'); if (a.colors !== undefined && !(a.colors >= 3 && a.colors <= 32)) throw new Error('colors va de 3 a 32');
+      const rel = ext(a.path, /\.png$/i, '.png'), old = await load(id, rel).catch(absent); if (old && !a.replace) throw new Error('Ese icono ya existe. Usa otra ruta, o replace: true para cambiarlo.');
+      const json = parseJsonc(text(await load(id, ext(a.model, /\.json$/i, '.geo.json')))), g = G.pickGeo(json, a.geometry), img = await decodeImage((await load(id, ext(a.texture, /\.(png|tga)$/i, '.png'))).data, a.texture);
+      const own = kit.files(id).filter((f) => /^textures\/items\/.+\.png$/i.test(f) && f.toLowerCase() !== rel.toLowerCase()).slice(0, 60), icons = []; for (const f of own) { const i = await load(id, f, 1 << 20).then((d) => decodePng(d.data)).catch(() => null); if (i && i.width === i.height && i.width >= 8 && i.width <= 64) icons.push(i); if (icons.length >= 40) break; }
+      const st = styleOf(icons), photo = await decodePng(new Uint8Array(await askUi('snapshot', { g, img, views: [a.view ?? 'front'], size: 512, clear: true, labels: false }, 60000)));
+      const o = { size, colors: a.colors ?? st.colors, outline: a.outline ?? st.outline, dark: st.dark, diagonal: a.diagonal !== false }, icon = makeIcon(photo, o), png = await encodePng(icon), out = await save(ctx, id, rel, png, old), k = 256 / size, big = { width: 256, height: 256, data: new Uint8ClampedArray(256 * 256 * 4) };
+      for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const i = (Math.floor(y / k) * size + Math.floor(x / k)) * 4; big.data.set(icon.data[i + 3] ? icon.data.subarray(i, i + 4) : [40, 44, 54, 255], (y * 256 + x) * 4); }
+      return { text: `Guardado: ${out}. ${size} × ${size}, hasta ${o.colors} tonos${o.outline ? ' y borde oscuro' : ', sin borde'}${st.from ? `, según ${st.from} iconos del addon` : '; el addon no tiene otros iconos de los que copiar el estilo'}. Para usarlo añádelo a textures/item_texture.json y a minecraft:icon.`, images: ctx.vision ? [await encodePng(big)] : [] };
     },
     async pose_item(a, ctx) {
       const id = idOf('RP'), rel = ext(a.attachable, /\.json$/i, '.json'), old = await load(id, rel), att = parseJsonc(text(old)), slot = a.slot ?? 'main_hand', first = a.first === true;

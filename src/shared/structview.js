@@ -126,12 +126,14 @@ export function checkStructure(s, { blocks = null, own, known = null } = {}) {
 
 /**
  * Espacio para una criatura de ese ancho y alto. exit: por dónde se sale; si no se dice, cualquier borde abierto.
+ * loose: cuenta como paso lo que en la pieza es structure_void o no tiene bloque, porque ahí decide el mundo. maybe: solo sale así.
  * @returns {{cells:number, area:number, spawners:object[], exit:boolean, best:object}}
  */
-export function mobSpace(s, { width, height, own, exit = null, from = null, list = false }) {
+export function mobSpace(s, { width, height, own, exit = null, from = null, list = false, loose = false }) {
   const [sx, sy, sz] = s.size, w = Math.max(1, Math.ceil(width - 1e-6)), h = Math.max(1, Math.ceil(height - 1e-6)), n = s.layers[0].length, open = new Uint8Array(n), stand = new Uint8Array(n);
   const pass = s.palette.map((b) => passable(b, own)), low = s.palette.map((b, i) => !pass[i] && !/lava|fire|cactus|magma/.test(b.name));
-  for (let i = 0; i < n; i++) open[i] = s.layers[0][i] >= 0 && pass[s.layers[0][i]] ? 1 : 0;
+  const blank = s.palette.map((b) => b.name === 'minecraft:structure_void'); if (loose) blank.forEach((v, i) => { if (v) low[i] = true; });
+  for (let i = 0; i < n; i++) open[i] = s.layers[0][i] >= 0 ? (pass[s.layers[0][i]] ? 1 : 0) : loose ? 1 : 0;
   /** ¿Cabe con su esquina noroeste en x, y, z? Fuera de la estructura no se cuenta. */
   const free = (x, y, z, up = h) => { if (x < 0 || z < 0 || y < 0 || x + w > sx || z + w > sz || y + up > sy) return false; for (let a = 0; a < w; a++) for (let b = 0; b < up; b++) for (let c = 0; c < w; c++) if (!open[s.index(x + a, y + b, z + c)]) return false; return true; };
   const firm = (x, y, z) => { if (!y) return true; for (let a = 0; a < w; a++) for (let c = 0; c < w; c++) { const p = s.at(x + a, y - 1, z + c); if (p < 0 || low[p]) return true; } return false; };
@@ -161,6 +163,8 @@ export function mobSpace(s, { width, height, own, exit = null, from = null, list
   for (let i = 0; i < n; i++) if (stand[i] && !done[i]) { const g = walk([i]); for (const j of g.list) done[j] = 1; const exits = list || !best || g.n > best.n ? g.list.some(leaves) : false; if (list && exits) for (const j of g.list) ways[j] = 1; if (!best || g.n > best.n) best = { n: g.n, at: xyz(i), exit: exits }; }
   let point = null;
   if (from) { const i = s.inside(...from) ? s.index(...from) : -1, st = []; if (i >= 0) for (let a = 0; a < w; a++) for (let c = 0; c < w; c++) for (const b of [0, -1, 1]) if (s.inside(from[0] - a, from[1] + b, from[2] - c)) st.push(s.index(from[0] - a, from[1] + b, from[2] - c)); const g = walk(st); point = { fits: g.n > 0, reach: g.n, exit: g.list.some(leaves) }; }
+  // Lo que no sale por lo que hay en la pieza, ¿saldría si el terreno del mundo pone el suelo?
+  if (!loose && (s.layers[0].includes(-1) || blank.some(Boolean)) && (spawners.some((x) => x.spots && !x.exit) || (best && !best.exit) || (point?.fits && !point.exit))) { const q = mobSpace(s, { width, height, own, exit, from, loose: true }); spawners.forEach((x, i) => { if (!x.exit && q.spawners[i].exit) x.maybe = true; }); if (best && !best.exit && mobSpace(s, { width, height, own, exit, from: best.at, loose: true }).point.exit) best.maybe = true; if (point && !point.exit && q.point.exit) point.maybe = true; }
   return { w, h, cells, area, spawners, best, point, ...(list ? { spots: [...stand.keys()].filter((i) => stand[i]).map((i) => ({ at: xyz(i), out: ways[i] === 1 })) } : {}) };
 }
 /** Medidas de una criatura: la normal y la de cada grupo que la cambia. j: su JSON del behavior pack. */
