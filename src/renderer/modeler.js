@@ -14,6 +14,7 @@ import { tryJsonc } from '../shared/jsonc.js';
 import { patchJson } from '../shared/jsonpatch.js';
 import { encodePng } from '../shared/image.js';
 import * as G from '../shared/geo.js';
+import * as U from '../shared/uvmove.js';
 import * as V from '../shared/visible.js';
 import { inspect } from '../shared/geotools.js';
 import * as Paint from '../shared/paint.js';
@@ -417,11 +418,25 @@ export class Modeler {
   }
   /** Aplica el último movimiento del arrastre sobre el modelo tal como estaba al empezar. */
   flushDrag() { const ops = this.next; this.next = null; if (!ops) return; this.restore(); try { if (ops.length) G.applyOps(this.g, ops); } catch { this.restore(); } }
-  dragEnd(uv = false) {
+  /** Termina un cambio de UV: avisa si el dibujo va a pisar el de otra pieza, lo lleva y lo apunta como un solo paso. */
+  async uvDone() {
+    this.dragging = false; const same = JSON.stringify(this.base) === JSON.stringify(this.g);
+    if (!same) {
+      const base = this.base, list = this.skins.tramples(base).filter((s) => !this.uv.okOver?.has(U.pieceKey(s.bone, s.index)));
+      if (list.length) {
+        const names = [...new Set(list.map((s) => s.bone))], who = names.slice(0, 4).join(', ') + (names.length > 4 ? '…' : '');
+        if (!(await confirmBox('Mover el dibujo', `Ahí ya hay dibujo de otras piezas (${who}) y se perdería. Para mover solo la UV, quita la marca «Mover el dibujo con la pieza».`, 'Mover igualmente'))) { if (!this.dead) { this.base = base; this.restore(); this.build(); this.panels(true); } return; }
+        if (this.dead) return; this.uv.okOver = new Set([...(this.uv.okOver ?? []), ...list.map((s) => U.pieceKey(s.bone, s.index))]);
+      }
+      this.commit(this.skins.carry(base));
+    }
+    this.build(); this.panels(true);
+  }
+  dragEnd() {
     if (!this.dragging) return;
     this.flushDrag();
     this.dragging = false;
-    if (this.mode === 'animate') this.time.dragEnd(); else if (this.moved && JSON.stringify(this.base) !== JSON.stringify(this.g)) this.commit(uv ? this.skins.carry(this.base) : []);
+    if (this.mode === 'animate') this.time.dragEnd(); else if (this.moved && JSON.stringify(this.base) !== JSON.stringify(this.g)) this.commit();
     this.build(); this.panels(true);
   }
 
@@ -466,9 +481,12 @@ export class Modeler {
   }
   select(s, add = false) {
     if (!s) this.sel = add ? this.sel : []; else { const i = this.sel.findIndex((x) => x.bone === s.bone && x.index === s.index); if (add) { if (i >= 0) this.sel.splice(i, 1); else this.sel.push(s); } else this.sel = [s]; }
+    this.uv.synced(add);
     if (s) this.reveal(s);
-    this.overlay(); this.attach(); this.panels(true); this.view.draw();
+    this.follow();
   }
+  /** Pone al día la lista, el 3D y la textura con lo elegido. */
+  follow() { this.overlay(); this.attach(); this.panels(true); this.view.draw(); }
 
   /** Despliega la lista hasta una pieza. */
   reveal(s) {
@@ -614,7 +632,7 @@ export class Modeler {
     const sum = new Map();
     this.eachCorner((s, x, y) => { const k = s.bone + '\n' + s.index, o = sum.get(k) ?? { s, x: 0, y: 0 }; o.x += x / 8; o.y += y / 8; sum.set(k, o); });
     for (const { s, x, y } of sum.values()) if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && !this.sel.some((q) => q.bone === s.bone && q.index === s.index)) this.sel.push(s);
-    this.overlay(); this.attach(); this.panels(true); this.view.draw();
+    this.uv.synced(true); this.follow();
   }
 
   // ---------- Cámara ----------
@@ -648,7 +666,7 @@ export class Modeler {
   }
 
   // ---------- Acciones ----------
-  selectAll() { this.sel = this.g.bones.filter((b) => !this.work.locked(b.name)).flatMap((b) => this.shownIn(b.name).map((index) => ({ bone: b.name, index }))); this.build(); this.panels(); }
+  selectAll() { this.sel = this.g.bones.filter((b) => !this.work.locked(b.name)).flatMap((b) => this.shownIn(b.name).map((index) => ({ bone: b.name, index }))); this.uv.pickAll(); this.build(); this.panels(); }
   async addBone() {
     if (!this.can()) return;
     const name = await prompt('Nuevo hueso', 'Nombre', G.uniqueName(this.g, 'hueso'), { hint: 'Los nombres con left y right (o izquierda y derecha) permiten reflejar una pieza en la otra.', check: (v) => (!/^[\w .:-]{1,80}$/.test(v) ? 'Usa letras sin acentos, números, _ . y -' : G.boneOf(this.g, v) ? 'Ya existe un hueso con ese nombre' : null) });

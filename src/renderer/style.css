@@ -338,3 +338,5 @@ body:has(> .coach:not([hidden])) #toasts { bottom: 250px; }
 .particlebox input.tiny { width: 52px; padding: 2px 4px; }
 /* Piezas ocultas */
 .obj.unseen > span:not(.chev), .obj.unseen > .icon { opacity: .42; } .showall { margin: 0 6px 6px; width: calc(100% - 12px); justify-content: center; } .showall[hidden] { display: none; }
+/* UV de varias piezas */
+.uvscope { flex: none; padding: 0 10px 8px; } .uvscope .seg { display: flex; } .uvscope .seg > button { flex: 1; padding: 4px 6px; font: inherit; font-size: 12px; color: #cdd4e0; } .uvtools .uvbad { color: #ff8a8a; } .uvtools .uvover span { color: #ffd87a; }

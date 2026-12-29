@@ -42,6 +42,9 @@ export class Work {
     return this.busy;
   }
 
+  /** Sin avisos de caras que pisan otra pieza, en este modelo. */
+  get quiet() { return !!this.data.quietUv; }
+  setQuiet(v) { this.data.quietUv = v; this.save(); }
   /** Recuerda qué piezas están ocultas. */
   keepHidden() { const l = toItems(this.m.g, this.m.hidden, this.m.only); if (this.own) { this.data.hidden = l; this.save(); } else guests.set(this.id, l); }
 

@@ -79,6 +79,15 @@ export function buildModel(geo, material, skip = null) {
   group.scale.setScalar(1 / 16);
   return { group, bones };
 }
+/** Pone al día solo la textura de unos cubos, sin volver a crear el modelo. pieces: hueso → números de cubo. */
+export function refreshUv(meshes, geo, pieces) {
+  const by = new Map(geo.bones.map((b) => [b.name, b])), done = new Set();
+  for (const mesh of meshes) {
+    const { bone, quads } = mesh.userData, set = pieces.get(bone), b = by.get(bone); if (!set || !b || done.has(mesh.geometry)) continue; done.add(mesh.geometry);
+    const uv = mesh.geometry.getAttribute('uv'), now = new Map([...set].flatMap((i) => cubeQuads(b.cubes[i], b, geo.tw, geo.th).map((q) => [i + q.face, q.uv])));
+    quads.forEach((q, i) => { const v = set.has(q.cube) && now.get(q.cube + q.face); if (v) { q.uv = v; for (let k = 0; k < 4; k++) uv.setXY(i * 4 + k, v[k][0], v[k][1]); } }); uv.needsUpdate = true;
+  }
+}
 function resetBone(b) {
   b.node.position.set(...b.base);
   b.node.rotation.set(-b.rot[0] * D, -b.rot[1] * D, b.rot[2] * D);
