@@ -1,6 +1,14 @@
-**Versión de prueba.** Falta comprobarla dentro de Minecraft, así que la 1.7.0 sigue siendo la recomendada. Haz una copia de tus addons antes de usarla.
+Haz una copia de tus addons antes de usarla.
 
-## Lo nuevo desde la 1.7.90
+## Lo nuevo desde la 1.7.0
+
+- **Estructuras**: editor 3D, piezas jigsaw y construcciones traídas de Java.
+- **Texturas**: capas, variantes y mapas PBR. **Partículas**: texturas por capas, choques, luz y coste.
+- **Interfaces**: condiciones, listas largas, diez plantillas y vista en teléfono y consola.
+- **Programación**: diez sistemas de juego, formularios sin escribir JSON y ayuda para subir de versión.
+- **Ayuda, atajos y tamaño de texto** dentro del programa.
+
+## Lo último, desde la beta 1.7.90
 
 - **Objetos en la mano** quieto, andando, golpeando y con tus animaciones del jugador. Avisa si la punta queda hacia atrás.
 - **Efectos completos**: varias partículas a la vez, con el jugador como medida y sobre fondo oscuro, cielo y bloque.
@@ -24,4 +32,4 @@ El instalador no tiene firma digital: Windows puede mostrar un aviso.
 
 ---
 
-**Test version.** Not yet checked inside Minecraft, so 1.7.0 is still the recommended one. Back up your add-ons first. New since 1.7.90: held items while standing, walking, attacking and with your own player animations; whole effects with several particles; icon from model, round curves and pieces over a sphere; step-by-step simulated player on the test server; stricter Claude tools with a try-without-saving mode. Fixed: items with a 128 × 128 texture looked grey in hand. The installer is not digitally signed.
+Back up your add-ons first. New since 1.7.0: structure editor, texture layers, PBR, particle textures, UI templates, ten game systems and built-in help. New since the 1.7.90 beta: held items while standing, walking, attacking and with your own player animations; whole effects with several particles; icon from model, round curves and pieces over a sphere; step-by-step simulated player on the test server; stricter Claude tools with a try-without-saving mode. Fixed: items with a 128 × 128 texture looked grey in hand. Not yet checked: how everything looks inside Minecraft itself. The installer is not digitally signed.

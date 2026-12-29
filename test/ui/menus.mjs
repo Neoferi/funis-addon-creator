@@ -1,6 +1,6 @@
 /** Interfaces completas, manejadas como una persona: plantillas con varias interfaces, condiciones, listas y paneles en vivo. */
 import { start, sandbox, mcp } from './lib.mjs'; import fs from 'node:fs';
-const box = sandbox('menus'), rd = (f) => fs.readFileSync(f, 'utf8'), js = (f) => JSON.parse(rd(f)), PORT = 47941;
+const box = sandbox('menus'), rd = (f) => fs.readFileSync(f, 'utf8'), js = (f) => JSON.parse(rd(f)), PORT = 47959;
 const mf = js(box.bp + 'manifest.json'); mf.header.min_engine_version = [1, 26, 70]; fs.writeFileSync(box.bp + 'manifest.json', JSON.stringify(mf, null, 2));
 const t = await start('menus', { users: box.users, claude: PORT }), { app, w } = t, call = mcp(PORT); let bad = 0;
 const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALLO ') + m); if (!c) bad++; }, wait = (n) => w.waitForTimeout(n), ui = (n) => box.rp + 'funis_ui/' + n + '.json', script = box.bp + 'scripts/funis_ui.js';

@@ -2,7 +2,7 @@
 
 ## 1.8.0 — 29/12/2026
 
-Publicada como versión de prueba hasta comprobarla dentro del juego. Incluye todo lo de la beta 1.7.90, que está más abajo.
+Falta comprobar su aspecto dentro del juego. Incluye todo lo de la beta 1.7.90, que está más abajo.
 
 **Nunca otra cosa sin avisar**
 - Una herramienta de Claude que recibe un dato que no existe lo dice y **no hace nada**. Antes lo ignoraba. Propone el nombre parecido.
