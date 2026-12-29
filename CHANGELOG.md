@@ -11,7 +11,7 @@
 - Corregido: los túneles redondos excavados de este a oeste salían cuadrados.
 - Corregido: `ik` sin destino apuntaba al origen sin avisar.
 - Corregido: con un disco lento, cerrar una textura justo al guardarla podía devolver capas que ya habías unido.
-- Corregido: las piezas jigsaw de 64 bloques justos ya no dan una falsa alarma.
+- Corregido: una pieza jigsaw de más de 64 bloques de **alto** daba una falsa alarma. El límite solo cuenta en el ancho y en el fondo.
 
 **Para todos**
 - **Ayuda dentro del programa** (F1), con buscador, y una **guía del primer addon** que acompaña desde crear el proyecto hasta probarlo.
