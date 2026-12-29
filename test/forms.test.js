@@ -13,7 +13,7 @@ function disk(ui, server) {
   const io = { read: async (p, r) => { const v = m.get(p + '/' + r); return v === undefined ? null : typeof v === 'string' ? v : ''; }, exists: (p, r) => m.has(p + '/' + r), uuid: () => '00000000-0000-4000-8000-000000000000' };
   return { m, build: async (list) => { const r = await U.buildUi(list, io); for (const w of r.writes) m.set(w.pack + '/' + w.path, w.data); return r; }, get script() { return m.get('BP/scripts/funis_ui.js'); } };
 }
-const make = (k, id = k) => U.fromTemplate(k, { ns: 'demo', id }), official = () => Object.keys(F.FORM_TEMPLATES).map((k) => make(k));
+const make = (k, id = k) => U.fromTemplate(k, { ns: 'demo', id }), official = (live = false) => Object.keys(F.FORM_TEMPLATES).flatMap((k) => U.templateSet(k, { ns: 'demo', id: k, live }));
 
 const find = (mod, v) => { const d = new URL('../libs/types/' + mod + '/', import.meta.url); if (!fs.existsSync(d)) return null; const n = v ?? fs.readdirSync(d).filter((x) => !/beta/.test(x)).at(-1); return fs.readFileSync(new URL(n + '/index.d.ts', d), 'utf8'); };
 const noTypes = find('server-ui') ? false : 'Faltan las librerías (npm run libs)';
@@ -42,9 +42,11 @@ async function play(text, { answers = [], scores = {}, items = [] } = {}) {
   /** Panel: cada respuesta es una función que lo maneja; al terminar se cierra. */
   class Panel { constructor(_p, title) { this.title = title; this.calls = []; this.open = false; forms.push(this); for (const k of ['closeButton', 'label', 'header', 'divider', 'spacer', 'image', 'button', 'textField', 'toggle', 'slider', 'dropdown']) this[k] = (...a) => { this.calls.push([k, ...a]); return this; }; } isShowing() { return this.open; } close() { this.open = false; } async show() { const a = answers.shift(); if (a === 'busy') return 'UserBusy'; this.open = true; a?.(this); this.open = false; return 'ClientClosed'; } of(k) { return this.calls.filter((c) => c[0] === k); } press(label) { this.of('button').find((b) => b[1].startsWith(label))[2](); } }
   class ItemStack { constructor(typeId, amount) { if (!/:/.test(typeId)) throw new Error('no'); Object.assign(this, { typeId, amount, maxAmount: 64 }); } }
+  let now = 0; Object.defineProperty(system, 'currentTick', { get: () => (now += 10) });
+  Object.assign(player, { getDynamicProperty: () => undefined, setDynamicProperty() {}, hasTag: () => false });
   const kind = (k) => class { constructor() { return new Form(k); } };
   const body = text.replace(/^import .*$/gm, '').replace('export const ui', 'const ui');
-  const env = { world, system, ItemStack, ActionFormData: kind('action'), ModalFormData: kind('modal'), MessageFormData: kind('message'), CustomForm: Panel, ObservableString: Obs, ObservableNumber: Obs, ObservableBoolean: Obs, DataDrivenScreenClosedReason: { UserBusy: 'UserBusy' }, CommandPermissionLevel: { Any: 0 }, console: { warn: (t) => log.push('! ' + t), error: (t) => log.push('! ' + t) } };
+  const env = { world, system, ItemStack, ActionFormData: kind('action'), ModalFormData: kind('modal'), MessageFormData: kind('message'), CustomForm: Panel, ObservableUIRawMessage: Obs, ObservableString: Obs, ObservableNumber: Obs, ObservableBoolean: Obs, DataDrivenScreenClosedReason: { UserBusy: 'UserBusy' }, CommandPermissionLevel: { Any: 0 }, console: { warn: (t) => log.push('! ' + t), error: (t) => log.push('! ' + t) } };
   const ui = new Function(...Object.keys(env), body + '\nreturn ui;')(...Object.values(env));
   return { ui, player, log, forms, events, ticks, commands, scores, inv };
 }
@@ -60,7 +62,8 @@ test('oficiales: plantillas válidas, sin avisos y estables', () => {
 test('oficiales: el código cumple TypeScript estricto con los tipos de Microsoft', { skip: noTypes }, async () => {
   const d = disk(), odd = U.normalize({ target: 'custom-form', ns: 'demo', id: '1raro', title: 'x */ "y" ${z}', open: { command: true }, items: [{ type: 'text', id: 'class', label: 'a', required: true, pattern: 'number', min: 1, max: 5 }, { type: 'slider', id: '2num' }, { type: 'dropdown', id: 'form' }, { type: 'toggle', id: 'data' }, { type: 'image', id: 'next', texture: 'textures/items/apple' }, { type: 'spacer' }, { type: 'button', id: 'player', text: 'a', confirm: '¿?', action: { type: 'event', name: 'x' } }] });
   const form = U.normalize({ ...odd, target: 'forms', kind: 'form', id: '2raro', items: odd.items.filter(F.isField) });
-  await d.build([...official(), odd, form, ...Object.keys(U.TEMPLATES).map((k) => make(k))]);
+  const lists = U.normalize({ ...odd, id: 'listas', items: [{ type: 'list', source: 'players', action: { type: 'back' }, need: [{ type: 'tag', tag: 'a', not: true }] }, { type: 'list', source: 'missions' }, { type: 'list', source: 'script' }, ...odd.items.map((e) => ({ ...e, id: 'c_' + e.id, help: 'x', need: [{ type: 'level', min: 3 }], fail: 'hide' }))] });
+  await d.build([...official(), ...official(true).map((x) => ({ ...x, id: x.id + '_v', items: x.items })), lists, odd, form, ...Object.keys(U.TEMPLATES).map((k) => make(k))]);
   assert.deepEqual(typecheck(d.script), []);
   // La prueba sirve: un uso equivocado se detecta
   assert.ok(typecheck(d.script.replace('.submitButton(', '.boton(')).length);
@@ -119,8 +122,12 @@ test('oficiales: panel en vivo', async () => {
 });
 
 test('oficiales: versiones de los módulos', async () => {
-  await assert.rejects(disk('2.3.0', '2.11.0').build([make('official_panel', 'p')]), /2\.4\.0/);
-  await assert.rejects(disk('2.4.0-beta', '2.12.0-beta').build([make('official_panel', 'p')]), /2\.4\.0/);
+  // Sin paneles en vivo, un campo y un botón pasan a ser un formulario clásico; con más botones no hay equivalente
+  const back = disk('2.0.0', '2.1.0'); await back.build([make('official_panel', 'p')]); assert.match(back.script, /ModalFormData\(\)\n +\.title/); assert.doesNotMatch(back.script, /CustomForm/);
+  const two = U.uiOps(make('official_panel', 'p'), [{ op: 'add', type: 'button', id: 'otro', action: { type: 'command', command: 'say 2' } }]);
+  await assert.rejects(disk('2.0.0', '2.1.0').build([two]), /2\.1\.0/); await assert.rejects(disk('2.1.0-beta', '2.8.0-beta').build([two]), /2\.1\.0/);
+  // Cada versión usa solo lo que tiene
+  for (const [v, has, not] of [['2.1.0', /CustomForm/, /imageDetails|multiButtonRow|form\.image/], ['2.3.0', /imageDetails[\s\S]*|form\.image/, /multiButtonRow/], ['2.4.0', /multiButtonRow/, /nada de nada/]]) { const x = disk(v, '2.8.0'); await x.build(official(true)); assert.match(x.script, has, v); assert.doesNotMatch(x.script, not, v); }
   const cmd = (d) => U.uiOps(d, [{ op: 'screen', open: { command: true, items: ['minecraft:compass'] } }]);
   const now = disk(); await now.build([cmd(make('official_menu', 'm'))]);
   const g = await play(now.script); assert.equal(g.commands[0][0].name, 'demo:m'); g.commands[0][1]({ sourceEntity: g.player }); await tick(); assert.equal(g.forms.length, 1);

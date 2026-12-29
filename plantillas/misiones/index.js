@@ -23,6 +23,8 @@ export function estado(/** @type {Player} */ jugador, /** @type {Mision} */ m) {
 	if (d.hechas.includes(m.id) && !m.repetir) return 'hecha';
 	return (m.antes ?? []).every((x) => d.hechas.includes(x)) ? 'disponible' : 'bloqueada';
 }
+/** ¿La ha entregado alguna vez? Vale también para las que se repiten. */
+export const hizo = (/** @type {Player} */ jugador, /** @type {string} */ id) => de(jugador).hechas.includes(id);
 export const progreso = (/** @type {Player} */ jugador, /** @type {Mision} */ m) => (m.objetivo.tipo === 'traer' ? Math.min(m.objetivo.cantidad, contar(jugador, m.objetivo.que)) : de(jugador).activas[m.id] ?? 0);
 export const meta = (/** @type {Mision} */ m) => (m.objetivo.tipo === 'llegar' ? 1 : m.objetivo.cantidad);
 const completa = (/** @type {Player} */ j, /** @type {Mision} */ m) => progreso(j, m) >= meta(m);
