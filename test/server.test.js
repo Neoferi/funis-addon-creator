@@ -26,3 +26,11 @@ test('la consola se lee por líneas y el informe no inventa', () => {
   const t = report({ mob: 'x:t', seconds: 1 }, c); assert.match(t, /x:t: no apareció\. Error: no/); assert.match(t, /Errores al cargar/); assert.doesNotMatch(t, /Llegó al jugador/);
   assert.match(report({}, parseConsole([])), /no llegó a arrancar/); assert.match(report({}, parseConsole(['[2026-10-27 19:17:01:763 INFO] Server started.'])), /no respondió/);
 });
+test('check_scripts avisa de isTamed: el componente desaparece al domar', async () => {
+  const { checkScript } = await import('../src/shared/scripts.js'), run = (t) => checkScript('scripts/a.js', t, { dependencies: [] }, () => true).filter((p) => /domesticado/.test(p.message));
+  assert.equal(run("if (e.getComponent('minecraft:tameable')?.isTamed) return;").length, 1); assert.equal(run("const m = e.getComponent('minecraft:is_tamed') || e.getComponent('minecraft:tameable')?.isTamed;").length, 0); assert.equal(run("// e.getComponent('tameable').isTamed").length, 0);
+});
+test('los pasos del jugador simulado se cuentan en palabras', () => {
+  const plan = { mob: undefined, natural: false }, L = (o) => ({ marks: o, log: [], started: true, version: '1' }), t = report(plan, L([{ kind: 'did', n: 1, what: 'give a:b', why: '' }, { kind: 'did', n: 2, what: 'hit', why: 'no alcanzó a nadie' }, { kind: 'steps', total: 2, lost: [{ name: 'minecraft:wolf', tamed: true, lost: 4, hits: 1, dead: false }], rows: [{ name: 'minecraft:player', player: true, at: [0, 0, 0], health: 20, props: {} }, { name: 'a:bola', new: true, at: [1, 1, 1], props: { 'a:fase': 2 } }] }, { kind: 'spawners', trial: 1, mob: 0 }, { kind: 'done' }]));
+  for (const re of [/Paso 1, give a:b: hecho/, /Paso 2, hit: no alcanzó/, /minecraft:wolf \(domesticado\): 4 en 1 golpes/, /daño a 1 mascota/, /a:bola \(apareció durante los pasos\).*a:fase=2/, /Quedan 1 entidades/, /getMovementVector/, /trial_spawner: colocado así se queda esperando/, /domobspawning está apagado/]) assert.match(t, re);
+});

@@ -28,11 +28,40 @@ const INSIDE = `
   const pace = { base: [], test: [] }; let phase = 'base', last = 0;
   system.runInterval(() => { const t = Date.now(); if (last) pace[phase].push(t - last); last = t; }, 1);
   const stats = (l) => (l.length ? { ticks: l.length, average: round(l.reduce((a, b) => a + b, 0) / l.length), worst: Math.max(...l), slow: l.filter((x) => x > 100).length } : null);
+  // Los generadores colocados a mano no se comportan como los que crea el mundo
+  const spawners = (id) => { try { const s = world.structureManager.get(id).size, l = [...dim().getBlocks(new mc.BlockVolume({ x: 0, y: floor, z: 0 }, { x: s.x - 1, y: floor + s.y - 1, z: s.z - 1 }), { includeTypes: ['minecraft:trial_spawner', 'minecraft:mob_spawner'] }, true).getBlockLocationIterator()]; if (l.length) say('spawners', { trial: l.filter((v) => dim().getBlock(v)?.typeId === 'minecraft:trial_spawner').length, mob: l.filter((v) => dim().getBlock(v)?.typeId === 'minecraft:mob_spawner').length }); } catch (e) { say('note', { text: 'No se pudieron buscar generadores: ' + e }); } };
+  // Pasos del jugador simulado y lo que cambia en el mundo mientras los hace
+  const life = new Map(), nameOf = (e) => { try { return e.typeId + (e.nameTag ? \` «\${e.nameTag}»\` : ''); } catch { return '?'; } }, tamed = (e) => { try { return !!e.getComponent('minecraft:is_tamed'); } catch { return false; } };
+  const find = (id, player) => dim().getEntities({ type: id }).filter((e) => e.id !== player.id).sort((a, b) => gap(a.location, player.location) - gap(b.location, player.location))[0];
+  async function steps(list, player, spot) {
+    if (!player) { say('fail', { text: 'Los pasos necesitan el jugador simulado' }); return; }
+    for (const e of dim().getEntities()) life.set(e.id, { name: nameOf(e), tamed: tamed(e), lost: 0, hits: 0, before: e.getComponent('minecraft:health')?.currentValue, dead: false });
+    const old = new Set(life.keys());
+    world.afterEvents.entitySpawn.subscribe((e) => { try { if (!life.has(e.entity.id)) life.set(e.entity.id, { name: nameOf(e.entity), tamed: tamed(e.entity), lost: 0, hits: 0, dead: false }); } catch { /* ya no está */ } });
+    world.afterEvents.entityHurt.subscribe((e) => { const x = e.hurtEntity, l = life.get(x.id) ?? life.set(x.id, { name: nameOf(x), lost: 0, hits: 0, dead: false }).get(x.id); l.tamed ||= tamed(x); l.lost += e.damage; l.hits++; });
+    world.afterEvents.entityDie.subscribe((e) => { const l = life.get(e.deadEntity.id); if (l) l.dead = true; });
+    const place = (v) => ({ x: v[0] + 0.5, y: floor + v[1], z: v[2] + 0.5 });
+    const look = async (s) => { if (s.mob) { const m = find(s.mob, player); if (!m) return \`no hay ningún \${s.mob}\`; player.lookAtEntity(m); } else if (s.at) player.lookAtLocation(place(s.at)); else return ''; await wait(4); return ''; };
+    const DO = {
+      give: async (s) => { const it = new mc.ItemStack(s.item, s.count ?? 1); if (!player.giveItem(it, true)) return 'no le cabe'; await wait(2); const got = player.getComponent('minecraft:equippable')?.getEquipment('Mainhand')?.typeId; return got === it.typeId ? '' : \`en la mano lleva \${got ?? 'nada'}\`; },
+      look: async (s) => (s.mob || s.at ? look(s) : 'falta at o mob'),
+      use: async (s) => { const bad = await look(s); if (bad) return bad; if (!player.useItemInSlot(player.selectedSlotIndex)) return 'el objeto no se puede usar'; await wait(Math.max(1, Math.round((s.seconds ?? 0.1) * 20))); try { player.stopUsingItem(); } catch { /* no se mantenía */ } return ''; },
+      hit: async (s) => { const bad = await look(s); if (bad) return bad; const ok = player.attack(); await wait(10); return ok ? '' : 'no alcanzó a nadie: el golpe llega a unos 3 bloques'; },
+      sneak: async (s) => { player.isSneaking = s.on !== false; await wait(3); return ''; },
+      wait: async (s) => { await wait(Math.max(1, Math.round((s.seconds ?? 1) * 20))); return ''; },
+      command: async (s) => { let n = 0; try { n = player.runCommand(s.command).successCount; } catch (e) { return String(e); } await wait(2); return n ? '' : 'no hizo nada'; },
+    };
+    for (const [i, s] of list.entries()) { let why; const from = Date.now(); try { why = await DO[s.do](s); } catch (e) { why = String(e); } say('did', { n: i + 1, what: [s.do, s.item ?? s.mob ?? s.command ?? (s.at ? s.at.join(' ') : ''), s.seconds ? s.seconds + ' s' : '', s.on === false ? 'no' : ''].filter(Boolean).join(' '), why }); }
+    await wait(20);
+    const props = (e) => { const o = {}; for (const k of p_props[e.typeId] ?? []) try { o[k] = e.getProperty(k); } catch { /* otra versión del archivo */ } return o; };
+    const here = dim().getEntities(), rows = here.slice(0, 60).map((e) => { const l = life.get(e.id); return { name: nameOf(e), tamed: tamed(e), new: !old.has(e.id), at: [e.location.x, e.location.y - floor, e.location.z].map(round), health: e.getComponent('minecraft:health')?.currentValue, props: props(e), player: e.id === player.id }; });
+    say('steps', { rows, total: here.length, lost: [...life.values()].filter((l) => l.lost > 0 || l.dead).slice(0, 40).map((l) => ({ ...l, lost: round(l.lost) })) });
+  }
   async function main() {
     const p = PLAN, at = (v, d) => (v ? { x: v[0] + 0.5, y: floor + v[1], z: v[2] + 0.5 } : d), out = { mob: null, player: null };
     run('gamerule dodaylightcycle false'); run('gamerule doweathercycle false'); run(\`gamerule domobspawning \${!!p.natural}\`); run(\`time set \${p.time}\`); run('tickingarea add circle 0 -60 0 4 funis true');
     await wait(60);
-    if (p.structure) { try { world.structureManager.place(p.structure, dim(), { x: 0, y: floor, z: 0 }); await wait(20); say('step', { text: \`Estructura \${p.structure} colocada\` }); } catch (e) { say('fail', { text: \`No se pudo colocar \${p.structure}: \${e}\` }); } }
+    if (p.structure) { try { world.structureManager.place(p.structure, dim(), { x: 0, y: floor, z: 0 }); await wait(20); say('step', { text: \`Estructura \${p.structure} colocada\` }); spawners(p.structure); } catch (e) { say('fail', { text: \`No se pudo colocar \${p.structure}: \${e}\` }); } }
     let player = null; const spot = at(p.player_at, { x: 0.5, y: floor, z: 0.5 });
     if (p.player) { try { player = spawnSimulatedPlayer({ ...spot, dimension: dim() }, 'Prueba', 'Survival'); await wait(20); say('step', { text: 'Jugador simulado dentro' }); } catch (e) { say('fail', { text: \`No se pudo crear el jugador simulado: \${e}\` }); } }
     const hits = {}; let hurt = 0, dead = -1, start = system.currentTick, mobHurt = 0;
@@ -50,6 +79,7 @@ const INSIDE = `
     let test = null;
     if (typeof prueba === 'function') test = Promise.resolve().then(() => prueba({ world, system, player, dimension: dim(), origin: { x: 0, y: floor, z: 0 }, wait, run, log: (x) => say('log', { text: String(x).slice(0, 800) }), check: (name, ok, why = '') => say('check', { name: String(name).slice(0, 200), ok: !!ok, why: String(why).slice(0, 300) }) })).catch((e) => say('fail', { text: \`La prueba se cortó: \${e} \${e?.stack ?? ''}\`.slice(0, 900) }));
     for (const c of p.commands) { const n = run(c); say('command', { text: c, count: n }); await wait(2); }
+    if (p.steps?.length) await steps(p.steps, player, spot);
     let near = Infinity, reach = -1, most = 0, first = -1, final = 0; const line = [];
     for (let i = 0; i < p.seconds * 4; i++) {
       await wait(5);
@@ -64,16 +94,16 @@ const INSIDE = `
   }
   system.run(() => main().catch((e) => { say('fail', { text: String(e) + ' ' + (e?.stack ?? '') }); say('done', {}); }));
 `;
-const HEAD = { 'server': 'import { world, system } from "@minecraft/server";', 'gametest': 'import { spawnSimulatedPlayer } from "@minecraft/server-gametest";' };
+const HEAD = { 'server': 'import * as mc from "@minecraft/server"; const { world, system } = mc;', 'gametest': 'import { spawnSimulatedPlayer } from "@minecraft/server-gametest";' };
 /**
  * Archivos del pack que mide.
  * @param {{mob?:string,count:number,distance:number,seconds:number,commands:string[],script?:string,structure?:string,mob_at?:number[],player_at?:number[],player:boolean,natural:boolean,time:string,reach:number}} plan
  */
 export function helperPack(plan, uuids) {
-  const { script, ...p } = plan;
+  const { script, props = {}, ...p } = plan;
   return new Map([
     ['manifest.json', JSON.stringify({ format_version: 2, header: { name: 'Funis: medidor', description: 'Solo para el servidor de pruebas', uuid: uuids[0], version: [1, 0, 0], min_engine_version: [1, 21, 0] }, modules: [{ type: 'script', language: 'javascript', uuid: uuids[1], version: [1, 0, 0], entry: 'scripts/main.js' }], dependencies: [{ module_name: '@minecraft/server', version: 'beta' }, ...(p.player ? [{ module_name: '@minecraft/server-gametest', version: 'beta' }] : [])] }, null, 2)],
-    ['scripts/main.js', `${HEAD.server}\n${p.player ? HEAD.gametest : ''}\n${script ? 'import prueba from "./prueba.js";' : 'const prueba = null;'}\nconst TAG = ${JSON.stringify(TAG)}, PLAN = ${JSON.stringify(p)};\n${INSIDE}`],
+    ['scripts/main.js', `${HEAD.server}\n${p.player ? HEAD.gametest : ''}\n${script ? 'import prueba from "./prueba.js";' : 'const prueba = null;'}\nconst TAG = ${JSON.stringify(TAG)}, PLAN = ${JSON.stringify(p)};\nconst p_props = ${JSON.stringify(props)};\n${INSIDE}`],
     ...(script ? [['scripts/prueba.js', script]] : []),
   ]);
 }
@@ -110,6 +140,16 @@ export function report(plan, c, { seconds, exit } = {}) {
   if (d?.player) { const h = Object.entries(d.player.hits); out.push(h.length ? `Daño al jugador: ${d.player.hurt} en total. ${h.map(([k, x]) => `${k}: ${x.n} golpes, ${x.total} de daño, el mayor ${x.max}, el primero a los ${x.first} s`).join('; ')}.` : 'El jugador no recibió daño.'); if (d.player.dead >= 0) out.push(`El jugador murió a los ${d.player.dead} s.`); }
   if (d?.test) out.push(`Tiempo entre ticks (50 ms es lo normal): antes ${pc(d.base)}; durante la prueba ${pc(d.test)}.`);
   for (const x of of('command')) out.push(`/${x.text}: ${x.count ? `funcionó (${x.count})` : 'no hizo nada o falló'}`);
+  for (const x of of('did')) out.push(`Paso ${x.n}, ${x.what}: ${x.why ? x.why : 'hecho'}`);
+  for (const s of of('steps')) {
+    const what = (r) => `${r.name}${r.tamed ? ' (domesticado)' : ''}`;
+    out.push(s.lost.length ? 'Vida perdida durante los pasos:' : 'Nadie perdió vida durante los pasos.', ...s.lost.map((l) => `- ${what(l)}: ${l.lost} en ${l.hits} golpes${l.dead ? ', murió' : ''}`));
+    const pets = s.lost.filter((l) => l.tamed); if (pets.length) out.push(`Ojo: se ha hecho daño a ${pets.length} mascota${pets.length > 1 ? 's' : ''}. Al domarla, minecraft:tameable desaparece: para reconocerla mira getComponent('minecraft:is_tamed').`);
+    out.push('Cómo queda cada uno:', ...s.rows.map((r) => `- ${r.player ? 'Jugador' : what(r)}${r.new && !r.player ? ' (apareció durante los pasos)' : ''}: en [${r.at.join(', ')}]${r.health !== undefined ? `, vida ${r.health}` : ''}${Object.keys(r.props).length ? `, ${Object.entries(r.props).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''}`), ...(s.total > s.rows.length ? [`… y ${s.total - s.rows.length} más`] : []));
+    const left = s.rows.filter((r) => r.new && !r.player).length; if (left) out.push(`Quedan ${left} entidades que no estaban al empezar: comprueba que el addon quita las suyas.`);
+    out.push('El jugador simulado no prueba el control de movimiento: getMovementVector() siempre vale 0 con él. Tampoco lo que se ve ni la cámara.');
+  }
+  for (const s of of('spawners')) out.push(...[s.trial && `La estructura trae ${s.trial} trial_spawner: colocado así se queda esperando. Se activa cuando un jugador se acerca con la dificultad y la línea de visión que pide, y no saca nada si domobspawning está apagado.`, s.mob && `La estructura trae ${s.mob} mob_spawner: necesita un jugador a menos de 16 bloques y domobspawning encendido.`, 'En esta prueba domobspawning está ' + (plan.natural ? 'encendido.' : 'apagado para que no estorben otras criaturas. Para probar los generadores usa commands: ["gamerule domobspawning true"].')].filter(Boolean));
   const checks = of('check'); if (checks.length) out.push(`Comprobaciones: ${checks.filter((x) => x.ok).length} de ${checks.length} bien.`, ...checks.map((x) => `${x.ok ? '✔' : '✖'} ${x.name}${x.why ? `: ${x.why}` : ''}`));
   for (const x of of('log').slice(0, 40)) out.push(`> ${x.text}`); for (const x of [...of('fail'), ...of('note')].slice(0, 20)) out.push(`Ojo: ${x.text}`);
   const bad = Map.groupBy(c.log.filter((x) => x.level !== 'info' && !(x.level === 'warning' && OURS.test(x.text))), (x) => x.level), show = (l, t) => { if (!l?.length) return; const g = new Map(); for (const x of l) { const k = `${x.area ? `[${x.area}] ` : ''}${x.text}`.slice(0, 500); g.set(k, (g.get(k) ?? 0) + 1); } out.push(`${t} al cargar y durante la prueba: ${l.length}`, ...[...g].slice(0, 25).map(([k, n]) => `- ${n > 1 ? `×${n} ` : ''}${k}`), ...(g.size > 25 ? [`… y ${g.size - 25} distintos más`] : [])); };

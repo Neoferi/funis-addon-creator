@@ -24,8 +24,8 @@ const same = (a, b) => {
 };
 
 /** @param {{version:string, call:(tool:string,args:object)=>Promise<any>, canWrite:()=>boolean, canAsk:()=>boolean, onEvent:(e:object)=>void}} opts */
-export function createClaudeServer({ version, call, canWrite, canAsk = () => false, allowed = () => false, onSession = () => {}, onEvent }) {
-  const list = () => [TASK, ...TOOLS, ...(canAsk() ? [ASK] : [])].filter((t) => (!t.write || canWrite()) && (!t.allow || allowed(t.allow)));
+export function createClaudeServer({ version, call, canWrite, canAsk = () => false, onSession = () => {}, onEvent }) {
+  const list = () => [TASK, ...TOOLS, ...(canAsk() ? [ASK] : [])].filter((t) => !t.write || canWrite()); // las que piden permiso aparte se listan: al llamarlas dicen qué botón falta
   let server = null, token = '', port = 0, running = 0, recent = [];
   /** Mensaje si hay demasiadas llamadas, o null. */
   function busy() {

@@ -12,6 +12,8 @@ setTimeout(() => {
   say('INFO', 'Server started.');
   setTimeout(() => {
     for (const c of plan.commands) mark({ kind: 'command', text: c, count: c.startsWith('no') ? 0 : 1 });
+    for (const [i, x] of (plan.steps ?? []).entries()) mark({ kind: 'did', n: i + 1, what: `${x.do} ${x.item ?? x.mob}`, why: '' });
+    if (plan.steps?.length) mark({ kind: 'steps', total: 1, lost: [{ name: 'demo:trol', lost: 4, hits: 1 }], rows: [{ name: 'minecraft:player', player: true, at: [0, 0, 0], health: 20, props: {} }] });
     if (fs.existsSync(W + 'behavior_packs/funis_medidor/scripts/prueba.js')) mark({ kind: 'check', name: 'mía', ok: true, why: '' });
     mark({ kind: 'done', mob: { asked: plan.count, made: plan.count, why: '', first: 0.1, most: 2, final: 2, hurt: 0, near: 1.2, reach: 4.5, line: [9, 5, 1.2] }, player: { hurt: 9, dead: -1, hits: { 'demo:trol entityAttack': { n: 3, total: 9, max: 3, first: 5 } } }, base: { ticks: 60, average: 50, worst: 52, slow: 0 }, test: { ticks: 100, average: 51, worst: 130, slow: 1 } });
   }, 200);

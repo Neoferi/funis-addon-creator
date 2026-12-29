@@ -55,6 +55,8 @@ export const entryOf = (m) => (Array.isArray(m?.modules) ? m.modules : []).find(
 /** Problemas que TypeScript no puede conocer: dependen del manifest y de los archivos del addon. */
 export function checkScript(rel, text, manifest, has) {
   const out = [], mods = modulesOf(manifest);
+  // Comprobado en el servidor 1.26.71: al domar, minecraft:tameable se quita y aparece minecraft:is_tamed
+  if (/\btameable\b/.test(text) && !/\bis_tamed\b/.test(text)) for (const m of text.matchAll(/\.isTamed\b/g)) if (!/^\s*(\/\/|\*)|\/\/[^'"`]*$/.test(text.slice(text.lastIndexOf('\n', m.index) + 1, m.index))) out.push({ at: m.index + 1, len: 7, severity: 'warning', message: 'Un animal ya domesticado pierde minecraft:tameable, así que isTamed no llega a valer true. Mira getComponent(\'minecraft:is_tamed\').' });
   for (const i of imports(text)) {
     const add = (severity, message) => out.push({ at: i.at, len: i.from.length, severity, message });
     if (/^\.{1,2}(\/|$)/.test(i.from)) {

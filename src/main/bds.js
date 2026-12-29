@@ -63,7 +63,7 @@ export function createServerTester({ root, exporter, launch, times = {} }) {
       me.stdout.on('data', eat); me.stderr.on('data', eat);
       const until = (ok, ms) => new Promise((done) => { const end = setTimeout(() => { wake = () => {}; done(false); }, ms); wake = () => { if (ok() || gone) { clearTimeout(end); wake = () => {}; done(ok()); } }; wake(); });
       const started = await until(() => lines.some((l) => /Server started\./.test(l)), times.start ?? START);
-      if (started) await until(() => lines.some((l) => l.includes('"kind":"done"')), (plan.seconds + 60) * 1000 * (times.scale ?? 1));
+      if (started) await until(() => lines.some((l) => l.includes('"kind":"done"')), (plan.seconds + 60 + (plan.steps ?? []).reduce((t, x) => t + (x.seconds ?? 0) + 1, 0)) * 1000 * (times.scale ?? 1));
       if (!gone) { me.stdin.write('stop\n'); await until(() => false, times.stop ?? STOP); if (!gone) { exit = 'forced'; me.kill(); await until(() => false, 5000); } }
       if (gone?.error) throw new Error('Windows no pudo abrir el servidor: ' + gone.error.message);
       const c = parseConsole(lines), text = report(plan, c, { seconds: (Date.now() - t0) / 1000, exit });

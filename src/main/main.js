@@ -361,7 +361,7 @@ async function backupProject() {
 
 const claude = createClaudeServer({
   version: app.getVersion(),
-  canWrite: () => settings.claudeWrite, allowed: (k) => settings.allow?.[k] === true,
+  canWrite: () => settings.claudeWrite,
   onEvent: (e) => send('claude', { ...e, time: Date.now() }),
   canAsk: () => !!settings.ai.fromClaude && assistant.ready(),
   onSession: (who) => recent.startTask(who),

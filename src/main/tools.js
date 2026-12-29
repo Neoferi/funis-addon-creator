@@ -70,7 +70,7 @@ export const TOOLS = [
   ...UI_TOOLS, ...STRUCT_TOOLS, ...FILE_TOOLS, ...LOOK_TOOLS, ...CODE_TOOLS, ...MODEL_TOOLS, ...TEX_TOOLS, ...SERVER_TOOLS,
 ];
 /** Permisos aparte: apagados hasta que el usuario los enciende. */
-export const DENIED = { trash: 'El usuario no ha permitido enviar archivos a la papelera. Puede activarlo en el botón Claude de la aplicación.', server: 'El usuario no ha permitido usar el servidor de pruebas. Puede activarlo en el botón Claude de la aplicación.' };
+export const DENIED = { trash: 'El usuario no ha permitido enviar archivos a la papelera. Puede activarlo él en el botón «Claude», arriba a la derecha: casilla «Permitir enviar archivos a la papelera de Windows».', server: 'El usuario no ha permitido usar el servidor de pruebas. Puede activarlo él en el botón «Claude», arriba a la derecha, apartado «Servidor de pruebas»: 1) «Elegir servidor» y su carpeta del servidor dedicado, 2) la casilla de la EULA de Minecraft, 3) «Permitir que Claude abra el servidor de pruebas». Nada de eso lo puedes hacer tú: pídeselo.' };
 /** Con dry_run se ejecutan sobre una copia en memoria: todo lo que escriben pasa por save(). Las demás explican por su cuenta qué cambiarían. */
 const SANDBOX = new Set(['edit_texture', 'edit_model', 'edit_animation', 'edit_ui', 'edit_file', 'write_file', 'copy_file', 'create_from_preset', 'pose_item', 'add_variant', 'make_pbr', 'image_to_model']);
 for (const t of TOOLS) if (SANDBOX.has(t.name)) t.input.properties.dry_run = b('Decir qué cambiaría, con foto si se ve, sin guardar nada');
@@ -391,7 +391,7 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   };
 
   /** Archivos de la carpeta que el usuario eligió para referencias: solo por nombre y sin salir de ella. */
-  const refRoot = () => { const d = host.refDir(); if (!d) throw new Error('El usuario no ha elegido una carpeta de referencias. Puede hacerlo en el botón Claude de la aplicación.'); return d; };
+  const refRoot = () => { const d = host.refDir(); if (!d) throw new Error('El usuario no ha elegido una carpeta de referencias. Puede hacerlo él en el botón «Claude», arriba a la derecha: apartado «Imágenes de referencia», botón «Elegir carpeta».'); return d; };
   const refFiles = async (re) => (await fsp.readdir(refRoot(), { withFileTypes: true }).catch(() => { throw new Error('La carpeta de referencias ya no está'); })).filter((x) => x.isFile() && re.test(x.name)).map((x) => x.name).slice(0, 200);
   async function refFile(name, re, max) {
     const dir = refRoot();

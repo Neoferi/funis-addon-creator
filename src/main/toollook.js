@@ -101,6 +101,8 @@ export function lookRun(kit, host) {
     const n0 = Map.groupBy(docs, (d) => d.rel.split('/').slice(0, d.rel.startsWith('worldgen/') ? 2 : 1).join('/'));
     return { kinds: [...n0].map(([k, x]) => [k, x.length]), pieces: want.size, list: l };
   }
+  /** Propiedades que declara cada criatura del BP, para poder leerlas en el servidor. */
+  kit.entityProps = async () => { const c = need(), out = {}; for (const j of await pool(files(c.bp).filter((f) => /^entities\/.+\.json$/i.test(f)).slice(0, 600), 24, (r) => jsonOf([c.bp, r]).catch(() => null))) { const d = j?.['minecraft:entity']?.description, k = Object.keys(d?.properties ?? {}); if (k.length) out[d.identifier] = k.slice(0, 32); } return out; };
   kit.review = { entity: entityList, worldgen: () => worldList() };
 
   return {
