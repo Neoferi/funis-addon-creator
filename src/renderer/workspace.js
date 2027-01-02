@@ -34,7 +34,7 @@ const EDITOR = {
   model: null, theme: 'funis', automaticLayout: true, fontSize: 14, fontFamily: 'Consolas, "Cascadia Mono", monospace', minimap: { enabled: true, maxColumn: 80 }, tabSize: 2, insertSpaces: true, detectIndentation: true, glyphMargin: true, lineNumbersMinChars: 4,
   quickSuggestions: { strings: true, other: true, comments: false }, suggest: { preview: true, showWords: false, snippetsPreventQuickSuggestions: false }, wordBasedSuggestions: 'off', bracketPairColorization: { enabled: true }, smoothScrolling: true, stickyScroll: { enabled: true }, fixedOverflowWidgets: true, scrollBeyondLastLine: false, padding: { top: 8 }, linkedEditing: true, 'semanticHighlighting.enabled': true, unicodeHighlight: { ambiguousCharacters: false },
 };
-const look = () => ({ wordWrap: edPrefs.wrap ? 'on' : 'off' });
+const look = () => ({ wordWrap: edPrefs.wrap ? 'on' : 'off', fontSize: edPrefs.size });
 const within = (rel, base) => rel === base || rel.startsWith(base + '/');
 
 export class Workspace {
