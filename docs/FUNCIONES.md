@@ -70,6 +70,9 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Mover el dibujo junto con la pieza y buscar sitio para piezas nuevas. **Nuevo**
 - Repartir la textura entre las piezas automáticamente.
 - Pintar por capas, con su opacidad, modos de mezcla y grupos, y ocultarlas o unirlas cuando quieras. **Nuevo**
+- Ocultar piezas y huesos con un ojo para llegar a lo que tapan, o ver solo lo elegido. **Nuevo**
+- Ver las UV de todas las piezas y moverlas, girarlas, reflejarlas o escalarlas juntas sin que cambie el dibujo. **Nuevo**
+- Aviso de caras que salen de la textura o pisan otra pieza. **Nuevo**
 - Elegir varias caras a la vez en el UV y moverlas o cambiarles el tamaño juntas. **Nuevo**
 - Cambiar el tamaño del UV y decidir si el dibujo se queda en su sitio, si también crecen las piezas o si no se ajusta nada. **Nuevo**
 - Animar la textura de un bloque dentro del juego. **Nuevo**

@@ -114,3 +114,25 @@ test('límites visibles: lo pedido a mano manda, y avisa si se queda corto', () 
   assert.match(G.applyOps(g, [{ op: 'visible_bounds', width: 1, height: 1, offset: [0, 0, 0] }]).join(' '), /pequeñ/);
   assert.throws(() => G.applyOps(g, [{ op: 'visible_bounds', width: -2 }]), /width/); assert.throws(() => G.applyOps(g, [{ op: 'visible_bounds', offset: [0, 1] }]), /offset/);
 });
+
+test('move_uv por edit_model: el dibujo va con las piezas, o se queda, y la prueba no guarda', async () => {
+  const j = G.newGeo('geometry.palo', 64, 64), g = G.pickGeo(j); G.applyOps(g, [{ op: 'add_bone', name: 'a', cubes: [{ origin: [0, 0, 0], size: [2, 2, 2], uv: [0, 0] }] }, { op: 'add_bone', name: 'b', cubes: [{ origin: [4, 0, 0], size: [2, 2, 2], uv: [20, 0] }] }]);
+  const img = newImage(64, 64), ink = (x0, c) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) img.data.set(c, (y * 64 + x0 + x) * 4); }; ink(0, [255, 0, 0, 255]); ink(20, [0, 0, 255, 255]); img.data.set([1, 2, 3, 255], (60 * 64 + 60) * 4);
+  const reset = async () => { put(RP, MODEL, j); put(RP, TEX, Buffer.from(await encodePng(img))); }, px = async (x, y) => { const i = await decodePng(fs.readFileSync(path.join(RP, TEX))); return [...i.data.slice((y * i.width + x) * 4, (y * i.width + x) * 4 + 4)]; }, uv = () => G.pickGeo(JSON.parse(fs.readFileSync(path.join(RP, MODEL)))).bones.map((x) => x.cubes[0].uv);
+  const run = (ops, more) => tools.call('edit_model', { path: MODEL, ops, ...more });
+  await reset(); let was = all(), r = await run([{ op: 'move_uv', bones: ['a', 'b'], by: [0, 10] }], { texture: TEX, dry_run: true }); assert.match(r.text, /no se ha guardado/i); assert.match(r.text, /palo\.png/); assert.equal(all(), was, 'la prueba no escribe');
+  r = await run([{ op: 'move_uv', bones: ['a', 'b'], by: [0, 10] }], { texture: TEX }); assert.match(r.text, /2 piezas movido 0, 10[\s\S]*dibujo se ha movido/); assert.deepEqual(uv(), [[0, 10], [20, 10]]); assert.deepEqual(await px(3, 11), [255, 0, 0, 255]); assert.deepEqual(await px(23, 11), [0, 0, 255, 255]); assert.equal((await px(3, 1))[3], 0); assert.deepEqual(await px(60, 60), [1, 2, 3, 255], 'lo que nadie usa no se borra');
+  // Dos piezas se cambian el sitio en el mismo envío
+  await reset(); r = await run([{ op: 'move_uv', bone: 'a', by: [20, 0] }, { op: 'move_uv', bone: 'b', by: [-20, 0] }], { texture: TEX }); assert.deepEqual(uv(), [[20, 0], [0, 0]]); assert.deepEqual(await px(3, 1), [0, 0, 255, 255]); assert.deepEqual(await px(23, 1), [255, 0, 0, 255]); assert.doesNotMatch(r.text, /tapa/);
+  await reset(); r = await run([{ op: 'move_uv', bone: 'a', by: [20, 0] }], { texture: TEX }); assert.match(r.text, /tapa el de b\[0\]/);
+  await reset(); r = await run([{ op: 'move_uv', bone: 'a', by: [20, 0], carry: false }], { texture: TEX }); assert.match(r.text, /el dibujo no se ha movido/); assert.deepEqual(uv(), [[20, 0], [20, 0]]); assert.deepEqual(await px(3, 1), [255, 0, 0, 255]);
+  await reset(); was = all(); await assert.rejects(run([{ op: 'move_uv', bone: 'a', by: [1, 0], carry: true }]), /necesita texture/); await assert.rejects(run([{ op: 'move_uv', bone: 'a', by: [1, 0] }, { op: 'move_uv', bone: 'c', by: [1, 0], carry: false }], { texture: TEX }), /Operación 2 \(move_uv\): No existe el hueso «c»/); await assert.rejects(run([{ op: 'move_uv', bone: 'a', by: [1, 0], cary: false }]), /«cary».*«carry»/); assert.equal(all(), was);
+  r = await run([{ op: 'move_uv', bone: 'a', by: [9, 9] }]); assert.match(r.text, /ya no corresponde/); await fresh();
+});
+test('fotos con hide y only: los nombres se comprueban y solo van a la foto', async () => {
+  const was = all(), last = () => asked.findLast((x) => x[0] === 'snapshot')[1];
+  await assert.rejects(tools.call('render_model', { model: MODEL, hide: ['itme'] }), /No existe el hueso «itme»\. ¿Querías decir «item»/); await assert.rejects(tools.call('render_model', { model: MODEL, only: ['item[4]'] }), /tiene una: item\[0\]/);
+  await tools.call('render_model', { model: MODEL, hide: ['item[0]'] }, { vision: true }).catch(() => {}); assert.deepEqual(last().skip, ['item\n0']); await tools.call('render_model', { model: MODEL }, { vision: true }).catch(() => {}); assert.equal(last().skip, undefined);
+  const r = await tools.call('model_info', { path: MODEL, uv: true }); assert.match(r.text, /Reparto UV de 1 piezas en 64 × 64\. Textura: textures\/entity\/palo\.png/); assert.match(r.text, /fuera de la textura:\n- Ninguna/);
+  await assert.rejects(tools.call('model_info', { path: MODEL, uv: true, bones: ['itm'] }), /«item»/); await assert.rejects(tools.call('model_info', { path: MODEL, bones: ['item'] }), /uv: true/); assert.equal(all(), was);
+});

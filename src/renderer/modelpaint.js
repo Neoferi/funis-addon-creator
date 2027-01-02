@@ -2,6 +2,9 @@
 import { h, button, icon, toast, add, state, fail } from './core.js';
 import { THREE } from './scene.js';
 import * as G from '../shared/geo.js';
+import * as U from '../shared/uvmove.js';
+import { keyOf } from '../shared/visible.js';
+import { refreshUv } from './model.js';
 import * as Paint from '../shared/paint.js';
 import { MATERIAL, memory as shop } from './modeler.js';
 import { layersBox, modeSelect } from './layers.js';
@@ -15,24 +18,29 @@ import { section, colorPlane, scrubbing, toHsv, fromHsv } from './studio.js';
 const FACE = { north: 'Frente', south: 'Atrás', east: 'Este', west: 'Oeste', up: 'Arriba', down: 'Abajo' };
 const COLOR = { north: '#ff8f8f', south: '#ffd27f', east: '#8fe3a0', west: '#c9a2ff', up: '#7fd1ff', down: '#5f93d6' };
 
-const keyOf = (s, f) => `${s.bone}|${s.index}|${f}`;
+const CORNERS = [[0, 1], [2, 1], [0, 3], [2, 3]];
+const SCOPE = { faces: ['Caras', 'Ver solo las caras seleccionadas'], pieces: ['Piezas', 'Ver las piezas seleccionadas'], all: ['Todas', 'Ver las UV de todas las piezas. Lo no seleccionado queda atenuado'] };
+const lastScope = () => { try { const v = localStorage.getItem('uvscope'); return Object.hasOwn(SCOPE, v) ? v : 'pieces'; } catch { return 'pieces'; } };
 
 // ---------- Vista UV ----------
 export class UvView {
   constructor(m) {
-    this.m = m; this.zoom = 4; this.off = [0, 0]; this.face = 'north'; this.picked = new Set();
+    shop.uvscope ??= lastScope(); this.m = m; this.zoom = 4; this.off = [0, 0]; this.face = 'north'; this.picked = new Set();
     this.canvas = h('canvas.uvview', { tabindex: 0, 'aria-label': 'Textura y UV. Rueda para acercar, botón derecho para mover.' }); this.canvas.modeler = m;
     const c = this.canvas;
-    this.top = h('div.uvtop'); this.status = h('div.uvstatus'); this.tools = h('div.uvtools');
+    this.top = h('div.uvtop'); this.scopes = h('div.uvscope'); this.status = h('div.uvstatus'); this.tools = h('div.uvtools');
     this.grip = h('div.uvgrip', { title: 'Arrastra para cambiar el ancho', onpointerdown: (e) => { const x = e.clientX, w = this.el.offsetWidth, g = e.currentTarget; g.setPointerCapture(e.pointerId); g.onpointermove = (q) => { shop.uvw = Math.min(720, Math.max(200, w + q.clientX - x)); this.el.style.width = shop.uvw + 'px'; }; g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; this.fit(); }; } });
-    this.el = h('aside.uvcol', { 'aria-label': 'Textura y UV', style: { width: shop.uvw + 'px' } }, this.top, h('div.uvwrapper', {}, c), this.status, this.tools, this.grip);
+    this.el = h('aside.uvcol', { 'aria-label': 'Textura y UV', style: { width: shop.uvw + 'px' } }, this.top, this.scopes, h('div.uvwrapper', {}, c), this.status, this.tools, this.grip);
     scrubbing(this.el);
     c.addEventListener('pointerdown', (e) => this.down(e));
     c.addEventListener('pointermove', (e) => this.move(e));
     c.addEventListener('pointerup', (e) => this.up(e));
     c.addEventListener('pointercancel', (e) => this.up(e));
     c.addEventListener('pointerleave', () => { this.over = null; this.m.painter.cursor(null); this.say(); this.draw(); });
-    c.addEventListener('dblclick', (e) => { if (e.button === 0 && this.m.mode === 'edit') this.fit(); });
+    c.addEventListener('dblclick', (e) => { if (e.button === 0 && this.m.mode === 'edit' && !this.hits(...this.at(e)).length) this.fit(); });
+    c.addEventListener('keydown', (e) => this.arrow(e));
+    c.addEventListener('keyup', (e) => { if (e.key.startsWith('Arrow') && this.drag?.keys) this.finish(); });
+    c.addEventListener('blur', () => { if (this.drag?.keys) this.finish(); });
     c.addEventListener('contextmenu', (e) => e.preventDefault());
     c.addEventListener('wheel', (e) => { e.preventDefault(); const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, z = Math.min(64, Math.max(0.2, this.zoom * (e.deltaY < 0 ? 1.25 : 0.8))), k = z / this.zoom; this.off = [x - (x - this.off[0]) * k, y - (y - this.off[1]) * k]; this.zoom = z; this.draw(); }, { passive: false });
     this.ro = new ResizeObserver(() => { const r = c.getBoundingClientRect(); if (!r.width) return; const w = Math.round(r.width * devicePixelRatio), hh = Math.round(r.height * devicePixelRatio); if (c.width === w && c.height === hh) return; c.width = w; c.height = hh; if (!this.fitted) this.fit(); this.draw(); });
@@ -42,7 +50,7 @@ export class UvView {
   fit() { const r = this.canvas.getBoundingClientRect(); this.fitted = r.width > 0; if (!this.fitted || !this.m.g) return; const [w, hh] = this.size; this.zoom = Math.max(0.2, Math.min((r.width - 12) / w, (r.height - 12) / hh)); this.off = [(r.width - w * this.zoom) / 2, Math.min(8, (r.height - hh * this.zoom) / 2)]; this.draw(); }
   get shown() { return ['edit', 'paint'].includes(this.m.mode) && (shop.uv ?? this.m.host.offsetWidth > 860); }
   /** El modelo cambió: hay que volver a calcular qué píxeles usa. */
-  stale() { this.used = null; }
+  stale() { this.used = this.bad = null; }
   /** Oscurece lo que ninguna pieza usa, para ver de un vistazo dónde se puede pintar. */
   shadow() {
     const { img, g } = this.m;
@@ -54,13 +62,28 @@ export class UvView {
     return this.used.c;
   }
   say(text = '') { this.status.textContent = text || (this.m.img ? `${this.m.img.width} × ${this.m.img.height} px · ${Math.round(this.zoom * 100)} %` : ''); }
-  /** Caras UV de lo seleccionado (o de todo el modelo al pintar). */
-  rects() {
-    const m = this.m, out = [], all = !m.sel.length;
-    const add = (b, i) => { const c = G.cubesOf(b)[i]; if (c) for (const [face, q] of Object.entries(G.faceUv(c, G.vec(c.size), c.mirror ?? b.mirror ?? false))) out.push({ bone: b.name, index: i, face, r: q.r }); };
-    if (all) { if (m.g.bones.reduce((n, b) => n + G.cubesOf(b).length, 0) <= 300) for (const b of m.g.bones) G.cubesOf(b).forEach((_, i) => add(b, i)); } else for (const s of m.sel) { const b = G.boneOf(m.g, s.bone); if (!b) continue; if (s.index == null) G.cubesOf(b).forEach((_, i) => add(b, i)); else add(b, s.index); }
+  /** Qué caras se enseñan: faces, pieces o all. Se recuerda al cerrar el programa. */
+  get scope() { return this.m.mode === 'paint' && shop.uvscope === 'faces' ? 'pieces' : shop.uvscope; }
+  setScope(v) { shop.uvscope = v; try { localStorage.setItem('uvscope', v); } catch { /* solo esta sesión */ } this.fill(); }
+  /** Piezas elegidas, una a una. Un hueso vale por todo lo que lleva dentro. */
+  pieces() {
+    const g = this.m.g, by = new Map(g.bones.map((b) => [b.name, b])), out = new Map();
+    const add = (b, i, whole) => { const c = b && G.cubesOf(b)[i], k = b && U.pieceKey(b.name, i); if (c && !out.has(k)) out.set(k, { bone: b.name, index: i, b, c, whole }); };
+    for (const s of this.m.sel) if (s.index != null) add(by.get(s.bone), s.index, false); else for (const b of by.get(s.bone) ? [by.get(s.bone), ...G.descendants(g, s.bone)] : []) G.cubesOf(b).forEach((_, i) => add(b, i, true));
     return out;
   }
+  /** Caras que se enseñan. on: es de una pieza elegida; me: se moverá con el ratón. Lo elegido va al final, encima. */
+  rects() {
+    const m = this.m, sel = this.pieces(), mine = new Set(this.chosen(sel).map(U.faceKey)), out = [], top = [], scope = sel.size ? this.scope : 'all';
+    for (const b of m.g.bones) G.cubesOf(b).forEach((c, index) => {
+      const on = sel.has(U.pieceKey(b.name, index)); if (!on && (scope !== 'all' || m.hidden.has(keyOf(b.name, index)))) return;
+      const whole = U.boxUv(c);
+      for (const [face, q] of Object.entries(G.faceUv(c, G.vec(c.size), c.mirror ?? b.mirror ?? false))) { const me = mine.has(U.faceKey({ bone: b.name, index, face: whole ? null : face })); if (scope !== 'faces' || me) (on ? top : out).push({ bone: b.name, index, face, whole, on, me, r: [Math.min(q.r[0], q.r[2]), Math.min(q.r[1], q.r[3]), Math.max(q.r[0], q.r[2]), Math.max(q.r[1], q.r[3])] }); }
+    });
+    return [...out, ...top];
+  }
+  /** Caras fuera de la textura y caras que pisan otra pieza. */
+  get issues() { return this.bad ??= U.uvIssues(this.m.g, ...this.size, this.m.img ? Math.max(1, this.m.img.width / this.size[0]) : 1); }
   draw() {
     if (this.raf || this.dead) return;
     this.raf = requestAnimationFrame(() => {
@@ -86,17 +109,24 @@ export class UvView {
         }
       }
       g.lineWidth = 1; g.strokeStyle = '#5b6575'; g.strokeRect(ox - 0.5, oy - 0.5, w * z + 1, hh * z + 1);
-      const cur = m.main, mine = new Set(this.chosen().map((s) => keyOf(s, s.face)));
-      for (const { r, face, bone, index } of this.rects()) {
-        const x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]), W = Math.abs(r[2] - r[0]), H = Math.abs(r[3] - r[1]), on = m.mode === 'edit' && cur?.index === index && cur.bone === bone, me = mine.has(keyOf({ bone, index }, face)) || (on && face === this.face);
-        g.globalAlpha = m.mode === 'paint' || !m.sel.length ? 0.5 : 0.9;
-        g.strokeStyle = COLOR[face]; g.lineWidth = me ? 2.5 : 1;
-        g.strokeRect(ox + x * z, oy + y * z, W * z, H * z);
-        if ((on || me) && m.mode === 'edit') { g.globalAlpha = me ? 0.3 : 0.12; g.fillStyle = COLOR[face]; g.fillRect(ox + x * z, oy + y * z, W * z, H * z); }
-        g.globalAlpha = 1;
+      // Todo en este lienzo y por grupos del mismo color: con miles de caras hacen falta muy pocos trazos
+      const cur = m.main, edit = m.mode === 'edit', free = !m.sel.length, lines = new Map(), fills = new Map(), warn = { red: new Path2D(), yellow: new Path2D() }, { outside, over } = this.issues, quiet = m.work.quiet;
+      const put = (map, k, x, y, W, H) => { let p = map.get(k); if (!p) map.set(k, p = new Path2D()); p.rect(x, y, W, H); };
+      for (const q of this.rects()) {
+        const { r, face, bone, index, on, me } = q, x = ox + r[0] * z, y = oy + r[1] * z, W = (r[2] - r[0]) * z, H = (r[3] - r[1]) * z, main = edit && cur?.index === index && cur.bone === bone, bold = edit && (q.whole ? main && face === this.face : me);
+        if (x > c.width / d || y > c.height / d || x + W < 0 || y + H < 0) continue;
+        put(lines, `${bold ? 3 : on ? 2 : free || !edit ? 1 : 0}${face}`, x, y, W, H);
+        if (edit && (main || me)) put(fills, (bold ? 3 : 1) + face, x, y, W, H);
+        const k = U.faceKey(q), red = outside.has(k); if (edit && (red || (!quiet && over.has(k)))) warn[red ? 'red' : 'yellow'].rect(x + 1.5, y + 1.5, Math.max(1, W - 3), Math.max(1, H - 3));
       }
+      for (const [k, p] of fills) { g.globalAlpha = k[0] === '3' ? 0.3 : 0.12; g.fillStyle = COLOR[k.slice(1)]; g.fill(p); }
+      for (const [k, p] of [...lines].sort((a, b) => a[0][0] - b[0][0])) { g.globalAlpha = [0.28, 0.5, edit ? 0.9 : 0.5, 0.95][k[0]]; g.strokeStyle = COLOR[k.slice(1)]; g.lineWidth = k[0] === '3' ? 2.5 : 1; g.stroke(p); }
+      g.globalAlpha = 1; g.lineWidth = 2; g.strokeStyle = '#ffd23f'; g.stroke(warn.yellow); g.strokeStyle = '#ff4646'; g.stroke(warn.red);
       const f = this.frame();
-      if (f) { g.fillStyle = '#ffd400'; g.fillRect(ox + f[2] * z - 4, oy + f[3] * z - 4, 8, 8); if (mine.size > 1) { g.strokeStyle = '#ffd400'; g.setLineDash([4, 3]); g.lineWidth = 1; g.strokeRect(ox + f[0] * z, oy + f[1] * z, (f[2] - f[0]) * z, (f[3] - f[1]) * z); g.setLineDash([]); } }
+      if (f) {
+        g.fillStyle = '#ffd400'; if (this.chosen().some((s) => s.face)) for (const [i, j] of CORNERS) g.fillRect(ox + f[i] * z - 4, oy + f[j] * z - 4, 8, 8);
+        if (this.chosen().length > 1) { g.strokeStyle = '#ffd400'; g.setLineDash([4, 3]); g.lineWidth = 1; g.strokeRect(ox + f[0] * z, oy + f[1] * z, (f[2] - f[0]) * z, (f[3] - f[1]) * z); g.setLineDash([]); }
+      }
       if (this.lasso) { const [a, b, c2, e] = this.lasso; g.strokeStyle = '#fff'; g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeRect(ox + Math.min(a, c2) * z, oy + Math.min(b, e) * z, Math.abs(c2 - a) * z, Math.abs(e - b) * z); g.setLineDash([]); }
       if (m.mode === 'paint' && m.img) {
         const kx = (w * z) / m.img.width, ky = (hh * z) / m.img.height, box = ([x0, y0, x1, y1]) => g.strokeRect(ox + x0 * kx, oy + y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky);
@@ -105,113 +135,156 @@ export class UvView {
       }
     });
   }
-  /** Caras elegidas, como { bone, index, face }. Sin una selección propia es la cara activa de cada pieza elegida. */
-  chosen() {
+  /** Lo que se mueve: caras { bone, index, face, b, c } y piezas con UV de caja (face vacío). Sin elegir caras a mano es la cara activa de cada pieza, o todas si se eligió su hueso. */
+  chosen(sel = this.pieces()) {
     if (this.m.mode !== 'edit') return [];
-    const cubes = this.m.sel.filter((s) => s.index != null), has = (s, f) => { const c = G.cubesOf(G.boneOf(this.m.g, s.bone))[s.index]; return !!c?.uv && !Array.isArray(c.uv) && !!c.uv[f]; };
-    const l = cubes.flatMap((s) => G.FACES.filter((f) => this.picked.has(keyOf(s, f)) && has(s, f)).map((face) => ({ bone: s.bone, index: s.index, face })));
-    return l.length ? l : cubes.filter((s) => has(s, this.face)).map((s) => ({ bone: s.bone, index: s.index, face: this.face }));
-  }
-  /** Elige una cara. add la suma o la quita; sin index vale para todas las piezas elegidas. */
-  pick(face, { bone, index, add: more = false } = {}) {
-    const keys = this.m.sel.filter((s) => s.index != null && (index == null || (s.bone === bone && s.index === index))).map((s) => keyOf(s, face));
-    if (!more) this.picked = new Set(index == null ? [] : keys);
-    else {
-      const now = new Set(this.chosen().map((s) => keyOf(s, s.face))), on = keys.every((k) => now.has(k));
-      if (on && now.size <= keys.length) return; // siempre queda una
-      for (const k of keys) if (on) now.delete(k); else now.add(k);
-      this.picked = now;
-      if (on) { face = this.chosen()[0]?.face ?? face; }
+    const all = [], own = [];
+    for (const p of sel.values()) {
+      const faces = U.boxUv(p.c) ? [null] : G.FACES.filter((f) => Array.isArray(p.c.uv[f]?.uv));
+      for (const face of faces) { const s = { bone: p.bone, index: p.index, face, b: p.b, c: p.c }; if (this.picked.size && this.picked.has(U.faceKey(s))) own.push(s); if (face === null || p.whole || face === this.face) all.push(s); }
     }
+    return own.length ? own : all;
+  }
+  /** Marco de lo que se puede escalar; si solo hay UV de caja, el de esas piezas. */
+  frame(l = this.chosen()) { const f = l.filter((s) => s.face); return U.frameOf(f.length ? f : l); }
+  isBox() { const c = this.m.mainCube; return !c || U.boxUv(c); }
+  /** Pestaña de cara: vale para todas las piezas elegidas. more la suma o la quita. */
+  tab(face, more) {
+    const l = [...this.pieces().values()].map((p) => ({ bone: p.bone, index: p.index, face }));
+    if (!more) this.picked.clear(); else { const now = new Set(this.chosen().map(U.faceKey)), keys = l.map(U.faceKey), on = keys.every((k) => now.has(k)); if (on && now.size <= keys.length) return; for (const k of keys) if (on) now.delete(k); else now.add(k); this.picked = now; if (on) face = this.chosen()[0]?.face ?? face; }
     this.face = face;
   }
-  /** Cambia el UV de las caras elegidas: fn recibe el inicio, el tamaño y la cara, y devuelve lo que cambia. */
-  each(fn, g = this.m.g) {
-    return this.chosen().map((s) => { const c = G.cubesOf(G.boneOf(g, s.bone))[s.index], q = c.uv[s.face], o = fn([...q.uv], [...(q.uv_size ?? G.faceDims(G.vec(c.size), s.face))], q); return { op: 'set_uv', ...s, ...o }; });
+  /** Elige una cara de cualquier pieza, también en la lista y en 3D. more la suma o la quita. */
+  pick(x, more = false) {
+    const m = this.m, sel = this.pieces(), k = U.pieceKey(x.bone, x.index), item = { bone: x.bone, index: x.index }, key = U.faceKey({ ...item, face: x.whole ? null : x.face }), list = () => [...this.pieces().values()].map((p) => ({ bone: p.bone, index: p.index }));
+    if (!more) { if (sel.has(k) && sel.size > 1) { m.sel = [...list().filter((s) => U.pieceKey(s.bone, s.index) !== k), item]; this.picked = new Set([key]); } else { m.sel = [item]; this.picked = new Set(); } this.face = x.face; } else {
+      const now = new Set(this.chosen(sel).map(U.faceKey));
+      if (now.has(key)) { if (now.size === 1) return; now.delete(key); if (![...now].some((q) => q.startsWith(k + '|'))) m.sel = list().filter((s) => U.pieceKey(s.bone, s.index) !== k); else m.sel = list(); } else { now.add(key); m.sel = [...list().filter((s) => U.pieceKey(s.bone, s.index) !== k), item]; this.face = x.face; }
+      this.picked = now; const main = m.main; if (main && !now.has(U.faceKey({ ...main, face: this.face }))) this.face = G.FACES.find((f) => now.has(U.faceKey({ ...main, face: f }))) ?? this.face;
+    }
+    this.okOver = null; m.reveal(item); m.follow();
   }
-  /** Rectángulo que ocupan las caras elegidas. */
-  frame(g = this.m.g) {
-    const b = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const s of this.chosen()) { const c = G.cubesOf(G.boneOf(g, s.bone))[s.index], q = c.uv[s.face], z = q.uv_size ?? G.faceDims(G.vec(c.size), s.face); for (const i of [0, 1]) { b[i] = Math.min(b[i], q.uv[i], q.uv[i] + z[i]); b[i + 2] = Math.max(b[i + 2], q.uv[i], q.uv[i] + z[i]); } }
-    return b[0] === Infinity ? null : b;
+  /** La selección cambió fuera de aquí. add: se conserva lo ya elegido y las piezas nuevas entran con su cara activa. */
+  synced(add) {
+    this.okOver = null; if (!this.picked.size) return; if (!add) { this.picked.clear(); return; }
+    const sel = this.pieces(), keep = new Set(), seen = new Set(); for (const k of this.picked) { const p = k.slice(0, k.lastIndexOf('|')); if (sel.has(p)) { keep.add(k); seen.add(p); } }
+    if (keep.size) for (const [k, p] of sel) if (!seen.has(k)) keep.add(k + '|' + (U.boxUv(p.c) ? null : p.c.uv[this.face] ? this.face : G.FACES.find((f) => p.c.uv[f])));
+    this.picked = keep;
   }
-  isBox() { const c = this.m.mainCube; return !c?.uv || Array.isArray(c.uv); }
+  /** Todas las caras de todas las piezas elegidas. */
+  pickAll() { this.okOver = null; this.picked = new Set([...this.pieces().values()].flatMap((p) => (U.boxUv(p.c) ? [null] : G.FACES.filter((f) => p.c.uv[f])).map((face) => U.faceKey({ ...p, face })))); }
+
+  // ---------- Cambiar las UV ----------
+  get fixed() { return this.m.readOnly || this.m.geoRead; }
+  /** Prepara un cambio. Devuelve falso si no se puede y dice por qué. */
+  begin(kind, extra) {
+    const m = this.m, l = this.chosen(); if (!l.length || !m.can()) return false;
+    const shut = l.find((s) => m.work.locked(s.bone)); if (shut) { toast(`«${shut.bone}» está bloqueado. Desbloquéalo con su candado en la lista.`, 'error'); return false; }
+    m.base = structuredClone(m.g); m.dragging = true; m.moved = false;
+    const pieces = new Map(); for (const s of l) { if (!pieces.has(s.bone)) pieces.set(s.bone, new Set()); pieces.get(s.bone).add(s.index); }
+    this.drag = { kind, list: l, from: U.resolve(m.base, l), pieces, d: [0, 0], ...extra }; return true;
+  }
+  /** Aplica el cambio sin guardarlo todavía. Con el dibujo viajando, el modelo 3D no cambia y no hace falta tocarlo. */
+  apply(t) { const m = this.m, q = this.drag; if (!q) return; U.change(q.list, t, q.from); m.moved = true; this.bad = null; if (!m.skins.canCarry) { const [tw, th] = this.size; refreshUv(m.meshes, { bones: m.g.bones, tw, th }, q.pieces); m.view.draw(); } this.draw(); }
+  finish() { const q = this.drag; this.drag = null; if (!q) return Promise.resolve(); return this.m.uvDone().catch(fail); }
+  /** Un cambio de una vez, desde un botón o un número. */
+  now(t) { if (this.begin('now')) { this.apply(t); return this.finish(); } this.fill(); return null; }
+  /** Flechas: mientras se mantiene pulsada es un solo paso de deshacer. */
+  arrow(e) {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || this.m.mode !== 'edit' || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault(); e.stopPropagation(); if (this.drag && !this.drag.keys) return; if (!this.drag && !this.begin('move', { keys: true })) return;
+    const k = this.snap * (e.shiftKey ? 8 : 1), q = this.drag; q.d = [q.d[0] + d[0] * k, q.d[1] + d[1] * k]; this.apply({ by: q.d }); this.say(`Mover ${q.d.map((v) => G.round(v, 2)).join(', ')}`);
+  }
   /** Punto del puntero en unidades UV. */
   at(e) { const r = this.canvas.getBoundingClientRect(); return [(e.clientX - r.left - this.off[0]) / this.zoom, (e.clientY - r.top - this.off[1]) / this.zoom]; }
   px(e) { const [u, v] = this.at(e), [w, hh] = this.size, i = this.m.img; return [Math.floor((u * i.width) / w), Math.floor((v * i.height) / hh)]; }
   get snap() { const i = this.m.img; return i ? Math.min(1, this.size[0] / i.width) : 1; }
+  hits(u, v) { return this.rects().filter(({ r }) => u >= r[0] && u <= r[2] && v >= r[1] && v <= r[3]).reverse(); }
   down(e) {
     const m = this.m;
-    this.canvas.focus(); this.canvas.setPointerCapture(e.pointerId);
+    this.canvas.focus(); this.canvas.setPointerCapture(e.pointerId); if (this.drag) this.finish();
     if (e.button !== 0) { this.pan = [e.clientX - this.off[0], e.clientY - this.off[1]]; return; }
     if (m.mode === 'paint') { if (m.img) m.painter.down2d(this.px(e), e); return; }
-    const [u, v] = this.at(e), f = this.frame(), more = e.shiftKey || e.ctrlKey;
-    if (f && !more && !m.readOnly && !m.geoRead && Math.hypot(f[2] - u, f[3] - v) * this.zoom < 9) this.drag = { kind: 'size', from: [u, v], box: f };
-    if (!this.drag) {
-      const hit = this.rects().filter(({ r }) => u >= Math.min(r[0], r[2]) && u <= Math.max(r[0], r[2]) && v >= Math.min(r[1], r[3]) && v <= Math.max(r[1], r[3]));
-      const own = new Set(this.chosen().map((s) => keyOf(s, s.face)));
-      // Donde hay varias caras juntas, manda la que ya estaba elegida
-      const x = (!more && hit.find((q) => own.has(keyOf(q, q.face)))) || hit.find((q) => q.face === this.face && q.index === m.main?.index) || hit[0];
-      if (!x) { if (m.main?.index != null && !this.isBox()) this.lasso = [u, v, u, v, more]; return; }
-      if (!m.main || m.main.index == null) { this.picked.clear(); this.face = x.face; m.select({ bone: x.bone, index: x.index }); return; }
-      if (more) { this.pick(x.face, { ...x, add: true }); m.panels(true); return; }
-      if (!own.has(keyOf(x, x.face))) this.pick(x.face, m.sel.length > 1 ? x : {});
-      else this.face = x.face;
-      this.drag = { kind: 'move', from: [u, v] };
-      m.panels(true);
-    }
-    if (m.readOnly || m.geoRead) { this.drag = null; return; }
-    m.dragging = true; m.moved = false; m.base = structuredClone(m.g);
+    const [u, v] = this.at(e), mine = this.chosen(), f = this.frame(mine), more = e.shiftKey || e.ctrlKey || e.metaKey, start = (kind, extra) => { if (!this.fixed) this.wait = { kind, at: [u, v], ...extra }; };
+    if (e.altKey && mine.length) { start('move'); return; }
+    const corner = f && !more && mine.some((s) => s.face) && CORNERS.find(([i, j]) => Math.hypot(f[i] - u, f[j] - v) * this.zoom < 9);
+    if (corner) { start('size', { box: f, corner }); return; }
+    const hit = this.hits(u, v), own = hit.find((q) => q.me);
+    if (!hit.length) { this.lasso = [u, v, u, v, more]; return; }
+    if (more) { this.pick(hit.find((q) => !q.me) ?? hit[0], true); return; }
+    // Donde hay varias caras juntas manda la elegida; al soltar sin mover se pasa a la siguiente
+    if (own) { const l = hit.filter((q, i) => !q.whole || hit.findIndex((x) => x.whole && x.bone === q.bone && x.index === q.index) === i), i = l.findIndex((q) => q.me); start('move'); this.tap = l.length > 1 ? l[(i + 1) % l.length] : mine.length > 1 || (own.whole && own.face !== this.face) ? own : null; return; }
+    this.pick(hit.find((q) => q.face === this.face && q.index === m.main?.index && q.bone === m.main.bone) ?? hit[0]); start('move');
   }
   move(e) {
     const m = this.m;
     if (this.pan) { this.off = [e.clientX - this.pan[0], e.clientY - this.pan[1]]; this.draw(); return; }
     if (m.mode === 'paint') { if (m.img) { this.over = this.px(e); m.painter.cursor(this.over); this.say(m.painter.describe(this.over)); m.painter.move2d(e.getCoalescedEvents?.().map((x) => this.px(x)) ?? [this.over]); this.draw(); } return; }
     if (this.lasso) { const p = this.at(e); this.lasso[2] = p[0]; this.lasso[3] = p[1]; this.draw(); return; }
-    if (!this.drag) return;
-    const [u, v] = this.at(e), k = this.snap, d = [Math.round((u - this.drag.from[0]) / k) * k, Math.round((v - this.drag.from[1]) / k) * k], ops = [];
-    for (const s of m.sel.filter((x) => x.index != null)) {
-      const c = G.cubesOf(G.boneOf(m.base, s.bone))[s.index];
-      if (!c.uv || Array.isArray(c.uv)) { const q = c.uv ?? [0, 0]; if (this.drag.kind === 'move') ops.push({ op: 'set_uv', bone: s.bone, index: s.index, uv: [q[0] + d[0], q[1] + d[1]] }); }
-    }
-    if (this.drag.kind === 'move') ops.push(...this.each((o) => ({ uv: [o[0] + d[0], o[1] + d[1]] }), m.base));
-    else {
-      // El conjunto crece desde su esquina superior izquierda y cada cara guarda su proporción
-      const f = this.drag.box, r = (x) => Math.round(x / k) * k, one = this.chosen().length === 1, t = (x, i) => { const w = f[i + 2] - f[i] || k; const n = f[i] + ((x - f[i]) * Math.max(k, w + d[i])) / w; return one ? n : r(n); };
-      ops.push(...this.each((o, z) => { const a = [t(o[0], 0), t(o[1], 1)], b = [t(o[0] + z[0], 0), t(o[1] + z[1], 1)]; return { uv: a, uv_size: b.map((x, i) => (Math.abs(x - a[i]) < k ? Math.sign(z[i] || 1) * k : x - a[i])) }; }, m.base));
-    }
-    m.live(ops); this.draw();
+    const w = this.wait, k = this.snap, [u, v] = this.at(e);
+    if (!w) { if (!this.drag && !e.buttons) this.peek(u, v); return; }
+    const d = [Math.round((u - w.at[0]) / k) * k, Math.round((v - w.at[1]) / k) * k];
+    if (!this.drag) { if (!d[0] && !d[1]) return; if (!this.begin(w.kind)) { this.wait = null; return; } }
+    if (this.drag.d[0] === d[0] && this.drag.d[1] === d[1]) return; this.drag.d = d;
+    if (w.kind === 'move') this.apply({ by: d });
+    else { const n = [...w.box]; for (const [a, i] of w.corner.entries()) n[i] = i > 1 ? Math.max(n[i - 2] + k, n[i] + d[a]) : Math.min(n[i + 2] - k, n[i] + d[a]); this.apply({ frame: n, snap: k }); }
+    const f = this.frame(this.drag.list); this.say(w.kind === 'move' ? `Mover ${d.map((x) => G.round(x, 2)).join(', ')}` : `Tamaño ${G.round(f[2] - f[0], 2)} × ${G.round(f[3] - f[1], 2)}`);
   }
+  /** Al pasar por encima dice de quién es la cara. */
+  peek(u, v) { const h = this.hits(u, v), k = h[0] && U.faceKey(h[0]); if (this.near === k) return; this.near = k; this.say(h[0] ? `${h[0].bone} · Cubo ${h[0].index + 1} · ${FACE[h[0].face]}${h.length > 1 ? ` (+${h.length - 1})` : ''}` : ''); }
   up() {
+    const tap = this.tap; this.tap = this.wait = null;
     if (this.lasso) {
-      const [a, b, c, d, more] = this.lasso, x0 = Math.min(a, c), x1 = Math.max(a, c), y0 = Math.min(b, d), y1 = Math.max(b, d);
+      const [a, b, c, d, more] = this.lasso, x0 = Math.min(a, c), x1 = Math.max(a, c), y0 = Math.min(b, d), y1 = Math.max(b, d), m = this.m;
       this.lasso = null;
-      // Entran las caras que quedan enteras dentro
-      const l = this.rects().filter(({ r }) => Math.min(r[0], r[2]) >= x0 && Math.max(r[0], r[2]) <= x1 && Math.min(r[1], r[3]) >= y0 && Math.max(r[1], r[3]) <= y1);
-      if (l.length) { this.picked = new Set([...(more ? this.chosen().map((s) => keyOf(s, s.face)) : []), ...l.map((q) => keyOf(q, q.face))]); this.face = l[0].face; }
-      this.m.panels(true); this.draw(); return;
+      // Entran las caras que quedan enteras dentro, sean de la pieza que sean
+      const l = this.rects().filter(({ r }) => r[0] >= x0 && r[2] <= x1 && r[1] >= y0 && r[3] <= y1);
+      if (l.length) {
+        const keys = new Set([...(more ? this.chosen().map(U.faceKey) : []), ...l.map((q) => U.faceKey({ ...q, face: q.whole ? null : q.face }))]), sel = new Map(); if (more) for (const [k, p] of this.pieces()) sel.set(k, p); for (const q of l) sel.set(U.pieceKey(q.bone, q.index), q);
+        m.sel = [...sel.values()].map((p) => ({ bone: p.bone, index: p.index })); this.picked = keys; this.face = l.at(-1).face; this.okOver = null; m.follow();
+      } else this.draw();
+      return;
     }
-    this.pan = null; if (this.m.mode === 'paint') { this.m.painter.up(); return; } if (this.drag) { this.drag = null; this.m.dragEnd(true); } }
+    this.pan = null; if (this.m.mode === 'paint') { this.m.painter.up(); return; }
+    if (this.drag && !this.drag.keys) this.finish(); else if (tap) this.pick(tap);
+  }
+  /** Un cuarto de vuelta. Con una sola cara gira su textura; con varias, el conjunto. */
+  turn() { const l = this.chosen().filter((s) => s.face); if (l.length > 1) return this.now({ turn: 90 }); if (!this.begin('now')) return null; const q = l[0].c.uv[l[0].face], r = ((+q.uv_rotation || 0) + 90) % 360; if (r) q.uv_rotation = r; else delete q.uv_rotation; this.m.moved = true; return this.finish(); }
+  /** Ancho o alto de cada cara. Las reflejadas siguen reflejadas. */
+  resize(i, n) { const l = this.chosen().filter((s) => s.face); if (!n || !this.begin('now')) { this.fill(); return null; } for (const s of l) { const q = s.c.uv[s.face], z = [...(q.uv_size ?? G.faceDims(G.vec(s.c.size), s.face))]; z[i] = l.length > 1 && z[i] < 0 ? -Math.abs(n) : n; q.uv_size = z; } return this.finish(); }
+  remove() { const l = this.chosen().filter((s) => s.face); if (!this.begin('now')) return null; for (const s of l) delete s.c.uv[s.face]; return this.finish(); }
   /** Rellena la columna. El lienzo no se vuelve a crear, para no perder el encuadre. */
   fill() {
     const m = this.m, c = m.mainCube, off = m.readOnly || m.geoRead, kids = [];
     this.el.hidden = !this.shown;
     if (this.el.hidden) return;
     this.top.replaceChildren(m.textureRow()); this.say();
-    if (c && m.mode === 'edit') {
-      const on = new Set(this.chosen().filter((s) => s.bone === m.main.bone && s.index === m.main.index).map((s) => s.face));
-      kids.push(h('div.faces', { role: 'group', 'aria-label': 'Cara' }, G.FACES.map((f) => h('button', { type: 'button', style: { '--c': COLOR[f] }, class: !this.isBox() && !c.uv[f] ? 'none' : '', 'aria-pressed': String(f === this.face || on.has(f)), title: !this.isBox() && !c.uv[f] ? 'Esta cara no se dibuja' : this.isBox() ? null : 'Mayús + clic elige varias', onclick: (e) => { this.pick(f, { add: e.shiftKey || e.ctrlKey }); this.fill(); this.draw(); } }, FACE[f]))));
-      const box = this.isBox(), one = (o) => m.edit(m.sel.filter((s) => s.index != null).map((s) => ({ op: 'set_uv', bone: s.bone, index: s.index, ...o })));
-      kids.push(h('div.row', {}, h('select', { disabled: off, 'aria-label': 'Tipo de UV', onchange: (e) => { if (e.target.value === 'face') m.edit([{ op: 'face_uv', bones: [...new Set(m.sel.map((s) => s.bone))] }]); else if (c.uv.north ?? Object.values(c.uv)[0]) { const q = Object.values(c.uv).map((x) => x.uv); one({ uv: [Math.floor(Math.min(...q.map((x) => x[0]))), Math.floor(Math.min(...q.map((x) => x[1])))] }); } } }, h('option', { value: 'box', selected: box }, 'UV de caja'), h('option', { value: 'face', selected: !box }, 'UV por cara')),
-        box ? h('label.check', {}, h('input', { type: 'checkbox', disabled: off, checked: !!(c.mirror ?? m.mainBone.mirror), onchange: (e) => { const mirror = e.target.checked; m.edit([{ op: 'set_cube', bone: m.main.bone, index: m.main.index, mirror }]); } }), h('span', {}, 'Reflejado')) : null));
-      if (box) kids.push(h('p.hint', {}, 'Para colocar cada cara por separado, elige «UV por cara».'));
-      if (!box) {
-        const q = c.uv[this.face], size = q && (q.uv_size ?? G.faceDims(G.vec(c.size), this.face)), nums = (label, v, set) => { const l = [0, 1].map((i) => h('input', { type: 'number', step: this.snap, value: v[i], disabled: off, 'aria-label': `${label} ${'XY'[i]}`, onchange: () => set(l.map((x) => +x.value || 0)) })); return h('div.field.inline', {}, h('span', {}, label), h('div.vec', {}, l)); };
-        const all = this.chosen(), put = (fn) => m.edit(this.each(fn));
-        if (all.length > 1) kids.push(h('p.hint', {}, `${all.length} caras elegidas. Se mueven y cambian de tamaño juntas.`));
-        if (q) kids.push(nums('Posición', q.uv, (uv) => { const d = uv.map((x, i) => x - q.uv[i]); put((o) => ({ uv: [o[0] + d[0], o[1] + d[1]] })); }), nums('Tamaño', size, (uv_size) => put(() => ({ uv_size }))), h('div.row', {}, button('', () => put((o, z) => ({ uv: [o[0] + z[0], o[1]], uv_size: [-z[0], z[1]] })), { ic: 'mirror', cls: 'small', title: 'Reflejar en horizontal', disabled: off }), button('', () => put((o, z) => ({ uv: [o[0], o[1] + z[1]], uv_size: [z[0], -z[1]] })), { ic: 'swap', cls: 'small', title: 'Reflejar en vertical', disabled: off }), button('90°', () => put((o, z, x) => ({ rotation: ((x.uv_rotation ?? 0) + 90) % 360 })), { cls: 'small', title: 'Girar la textura de esta cara', disabled: off }), button('Quitar cara', () => put(() => ({ uv: null })), { cls: 'small', disabled: off })), h('label.field.inline', {}, h('span', { title: 'Nombre del material de esta cara en minecraft:material_instances' }, 'Material'), h('input', { value: q.material_instance ?? '', disabled: off, spellcheck: false, placeholder: '*', onchange: (e) => one({ face: this.face, material: e.target.value.trim() }) })));
-        else kids.push(button('Añadir cara', () => one({ face: this.face, uv: [0, 0] }), { cls: 'small', disabled: off }));
+    const sel = this.chosen(), faces = sel.filter((s) => s.face), boxes = sel.length - faces.length, sets = m.mode === 'paint' ? ['pieces', 'all'] : ['faces', 'pieces', 'all'];
+    this.scopes.hidden = !['edit', 'paint'].includes(m.mode);
+    this.scopes.replaceChildren(h('div.seg', { role: 'group', 'aria-label': 'Qué UV se ven' }, sets.map((k) => h('button', { type: 'button', title: SCOPE[k][1], 'aria-pressed': String(this.scope === k), onclick: () => this.setScope(k) }, SCOPE[k][0]))));
+    if (m.mode === 'edit' && sel.length) {
+      const why = 'El UV de caja sale del tamaño de la pieza: solo se puede mover entero. Elige «UV por cara» para esto', num = (label, i, vals, set) => { const v = vals.length && vals.every((x) => Math.abs(x - vals[0]) < 1e-6) ? G.round(vals[0], 4) : null, no = off || !vals.length; return h('input', { type: 'number', step: this.snap, value: v ?? '', placeholder: v === null && vals.length ? 'varios' : '', disabled: no, title: !vals.length ? why : v === null ? 'Hay valores distintos. No cambian hasta que escribas uno' : null, 'aria-label': `${label} ${'XY'[i]}`, onchange: (e) => { if (e.target.value === '') { this.fill(); return; } const n = Number(e.target.value); if (Number.isFinite(n)) set(n); } }); };
+      const raw = (i) => sel.map((s) => (s.face ? s.c.uv[s.face].uv[i] : (s.c.uv ?? [0, 0])[i])), dims = (i) => faces.map((s) => (s.c.uv[s.face].uv_size ?? G.faceDims(G.vec(s.c.size), s.face))[i]), f = U.frameOf(sel), many = sel.length > 1, noFace = !faces.length;
+      // Con varias, X e Y colocan el conjunto entero sin cambiar las distancias
+      const at = (i) => num('Posición', i, raw(i), (n) => { const by = [0, 0]; by[i] = n - (many ? f[i] : raw(i)[0]); this.now({ by }); }), big = (i) => num('Tamaño', i, dims(i), (n) => this.resize(i, n));
+      if (c) {
+        const on = new Set(sel.filter((s) => s.bone === m.main.bone && s.index === m.main.index).map((s) => s.face)), box = this.isBox(), one = (o) => m.edit([...this.pieces().values()].map((s) => ({ op: 'set_uv', bone: s.bone, index: s.index, ...o })));
+        kids.push(h('div.faces', { role: 'group', 'aria-label': 'Cara' }, G.FACES.map((x) => h('button', { type: 'button', style: { '--c': COLOR[x] }, class: !box && !c.uv[x] ? 'none' : '', 'aria-pressed': String(x === this.face || on.has(x)), title: !box && !c.uv[x] ? 'Esta cara no se dibuja' : box ? null : 'Mayús + clic elige varias', onclick: (e) => { this.tab(x, e.shiftKey || e.ctrlKey); this.fill(); this.draw(); } }, FACE[x]))));
+        kids.push(h('div.row', {}, h('select', { disabled: off, 'aria-label': 'Tipo de UV', onchange: (e) => { if (e.target.value === 'face') m.edit([{ op: 'face_uv', bones: [...new Set(m.sel.map((s) => s.bone))] }]); else if (c.uv.north ?? Object.values(c.uv)[0]) { const q = Object.values(c.uv).map((x) => x.uv); one({ uv: [Math.floor(Math.min(...q.map((x) => x[0]))), Math.floor(Math.min(...q.map((x) => x[1])))] }); } } }, h('option', { value: 'box', selected: box }, 'UV de caja'), h('option', { value: 'face', selected: !box }, 'UV por cara')),
+          box ? h('label.check', {}, h('input', { type: 'checkbox', disabled: off, checked: !!(c.mirror ?? m.mainBone.mirror), onchange: (e) => { const mirror = e.target.checked; m.edit([{ op: 'set_cube', bone: m.main.bone, index: m.main.index, mirror }]); } }), h('span', {}, 'Reflejado')) : null));
       }
+      const nb = this.pieces().size, gap = c && !this.isBox() && !c.uv[this.face];
+      if (many) kids.push(h('p.hint', {}, faces.length && boxes ? `${faces.length} caras y ${boxes} con UV de caja. Se mueven juntas.` : boxes ? `${boxes} piezas elegidas. Se mueven juntas.` : nb > 1 ? `${faces.length} caras elegidas de ${nb} piezas. Se mueven y cambian de tamaño juntas.` : `${faces.length} caras elegidas. Se mueven y cambian de tamaño juntas.`));
+      const line = (label, l) => h('div.field.inline', {}, h('span', {}, label), h('div.vec', {}, l)), act = (label, o, fn, need = true) => button(label, fn, { ...o, cls: 'small', title: need && noFace ? why : o.title, disabled: off || (need && noFace) });
+      if (!gap) kids.push(line('Posición', [at(0), at(1)]), line('Tamaño', [big(0), big(1)]), h('div.row.wrap', {}, act('', { ic: 'mirror', title: 'Reflejar en horizontal' }, () => this.now({ flip: 'x' })), act('', { ic: 'swap', title: 'Reflejar en vertical' }, () => this.now({ flip: 'y' })), act('90°', { title: faces.length > 1 ? 'Girar el conjunto a la derecha' : 'Girar la textura de esta cara' }, () => this.turn()), act('Ajustar', { title: 'Ajustar a píxel completo' }, () => this.now({ whole: true, snap: this.snap }), false), !noFace && act('Quitar cara', {}, () => this.remove())));
+      if (noFace) kids.push(h('p.hint', {}, why + '.')); else if (boxes) kids.push(h('p.hint', {}, 'Las piezas con UV de caja se mueven, pero no se escalan ni giran.'));
+      if (c && !this.isBox()) { const q = c.uv[this.face]; if (q) kids.push(h('label.field.inline', {}, h('span', { title: 'Nombre del material de esta cara en minecraft:material_instances' }, 'Material'), h('input', { value: q.material_instance ?? '', disabled: off, spellcheck: false, placeholder: '*', onchange: (e) => m.edit([...this.pieces().values()].filter((s) => !U.boxUv(s.c) && s.c.uv[this.face]).map((s) => ({ op: 'set_uv', bone: s.bone, index: s.index, face: this.face, material: e.target.value.trim() }))) }))); else kids.push(button('Añadir cara', () => m.edit([...this.pieces().values()].map((s) => ({ op: 'set_uv', bone: s.bone, index: s.index, face: this.face, uv: [0, 0] }))), { cls: 'small', disabled: off })); }
+    } else if (m.mode === 'edit' && c && !this.isBox()) kids.push(h('div.faces', { role: 'group', 'aria-label': 'Cara' }, G.FACES.map((x) => h('button', { type: 'button', style: { '--c': COLOR[x] }, class: c.uv[x] ? '' : 'none', 'aria-pressed': String(x === this.face), title: c.uv[x] ? null : 'Esta cara no se dibuja', onclick: () => { this.tab(x, false); this.fill(); this.draw(); } }, FACE[x]))), button('Añadir cara', () => m.edit([{ op: 'set_uv', bone: m.main.bone, index: m.main.index, face: this.face, uv: [0, 0] }]), { cls: 'small', disabled: off }));
+    if (m.mode === 'edit') {
+      const { outside, over } = this.issues, l = this.rects(), nOut = l.filter((q) => outside.has(U.faceKey(q))).length, nOver = l.filter((q) => over.has(U.faceKey(q))).length;
+      if (nOut) kids.push(h('p.hint.uvbad', {}, nOut === 1 ? '1 cara sale de la textura' : `${nOut} caras salen de la textura`));
+      if (nOver || m.work.quiet) kids.push(h('label.check.uvover', { title: 'Compartir el dibujo a propósito es normal. Quita la marca para no verlo en este modelo' }, h('input', { type: 'checkbox', checked: !m.work.quiet, onchange: (e) => { m.work.setQuiet(!e.target.checked); this.fill(); } }), h('span', {}, m.work.quiet ? 'Avisar si una cara pisa otra pieza' : nOver === 1 ? '1 cara pisa otra pieza' : `${nOver} caras pisan otra pieza`)));
+      if (sel.length && !off) kids.push(h('p.hint', {}, 'Flechas: 1 píxel; con Mayús, 8. Alt + arrastrar mueve lo elegido desde cualquier sitio. Ctrl + A elige todo.'));
     }
     kids.push(h('div.row.wrap', {}, m.mode === 'edit' && !off && button('Repartir la textura', () => m.autoUv(), { cls: 'small' }), m.mode === 'edit' && !off && button('Tamaño del UV', () => m.uvSize(), { cls: 'small' }), button('Encajar', () => { this.fit(); this.say(); }, { cls: 'small' }), h('span.grow'), h('button.tool', { type: 'button', title: 'Rejilla de píxeles', 'aria-label': 'Rejilla de píxeles', 'aria-pressed': String(shop.pixels), onclick: () => m.painter.toggle('pixels') }, icon('grid', 15))));
     if (m.mode === 'edit' && !off && m.img && !m.tex.ed.readOnly) kids.push(h('label.check', { title: 'Al mover o cambiar una cara en la textura, sus píxeles van con ella' }, h('input', { type: 'checkbox', checked: m.carrying(), onchange: (e) => m.setCarry(e.target.checked) }), h('span', {}, 'Mover el dibujo con la pieza')), h('div.row.wrap', {}, button('Buscar sitio…', () => m.skins.place().catch(fail), { cls: 'small', title: 'Sitio libre y plantilla para piezas nuevas, sin tocar lo pintado' }), button('Limpiar…', () => m.skins.clean().catch(fail), { cls: 'small', title: 'Borra lo pintado que ninguna pieza usa' })));
@@ -333,7 +406,7 @@ export class Painter {
   async apply(ops) {
     const m = this.m;
     if (!(await this.ready())) return;
-    const l = m.sel.length ? [...Map.groupBy(m.sel, (s) => s.bone)].map(([bone, x]) => (x.some((s) => s.index == null) ? { bones: [bone, ...G.descendants(m.g, bone).map((b) => b.name)] } : { bone, cubes: x.map((s) => s.index) })) : [{}];
+    const l = m.sel.length ? [...Map.groupBy(m.sel, (s) => s.bone)].map(([bone, x]) => (x.some((s) => s.index == null) ? { bones: [bone, ...G.descendants(m.g, bone).map((b) => b.name)] } : { bone, cubes: x.map((s) => s.index) })) : m.hidden.size ? m.g.bones.map((b) => ({ bone: b.name, cubes: m.shownIn(b.name) })).filter((x) => x.cubes.length) : [{}];
     if (!m.tex.ed.canPaint()) return;
     const img = { width: m.img.width, height: m.img.height, data: m.tex.ed.paper.slice() };
     try { Paint.paintOps(img, m.g, l.flatMap((z) => ops.map((o) => ({ ...o, ...z })))); } catch (e) { toast(e.message, 'error'); return; }
@@ -465,7 +538,7 @@ export class Painter {
     const m = this.m, img = this.job.ed.img, c = () => [...memory.color], k = memory.opacity, all = (l) => { for (const q of l) for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) this.px(...q.at(x, y), q, k, c); };
     if (memory.fill === 'face' && z.at) return all([z]);
     if (memory.fill === 'cube' && bone) return all(Paint.regions(m.g, img, { bone, index }));
-    if (memory.fill === 'bone' && bone) return all(Paint.regions(m.g, img, { bone }));
+    if (memory.fill === 'bone' && bone) return all(Paint.regions(m.g, img, { bone, cubes: m.shownIn(bone) }));
     const from = Paint.getPx({ ...img, data: this.job.ed.before }, ...p)?.join(), same = (x, y) => Paint.getPx({ ...img, data: this.job.ed.before }, x, y)?.join() === from;
     if (memory.fill === 'color') { const full = { X: 0, Y: 0, w: img.width, h: img.height }; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (same(x, y)) this.px(x, y, full, k, c); return undefined; }
     const W = this.turned(z) ? z.h : z.w, H = this.turned(z) ? z.w : z.h, st = [p], seen = new Set();

@@ -7,6 +7,9 @@ import fsp from 'node:fs/promises';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import * as P from './packs.js';
 import { inspect } from '../shared/geotools.js';
+import { uvMap } from '../shared/uvmove.js';
+import { hider, pieceName } from '../shared/visible.js';
+import { carry, trampled } from '../shared/texedit.js';
 import * as G from '../shared/geo.js';
 import * as A from '../shared/anim.js';
 import '../shared/animedit.js';
@@ -19,7 +22,7 @@ import { rewriteJson } from '../shared/jsonpatch.js';
 import { GUIDES } from '../shared/guides.js';
 import * as U from '../shared/ui.js';
 import { groupProblems, printGroups, LEVELS } from '../shared/report.js';
-import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, OPSLIST, COMPARE, FROM, TEST, page, chunk, short } from './toolkit.js';
+import { S as s, N as n, B as b, ARR as arr, OBJ as obj, PACK, PATH, OPSLIST, COMPARE, HIDE, ONLY, FROM, TEST, page, chunk, short } from './toolkit.js';
 import { unknownText, checkOps } from '../shared/opkeys.js';
 import { diffText } from '../shared/bulk.js';
 import { reach } from '../shared/animreach.js';
@@ -57,11 +60,11 @@ export const TOOLS = [
   { name: 'write_files', write: true, description: 'Crea o reemplaza varios archivos de texto a la vez, hasta 100. Los revisa todos antes: si uno tiene un error, no se guarda ninguno. Se guarda copia de los originales.', input: obj({ files: arr(obj({ pack: PACK, path: PATH, content: s('Contenido completo') }, ['pack', 'path', 'content']), 'Archivos'), dry_run: b('Solo revisar y decir qué cambiaría') }, ['files']) },
   { name: 'write_file', write: true, description: 'Crea o reemplaza un archivo de texto. Se guarda copia del original. Devuelve los problemas que encuentre.', input: obj({ pack: PACK, path: PATH, content: s('Contenido completo') }, ['pack', 'path', 'content']) },
   { name: 'edit_file', write: true, description: 'Cambia partes de un archivo de texto. Cada «old» debe aparecer exactamente una vez.', input: obj({ pack: PACK, path: PATH, edits: arr(obj({ old: s('Texto actual exacto'), new: s('Texto nuevo') }, ['old', 'new']), 'Cambios en orden') }, ['pack', 'path', 'edits']) },
-  { name: 'model_info', description: 'Resume un modelo: huesos, cubos con su número, medidas y problemas.', input: obj({ path: MODEL, geometry: GEOID, cubes: b('Incluir el detalle de los cubos') }, ['path']) },
+  { name: 'model_info', description: 'Resume un modelo: huesos, cubos con su número, medidas y problemas. Con uv enseña la textura con el sitio de cada pieza encima y su nombre, y dice qué caras se salen o se pisan.', input: obj({ path: MODEL, geometry: GEOID, cubes: b('Incluir el detalle de los cubos'), uv: b('Foto de la textura con las UV de todas las piezas y lista de caras fuera de la textura o encimadas, en vez del resumen'), bones: arr(s('Hueso'), 'Con uv, solo las piezas propias de estos huesos'), texture: s('Con uv, la textura. Sin ella se busca la que usa el modelo. Ejemplo: textures/entity/lobo.png') }, ['path']) },
   { name: 'edit_model', write: true, description: `Modela con operaciones; crea el archivo si no existe. 16 unidades = 1 bloque; frente en -Z, arriba +Y, izquierda de la criatura +X. Operaciones: ${Object.keys(G.OPS).join(', ')}. Formas para «shape»: ${G.SHAPES.join(', ')}. Lee get_guide modelado para los parámetros. Si pasas texture y cambia el reparto UV, la pintura se conserva.`, input: obj({ path: MODEL, geometry: GEOID, identifier: s('geometry.algo, solo al crear'), ops: OPSLIST('Operaciones en orden', 'modelo'), texture: TEX, animations: arr(s('Ruta del .animation.json en el RP'), 'Animaciones donde también se cambian los nombres de los huesos renombrados') }, ['path', 'ops']) },
   { name: 'edit_texture', write: true, description: `Pinta una textura; la crea si no existe. Con model pinta por huesos y caras. Operaciones: ${PAINT_OPS.join(', ')}. Materiales: ${Object.keys(MATERIALS).join(', ')}. Lee get_guide textura.`, input: obj({ path: TEX, model: MODEL, geometry: GEOID, width: n('Ancho. Si la textura ya existe debe ser el suyo; para cambiarlo usa la operación resize'), height: n('Alto, igual'), density: n('Píxeles por unidad al crear con modelo (1 a 4)'), ops: OPSLIST('Operaciones en orden', 'textura') }, ['path', 'ops']) },
   { name: 'edit_animation', write: true, description: `Crea o cambia animaciones con fotogramas clave. Operaciones: ${Object.keys(A.ANIM_OPS).join(', ')}. Movimientos para «preset»: ${Object.keys(A.PRESETS).join(', ')}. link la añade a la entidad. Lee get_guide animacion.`, input: obj({ path: s('Ruta del .animation.json en el RP'), model: MODEL, geometry: GEOID, ops: OPSLIST('Operaciones en orden; cada una lleva id: animation.algo', 'animacion'), link: obj({ entity: s('Ruta del .entity.json (o attachable) en el RP'), id: s('Identificador de la animación'), when: s('Condición Molang opcional, como query.is_on_fire') }, ['entity', 'id'], 'Enlazar la animación') }, ['path', 'ops']) },
-  { name: 'render_model', description: 'Fotografía el modelo desde varios lados, o en varios momentos de una animación. Úsala siempre para revisar tu trabajo.', input: obj({ model: MODEL, geometry: GEOID, texture: TEX, views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8 vistas'), animation: obj({ path: s('Ruta del .animation.json'), id: s('Identificador'), times: arr(n('Segundo'), 'Hasta 16 momentos') }, ['path', 'id', 'times']), size: n('Lado de cada foto, de 128 a 768'), compare: COMPARE }, ['model']) },
+  { name: 'render_model', description: 'Fotografía el modelo desde varios lados, o en varios momentos de una animación. Úsala siempre para revisar tu trabajo.', input: obj({ model: MODEL, geometry: GEOID, texture: TEX, views: arr(s('Vista', { enum: VIEWS }), 'Hasta 8 vistas'), animation: obj({ path: s('Ruta del .animation.json'), id: s('Identificador'), times: arr(n('Segundo'), 'Hasta 16 momentos') }, ['path', 'id', 'times']), hide: HIDE, only: ONLY, size: n('Lado de cada foto, de 128 a 768'), compare: COMPARE }, ['model']) },
   { name: 'view_image', description: 'Muestra una textura del proyecto ampliada.', input: obj({ path: TEX, compare: COMPARE }, ['path']) },
   { name: 'analyze_reference', description: 'Mide una imagen de referencia del usuario: colores reales, proporción y anchura de la silueta por alturas. area recorta una zona para medirla aparte.', input: obj({ index: n('Número de la imagen, desde 1'), path: s('O una imagen del RP. Ejemplo: textures/items/baston.png'), file: s('O el nombre de una imagen de la carpeta de referencias permitida'), area: arr(n('0 a 1'), 'Zona [x0, y0, x1, y1] en fracciones') }) },
   { name: 'compare_reference', description: 'Compara el modelo con una imagen de referencia: parecido de silueta y de colores, e imagen de las dos juntas. Úsala tras cada cambio importante.', input: obj({ index: n('Número de la imagen, desde 1'), path: s('O una imagen del RP'), file: s('O el nombre de una imagen de la carpeta de referencias permitida'), model: MODEL, geometry: GEOID, texture: TEX, view: s('Vista equivalente a la imagen', { enum: VIEWS }) }, ['model', 'view']) },
@@ -154,14 +157,18 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
   const guard = (g) => { const p = [...new Set([...G.check(g), ...inspect(g).filter((x) => x.level !== 'info').map((x) => x.text)])].slice(0, 12); return p.length ? 'Revisa: ' + p.join(' ') : 'Sin problemas de estructura.'; };
 
   const uvs = (g) => g.bones.map((x) => x.cubes?.map((c) => c.uv));
-  /** Tras cambiar el reparto UV: texturas guardadas que usan este modelo y ya no le corresponden. */
-  async function staleTextures(id, was, g, given) {
+  /** Texturas del pack que usa un modelo: por su nombre o por quien lo dibuja. staleTextures: las que ya no le corresponden tras cambiar el reparto UV. */
+  async function texturesOf(id, g) {
     const name = g.description.identifier, base = name.replace(/^geometry\./, '').toLowerCase(), found = new Set(files(id).filter((f) => /\.png$/i.test(f) && path.posix.basename(f, '.png').toLowerCase() === base));
     for (const rel of files(id).filter((f) => /^(entity|attachables)\/.+\.json$/i.test(f)).slice(0, 2000)) {
       const t = text8(await load(id, rel).catch(() => ({ data: [] }))); if (!t.includes(name)) continue;
       const j = tryJsonc(t), d = (j?.['minecraft:client_entity'] ?? j?.['minecraft:attachable'])?.description;
       if (Object.values(d?.geometry ?? {}).includes(name)) for (const x of Object.values(d.textures ?? {})) { const f = files(id).find((y) => y.toLowerCase() === String(x).toLowerCase() + '.png'); if (f) found.add(f); }
     }
+    return found;
+  }
+  async function staleTextures(id, was, g, given) {
+    const found = await texturesOf(id, g);
     if (given) found.delete(real(id, given));
     // Un modelo recién creado o una pieza nueva sobre sitio libre no estropea nada: solo importa si lo de antes se ha movido
     const old = uvs(was).flat().filter(Boolean), now = new Set(uvs(g).flat().map((x) => JSON.stringify(x))), moved = old.some((x) => !now.has(JSON.stringify(x))) || was.description.texture_width !== g.description.texture_width || was.description.texture_height !== g.description.texture_height;
@@ -172,6 +179,21 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     const base = path.posix.basename(a.path).replace(/(\.geo)?\.json$/i, '').toLowerCase(), l = a.animations?.length ? a.animations : files(id).filter((f) => /^animations\/.+\.json$/i.test(f) && path.posix.basename(f).toLowerCase().startsWith(base)).slice(0, 5), out = [];
     for (const rel of l) { const j = (await animFile(rel).catch(() => null))?.json; for (const [k, x] of Object.entries(j?.animations ?? {}).slice(0, 40)) { const r = reach(g, x); if (r) out.push(`${k} (${r})`); } }
     return out.length ? ` Los límites visibles se quedan pequeños para sus animaciones: ${out.slice(0, 4).join(', ')}.` : '';
+  }
+
+  /** Operaciones por tandas: los move_uv seguidos con el mismo carry van juntos. at: número de la primera. */
+  function uvRuns(ops) {
+    const out = [];
+    for (const [i, o] of ops.entries()) { const move = o?.op === 'move_uv', c = move ? o.carry : undefined, last = out.at(-1); if (last && last.move === move && last.carry === c) last.ops.push(o); else out.push({ move, carry: c, at: i, ops: [o] }); }
+    return out.length ? out : [{ at: 0, ops }];
+  }
+  /** Reparto UV: la textura con el sitio de cada pieza, y las caras que se salen o se pisan. */
+  async function uvInfo(a, ctx, id, g) {
+    const rel = a.texture ?? [...await texturesOf(id, g)][0], img = rel ? (await imageFile(rel)).img : null, d = g.description, bones = a.bones?.length ? a.bones : undefined;
+    if (bones) hider({ only: bones }).check([g]);
+    const m = uvMap(g, { bones, k: img ? img.width / (+d.texture_width || 64) : 1 }); if (!m.pieces.length) throw new Error(bones ? 'Esos huesos no tienen piezas propias' : 'El modelo no tiene piezas');
+    const list = (l, f) => (l.length ? l.slice(0, 60).map((x) => '- ' + f(x)).join('\n') + (l.length > 60 ? `\n… y ${l.length - 60} más` : '') : '- Ninguna'), r = ctx.vision ? await askUi('uvshot', { ...m, img }, 60000) : null;
+    return { text: [`Reparto UV de ${m.pieces.length} piezas en ${m.w} × ${m.h}. ${rel ? `Textura: ${rel}${img.width !== m.w ? ` (${img.width} × ${img.height})` : ''}` : 'No se ha encontrado su textura: pásala en texture'}.`, r ? 'En la foto, en rojo lo que se sale y en naranja lo que se pisa.' : '', `Caras fuera de la textura:\n${list(m.outside, (x) => `${x.piece}: ${x.faces.join(', ')}`)}`, `Caras encimadas:\n${list(m.over, (x) => `${x.piece}: ${x.faces.join(', ')} con ${x.other}${x.same ? ' (el mismo sitio exacto: puede ser a propósito)' : ''}`)}`, r?.names.length ? `Números de la foto: ${r.names.map(([n, k]) => `${n} = ${k}`).join(', ')}` : ''].filter(Boolean).join('\n'), images: r ? [Buffer.from(r.image)] : [] };
   }
 
   // ---------- Interfaces ----------
@@ -291,14 +313,14 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       if (!a.files.length || a.files.length > 100) throw new Error('Son de 1 a 100 archivos');
       const list = [], seen = new Set();
       for (const f of a.files) { if (!TEXT.test(f.path)) throw new Error(`«${f.path}»: solo se pueden escribir archivos de texto. No se ha guardado nada.`); const id = idOf(f.pack), rel = real(id, P.checkRel(f.path)), key = id + '|' + rel.toLowerCase(); if (seen.has(key)) throw new Error(`«${rel}» está dos veces en la lista. No se ha guardado nada.`); seen.add(key); list.push({ id, rel, data: f.content, old: await load(id, rel).catch(absent), pack: f.pack }); }
-      const res = await askUi('validateMany', { files: list.map((f) => ({ id: f.id, rel: f.rel, text: f.data })) }, 60000), show = (sev) => list.flatMap((f, i) => (res[i] ?? []).filter((x) => sev.includes(x.severity)).map((x) => `- ${f.pack}/${f.rel}, línea ${x.line}: ${x.message}`)), bad = show(['error']);
+      const res = await askUi('validateMany', { files: list.map((f) => ({ id: f.id, rel: f.rel, text: f.data })), batch: true }, 60000), show = (sev) => list.flatMap((f, i) => (res[i] ?? []).filter((x) => sev.includes(x.severity)).map((x) => `- ${f.pack}/${f.rel}, línea ${x.line}: ${x.message}`)), bad = show(['error']);
       if (bad.length) throw new Error(`No se ha guardado ninguno de los ${list.length} archivos. Corrige antes:\n${bad.slice(0, 30).join('\n')}`);
       const names = list.map((f) => `- ${f.pack}/${f.rel}${f.old ? ' (se reemplaza)' : ' (nuevo)'}`).join('\n');
-      if (a.dry_run) return `Prueba: no se ha guardado nada. Ningún error. Se guardarían:\n${names}`;
+      // Lo que va en el mismo envío cuenta como si ya estuviera: solo se avisa de lo que falta de verdad
+      const left = list.flatMap((f, i) => (res[i] ?? []).map((x) => `- ${f.pack}/${f.rel}, línea ${x.line}${x.severity === 'info' ? ' (aviso)' : ''}: ${x.message}`)), tail = left.length ? `Avisos:\n${left.slice(0, 40).join('\n')}${left.length > 40 ? `\n… y ${left.length - 40} más` : ''}` : 'Sin problemas.';
+      if (a.dry_run) return `Prueba: no se ha guardado nada. Ningún error. Se guardarían:\n${names}\n${tail}`;
       await kit.saveAll(ctx, list);
-      // Las referencias entre ellos solo se pueden mirar con todos guardados
-      const left = []; for (const f of list.slice(0, 60)) for (const x of (await problems(f.id, f.rel, f.data)) ?? []) left.push(`- ${f.pack}/${f.rel}, línea ${x.line}${x.severity === 'info' ? ' (aviso)' : ''}: ${x.message}`);
-      return `Guardados los ${list.length}:\n${names}\n${left.length ? `Avisos:\n${left.slice(0, 40).join('\n')}` : 'Sin problemas.'}`;
+      return `Guardados los ${list.length}:\n${names}\n${tail}`;
     },
     async write_file(a, ctx) {
       if (!TEXT.test(a.path)) throw new Error('Solo se pueden escribir archivos de texto');
@@ -314,19 +336,30 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
       const rel = await save(ctx, id, a.path, t, old);
       return `Guardado: ${rel}. ${report(await problems(id, rel, t))}`;
     },
-    async model_info(a) { const { g, json } = await geoFile(a.path, a.geometry); const d = G.describe(g, a.cubes ?? g.bones.length < 40); if (json['minecraft:geometry'].length > 1) d.geometries = json['minecraft:geometry'].map((x) => x.description.identifier); const l = inspect(g, { limit: 20 }).map((x) => `${x.kind}: ${x.text}`); if (l.length) d.warnings = l; return d; },
+    async model_info(a, ctx) {
+      const { id, g, json } = await geoFile(a.path, a.geometry); if (a.uv) return uvInfo(a, ctx, id, g); if (a.bones || a.texture) throw new Error('bones y texture son para uv: true'); const d = G.describe(g, a.cubes ?? g.bones.length < 40); if (json['minecraft:geometry'].length > 1) d.geometries = json['minecraft:geometry'].map((x) => x.description.identifier); const l = inspect(g, { limit: 20 }).map((x) => `${x.kind}: ${x.text}`); if (l.length) d.warnings = l; return d; },
     async edit_model(a, ctx) {
       const id = idOf('RP');
       ext(a.path, /\.json$/i, '.geo.json');
       let f = await geoFile(a.path, a.geometry).catch(absent);
       if (!f) { const base = 'geometry.' + path.posix.basename(a.path).replace(/(\.geo)?\.json$/i, '').replace(/[^\w.-]/g, '_'), json = G.newGeo(a.identifier ?? base); if (!/^geometry\.[\w.-]+$/.test(a.identifier ?? base)) throw new Error('El identificador debe empezar por «geometry.»'); f = { id, old: null, json, g: G.pickGeo(json) }; }
-      const before = structuredClone(f.g), log = G.applyOps(f.g, a.ops);
-      let extra = '';
-      if (a.texture) {
-        const t = await imageFile(a.texture).catch(absent);
-        if (t && JSON.stringify(uvs(before)) !== JSON.stringify(uvs(f.g))) { await save(ctx, id, a.texture, await encodePng(remap(before, t.img, f.g)), t.old); extra = ' La textura se ha recolocado con el modelo; las piezas nuevas están sin pintar.'; }
+      const before = structuredClone(f.g), log = [], t = a.texture ? await imageFile(a.texture).catch(absent) : null;
+      if (a.ops.length > 2000) throw new Error('Demasiadas operaciones de una vez (máximo 2000)');
+      let extra = '', skin = t?.img, stay = false, other = false; const over = new Map();
+      // Los move_uv seguidos van juntos: así dos piezas pueden cambiarse el sitio sin pisarse el dibujo
+      for (const x of uvRuns(a.ops)) {
+        if (x.carry === true && !t) throw new Error(a.texture ? `carry necesita la textura y «${a.texture}» no existe` : 'carry: true necesita texture: la textura cuyo dibujo hay que llevar');
+        const g0 = structuredClone(f.g); log.push(...G.applyOps(f.g, x.ops, x.at)); if (JSON.stringify(uvs(g0)) === JSON.stringify(uvs(f.g))) continue;
+        if (x.carry === false) { stay = true; continue; } other = true; if (!skin) continue;
+        if (!x.move) skin = remap(g0, skin, f.g); else { const now = carry(g0, skin, f.g); for (const p of trampled(g0, skin, now, f.g)) over.set(pieceName(p.bone, p.index), 1); skin = now; }
       }
-      if (JSON.stringify(uvs(before)) !== JSON.stringify(uvs(f.g)) || before.description.texture_width !== f.g.description.texture_width || before.description.texture_height !== f.g.description.texture_height) extra += await staleTextures(id, before, f.g, a.texture);
+      const shifted = a.ops.some((o) => o.op === 'move_uv');
+      if (a.texture) {
+        if (skin && skin !== t.img) { await save(ctx, id, a.texture, await encodePng(skin), t.old); extra = shifted ? ' El dibujo se ha movido con las piezas.' : ' La textura se ha recolocado con el modelo; las piezas nuevas están sin pintar.'; }
+        if (over.size) extra += ` Ojo: el dibujo que has movido tapa el de ${[...over.keys()].slice(0, 20).join(', ')}. Si no lo querías, deshazlo o llévalo a un sitio libre.`;
+      }
+      if (stay) extra += ' Con carry: false el dibujo no se ha movido: esas piezas ven ahora otra zona de la textura.';
+      if (other || before.description.texture_width !== f.g.description.texture_width || before.description.texture_height !== f.g.description.texture_height) extra += await staleTextures(id, before, f.g, a.texture);
       if (a.ops.some((o) => o.op === 'visible_bounds')) extra += await boundsNote(id, a, f.g);
       const names = Object.fromEntries(before.bones.length === f.g.bones.length ? before.bones.map((x, i) => [x.name, f.g.bones[i].name]).filter(([x, y]) => x !== y && !before.bones.some((z) => z.name === y)) : []);
       if (Object.keys(names).length) { if (!a.animations?.length) extra += ' Has cambiado nombres de huesos: las animaciones que los usan necesitan el mismo cambio (pásalas en animations).'; for (const p of a.animations ?? []) { const x = await animFile(p); if (A.renameBones(x.json, names)) { await save(ctx, id, p, rewriteJson(rawOf(x.old), x.json), x.old); extra += ` Nombres cambiados en ${p}.`; } } }
@@ -375,21 +408,22 @@ export function createTools({ project, files, search, askUi, libs, ignored = { g
     async render_model(a, ctx) {
       const { g } = await geoFile(a.model, a.geometry), img = a.texture ? (await imageFile(a.texture)).img : null;
       const anim = a.animation ? (await animFile(a.animation.path)).json.animations?.[a.animation.id] ?? (() => { throw new Error('No existe esa animación en el archivo'); })() : null;
-      const views = a.views?.length ? a.views : anim ? ['three_quarter'] : ['three_quarter', 'front', 'right', 'back'];
-      const png = await shoot({ g, img, views, anim, times: a.animation?.times, size: Math.max(128, Math.min(768, a.size ?? 384)) });
+      const views = a.views?.length ? a.views : anim ? ['three_quarter'] : ['three_quarter', 'front', 'right', 'back'], hid = hider(a), skip = (x) => (hid ? [...hid.keys(x)] : undefined);
+      hid?.check([g]);
+      const png = await shoot({ g, img, skip: skip(g), views, anim, times: a.animation?.times, size: Math.max(128, Math.min(768, a.size ?? 384)) });
       ctx.onRender?.(a.model);
-      const text = `Fotos: ${views.join(', ')}${anim ? ` en ${a.animation.times.join(', ')} s` : ''}. Medidas ${G.bounds(g)?.size.join(' × ')}.`, was = await pastOf(a.compare);
+      const text = `Fotos: ${views.join(', ')}${anim ? ` en ${a.animation.times.join(', ')} s` : ''}. Medidas ${G.bounds(g)?.size.join(' × ')}.${hid ? ' ' + hid.text : ''}`, was = await pastOf(a.compare);
       if (was) {
         const id = idOf('RP'), json = (d) => tryJsonc(Buffer.from(d).toString('utf8').replace(/^\uFEFF/, '')), m = oldOf(was, id, a.model), t = a.texture && oldOf(was, id, a.texture), n = a.animation && oldOf(was, id, a.animation.path);
         if (!m && !t && !n) return { text: `${text} ${a.compare === 'task' ? 'El encargo' : 'El último cambio'} no ha tocado estos archivos: no hay nada que comparar.`, images: ctx.vision ? [png] : [] };
         if (m && !m.data) return { text: `${text} Antes no existía este modelo.`, images: ctx.vision ? [png] : [] };
         const og = m ? G.pickGeo(G.upgrade(json(m.data)), a.geometry) : g, oi = t ? (t.data ? await decodeImage(t.data, a.texture) : null) : img, oa = n ? (n.data ? json(n.data)?.animations?.[a.animation.id] : null) ?? null : anim;
-        const old = await shoot({ g: og, img: oi, views, anim: oa, times: oa ? a.animation?.times : undefined, size: Math.max(128, Math.min(768, a.size ?? 384)) }), more = `${text} Antes medía ${G.bounds(og)?.size.join(' × ')}.${t && !t.data ? ' Antes no tenía esa textura.' : ''}${n && !oa ? ' Antes no existía esa animación: se ve en reposo.' : ''}`;
+        const old = await shoot({ g: og, img: oi, skip: skip(og), views, anim: oa, times: oa ? a.animation?.times : undefined, size: Math.max(128, Math.min(768, a.size ?? 384)) }), more = `${text} Antes medía ${G.bounds(og)?.size.join(' × ')}.${t && !t.data ? ' Antes no tenía esa textura.' : ''}${n && !oa ? ' Antes no existía esa animación: se ve en reposo.' : ''}`;
         return { text: more, images: ctx.vision ? [await pair(old, png)] : [] };
       }
       if (ctx.vision) return { text, images: [png] };
       // Sin visión: la silueta en números permite revisar proporciones y piezas sueltas
-      const one = await decodePng(await shoot({ g, img, views: [a.views?.[0] ?? 'front'], size: 256, clear: true, labels: false }));
+      const one = await decodePng(await shoot({ g, img, skip: skip(g), views: [a.views?.[0] ?? 'front'], size: 256, clear: true, labels: false }));
       return { text: `${text} El modelo de IA no ve imágenes; estas son las medidas de la vista ${a.views?.[0] ?? 'front'}: ${JSON.stringify(silhouette(one, 12))}`, images: [] };
     },
     async view_image(a, ctx) { const { id, img } = await imageFile(a.path), was = await pastOf(a.compare), old = oldOf(was, id, a.path); if (was) { const now = ctx.vision ? await zoom(img) : null; if (!old?.data) return { text: old ? 'Antes no existía esta textura.' : `${a.compare === 'task' ? 'El encargo' : 'El último cambio'} no ha tocado esta textura.`, images: now ? [now] : [] }; const o = await decodeImage(old.data, a.path); let n = 0; const same = o.width === img.width && o.height === img.height; if (same) for (let i = 0; i < img.data.length; i += 4) if (img.data[i] !== o.data[i] || img.data[i + 1] !== o.data[i + 1] || img.data[i + 2] !== o.data[i + 2] || img.data[i + 3] !== o.data[i + 3]) n++; return { text: same ? `Han cambiado ${n} de ${img.width * img.height} píxeles.` : `Antes ${o.width} × ${o.height}; ahora ${img.width} × ${img.height}.`, images: now ? [await pair(await zoom(o), now)] : [] }; } return { text: `${img.width} × ${img.height}. Colores: ${palette(img, 12).map((c) => `${c.color} ${c.percent}%`).join(', ')}`, images: ctx.vision ? [await zoom(img)] : [] }; },

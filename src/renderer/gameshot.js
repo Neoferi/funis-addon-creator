@@ -1,7 +1,7 @@
 /** Fotos como las dibuja el juego: criaturas con su controlador de renderizado, objetos en la mano y partículas. */
 import { h, state, lib } from './core.js';
 import { Scene3D, THREE, makeTexture, missingTexture } from './scene.js';
-import { still, settle, advance, lower, dressPlayer, worstBack, backwards, backText, POINTING, SWING } from './heldscene.js';
+import { still, settle, advance, lower, varsOf, dressPlayer, worstBack, backwards, backText, POINTING, SWING } from './heldscene.js';
 import { Stage } from './material.js';
 import { pixelGeometry } from './model.js';
 import { DIRS } from './snapshot.js';
@@ -12,6 +12,7 @@ import { ParticleSystem, compileEffect, childEffects } from '../shared/particles
 import { particleCost } from '../shared/particlecost.js';
 import { blocksOf, brightness } from '../shared/partscene.js';
 import { tryJsonc } from '../shared/jsonc.js';
+import { hider } from '../shared/visible.js';
 
 const TITLES = { front: 'Frente', back: 'Atrás', left: 'Lado izquierdo de la pantalla', right: 'Lado derecho', top: 'Arriba', bottom: 'Abajo', three_quarter: 'Tres cuartos', three_quarter_back: 'Tres cuartos, atrás', first: 'Primera persona', third: 'Tercera persona', ground: 'En el suelo', icon: 'Icono' };
 const clampSize = (v) => Math.max(128, Math.min(768, Math.round(+v || 400)));
@@ -36,9 +37,10 @@ function hidden(size) {
   return v;
 }
 const shoot = (view, cam, x, X, Y) => { view.scene.updateMatrixWorld(true); view.renderer.render(view.scene, cam); x.drawImage(view.canvas, X, Y); };
-function camera(box, v) {
-  const c = box.getCenter(new THREE.Vector3()), q = box.getSize(new THREE.Vector3()), R = Math.max(0.2, q.length() / 2), dir = new THREE.Vector3(...DIRS[v]).normalize(), cam = new THREE.PerspectiveCamera(30, 1, R / 50, R * 60 + 100);
-  cam.position.copy(c).addScaledVector(dir, (R / Math.sin(Math.PI / 12)) * 1.02); if (cam.position.y < 0.05 && v !== 'bottom') cam.position.y = 0.05; cam.lookAt(c); cam.updateMatrixWorld(true);
+/** far: a cuántos bloques se pone. Entonces se acerca con el zum, para que el modelo llene la foto igual. */
+function camera(box, v, far = 0) {
+  const c = box.getCenter(new THREE.Vector3()), q = box.getSize(new THREE.Vector3()), R = Math.max(0.2, q.length() / 2), dir = new THREE.Vector3(...DIRS[v]).normalize(), D = far ? Math.max(far, R * 1.1) : (R / Math.sin(Math.PI / 12)) * 1.02, cam = new THREE.PerspectiveCamera(far ? (Math.asin((R * 1.02) / Math.max(D, R * 1.1)) * 360) / Math.PI : 30, 1, far ? Math.max(R / 50, (D - R) / 2) : R / 50, D + R * 60 + 100);
+  cam.position.copy(c).addScaledVector(dir, D); if (cam.position.y < 0.05 && v !== 'bottom') cam.position.y = 0.05; cam.lookAt(c); cam.updateMatrixWorld(true);
   return cam;
 }
 const visibleBox = (root) => { const b = new THREE.Box3(); root.updateMatrixWorld(true); root.traverseVisible((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } }); return b; };
@@ -57,7 +59,7 @@ export async function beforeAfter(shot, { past, first, labels = ['Antes', 'Ahora
   // Prueba sin guardar: «past» es como quedaría, así que va detrás
   if (a.dry) { const { dry, ...q } = a, now = await shot(q), next = await withPast(past, () => shot(q)); return { image: await pair([{ image: now.image, label: 'Ahora' }, { image: next.image, label: 'Quedaría' }]), text: next.text }; }
   let old = null, why = '';
-  try { old = await withPast(past, () => shot({ ...a, ...first })); } catch (e) { why = e.message; }
+  try { old = await withPast(past, () => shot({ ...a, ...first, loose: true })); } catch (e) { why = e.message; }
   const now = await shot(a);
   if (!old) return { ...now, text: `Antes no se podía dibujar: ${why}\n${now.text}` };
   return { image: await pair([{ image: old.image, label: labels[0] }, { image: now.image, label: labels[1] }]), text: old.text === now.text ? now.text : `${labels[0]}: ${old.text}\n${labels[1]}: ${now.text}` };
@@ -76,25 +78,32 @@ export async function entityShot(a) {
   for (const [k, n] of Object.entries(FROM)) if (Number.isFinite(comps[k]?.value)) q[n] = comps[k].value;
   for (const [k, n] of Object.entries(FLAGS)) if (comps[k]) q[n] = 1;
   if (a.moving) Object.assign(q, { modified_move_speed: 1, ground_speed: 4, is_moving: 1, position_delta: (i) => (i === 2 ? -0.2 : 0) });
+  // La distancia es la de la cámara de cada foto; se apunta si alguien la pregunta. Lo que se ponga en queries manda
+  if (a.distance !== undefined && !(a.distance > 0 && a.distance <= 512)) throw new Error('distance va de más de 0 a 512 bloques');
+  let dist = a.distance ?? 5, asks = false; q.distance_from_camera = () => { asks = true; return dist; };
   Object.assign(q, lower(a.queries), { property: (k) => props[k] ?? 0, has_property: (k) => +(k in props) });
-  const size = clampSize(a.size), view = hidden(size), merged = S ? { ...server, 'minecraft:entity': { ...S, components: comps } } : null, p = still(view, 'bp_entity', client, { scene: { env: a.env ?? 'day' } });
+  const hid = hider(a), size = clampSize(a.size), view = hidden(size), merged = S ? { ...server, 'minecraft:entity': { ...S, components: comps } } : null, p = still(view, 'bp_entity', client, { hider: hid, scene: { env: a.env ?? 'day' } });
   p.server = () => p.entity(client, merged); Object.assign(p.extra, q); p.hurt = !!a.hurt;
   if (a.on_fire) { p.fire = true; p.extra.is_on_fire = 1; }
   try {
     await p.refresh(true);
     if (!p.data?.parts?.length) throw new Error(p.notes.join(' ') || 'No hay nada que dibujar');
+    if (!a.loose) hid?.check(p.data.parts.map((x) => x.geo));
     if (a.animations?.length) { const known = [...p.data.defs]; p.auto = false; for (const n of a.animations) { const k = known.find(([k, d]) => k === n.toLowerCase() || d.id === n)?.[0]; if (!k) throw new Error(`«${a.id}» no usa la animación «${n}». Usa: ${known.map(([k]) => k).join(', ') || 'ninguna'}`); p.manual.add(k); } }
     await p.dress(); await p.ground;
     const times = (a.times?.length ? a.times : [a.moving || a.animations?.length ? 0.5 : 0]).slice(0, 12).map((t) => Math.max(0, Math.min(60, +t || 0))).sort((x, y) => x - y), views = (a.views?.length ? a.views : times.length > 1 ? ['three_quarter'] : ['three_quarter', 'front', 'right', 'back']).slice(0, 8), shots = [], info = [], canvases = [];
     // El encuadre es el mismo para todos los momentos: primero se dibujan y luego se montan
-    const all = new THREE.Box3(), frames = [];
-    for (const t of times) { await advance(p, t); all.union(visibleBox(p.root)); frames.push(t); info.push(describe(p, t)); if (times.length === 1) break; }
-    if (all.isEmpty()) throw new Error('A esa hora no se ve ninguna parte del modelo. ' + info[0]);
+    const all = new THREE.Box3(), frames = [], from = new Set();
+    /** Pone la distancia de una cámara y vuelve a mirar lo que depende de ella. */
+    const stand = async (cam) => { const d = a.distance ?? cam.position.length(); from.add(d.toFixed(1)); if (!asks || Math.abs(d - dist) < 1e-6) return; dist = d; p.tick(0); await settle(p); p.root.updateMatrixWorld(true); };
+    for (const t of times) { await advance(p, t); if (asks) { const b = visibleBox(p.root); await stand(camera(b.isEmpty() ? new THREE.Box3(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 2, 1)) : b, views[0], a.distance)); from.clear(); } all.union(visibleBox(p.root)); frames.push(t); info.push(describe(p, t)); if (times.length === 1) break; }
+    if (all.isEmpty()) throw new Error(hid ? 'Con eso oculto no queda ninguna pieza a la vista. ' + info[0] : 'A esa hora no se ve ninguna parte del modelo. ' + info[0]);
     if (p.flames) all.union(visibleBox(p.helpers));
     if (times.length > 1) { p.queries.life_time = 0; p.queries.modified_distance_moved = 0; p.still.vars.clear(); p.still.ready = false; p.clips = null; p.again = true; await settle(p); }
-    for (const t of frames) { if (times.length > 1) await advance(p, t); for (const v of views) { const c = h('canvas', { width: size, height: size }), cam = camera(all, v); if (p.flames) { const f = p.flames.position; p.flames.rotation.y = Math.atan2(cam.position.x - f.x, cam.position.z - f.z); } shoot(view, cam, c.getContext('2d'), 0, 0); canvases.push(c); shots.push({ title: (times.length > 1 ? t.toFixed(2) + ' s · ' : '') + TITLES[v], draw: (x, X, Y) => x.drawImage(c, X, Y) }); if (shots.length >= 24) break; } }
+    if (a.distance && view.scene.fog) { view.scene.fog.near += a.distance; view.scene.fog.far += a.distance; }
+    for (const t of frames) { if (times.length > 1) await advance(p, t); for (const v of views) { const c = h('canvas', { width: size, height: size }), cam = camera(all, v, a.distance); await stand(cam); if (p.flames) { const f = p.flames.position; p.flames.rotation.y = Math.atan2(cam.position.x - f.x, cam.position.z - f.z); } shoot(view, cam, c.getContext('2d'), 0, 0); canvases.push(c); shots.push({ title: (times.length > 1 ? t.toFixed(2) + ' s · ' : '') + TITLES[v], draw: (x, X, Y) => x.drawImage(c, X, Y) }); if (shots.length >= 24) break; } }
     const s = all.getSize(new THREE.Vector3()), hit = p.data.hit;
-    return { image: await sheet(shots, size), text: [`Tamaño visible: ${s.x.toFixed(2)} × ${s.y.toFixed(2)} × ${s.z.toFixed(2)} bloques${hit ? `; caja de colisión ${hit.w} × ${hit.h}` : ''}${p.data.base !== 1 ? `; minecraft:scale ${p.data.base}` : ''}`, ...info, Object.keys(props).length ? `Propiedades: ${Object.entries(props).slice(0, 20).map(([k, v]) => `${k}=${v}`).join(', ')}` : '', ...new Set(p.notes)].filter(Boolean).join('\n') };
+    return { image: await sheet(shots, size), text: [`Tamaño visible: ${s.x.toFixed(2)} × ${s.y.toFixed(2)} × ${s.z.toFixed(2)} bloques${hit ? `; caja de colisión ${hit.w} × ${hit.h}` : ''}${p.data.base !== 1 ? `; minecraft:scale ${p.data.base}` : ''}`, hid?.text, asks || a.distance ? `Distancia de la cámara (query.distance_from_camera): ${[...from].join(', ')} bloques${a.distance ? ', la pedida; la foto se acerca con zum' : ', la de la foto. Con distance se prueba otra'}.${asks ? '' : ' Esta criatura no la usa o está puesta en queries.'}` : '', ...info, Object.keys(props).length ? `Propiedades: ${Object.entries(props).slice(0, 20).map(([k, v]) => `${k}=${v}`).join(', ')}` : '', ...new Set(p.notes)].filter(Boolean).join('\n') };
   } finally { p.dispose(); }
 }
 /** Qué se está dibujando y qué animaciones pesan en este momento. */
@@ -139,17 +148,19 @@ export async function itemShot(a) {
   const id = a.id, hand = a.hand === 'off_hand' ? 'off_hand' : 'main_hand', off = hand === 'off_hand', anim = a.player_animation ? await playerAnim(a.player_animation) : null, pose = a.pose ?? a.base ?? 'idle', size = clampSize(a.size), views = (a.views?.length ? a.views : ['first', 'third', 'ground', 'icon']).slice(0, 8), notes = [], ic = await iconOf(id), worn = locate('attachable', id) ? await jsonOf('attachable', id) : null, comps = ic.item?.['minecraft:item']?.components ?? {};
   if (a.pose && a.base && a.pose !== a.base) throw new Error('pose y base son lo mismo: pon solo una');
   if ((a.times?.length || a.look) && !views.some((v) => v === 'first' || v === 'third')) throw new Error('times y look son para las vistas first y third');
+  const hid = hider(a); if (hid && !worn) throw new Error(`«${id}» no tiene attachable: no hay modelo del que ocultar piezas`); if (hid && !views.some((v) => v === 'first' || v === 'third')) throw new Error('hide y only son para las vistas first y third');
   if (!worn && !ic.img) throw new Error(ic.why);
   const long = anim && (+anim.animation_length || new Clip(anim).length || 1), when = (a.times?.length ? a.times : anim ? [a.time ?? null].filter((x) => x !== null) : []).slice(0, 12).map((x) => Math.max(0, Math.min(60, +x || 0))).sort((x, y) => x - y);
   if (anim && !when.length) when.push(...[0, 0.25, 0.5, 0.75, 1].map((k) => Math.round(k * long * 100) / 100));
-  const said = new Map(), say = (label, g) => { if (g !== null && !(said.get(label) >= g)) said.set(label, g); }, NAME = Object.fromEntries(POINTING);
+  const said = new Map(), say = (label, g) => { if (g !== null && !hid && !(said.get(label) >= g)) said.set(label, g); }, NAME = Object.fromEntries(POINTING);
   if (ic.why) notes.push(ic.why);
   const tool = comps['minecraft:hand_equipped'] === true || comps['minecraft:hand_equipped']?.value === true || (id.startsWith('minecraft:') && /sword|pickaxe|_axe|shovel|hoe|stick|rod|mace|trident/.test(id)), name = id.split(':').at(-1), shots = [];
   const person = async (first, pose, multi = false) => {
-    const view = hidden(size), on = await dressPlayer({ view, id, worn, first, hand, pose, charge: a.charge, env: first ? 'studio' : a.env ?? 'day', queries: a.queries, look: a.look, anim, time: anim || when.length ? undefined : a.time, notes }), { pl, at, body } = on, out = [];
+    const view = hidden(size), on = await dressPlayer({ view, id, worn, hider: hid, first, hand, pose, charge: a.charge, env: first ? 'studio' : a.env ?? 'day', queries: a.queries, look: a.look, anim, time: anim || when.length ? undefined : a.time, notes }), { pl, at, body } = on, out = [];
     /** Cada momento pedido, sobre la misma postura. Sin momentos, una sola foto. */
     const each = async (draw) => { if (!when.length) { await draw(''); return; } let t = 0; for (const to of when) { if (anim) await on.seek(to); else { if (pose === 'attack') pl.ctx.vars.set('variable.attack_time', to < SWING ? to / SWING : 0); if (to === when[0]) t = to; if (to > t) { if (at?.data) await advance(at, at.queries.life_time + to - t); await advance(pl, pl.queries.life_time + to - t); t = to; } else pl.tick(0); pl.root.updateMatrixWorld(true); } if (!first) say(`${anim ? 'Con la animación' : NAME[pose] ?? pose} en ${to} s`, backwards(on)); await draw(` · ${to} s`); } };
     try {
+      if (hid && at?.data?.parts && !a.loose) hid.check(at.data.parts.map((x) => x.geo));
       const spr = !at && ic.img && sprite(ic.img);
       if (!first) {
         if (spr) { const arm = body.bones.get(off ? 'leftarm' : 'rightarm'), k = off ? -1 : 1; place(spr, chain(grow(16), M().makeScale(-1, -1, 1), turn(-90, 0, 0), turn(0, 180, 0), move(k / 16, 0.125, -0.625), show(off, tool, false))); arm.node.add(spr); }
@@ -181,6 +192,7 @@ export async function itemShot(a) {
   if (pose === 'attack' && when.some((t) => t >= SWING)) notes.push(`El golpe del juego dura ${String(SWING).replace('.', ',')} s: después el brazo vuelve al reposo.`);
   for (const [k, g] of said) notes.unshift('Aviso: ' + backText(k, g));
   if (!shots.length) throw new Error(notes.join(' ') || 'No hay nada que dibujar');
+  if (hid) notes.unshift(hid.text + ' Con piezas ocultas no se revisa si la punta queda hacia atrás.');
   if (!worn && views.some((v) => v === 'first' || v === 'third')) notes.push('Sin attachable: el juego coloca el dibujo en la mano a su manera; la posición de aquí es aproximada.');
   return { image: await sheet(shots, size), text: [`${worn ? 'Con attachable' : 'Sin attachable: se ve el icono con grosor'}; icono: ${ic.path ?? 'ninguno'}; ${tool ? 'se sujeta como herramienta' : 'se sujeta como objeto corriente'}; mano ${off ? 'secundaria' : 'principal'}; postura ${three && views.includes('third') ? 'quieto, andando y golpeando' : pose}`, ...new Set(notes)].join('\n') };
 }
@@ -209,11 +221,11 @@ async function family(json, name, kids, imgs, notes) {
  */
 export async function effectShot(a) {
   const list = a.effects.slice(0, 24), size = clampSize(a.size), notes = [], kids = new Set(), imgs = new Map(), fams = [], num = (v, d) => (Number.isFinite(+v) && v !== null ? +v : d);
-  for (const e of list) { fams.push(await family(e.json ?? await jsonOf('particle', e.id), e.id, kids, imgs, notes)); const miss = fams.at(-1).vars.filter((k) => !(k in lower(e.variables))); if (miss.length) notes.push(`«${e.id}»: falta dar ${miss.join(', ')}; aquí valen 1.`); const odd = Object.keys(lower(e.variables)).filter((k) => !fams.at(-1).vars.includes(k)); if (odd.length) notes.push(`«${e.id}» no usa ${odd.join(', ')}: no cambia nada.`); if (e.until !== undefined && !e.every) notes.push(`«${e.id}»: until solo cuenta con every, porque un efecto lanzado no se puede parar.`); }
+  for (const e of list) { fams.push(await family(e.json ?? await jsonOf('particle', e.id), e.id, kids, imgs, notes)); const miss = fams.at(-1).vars.filter((k) => !(k in varsOf(e.variables))); if (miss.length) notes.push(`«${e.id}»: falta dar ${miss.join(', ')}; aquí valen 1.`); const odd = Object.keys(varsOf(e.variables)).filter((k) => !fams.at(-1).vars.includes(k)); if (odd.length) notes.push(`«${e.id}» no usa ${odd.join(', ')}: no cambia nada.`); if (e.until !== undefined && !e.every) notes.push(`«${e.id}»: until solo cuenta con every, porque un efecto lanzado no se puede parar.`); }
   const starts = list.map((e) => { const s = Math.max(0, num(e.start, 0)), ev = num(e.every, 0); if (!(ev > 0)) return [s]; const end = num(e.until, s + 1), l = []; for (let t = s; t <= end + 1e-6 && l.length < 60; t += Math.max(0.05, ev)) l.push(+t.toFixed(3)); return l.length ? l : [s]; });
   const def = Math.max(...starts.flat()), times = (a.times?.length ? a.times : [0.1, 0.35, 0.7, 1.2].map((t) => +(t * Math.max(1, def + 0.6)).toFixed(2))).slice(0, 8).map((t) => Math.max(0, Math.min(30, +t || 0))).sort((x, y) => x - y);
   const backs = (a.backgrounds?.length ? a.backgrounds : BACKS).slice(0, 4), view = hidden(size), batches = new Map();
-  const mount = () => list.flatMap((e, i) => starts[i].map((at) => { const s = new ParticleSystem((id) => fams[i].own.get(id) ?? null), v = lower(e.variables); s.given = new Map(fams[i].vars.map((k) => ['variable.' + k, +(v[k] ?? 1)])); Object.assign(s, { origin: (e.at ?? [0, 1, 0]).map(Number), ground: a.ground !== false, repeat: false, path: 'still' }); s.setEffect(fams[i].fx); return { sys: s, at }; }));
+  const mount = () => list.flatMap((e, i) => starts[i].map((at) => { const s = new ParticleSystem((id) => fams[i].own.get(id) ?? null), v = varsOf(e.variables); s.given = new Map(fams[i].vars.map((k) => ['variable.' + k, +(v[k] ?? 1)])); Object.assign(s, { origin: (e.at ?? [0, 1, 0]).map(Number), ground: a.ground !== false, repeat: false, path: 'still' }); s.setEffect(fams[i].fx); return { sys: s, at }; }));
   let who = null, on = null, wall;
   try {
     // Quien sirve de medida, en el centro y mirando hacia -Z
@@ -243,7 +255,7 @@ export async function particleShot(a) {
   if (!fx) throw new Error(a.json ? 'El archivo no tiene «particle_effect»' : `No existe la partícula «${a.id}»`);
   const kids = new Map([[fx.id, fx]]), notes = [], load = async (j, d) => { for (const id of childEffects(j)) { if (kids.has(id) || d > 4) continue; const c = await jsonOf('particle', id), f = c && compileEffect(c); if (f) { kids.set(id, f); await load(c, d + 1); } else notes.push(`No se encontró la partícula «${id}» que lanza un evento.`); } };
   await load(json, 0);
-  const given = givenVars(json), size = clampSize(a.size), times = (a.times?.length ? a.times : [0.1, 0.5, 1, 2]).slice(0, 12).map((t) => Math.max(0, Math.min(30, +t || 0))).sort((x, y) => x - y), values = lower(a.variables), view = hidden(size), batches = new Map(), imgs = new Map();
+  const given = givenVars(json), size = clampSize(a.size), times = (a.times?.length ? a.times : [0.1, 0.5, 1, 2]).slice(0, 12).map((t) => Math.max(0, Math.min(30, +t || 0))).sort((x, y) => x - y), values = varsOf(a.variables), view = hidden(size), batches = new Map(), imgs = new Map();
   for (const f of kids.values()) { const atlas = f.texture?.startsWith('atlas.'), img = f.texture ? await texture(atlas ? 'textures/blocks/dirt' : f.texture) : null; imgs.set(f, img ?? missingTexture()); if (!img) notes.push(f.texture ? `No se encontró la textura «${f.texture}».` : `«${f.id}» no tiene textura.`); if (atlas) notes.push('El juego pone aquí la textura del bloque; se muestra tierra.'); }
   if (!fx.billboard) notes.push('Sin «particle_appearance_billboard» no se ve nada.'); if (!fx.plife) notes.push('Sin «particle_lifetime_expression» desaparecen al instante.'); if (fx.rate.type === 'manual') notes.push('Ritmo manual: el juego decide cuándo salen; aquí se simulan 8 por segundo.');
   const missing = given.vars.filter((k) => !(k in values)); if (missing.length) notes.push(`Variables que debe dar un script o una animación (aquí valen 1): ${missing.join(', ')}.`); const odd = Object.keys(values).filter((k) => !given.vars.includes(k)); if (odd.length) notes.push(`El efecto no usa ${odd.join(', ')}: no cambia nada.`);

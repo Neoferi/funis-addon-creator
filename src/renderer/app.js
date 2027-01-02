@@ -1,6 +1,6 @@
 /** Arranque, inicio, proyecto, librerías y conexión con Claude. */
 import { h, $, api, on, emit, listen, button, icon, state, packs, packOf, setIndex, indexing, indexReady, clearLibs, lib, toast, fail, dialog, confirmBox, readText, fillWith, lite } from './core.js';
-import { loadLibData, loadTypes, loadScripts, scriptsChanged, validateText, fieldsOf, pickVersion, projectModules } from './lang.js';
+import { loadLibData, loadTypes, loadScripts, scriptsChanged, validateText, definedIn, fieldsOf, pickVersion, projectModules } from './lang.js';
 import { searchPanel } from './search.js';
 import { problemsPanel } from './problems.js';
 import { gamePanel } from './debug.js';
@@ -347,7 +347,7 @@ on('ask', async ({ n, type, args }) => {
     let v = null;
     if (type === 'active') { await indexReady(); v = { namespace: namespace(), file: ws.active && !ws.active.vanilla ? { pack: ws.active.packKind, path: ws.active.rel, unsaved: ws.active.dirty } : null }; }
     else if (type === 'validate') v = await validateText(args.id, args.rel, args.text); else if (type === 'fields') { await indexReady(); v = await fieldsOf(args.id, args.rel, args.text, args.at, args.add); }
-    else if (type === 'validateMany') { await indexReady(); v = await Promise.all(args.files.map((f) => validateText(f.id, f.rel, f.text).then((r) => r.problems ?? [], () => []))); }
+    else if (type === 'validateMany') { await indexReady(); const also = args.batch ? definedIn(args.files) : null; v = await Promise.all(args.files.map((f) => validateText(f.id, f.rel, f.text, also).then((r) => r.problems ?? [], () => []))); }
     else if (type === 'open') { await ws.open(args.id, args.rel); v = 'Abierto: ' + args.rel; } else if (type === 'isDirty') v = !!ws.find(args.id, args.rel)?.dirty;
     else if (type === 'docs') v = await searchDocs(args.query);
     else if (type === 'ui') v = await askUi(args); else if (type === 'uiTurn') v = await uiTurn(args);
@@ -357,6 +357,7 @@ on('ask', async ({ n, type, args }) => {
     else if (type === 'confirm') v = await confirmBox('Volver a una versión', `Claude o el asistente pide dejar el pack ${args.pack} como estaba en «${args.message}» (${new Date(args.time).toLocaleString(window.funis.lang)}). Lo de ahora queda en el historial de cada archivo.`, 'Volver a esa versión', true) === true;
     else if (type === 'openProject') { const p = (await api('scan')).projects.find((x) => x.id === args.id); if (!p) throw new Error('Ese proyecto ya no está'); if (ws.dirtyTabs.length || !(await ws.close([...ws.tabs]))) throw new Error('El usuario tiene cambios sin guardar'); await scan(); await openProject(p); if (state.project?.id !== p.id) throw new Error('No se pudo abrir el proyecto'); await indexReady(); v = true; }
     else if (type === 'itemshot' || type === 'entityshot' || type === 'particleshot' || type === 'effectshot') { await indexReady(); const g = await import('./gameshot.js'); const shot = { itemshot: g.itemShot, entityshot: g.entityShot, particleshot: g.particleShot, effectshot: g.effectShot }[type]; v = args.past ? await g.beforeAfter(shot, args) : await shot(args); }
+    else if (type === 'uvshot') v = await (await import('./uvshot.js')).uvSheet(args);
     else if (type === 'pair') v = await (await import('./gameshot.js')).pair(args.list);
     else if (type === 'scripts') { await indexReady(); await new Promise((y) => setTimeout(y, 60)); await state.scriptsReady; v = await (await import('./scriptcheck.js')).checkScripts(args.rel); }
     else if (type === 'refimage') { const { shrink } = await import('./assistant.js'), tga = /\.tga$/i.test(args.name); v = await shrink(tga ? new Blob([await (await import('../shared/image.js')).encodePng(await (await import('../shared/image.js')).decodeImage(args.data, args.name))], { type: 'image/png' }) : new Blob([args.data])); }

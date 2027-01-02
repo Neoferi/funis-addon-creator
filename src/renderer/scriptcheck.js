@@ -2,7 +2,7 @@
 import { api, state } from './core.js';
 import { projectModules, scriptText, setScriptOptions } from './lang.js';
 import { diagnose, compile, prefs } from './code.js';
-import { SCRIPT, checkAll, isGenerated, isSource, toTs } from '../shared/scripts.js';
+import { SCRIPT, checkAll, isGenerated, isSource, toTs, replacedLater } from '../shared/scripts.js';
 import { checkVersions, modulesOf } from '../shared/apiversion.js';
 import { perfCheck } from '../shared/perf.js';
 import { privilegeCheck, explainVersion, wantOf, workload } from '../shared/apicheck.js';
@@ -24,6 +24,8 @@ export async function workOfAll(id, src) {
 const REAL = new Set([2304, 2305, 2339, 2551, 2552, 2554, 2555, 2724]), LOOSE = /on type '(?![A-Z]\w*')/;
 /** Entity también abarca a los jugadores: puede ser correcto si antes se comprueba que lo es. */
 const grade = (d) => (/on type 'Entity'/.test(d.message) ? 'info' : 'warning');
+/** «Expected 0 arguments» en una función que empieza vacía y luego se cambia por otra es normal en JavaScript: TypeScript solo mira la primera. */
+const swapped = (d, text) => { const x = d.code === 2554 && /^Expected 0 arguments/.test(d.message) && replacedLater(text, d.at); return x ? { ...d, severity: 'info', message: `${d.message} Seguramente está bien: «${x.name}» empieza vacía y se reemplaza en la línea ${x.line}.` } : d; };
 /** @returns {Promise<{scripts:number, modules:[string,string][], list:{rel,line,severity,message}[]}>} */
 export async function checkScripts(only) {
   const bp = state.project?.bp, all = bp ? state.files.get(bp.id)?.files ?? [] : [], set = new Set(all), src = new Map(all.filter((f) => SCRIPT.test(f)).map((r) => [r, scriptText(bp.id, r)]).filter(([, t]) => t != null)), m = projectModules.manifest;
@@ -33,7 +35,7 @@ export async function checkScripts(only) {
   // Los tipos de los .js solo se miran si el usuario lo pide; aquí se encienden mientras dura la revisión
   const own = prefs.checkJs;
   if (!own) setScriptOptions({ ...prefs, checkJs: true });
-  try { for (const [r, t] of todo) { const [a, b] = await Promise.all([diagnose(bp.id, r).catch((e) => [{ line: 1, severity: 'warning', message: 'No se pudo revisar: ' + e.message }]).then((l) => plain(l)).then((l) => (own || isSource(r) ? l : l.filter((d) => d.sure || !(d.code >= 2000) || (REAL.has(d.code) && !LOOSE.test(d.message))).map((d) => (d.code >= 2000 && !d.sure ? { ...d, severity: grade(d) } : d)))), perfOf(bp.id, r, t)]); for (const x of [...a, ...b]) list.push({ rel: r, line: x.line, severity: x.severity, message: x.message }); } } finally { if (!own) setScriptOptions(prefs); }
+  try { for (const [r, t] of todo) { const [a, b] = await Promise.all([diagnose(bp.id, r).catch((e) => [{ line: 1, severity: 'warning', message: 'No se pudo revisar: ' + e.message }]).then((l) => plain(l)).then((l) => (own || isSource(r) ? l : l.filter((d) => d.sure || !(d.code >= 2000) || (REAL.has(d.code) && !LOOSE.test(d.message))).map((d) => (d.code >= 2000 && !d.sure ? swapped({ ...d, severity: grade(d) }, t) : d)))), perfOf(bp.id, r, t)]); for (const x of [...a, ...b]) list.push({ rel: r, line: x.line, severity: x.severity, message: x.message }); } } finally { if (!own) setScriptOptions(prefs); }
   const work = await workOfAll(bp.id, src); if (!only) list.push(...work.problems);
   return { work: work.text, scripts: todo.length, modules: Object.entries(modulesOf(m)).map(([k, v]) => ['@minecraft/' + k, v]), list };
 }

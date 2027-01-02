@@ -5,12 +5,16 @@ import { refresh } from './explorer.js';
 import { tryJsonc } from '../shared/jsonc.js';
 import { encodePng, decodePng } from '../shared/image.js';
 import * as G from '../shared/geo.js';
+import { toItems } from '../shared/visible.js';
 import { readWork, printWork, emptyWork, isEmpty, workPath, itemsOf, piecesOf, renameWork } from '../shared/workfile.js';
 
 const enc = new TextEncoder(), D = Math.PI / 180;
 export const PIECE_COLORS = ['#ff5470', '#ff9f43', '#ffd23f', '#4fd18b', '#37c8d8', '#4a86ff', '#b465ff', '#f08bd0'];
 /** Desde qué lado se mira cada imagen y cómo se coloca detrás del modelo. */
 export const REF_VIEWS = [['front', 'Frente'], ['back', 'Atrás'], ['left', 'Izquierda'], ['right', 'Derecha'], ['top', 'Arriba']];
+
+/** Lo oculto en modelos que no son del addon: se recuerda mientras el programa siga abierto. */
+const guests = new Map();
 
 export class Work {
   constructor(m) { this.m = m; this.data = emptyWork(); this.pics = new Map(); this.meshes = []; this.timer = 0; }
@@ -19,11 +23,11 @@ export class Work {
   get own() { return !this.m.readOnly && !this.m.geoRead && !!this.rp; }
   async load() {
     const id = this.m.geoId; if (this.id === id) return;
-    this.flush(); this.id = id; this.data = emptyWork(); this.pics.clear();
+    this.flush(); this.id = id; this.data = emptyWork(); this.pics.clear(); this.m.useHidden(guests.get(id));
     const rp = this.rp; if (!rp || !state.files.get(rp.id)?.files.includes(this.rel)) { this.show(); return; }
     const w = readWork(tryJsonc(await readText(rp.id, this.rel).catch(() => '')));
     if (this.id !== id || this.m.dead) return;
-    this.data = w;
+    this.data = w; this.m.useHidden(w.hidden);
     await Promise.all(w.refs.map(async (r) => { const f = await api('read', rp.id, r.file).catch(() => null); if (f) this.pics.set(r.file, await this.canvas(await decodePng(f.data).catch(() => null))); }));
     if (this.id === id && !this.m.dead) { this.show(); await this.m.skins.load(); if (this.id !== id || this.m.dead) return; this.m.build(); this.m.panels(true); }
   }
@@ -37,6 +41,12 @@ export class Work {
     this.busy = (this.busy ?? Promise.resolve()).then(async () => { const old = await api('read', rp.id, rel).catch(() => null); if (none && !old) return; await api('write', rp.id, rel, enc.encode(text), old?.mtime ?? null); if (!old) await refresh(rp.id); }).catch((e) => fail(new Error('No se pudo guardar el archivo de trabajo del modelo: ' + e.message)));
     return this.busy;
   }
+
+  /** Sin avisos de caras que pisan otra pieza, en este modelo. */
+  get quiet() { return !!this.data.quietUv; }
+  setQuiet(v) { this.data.quietUv = v; this.save(); }
+  /** Recuerda qué piezas están ocultas. */
+  keepHidden() { const l = toItems(this.m.g, this.m.hidden, this.m.only); if (this.own) { this.data.hidden = l; this.save(); } else guests.set(this.id, l); }
 
   // ---------- Bloquear y colorear ----------
   /** Un hueso está bloqueado si lo está él o alguno de los que lo sostienen. */

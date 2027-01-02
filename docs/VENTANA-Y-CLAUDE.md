@@ -13,6 +13,8 @@ Repasado el 29/12/2026 sobre el código. «Igual» quiere decir que los dos usan
 | Relaciones y cambiar un identificador | Sí | `relations`, `find_usages`, `rename_id` | Igual |
 | Formularios de los JSON | Sí | `describe_fields` y edición de texto | Igual de completo, cada uno a su manera |
 | Modelos y UV | Taller 3D | `edit_model`, `model_info`, `image_to_model` | Igual, salvo mover a mano con el ratón |
+| Ocultar piezas | Ojo, «Ver solo lo elegido» y «Mostrar todo» | `hide` y `only` en `render_model`, `render_entity` y `render_item` | En la ventana se recuerda; Claude lo pide para cada foto y no cambia lo que tú ves |
+| UV de todas las piezas | «Todas» en la textura | `model_info` con `uv`, y `move_uv` en `edit_model` | Girar, reflejar y escalar el conjunto, solo en la ventana |
 | Importar y exportar `.bbmodel`, GLB y OBJ | Sí | No | A propósito: se eligen archivos de tu equipo, fuera del addon |
 | Pintar texturas | Lápiz, selección, capas, por piezas | `edit_texture`, `add_variant`, `make_pbr` | Claude pinta sobre la imagen ya mezclada, no por capas |
 | Animaciones | Línea de tiempo y curvas | `edit_animation` | Igual |

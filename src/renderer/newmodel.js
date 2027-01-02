@@ -7,6 +7,8 @@ import { jsonAt, geometriesIn, inherit, textureFile, texture } from './assets.js
 import { BASES, buildBase } from '../shared/bases.js';
 import { newGeo, pickGeo, pretty } from '../shared/geo.js';
 import { encodePng, decodePng } from '../shared/image.js';
+import { toItems, keyOf } from '../shared/visible.js';
+import { emptyWork, printWork, workPath, WORK } from '../shared/workfile.js';
 import { newImage } from '../shared/paint.js';
 import { imageToCubes } from './modeltools.js';
 
@@ -78,11 +80,12 @@ async function extras(m, n, geoId, kind, full) {
     write.push({ pack: 'RP', path: free(`animations/${n}_importado`, '.animation.json'), data: pretty({ ...m.animations, animations: out }) });
   }
   for (const [i, t] of (m.more ?? []).entries()) write.push({ pack: 'RP', path: free(`textures/${kind === 'block' ? 'blocks' : 'entity'}/${n}_${i + 2}`, '.png'), data: t });
+  if (m.hidden?.length) { const items = toItems(pickGeo(m.geo), new Set([...m.hidden].map((x) => keyOf(x.bone, x.index)))); write.push({ pack: 'RP', path: workPath('geometry.' + geoId), data: printWork({ ...emptyWork(), hidden: items }) }); }
   if (!write.length) return;
   await create({ write, merge: [], lang: {} });
   const f = full && Object.keys(ids).length && kind !== 'block' && [`entity/${n}.entity.json`, `attachables/${n}.json`, `attachables/${n}.attachable.json`].find((x) => state.files.get(rp)?.files.includes(x));
   if (f) { const r = await api('read', rp, f), old = new TextDecoder().decode(r.data), j = tryJsonc(old), d = (j?.['minecraft:client_entity'] ?? j?.['minecraft:attachable'])?.description; if (d) { d.animations = { ...ids, ...d.animations }; await api('write', rp, f, new TextEncoder().encode(rewriteJson(old, j)), r.mtime); } }
-  toast(`También se han guardado: ${write.map((w) => w.path).join(', ')}`, 'ok', 9000);
+  if (write.some((w) => !w.path.startsWith(WORK))) toast(`También se han guardado: ${write.filter((w) => !w.path.startsWith(WORK)).map((w) => w.path).join(', ')}`, 'ok', 9000);
 }
 /** Una imagen convertida en un modelo con grosor, listo para usarse como objeto. */
 const fromImage = () => imageToCubes((cubes, img, o) => {
@@ -101,14 +104,14 @@ function importModel() {
       const j = tryJsonc(await f.text());
       if (!j) throw new Error('Ese archivo no es un JSON válido');
       const name = f.name.replace(/\.(geo\.json|bbmodel|json)$/i, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'modelo';
-      let geo, tex = null, skipped = [], animations = null; const more = [];
+      let geo, tex = null, skipped = [], animations = null, hidden = []; const more = [];
       if (j.elements && j.outliner) {
         const r = (await import('../shared/bbmodel.js')).fromBbmodel(j, 'geometry.' + name);
-        geo = r.geo; skipped = [...r.skipped, ...r.notes]; animations = r.animations;
+        geo = r.geo; skipped = [...r.skipped, ...r.notes]; animations = r.animations; hidden = r.hidden;
         for (const t of r.textures) { try { await decodePng(t.data); if (tex) more.push(t.data); else tex = t.data; } catch { skipped.push(`La textura «${t.name}», que no se puede leer`); } }
       } else geo = (await import('../shared/geo.js')).upgrade(j);
       if (skipped.length) toast('No se pudo traer: ' + skipped.join('. '), 'info', 12000);
-      await newModel({ name, geo, texture: tex, animations, more });
+      await newModel({ name, geo, texture: tex, animations, more, hidden });
     } catch (e) { fail(e); }
   } });
   input.click();

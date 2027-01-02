@@ -100,7 +100,7 @@ export function regions(g, img, { bone, bones, index, cubes, faces } = {}) {
       const X = Math.floor(x0 + 1e-4), Y = Math.floor(y0 + 1e-4), w = Math.ceil(x1 - 1e-4) - X, h = Math.ceil(y1 - 1e-4) - Y;
       if (w < 1 || h < 1) continue;
       const fx = r[2] < r[0], fy = r[3] < r[1], turn = ((rot ?? 0) / 90) & 3, side = turn & 1;
-      out.push({ bone: b, cube: c, index: i, face, X, Y, w: side ? h : w, h: side ? w : h, at(x, y) { let u = x, v = y; if (turn === 1) { u = w - 1 - y; v = x; } else if (turn === 2) { u = w - 1 - x; v = h - 1 - y; } else if (turn === 3) { u = y; v = h - 1 - x; } return [X + (fx ? w - 1 - u : u), Y + (fy ? h - 1 - v : v)]; } });
+      out.push({ bone: b, cube: c, index: i, face, X, Y, w: side ? h : w, h: side ? w : h, at(x, y) { let u = x, v = y; if (turn === 1) { u = y; v = h - 1 - x; } else if (turn === 2) { u = w - 1 - x; v = h - 1 - y; } else if (turn === 3) { u = w - 1 - y; v = x; } return [X + (fx ? w - 1 - u : u), Y + (fy ? h - 1 - v : v)]; } });
     }
   });
   return out;

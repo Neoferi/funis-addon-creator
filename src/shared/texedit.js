@@ -143,6 +143,16 @@ export function carry(g0, img, g1) {
   for (const [o, z] of moved) for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) { const c = getPx(img, ...o.at(Math.floor(((x + 0.5) * o.w) / z.w), Math.floor(((y + 0.5) * o.h) / z.h))), [u, v] = z.at(x, y); if (c && u >= 0 && v >= 0 && u < out.width && v < out.height) out.data.set(c, (v * out.width + u) * 4); }
   return out;
 }
+/** Piezas que no se mueven pero cuyo dibujo cambiaría al llevar el de las otras: { bone, index }. out es lo que devuelve carry. */
+export function trampled(g0, img, out, g1) {
+  const key = (z) => z.bone.name + '|' + z.index + '|' + z.face, old = new Map(regions(g0, img).map((z) => [key(z), z])), hit = new Map();
+  for (const z of regions(g1, img)) {
+    const o = old.get(key(z)), k = z.bone.name + '|' + z.index; if (!o || !same(o, z) || hit.has(k)) continue;
+    const [W, H] = span(z);
+    look: for (let y = Math.max(0, z.Y); y < Math.min(img.height, z.Y + H); y++) for (let x = Math.max(0, z.X); x < Math.min(img.width, z.X + W); x++) { const i = (y * img.width + x) * 4; if (img.data[i + 3] && (img.data[i] !== out.data[i] || img.data[i + 1] !== out.data[i + 1] || img.data[i + 2] !== out.data[i + 2] || img.data[i + 3] !== out.data[i + 3])) { hit.set(k, { bone: z.bone.name, index: z.index }); break look; } }
+  }
+  return [...hit.values()];
+}
 /** Píxeles pintados que ningún modelo usa: 1 donde sobra. */
 export function unusedMask(img, geos) { const m = new Uint8Array(img.width * img.height).fill(1); for (const g of geos) usedMask(g, img.width, img.height).forEach((v, i) => { if (v) m[i] = 0; }); for (let i = 0; i < m.length; i++) if (!img.data[i * 4 + 3]) m[i] = 0; return m; }
 /** Piezas cuyo sitio en la textura está sin pintar, se sale o lo comparte con otra pieza. */

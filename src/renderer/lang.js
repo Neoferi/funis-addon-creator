@@ -3,6 +3,7 @@ import { tryJsonc } from '../shared/jsonc.js';
 import * as monaco from 'monaco-editor/editor/editor.main.js';
 import { state, packOf, idx, isOwn, lib, readText, debounce, emit, listen } from './core.js';
 import { jsonType, typeById } from '../shared/filetypes.js';
+import { indexFile } from '../shared/indexer.js';
 import { createCommands } from '../shared/commands.js';
 import { SCRIPT, exportsOf } from '../shared/scripts.js';
 
@@ -60,8 +61,14 @@ export async function fieldsOf(id, rel, text, at, add) {
     return { level: r.levels[0], start: add === undefined ? undefined : (await callJson('formNew', { ...base, path, key: r.levels[0].list ? r.levels[0].fields.length : add }))?.value };
   } finally { callJson('close', { uri }); }
 }
-/** Valida un texto que puede no estar abierto (lo usa la conexión con Claude). */
-export async function validateText(id, rel, text) {
+/** Lo que definen unos archivos que aún no se han guardado: lista → identificadores en minúsculas. */
+export function definedIn(files) {
+  const out = new Map();
+  for (const f of files) for (const [list, x] of indexFile(packOf(f.id)?.kind, f.rel, f.text)) (out.get(list) ?? out.set(list, new Set()).get(list)).add(x.toLowerCase());
+  return out;
+}
+/** Valida un texto que puede no estar abierto (lo usa la conexión con Claude). also: lo que definen los archivos que van con él. */
+export async function validateText(id, rel, text, also = null) {
   if (/\.mcfunction$/i.test(rel)) return 'Sin validación para este tipo de archivo';
   if (!/\.(json|material)$/i.test(rel)) return 'Sin validación para este tipo de archivo';
   const uri = 'check://' + Math.random();
@@ -70,7 +77,7 @@ export async function validateText(id, rel, text) {
   const r = await callJson('validate', { uri, version: 1, type, text });
   callJson('close', { uri });
   if (!r) throw new Error('El validador se está reiniciando; inténtalo de nuevo');
-  const list = [...r.items.map((x) => ({ line: x.range.start.line + 1, severity: x.severity, message: x.message })), ...checkRefs(r.refs).map((x) => ({ line: x.startLineNumber, severity: 'info', message: x.message }))];
+  const list = [...r.items.map((x) => ({ line: x.range.start.line + 1, severity: x.severity, message: x.message })), ...checkRefs(r.refs, also).map((x) => ({ line: x.startLineNumber, severity: 'info', message: x.message }))];
   return { type: typeById(type)?.label ?? 'Sin esquema', problems: list };
 }
 
@@ -325,12 +332,12 @@ let lower = new Map();
 listen('index', () => { lower = new Map(); });
 const hasId = (list, id) => { if (!lower.has(list)) lower.set(list, new Set(idx(list).map((x) => x.toLowerCase()))); return lower.get(list).has(id); };
 
-function checkRefs(refs) {
+function checkRefs(refs, also) {
   if (!state.index.size) return [];
   const out = [];
   for (const r of refs) {
     const v = r.value.toLowerCase().replace(/\.(png|tga)$/, '').split(':geometry.')[0];
-    if (r.lists.some((l) => hasId(l, v))) continue;
+    if (r.lists.some((l) => hasId(l, v) || also?.get(l)?.has(v))) continue;
     if (!r.local && (UNKNOWABLE.test(v) || (r.lists.includes('texture') && v.startsWith('textures/') && !/^textures\/(blocks|items|entity)\//.test(v)))) continue;
     out.push({ ...rangeObj(r.range), severity: MarkerSeverity.Info, message: r.local ? `«${r.value}» no está definido en este archivo.` : `«${r.value}» no se encontró en este addon ni en vanilla.` });
   }

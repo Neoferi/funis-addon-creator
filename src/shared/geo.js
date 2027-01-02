@@ -3,6 +3,8 @@
  * No depende de la interfaz: lo usan el taller 3D, el asistente, Claude y los complementos.
  * Unidades: 16 = 1 bloque. X positiva es la izquierda de la criatura, Y arriba y el frente mira a -Z.
  */
+import { change, resolve as uvFaces, uvItems } from './uvmove.js';
+
 const D = Math.PI / 180;
 export const FACES = ['north', 'south', 'east', 'west', 'up', 'down'];
 export const round = (n, d = 4) => { const f = 10 ** d, r = Math.round(n * f) / f; return r === 0 ? 0 : r; };
@@ -514,6 +516,14 @@ export const OPS = {
     const b = needBone(g, o.bone), c = needCube(g, o.bone, o.index);
     if (o.face) { if (!FACES.includes(o.face)) bad('Cara desconocida: ' + o.face); toFaceUv(c, b); if (o.uv === null) { delete c.uv[o.face]; return; } const q = c.uv[o.face] ??= { uv: [0, 0], uv_size: faceDims(vec(c.size), o.face) }; if (o.uv) q.uv = o.uv.slice(0, 2).map(Number); if (o.uv_size) q.uv_size = o.uv_size.slice(0, 2).map(Number); if (o.rotation !== undefined) { if (+o.rotation) q.uv_rotation = +o.rotation; else delete q.uv_rotation; } if (o.material !== undefined) { if (o.material) q.material_instance = String(o.material); else delete q.material_instance; } } else c.uv = structuredClone(o.uv);
   },
+  /** Mueve a la vez el UV de varias piezas o huesos. carry lo lee edit_model, que es quien tiene la textura. */
+  move_uv(g, o) {
+    const by = Array.isArray(o.by) ? o.by : []; if (by.length !== 2 || !by.every((v) => typeof v === 'number' && Number.isFinite(v))) bad('Falta by: [hacia la derecha, hacia abajo], en píxeles de UV');
+    if (o.carry !== undefined && typeof o.carry !== 'boolean') bad('carry es true o false');
+    const l = uvFaces(g, uvItems(g, o)); if (!l.length) bad('No hay ninguna cara con UV en lo que pides');
+    const box = o.faces !== undefined && o.faces !== 'all' && l.find((x) => x.face == null); if (box) bad(`«${box.bone}[${box.index}]» tiene UV de caja y sus caras van juntas. Quita faces, o sepáralas antes con face_uv`);
+    change(l, { by }); const n = new Set(l.map((x) => x.bone + '|' + x.index)).size; return `UV de ${n} ${n === 1 ? 'pieza movido' : 'piezas movido'} ${by.join(', ')}`;
+  },
   face_uv(g, o) { for (const b of names(g, o)) for (const c of cubesOf(b)) toFaceUv(c, b); },
   auto_uv(g, o) { const s = autoUv(g, o); return `textura de ${s.w} × ${s.h}`; },
   texture_size(g, o) { const w = Math.round(+o.width), h = Math.round(+o.height); if (!(w >= 1 && h >= 1 && w <= 8192 && h <= 8192)) bad('Tamaño de textura no válido'); g.description.texture_width = w; g.description.texture_height = h; },
@@ -564,13 +574,13 @@ export function localBy(g, bone, index, d) {
 }
 function shift(g, p, ax, by) { if (Math.abs(by) < 1e-6) return; const d = [0, 0, 0]; d[ax] = by; OPS.move(g, { bone: p.bone.name, ...(p.index === undefined ? {} : { index: p.index }), by: localBy(g, p.bone.name, p.index, d) }); }
 /** Aplica una lista de operaciones. Si alguna falla no cambia nada. */
-export function applyOps(g, ops) {
+export function applyOps(g, ops, at = 0) {
   if (!Array.isArray(ops) || !ops.length) bad('Falta la lista de operaciones');
   if (ops.length > 2000) bad('Demasiadas operaciones de una vez (máximo 2000)');
   const w = structuredClone(g), log = [];
   ops.forEach((o, i) => {
     const f = o && Object.hasOwn(OPS, o.op) && OPS[o.op];
-    try { if (!f) bad(`operación desconocida «${o?.op}». Disponibles: ${Object.keys(OPS).join(', ')}`); const r = f(w, o); if (r) log.push(r); if (w.bones.reduce((n, b) => n + cubesOf(b).length, 0) > LIMIT || w.bones.length > 1024) bad(`el modelo supera ${LIMIT} cubos o 1024 huesos`); } catch (e) { throw new Error(`Operación ${i + 1} (${o?.op}): ${e.message}`); }
+    try { if (!f) bad(`operación desconocida «${o?.op}». Disponibles: ${Object.keys(OPS).join(', ')}`); const r = f(w, o); if (r) log.push(r); if (w.bones.reduce((n, b) => n + cubesOf(b).length, 0) > LIMIT || w.bones.length > 1024) bad(`el modelo supera ${LIMIT} cubos o 1024 huesos`); } catch (e) { throw new Error(`Operación ${at + i + 1} (${o?.op}): ${e.message}`); }
   });
   for (const k of Object.keys(g)) delete g[k];
   Object.assign(g, w);

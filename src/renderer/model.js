@@ -48,7 +48,8 @@ export function cubeQuads(cube, bone, tw, th) {
 }
 
 /** Construye el árbol de huesos. Las unidades finales son bloques (16 px). */
-export function buildModel(geo, material) {
+/** skip(hueso, cubo) dice qué no se dibuja; sin cubo pregunta por la malla del propio hueso. */
+export function buildModel(geo, material, skip = null) {
   const group = new THREE.Group(), bones = new Map();
   const mats = Array.isArray(material) ? material : [material];
   for (const b of geo.bones) {
@@ -57,8 +58,8 @@ export function buildModel(geo, material) {
     node.name = b.name;
     node.rotation.order = 'ZYX';
     const pivot = v3(b.pivot);
-    const quads = b.neverRender ? [] : (Array.isArray(b.cubes) ? b.cubes : []).flatMap((c, i) => (c ? cubeQuads(c, b, geo.tw, geo.th).map((q) => { q.cube = i; return q; }) : []));
-    const poly = polyQuads(b.poly_mesh, geo);
+    const quads = b.neverRender ? [] : (Array.isArray(b.cubes) ? b.cubes : []).flatMap((c, i) => (c && !skip?.(b.name, i) ? cubeQuads(c, b, geo.tw, geo.th).map((q) => { q.cube = i; return q; }) : []));
+    const poly = skip?.(b.name, null) ? [] : polyQuads(b.poly_mesh, geo);
     if (quads.length || poly.length) {
       const g = quadsGeometry([...quads, ...poly], [-pivot[0], pivot[1], pivot[2]]);
       for (const m of mats) { const mesh = new THREE.Mesh(g, m); mesh.renderOrder = mats.indexOf(m); mesh.userData = { bone: b.name, quads }; node.add(mesh); }
@@ -77,6 +78,15 @@ export function buildModel(geo, material) {
   }
   group.scale.setScalar(1 / 16);
   return { group, bones };
+}
+/** Pone al día solo la textura de unos cubos, sin volver a crear el modelo. pieces: hueso → números de cubo. */
+export function refreshUv(meshes, geo, pieces) {
+  const by = new Map(geo.bones.map((b) => [b.name, b])), done = new Set();
+  for (const mesh of meshes) {
+    const { bone, quads } = mesh.userData, set = pieces.get(bone), b = by.get(bone); if (!set || !b || done.has(mesh.geometry)) continue; done.add(mesh.geometry);
+    const uv = mesh.geometry.getAttribute('uv'), now = new Map([...set].flatMap((i) => cubeQuads(b.cubes[i], b, geo.tw, geo.th).map((q) => [i + q.face, q.uv])));
+    quads.forEach((q, i) => { const v = set.has(q.cube) && now.get(q.cube + q.face); if (v) { q.uv = v; for (let k = 0; k < 4; k++) uv.setXY(i * 4 + k, v[k][0], v[k][1]); } }); uv.needsUpdate = true;
+  }
 }
 function resetBone(b) {
   b.node.position.set(...b.base);

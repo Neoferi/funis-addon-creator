@@ -142,3 +142,16 @@ export function finder(query, { exact = false, word = false } = {}) {
   const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(word ? `(?<![\\p{L}\\p{N}_])${q}(?![\\p{L}\\p{N}_])` : q, exact ? 'gu' : 'giu');
 }
+
+/**
+ * La llamada que contiene la posición at, ¿es a una función que empieza vacía («let f = () => {}») y después se cambia por otra?
+ * @returns {{name:string, line:number}|null} nombre y línea donde se cambia
+ */
+export function replacedLater(text, at) {
+  let d = 0, i = at - 1; for (; i >= 0; i--) { const c = text[i]; if (')]}'.includes(c)) d++; else if ('([{'.includes(c)) { if (!d) break; d--; } }
+  if (text[i] !== '(') return null;
+  const name = /(?:^|[^.\w$])([A-Za-z_$][\w$]*)\s*(?:\?\.)?$/.exec(text.slice(Math.max(0, i - 120), i))?.[1]; if (!name) return null;
+  const n = name.replaceAll('$', '\\$'), first = new RegExp(`(?<![.\\w$])(?:let|var)\\s+(?:[^;\\n]*,\\s*)?${n}\\s*=\\s*(?:async\\s*)?(?:\\(\\s*\\)\\s*=>|function\\b[^(]*\\(\\s*\\))`).exec(text); if (!first) return null;
+  for (const m of text.matchAll(new RegExp(`(?<![.\\w$])${n}\\s*=(?![=>])`, 'g'))) if (m.index < first.index || m.index > first.index + first[0].length) return { name, line: text.slice(0, m.index).split('\n').length };
+  return null;
+}

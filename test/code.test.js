@@ -216,3 +216,11 @@ test('features: variables que el juego no da', async () => {
   assert.equal(n('query.heightmap(v.worldx, variable.worldz)', { scatter: true }), 0); assert.equal(n('variable.worldy + 1', { scatter: true }), 1); assert.equal(n('variable.worldy + 1'), 0);
   assert.match(featureVars('variable.wordlx')[0].message, /variable\.worldx/); assert.equal(n('variable.mi_altura'), 0); assert.equal(n('variable.originz2 = variable.worldx; return variable.originz2;'), 0); assert.equal(n('variable.worldx +'), 0);
 });
+
+test('una función que empieza vacía y luego se reemplaza se reconoce; las demás no', () => {
+  const at = (src, call) => C.replacedLater(src, src.lastIndexOf(call) + call.indexOf('1')), use = '\nhits(1, 2);';
+  assert.deepEqual(at('let hits = () => {};\nfoo(() => { hits = (a, b) => a; });' + use, 'hits(1'), { name: 'hits', line: 2 });
+  assert.deepEqual(at('let n = 0, hits = function () {};\n\nhits = other;\nrun(() => hits?.(fn(2)[0], 1));', 'hits?.(fn(2)[0], 1'), { name: 'hits', line: 3 });
+  for (const src of ['let hits = () => {};', 'const hits = () => {};', 'let hits = (a) => {};\nhits = b;', 'let hits = () => {};\nif (hits == b) {}', 'let hits = () => {};\nx.hits = b;', 'function hits() {}']) assert.equal(at(src + use, 'hits(1'), null, src);
+  assert.equal(at('let hits = () => {};\nhits = b;\nx.hits(1, 2);', 'hits(1'), null, 'la de otro objeto no cuenta');
+});

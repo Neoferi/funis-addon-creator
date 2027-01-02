@@ -52,8 +52,11 @@ export class Skins {
   /** El dibujo de base cambió de textura en memoria. */
   remap(map) { const b = this.m.mats?.[0]; if (!b) return; if (b.uniforms?.map) b.uniforms.map.value = map; else if (this.m.shade() !== 'solid' && this.m.shade() !== 'wire') { b.map = map; b.needsUpdate = true; } }
   /** Después de cambiar el UV: lleva el dibujo con las piezas. Devuelve las pestañas tocadas. */
+  get canCarry() { const m = this.m, e = m.tex?.ed; return !(!m.carrying() || !e || e.dead || e.readOnly || m.tex.tab.obj !== e || e.before); }
+  /** Piezas quietas a las que se les cambiaría el dibujo. */
+  tramples(g0) { if (!this.canCarry) return []; const m = this.m, img = m.tex.ed.img; return T.trampled(g0, img, T.carry(g0, img, m.g), m.g); }
   carry(g0) {
-    const m = this.m, e = m.tex?.ed; if (!m.carrying() || !e || e.dead || e.readOnly || m.tex.tab.obj !== e || e.before) return []; const now = T.carry(g0, e.img, m.g).data; if (now.every((v, i) => v === e.img.data[i])) return [];
+    const m = this.m, e = m.tex?.ed; if (!this.canCarry) return []; const now = T.carry(g0, e.img, m.g).data; if (now.every((v, i) => v === e.img.data[i])) return [];
     return e.each((i) => T.carry(g0, i, m.g)) === false ? [] : [m.tex.tab];
   }
   async redraw() { await this.load(); if (!this.m.dead) { this.m.build(); this.m.panels(); } }
