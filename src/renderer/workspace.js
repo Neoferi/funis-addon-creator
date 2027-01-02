@@ -34,6 +34,7 @@ const EDITOR = {
   model: null, theme: 'funis', automaticLayout: true, fontSize: 14, fontFamily: 'Consolas, "Cascadia Mono", monospace', minimap: { enabled: true, maxColumn: 80 }, tabSize: 2, insertSpaces: true, detectIndentation: true, glyphMargin: true, lineNumbersMinChars: 4,
   quickSuggestions: { strings: true, other: true, comments: false }, suggest: { preview: true, showWords: false, snippetsPreventQuickSuggestions: false }, wordBasedSuggestions: 'off', bracketPairColorization: { enabled: true }, smoothScrolling: true, stickyScroll: { enabled: true }, fixedOverflowWidgets: true, scrollBeyondLastLine: false, padding: { top: 8 }, linkedEditing: true, 'semanticHighlighting.enabled': true, unicodeHighlight: { ambiguousCharacters: false },
 };
+const look = () => ({ wordWrap: edPrefs.wrap ? 'on' : 'off' });
 const within = (rel, base) => rel === base || rel.startsWith(base + '/');
 
 export class Workspace {
@@ -58,7 +59,7 @@ export class Workspace {
     listen('index', () => this.refreshPreview());
     setInterval(() => this.keepDrafts(), 3000);
     listen('marks', () => this.paintMarks());
-
+    listen('editorPrefs', () => { for (const x of [this.ed, this.ed2]) if (x) { x.updateOptions(look()); } });
     listen('open', (d) => this.open(d.id, d.rel, d).catch(fail));
     listen('openTypes', (d) => this.openTypes(d));
     listen('renamed', ({ id, from, to }) => this.renamed(id, from, to));
@@ -66,7 +67,7 @@ export class Workspace {
   }
 
   createEditor(host) {
-    const ed = med.create(host, EDITOR);
+    const ed = med.create(host, { ...EDITOR, ...look() });
 
     ed.addAction({ id: 'fac.definition', label: 'Ir a la definición', keybindings: [KeyCode.F12], run: async () => { if (!(await goToRef(ed))) ed.trigger('kb', 'editor.action.revealDefinition'); } });
     ed.addAction({ id: 'fac.rename', label: 'Cambiar nombre en todo el addon', keybindings: [KeyCode.F2], precondition: 'editorLangId == javascript || editorLangId == typescript', contextMenuGroupId: '1_modification', run: () => renameSymbol(ed, (id, list) => this.editFiles(id, list)).catch(fail) });

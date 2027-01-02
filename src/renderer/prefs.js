@@ -20,7 +20,8 @@ export function prefsDialog(tab = 'look') {
     const code = () => [h('h3', {}, 'Al guardar'),
       mark('formatJson', 'Dar formato al guardar (JSON)', 'Ordena las llaves, los corchetes y la sangría. Solo cambia espacios y saltos de línea. Con un error de escritura se guarda tal cual.'),
       mark('formatJs', 'Dar formato al guardar (JavaScript y TypeScript)'),
-      ,
+      h('h3', {}, 'Texto'),
+      mark('wrap', 'Partir las líneas largas para verlas enteras'),
       ];
     function record(id) {
       end(); recording = id; pauseKeys(true);
