@@ -2,7 +2,7 @@
 import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce, lite, confirmBox, MAX_TEXT } from './core.js';
 import { breakGutter } from './breaks.js';
 import { emitJs, renameSymbol } from './code.js';
-import { isSource } from '../shared/scripts.js';
+import { isSource, isGenerated, SCRIPT } from '../shared/scripts.js';
 import { monaco, uriOf, fileOf, languageOf, forget, goToRef, scriptOpened, scriptShown, scriptClosed } from './lang.js';
 import { typeById, viewKind, PREVIEW } from '../shared/filetypes.js';
 import { FORM } from '../shared/formschema.js';
@@ -22,7 +22,9 @@ state.jsonUiCode = true; // un JSON UI escrito a mano se abre con su código a l
 /** Editor de una interfaz: libre o con los formularios oficiales. */
 const uiEditor = async (text) => (isOfficial(tryJsonc(text.replace(/^\uFEFF/, ''))) ? (await import('./formdesigner.js')).FormDesigner : (await import('./uidesigner.js')).UiDesigner);
 /** ¿Hay algo que enseñar al lado del código? El formulario, si se eligió, o la vista de ese tipo de archivo. */
-const formOn = (t) => FORM.has(t.type) && (t.form ??= localStorage.getItem('form') === '1'), hasView = (t) => formOn(t) || (PREVIEW.has(t.type) && !t.noPreview);
+/** Scripts que se pueden ver y cambiar con bloques. */
+const isScript = (t) => !!t.model && t.packKind === 'BP' && SCRIPT.test(t.rel) && !/\.d\.ts$/i.test(t.rel), blocksOn = (t) => isScript(t) && (t.blocks ??= localStorage.getItem('blocks') === '1');
+const formOn = (t) => FORM.has(t.type) && (t.form ??= localStorage.getItem('form') === '1'), hasView = (t) => formOn(t) || blocksOn(t) || (PREVIEW.has(t.type) && !t.noPreview);
 const VIEW = { rp_ui: ['Diseño', 'window'], rp_ui_design: ['Diseño', 'window'], bp_ui_design: ['Diseño', 'window'] };
 const GRAPH = new Set(['rp_controller', 'bp_controller']);
 /** Texto de un archivo. Los antiguos en windows-1252 se leen bien, pero solo para verlos. */
@@ -160,7 +162,7 @@ export class Workspace {
     if (!t) return;
     t.by = null;
     // Las partículas se abren con la vista grande, salvo que se vaya a un punto del código o se prefiera verlo
-    if (find || line) t.noCode = false; else if (VISUAL[t.type]) t.noCode ??= !state[VISUAL[t.type]];
+    if (find || line) t.noCode = false; else if (isScript(t) && blocksOn(t)) t.noCode ??= true; else if (VISUAL[t.type]) t.noCode ??= !state[VISUAL[t.type]];
     this.activate(t);
     if (t.model && find) { const m = t.model.findMatches('"' + find + '"', false, false, true, null, false, 1)[0]; if (m) line = m.range.startLineNumber; }
     if (t.model && line) { this.ed.setPosition({ lineNumber: line, column: 1 }); this.ed.revealLineInCenter(line); }
@@ -339,14 +341,14 @@ export class Workspace {
     this.preview.hidden = false;
     const note = h('p.note', { hidden: true }), body = h('div.previewbody');
     this.preview.replaceChildren(body, note);
-    const form = formOn(t), visual = !form && VISUAL[t.type];
-    this.preview.classList.toggle('big', !!visual);
+    const form = formOn(t), blocks = blocksOn(t), visual = !form && VISUAL[t.type];
+    this.preview.classList.toggle('big', !!visual || blocks);
     let Preview;
-    try { Preview = form ? (await import('./jsonform.js')).JsonForm : t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : /_ui_design$/.test(t.type) ? await uiEditor(t.model.getValue()) : t.type === 'rp_ui' ? (await import('./jsonuiview.js')).JsonUiView : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
+    try { Preview = blocks ? (await import('./blockeditor.js')).BlockEditor : form ? (await import('./jsonform.js')).JsonForm : t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : /_ui_design$/.test(t.type) ? await uiEditor(t.model.getValue()) : t.type === 'rp_ui' ? (await import('./jsonuiview.js')).JsonUiView : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
     if (this.previewJob !== job) return;
     // Cambios hechos desde el panel visual: pasan por el editor, así que se pueden deshacer
-    const apply = t.readOnly ? null : (text) => this.applyText(t, text);
-    try { this.previewObj = new Preview(body, { type: t.type, model: t.model, getText: () => t.model.getValue(), onNote: (m) => { note.textContent = m ?? ''; note.hidden = !m; }, apply, history: { undo: () => t.model.undo(), redo: () => t.model.redo() }, file: { id: t.id, rel: t.rel, eol: t.model.getEOL(), tab: t.model.getOptions().indentSize, spaces: t.model.getOptions().insertSpaces, find: (s) => this.open(t.id, t.rel, { find: s }) }, tab: t, docs: { open: (id, rel) => this.linked(id, rel, t), apply: (x, text) => this.applyText(x, text), saved: () => this.render(), has: (x) => this.tabs.includes(x), tabAt: (id, rel) => this.find(id, rel), tabOf: (o) => this.tabs.find((x) => x.obj === o) ?? null } }); } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; }
+    const apply = t.readOnly || t.vanilla || (blocks && isGenerated(t.model.getValue())) ? null : (text) => this.applyText(t, text);
+    try { this.previewObj = new Preview(body, { type: t.type, model: t.model, getText: () => t.model.getValue(), onNote: (m) => { note.textContent = m ?? ''; note.hidden = !m; }, apply, history: { undo: () => t.model.undo(), redo: () => t.model.redo() }, file: { id: t.id, rel: t.rel, eol: t.model.getEOL(), tab: t.model.getOptions().indentSize, spaces: t.model.getOptions().insertSpaces, find: (s) => this.open(t.id, t.rel, { find: s }), show: (at) => { const p = t.model.getPositionAt(at); t.noCode = false; this.text.hidden = false; this.render(); this.ed.setPosition(p); this.ed.revealPositionInCenter(p); this.ed.focus(); } }, tab: t, docs: { open: (id, rel) => this.linked(id, rel, t), apply: (x, text) => this.applyText(x, text), saved: () => this.render(), has: (x) => this.tabs.includes(x), tabAt: (id, rel) => this.find(id, rel), tabOf: (o) => this.tabs.find((x) => x.obj === o) ?? null } }); } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; }
   }
   /** Cambia el texto de una pestaña tocando solo lo que es distinto, como un paso que se puede deshacer. */
   applyText(t, text) {
@@ -551,6 +553,7 @@ export class Workspace {
       t?.model && !this.text.hidden && button('', () => (this.split ? this.closeBeside() : this.openBeside(t)), { ic: 'split', cls: 'ghost', title: 'Editor de al lado (Ctrl+Shift+D)', 'aria-pressed': String(!!this.split) }),
       t && !t.vanilla && t.id !== 'types' && t.kind !== 'binary' && button('', () => this.history(t), { ic: 'history', cls: 'ghost', title: 'Historial de versiones' }),
       t?.model && !t.vanilla && FORM.has(t.type) && button('Formulario', () => { t.form = this.previewTab !== t || !formOn(t); localStorage.setItem('form', t.form ? '1' : '0'); t.noCode = false; this.text.hidden = false; this.closePreview(); if (hasView(t)) this.openPreview(t); this.render(); }, { ic: 'list', title: 'Rellenar con un formulario', 'aria-pressed': String(this.previewTab === t && formOn(t)) }),
+      t && isScript(t) && button('Bloques', () => { t.blocks = !(this.previewTab === t && blocksOn(t)); localStorage.setItem('blocks', t.blocks ? '1' : '0'); t.noCode = t.blocks; this.closePreview(); this.text.hidden = t.noCode; if (t.blocks) this.openPreview(t); this.render(); }, { ic: 'blocks', title: 'Programar con bloques, sin escribir código', 'aria-pressed': String(this.previewTab === t && blocksOn(t)) }),
       t?.model && PREVIEW.has(t.type) && button(VIEW[t.type]?.[0] ?? (GRAPH.has(t.type) ? 'Diagrama' : 'Vista 3D'), () => { t.noPreview = this.previewTab === t && !formOn(t); if (FORM.has(t.type)) { t.form = false; localStorage.setItem('form', '0'); } t.noCode = false; this.text.hidden = false; this.closePreview(); if (!t.noPreview) this.openPreview(t); this.render(); }, { ic: VIEW[t.type]?.[1] ?? (GRAPH.has(t.type) ? 'graph' : 'cube'), 'aria-pressed': String(this.previewTab === t && !formOn(t)) }),
       t?.model && this.previewTab === t && button('Código', () => { t.noCode = !t.noCode; if (VISUAL[t.type]) state[VISUAL[t.type]] = !t.noCode; this.text.hidden = t.noCode; this.render(); }, { ic: 'code', 'aria-pressed': String(!t.noCode) }),
       t && !t.readOnly && !t.vanilla && ['text', 'image', 'structure'].includes(t.kind) && button('Guardar', () => this.save(), { ic: 'save', disabled: !t.dirty && !this.companions.some((x) => x.dirty), title: 'Guardar (Ctrl+S)' }),

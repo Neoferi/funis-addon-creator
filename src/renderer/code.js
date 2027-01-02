@@ -1,7 +1,7 @@
 /** Programación seria: revisión de scripts, TypeScript, cambio de nombre, importaciones automáticas y plantillas de código. */
 import { state, api, toast, debounce, listen, strictText, prompt } from './core.js';
 import { monaco, uriOf, fileOf, scriptText, apiNames, projectModules, setScriptOptions } from './lang.js';
-import { checkScript, importEdit, exportsOf, isGenerated, isSource, jsOf, MARK, lineMap, SCRIPT } from '../shared/scripts.js';
+import { checkAll, entryOf, checkScript, importEdit, exportsOf, isGenerated, isSource, jsOf, MARK, lineMap, SCRIPT } from '../shared/scripts.js';
 import { SNIPPETS } from '../shared/snippets.js';
 
 const { languages, editor, Range, MarkerSeverity } = monaco;
@@ -18,7 +18,7 @@ export function setPref(k, v) { prefs[k] = v; try { localStorage.setItem('code',
 const bpId = () => state.project?.bp?.id;
 const hasFile = (id) => { const s = new Set(state.files.get(id)?.files ?? []); return (r) => s.has(r); };
 /** Servicio que atiende a un archivo; la primera vez espera a que arranque. */
-async function service(rel) {
+export async function scriptService(rel) {
   const get = /\.ts$/i.test(rel) ? T.getTypeScriptWorker : T.getJavaScriptWorker;
   for (let i = 0; ; i++) {
     try { return await (await get())(); } catch (e) {
@@ -36,7 +36,7 @@ const IGNORE = new Set([2307, 7016]); // los módulos que faltan se explican mej
 export async function diagnose(id, rel) {
   const text = scriptText(id, rel);
   if (text == null || isGenerated(text)) return [];
-  const s = await service(rel), u = uriOf(id, rel).toString();
+  const s = await scriptService(rel), u = uriOf(id, rel).toString();
   const list = (await Promise.all([s.getSyntacticDiagnostics(u), s.getSemanticDiagnostics(u)])).flat();
   return list.filter((d) => !IGNORE.has(d.code)).map((d) => ({ line: lineAt(text, d.start ?? 0), at: d.start ?? 0, severity: d.category === 1 ? 'error' : d.category === 0 ? 'warning' : 'info', code: d.code, message: flat(d.messageText) }));
 }
@@ -44,7 +44,7 @@ export async function diagnose(id, rel) {
 /** Cambios de formato de un script, con el formateador de TypeScript. Uno con errores de sintaxis o generado no se toca. */
 export async function formatScript(model) {
   const f = fileOf(model.uri); if (!f || isGenerated(model.getValue())) return [];
-  const s = await service(f.rel), u = model.uri.toString(); if ((await s.getSyntacticDiagnostics(u)).length) return [];
+  const s = await scriptService(f.rel), u = model.uri.toString(); if ((await s.getSyntacticDiagnostics(u)).length) return [];
   const o = model.getOptions(), l = await s.getFormattingEditsForRange(u, 0, model.getValueLength(), { IndentSize: o.indentSize, TabSize: o.tabSize, ConvertTabsToSpaces: o.insertSpaces, NewLineCharacter: model.getEOL(), IndentStyle: 2, InsertSpaceAfterCommaDelimiter: true, InsertSpaceAfterSemicolonInForStatements: true, InsertSpaceBeforeAndAfterBinaryOperators: true, InsertSpaceAfterKeywordsInControlFlowStatements: true, InsertSpaceAfterFunctionKeywordForAnonymousFunctions: true, InsertSpaceAfterOpeningAndBeforeClosingNonemptyBraces: true, InsertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets: false, InsertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis: false, InsertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces: false, PlaceOpenBraceOnNewLineForControlBlocks: false, PlaceOpenBraceOnNewLineForFunctions: false });
   const at = (n) => model.getPositionAt(n); return model.isDisposed() ? [] : l.map((e) => ({ offset: e.span.start, length: e.span.length, text: e.newText, range: Range.fromPositions(at(e.span.start), at(e.span.start + e.span.length)) })).sort((a, b) => a.offset - b.offset);
 }
@@ -69,7 +69,7 @@ const ownBuild = (id) => (state.files.get(id)?.files ?? []).some((f) => /^(scrip
 export async function compile(id, rel) {
   const text = scriptText(id, rel);
   if (text == null) return { error: 'No se pudo leer' };
-  const s = await service(rel), u = uriOf(id, rel).toString(), bad = (await s.getSyntacticDiagnostics(u))[0];
+  const s = await scriptService(rel), u = uriOf(id, rel).toString(), bad = (await s.getSyntacticDiagnostics(u))[0];
   if (bad) return { error: `línea ${lineAt(text, bad.start ?? 0)}: ${flat(bad.messageText)}`, line: lineAt(text, bad.start ?? 0) };
   const r = await s.getEmitOutput(u), out = r.outputFiles.find((f) => /\.js$/i.test(f.name)), map = r.outputFiles.find((f) => /\.map$/i.test(f.name));
   if (!out) return { error: 'TypeScript no generó nada' };
@@ -107,7 +107,7 @@ export async function emitAll() {
 export async function renameSymbol(ed, edit) {
   const m = ed.getModel(), f = m && fileOf(m.uri), p = ed.getPosition();
   if (!f || f.vanilla || !isScript(m)) return;
-  const s = await service(f.rel), u = m.uri.toString(), at = m.getOffsetAt(p), info = await s.getRenameInfo(u, at, {});
+  const s = await scriptService(f.rel), u = m.uri.toString(), at = m.getOffsetAt(p), info = await s.getRenameInfo(u, at, {});
   if (!info?.canRename) { toast('Aquí no hay un nombre que se pueda cambiar'); return; }
   const all = (await s.findRenameLocations(u, at, false, false, true)) ?? [];
   if (all.some((x) => x.fileName.includes('/node_modules/')) || !all.length) { toast('Ese nombre es de la API de Minecraft y no se puede cambiar'); return; }
@@ -141,6 +141,12 @@ function relative(from, to) {
   while (a.length && b.length > 1 && a[0] === b[0]) { a.shift(); b.shift(); }
   return (a.length ? '../'.repeat(a.length) : './') + b.join('/').replace(/\.ts$/i, '.js');
 }
+/** Script que arranca el juego, si todavía no llega hasta «rel». */
+export function unusedFrom(id, rel) { const all = state.files.get(id)?.files ?? [], set = new Set(all), src = new Map(all.filter((f) => SCRIPT.test(f)).map((r) => [r, scriptText(id, r) ?? ''])), e = entryOf(projectModules.manifest); if (!e || !src.has(rel) || !checkAll(src, projectModules.manifest, (r) => set.has(r)).some((x) => x.rel === rel && x.unused)) return null; return [e.replace(/\.js$/i, '.ts'), e].find((r) => set.has(r)) ?? null; }
+/** Hace que el juego cargue «rel» desde el script de arranque. */
+export async function useScript(id, entry, rel, docs) { const line = `import '${relative(entry, rel)}';`, add = (t) => { const nl = t.includes('\r\n') ? '\r\n' : '\n'; return (t && !/\n$/.test(t) ? t + nl : t) + line + nl; }, tab = docs.tabAt(id, entry); if (tab?.model) { docs.apply(tab, add(tab.model.getValue())); toast(`Añadido a «${entry}». Guárdalo para que el juego lo use.`); return; } const { data, mtime } = await api('read', id, entry), text = strictText(data); if (text === null) throw new Error(`«${entry}» no está en UTF-8`); const r = await api('write', id, entry, new TextEncoder().encode(add(text)), mtime); if (r.conflict) throw new Error(`«${entry}» cambió en el disco; vuelve a intentarlo`); if (isSource(entry)) await emitJs(id, entry); toast(`El juego ya usa este archivo: se carga desde «${entry}».`); }
+/** Lo que comparten los demás scripts del addon, con la ruta para usarlo desde «rel». */
+export function otherExports(id, rel) { const all = state.files.get(id)?.files ?? [], set = new Set(all); return all.filter((r) => SCRIPT.test(r) && r !== rel && !/\.d\.ts$/i.test(r) && !(/\.js$/i.test(r) && set.has(r.replace(/\.js$/i, '.ts')))).flatMap((r) => ownExports(id, r).map((x) => ({ ...x, from: relative(rel, r) }))); }
 languages.registerCompletionItemProvider(['javascript', 'typescript'], {
   provideCompletionItems(model, p) {
     const f = fileOf(model.uri);

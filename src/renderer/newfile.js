@@ -251,6 +251,7 @@ export async function newFile(id, base = '', want = null) {
   if (r.wizard === 'java_structure') { await (await import('./structimportui.js')).importJavaDialog(); return; }
   if (r.wizard === 'systems') { await (await import('./newsystem.js')).newSystems().catch(fail); return; }
   if (r.wizard) { (await import('./newparticle.js')).newParticle(); return; }
+  if (/script_blocks/.test(last)) localStorage.setItem('blocks', '1');
   emit('open', { id: idOf(r.open[0]), rel: r.open[1] });
   if (r.n > 1) toast(`Listo: ${r.n} archivos creados o actualizados`);
 }
