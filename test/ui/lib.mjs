@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 /** Abre el programa y lo maneja como una persona, siempre con proyectos de prueba en la carpeta temporal. */
 export const S = path.join(process.env.FUNIS_PRUEBAS || path.join(os.tmpdir(), 'funis-pruebas')).replaceAll('\\', '/') + '/', R = fileURLToPath(new URL('../../', import.meta.url)).replaceAll('\\', '/');
 const { _electron } = createRequire(R)('playwright-core');
-export async function start(name, { users = S + 'Users', lang = 'es', size = [1500, 940], keep = false, claude = 0 } = {}) {
+export async function start(name, { users = S + 'Users', lang = 'es', size = [1500, 940], keep = false, claude = 0, format = true } = {}) {
   const data = S + 'data-' + name;
   if (!keep) fs.rmSync(data, { recursive: true, force: true }); fs.mkdirSync(data, { recursive: true });
   if (!keep) fs.writeFileSync(data + '/settings.json', JSON.stringify({ lang, autoCheck: false, ...(claude ? { claudeOn: true, claudeWrite: true, claudePort: claude, claudeToken: 'p:' + Buffer.from(TOKEN).toString('base64') } : {}) }));
@@ -15,6 +15,8 @@ export async function start(name, { users = S + 'Users', lang = 'es', size = [15
   w.on('pageerror', (e) => errors.push('pageerror ' + e.message)); w.on('console', (m) => { if (m.type() === 'error') errors.push('console ' + m.text().slice(0, 300)); });
   await app.evaluate(({ BrowserWindow }, [a, b]) => { const x = BrowserWindow.getAllWindows()[0]; x.unmaximize(); x.setSize(a, b); }, size);
   await w.waitForSelector('body.ready'); await w.waitForSelector('.cardp, .empty');
+  // Para comparar archivos byte a byte: se ve qué cambia la herramienta, sin el formato al guardar
+  if (!format) { await w.evaluate(() => localStorage.setItem('editor', JSON.stringify({ formatJson: false, formatJs: false }))); await w.reload(); await w.waitForSelector('body.ready'); await w.waitForSelector('.cardp, .empty'); }
   w.setDefaultTimeout(12000);
   /** Guarda y espera a que el programa diga que ha terminado: la pestaña deja de estar pendiente. Sin adivinar cuánto tarda. */
   const save = async () => { await w.keyboard.press('Control+s'); await w.waitForFunction(() => !document.querySelector('.tab .mod')); };

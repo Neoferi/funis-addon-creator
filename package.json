@@ -1,7 +1,7 @@
 {
   "name": "funis-addon-creator",
   "productName": "Funis Addon Creator",
-  "version": "1.8.5",
+  "version": "1.9.0",
   "description": "Editor de addons para Minecraft Bedrock",
   "main": "dist/main.cjs",
   "private": true,

@@ -26,6 +26,9 @@ Falta comprobar las partículas y los scripts hechos con bloques dentro del jueg
 - Si faltan los datos de Minecraft, avisa de que solo se ven los errores de escritura.
 - En Ajustes › Editor: guardar solo, tamaño de letra, partir líneas largas, mensaje del problema en la propia línea y recuperar las pestañas abiertas.
 
+**Corregido**
+- La descarga de los datos de Minecraft fallaba al final si Windows tenía ocupada la carpeta un momento. Ahora se reintenta.
+
 ## 1.8.5 — 29/12/2026
 
 Falta comprobar su aspecto dentro del juego.

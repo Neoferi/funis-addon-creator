@@ -7,7 +7,7 @@ const geo = '{\r\n   // modelo de otro programa\r\n   "format_version": "1.12.0"
 const item = '{\r\n  /* objeto ajeno */\r\n  "format_version": "1.21.40",\r\n  "minecraft:item": { "description": { "identifier": "demo:llave" }, "components": { "minecraft:icon": "llave", "demo:raro": { "a": 1.0 } } }\r\n}\r\n';
 put(box.rp + 'models/entity/ajeno.geo.json', geo); put(box.bp + 'items/llave.json', item); put(box.bp + 'items/llave.json.0a1b2c3d.tmp', 'a medias'); const old = new Date(Date.now() - 3600e3); fs.utimesSync(box.bp + 'items/llave.json.0a1b2c3d.tmp', old, old);
 const png = fs.readFileSync(new URL('../../assets/icon.png', import.meta.url)); put(box.rp + 'textures/items/llave.png', png);
-const boot = (keep) => start('recupera', { users: box.users, keep }), go = async (w, q) => { await w.keyboard.press('Control+p'); await w.fill('dialog input', q); await w.waitForTimeout(200); await w.locator('dialog .pick button').first().click(); await w.waitForTimeout(700); };
+const boot = (keep) => start('recupera', { users: box.users, format: false, keep }), go = async (w, q) => { await w.keyboard.press('Control+p'); await w.fill('dialog input', q); await w.waitForTimeout(200); await w.locator('dialog .pick button').first().click(); await w.waitForTimeout(700); };
 let t = await boot(false), w = t.w;
 await t.open('Demo'); await w.waitForTimeout(500);
 ok(!fs.existsSync(box.bp + 'items/llave.json.0a1b2c3d.tmp'), 'el resto de un guardado cortado sale del addon'); const find = (d) => fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).map(String) : [];

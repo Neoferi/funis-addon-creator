@@ -360,7 +360,7 @@ export class Workspace {
     const from = t.model.getPositionAt(a), to = t.model.getPositionAt(old.length - b);
     t.model.pushStackElement();
     t.model.pushEditOperations([], [{ range: { startLineNumber: from.lineNumber, startColumn: from.column, endLineNumber: to.lineNumber, endColumn: to.column }, text: text.slice(a, text.length - b) }], () => null);
-    t.model.pushStackElement();
+    t.model.pushStackElement(); t.visual = t.model.getAlternativeVersionId();
   }
   /** Archivos que se editan junto al activo (textura y animaciones de un modelo). */
   get companions() { return (this.previewTab === this.active && this.previewObj?.linked?.() || []).filter((t) => this.tabs.includes(t)); }

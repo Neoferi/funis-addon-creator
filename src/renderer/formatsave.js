@@ -36,8 +36,8 @@ export async function formatTab(t, editors) {
     if (!edits.length || m.isDisposed() || m.getVersionId() !== version) return; // se siguió escribiendo: esas ediciones ya no valen
     const back = editors.filter((e) => e?.getModel() === m).map(hold), view = t.view;
     const moved = view?.cursorState?.map((c) => ({ c, from: [c.selectionStart, c.position].map((p) => m.getOffsetAt(p)) }));
-    // En los editores visuales el código no está a la vista: el formato se deshace junto con el último cambio
-    if (t.noCode) m.popStackElement(); else m.pushStackElement();
+    // Si el último cambio viene de un editor visual o el código no está a la vista, el formato se deshace junto con él
+    if (t.noCode || t.visual === m.getAlternativeVersionId() || !editors.some((e) => e?.getModel() === m)) m.popStackElement(); else m.pushStackElement();
     m.pushEditOperations([], edits.map(({ range, text }) => ({ range, text })), () => null); m.pushStackElement();
     for (const b of back) b(edits);
     if (moved) t.view = { ...view, cursorState: moved.map(({ from: [a, b], c }) => { const p = (n) => { const q = m.getPositionAt(moveOffset(edits, n)); return { lineNumber: q.lineNumber, column: q.column }; }; return { ...c, selectionStart: p(a), position: p(b) }; }) };
