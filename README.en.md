@@ -25,6 +25,12 @@ Pick a template, move the elements around and choose what each button does. The 
 
 ![Model editor showing a dragon](docs/img/modelos.png)
 
+## Program with blocks
+
+![A script made with blocks](docs/img/bloques.png)
+
+Make scripts by dragging pieces that read like sentences. Underneath it is [normal code](docs/FEATURES.en.md#code), which you can see and change whenever you like.
+
 ## Live particles
 
 ![Particle editor showing a campfire](docs/img/particulas.png)

@@ -72,7 +72,7 @@ export class Surround {
   /** Apartado «Vista» del panel. */
   controls(panel) {
     const sel = (label, list, cur, go) => { const e = h('select', { 'aria-label': label, onchange: () => go(e.value) }, list.map(([v, l]) => h('option', { value: v, selected: v === cur }, l))); return panel.field(label, e); };
-    const who = h('input', { value: this.entity ?? '', list: 'pp-ent', spellcheck: false, placeholder: 'ninguna', 'aria-label': 'Unida a la criatura', onchange: () => this.attach(who.value.trim(), {}) }), more = h('input', { list: 'pp-fx2', spellcheck: false, placeholder: 'otra partícula', 'aria-label': 'Añadir otro efecto a la vista', onchange: () => { const v = more.value.trim(); more.value = ''; return this.add(v); } });
+    const who = h('input', { value: this.entity ?? '', list: 'pp-ent', spellcheck: false, placeholder: 'sin criatura', 'aria-label': 'Unida a la criatura', onchange: () => this.attach(who.value.trim(), {}) }), more = h('input', { list: 'pp-fx2', spellcheck: false, placeholder: 'otra partícula', 'aria-label': 'Añadir otro efecto a la vista', onchange: () => { const v = more.value.trim(); more.value = ''; return this.add(v); } });
     const lit = h('small.dim', {}, String(this.light));
     return [sel('Bloques', SCENES.map(([k, l]) => [k, l]), this.scene, (v) => this.set('scene', v)),
       panel.field('Luz', h('div.row.lightrow', {}, h('input', { type: 'range', min: 0, max: 15, step: 1, value: this.light, 'aria-label': 'Nivel de luz', oninput: (e) => { lit.textContent = e.target.value; this.set('light', +e.target.value); } }), lit)),

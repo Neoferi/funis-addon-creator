@@ -68,6 +68,7 @@ De estos programas se ha mirado cómo se comportan. No se ha copiado ni traducid
 | Blockbench | GPL-3.0 | Su código obligaría a publicar este programa con GPL |
 | Snowstorm | GPL-3.0 | Igual |
 | bridge. | GPL-3.0 | Igual |
+| Oxygen (oxygen.hydrogen.exposed) | No consta | Sin licencia no hay permiso para usar su código |
 | Amulet | Todos los derechos reservados | No da permiso de uso |
 
 El formato `.bbmodel` se lee y se escribe con código propio, hecho a partir de archivos de ejemplo.

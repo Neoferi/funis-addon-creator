@@ -23,7 +23,7 @@ const at = (o, path) => path.reduce((a, k) => a?.[k], o);
 const opened = new Set(), closed = new Set(['expr', 'q-eje', 'pbr']);
 /** Pestañas del panel: [id, nombre, icono, para qué sirve, componentes que explica la ayuda]. */
 const TABS = [
-  ['rapido', 'Rápido', 'bolt', 'Elige cómo quieres que sea el efecto y el programa rellena los campos. Después puedes afinar en las otras pestañas.', null],
+  ['rapido', 'Fácil', 'bolt', 'Elige cómo quieres que sea el efecto y el programa rellena los campos. Después puedes afinar en las otras pestañas.', null],
   ['efecto', 'Efecto', 'spark', 'El nombre del efecto, su textura y cómo se mezcla con el fondo.', /^$/],
   ['emisor', 'Emisor', 'emit', 'De dónde salen las partículas, cuántas y durante cuánto tiempo.', /^emitter_(rate|shape|lifetime_(loop|once|exp)|local|init)/],
   ['movimiento', 'Movimiento', 'move', 'Cuánto vive cada partícula, hacia dónde va y qué hace al chocar.', /^particle_(motion|initial|lifetime_exp|expire|kill)/],

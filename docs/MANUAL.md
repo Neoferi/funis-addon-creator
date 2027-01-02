@@ -29,6 +29,10 @@ Con **F1** se abre la ayuda, con buscador. Empieza por el tema de lo que tengas 
 
 - **Tamaño del texto y los botones**, de 80 a 175 %. También con Ctrl++ y Ctrl+-.
 - **Más contraste**: fondos más oscuros, texto más claro y bordes visibles. Puede seguir a Windows.
+- **Editor**:
+  - **Dar formato al guardar**, por separado para JSON y para JavaScript y TypeScript. Viene encendido. Solo cambia espacios y saltos de línea, y un archivo mal escrito se guarda tal cual.
+  - **Guardar solo** cuando dejas de escribir. Viene apagado y no da formato.
+  - Tamaño de letra, partir las líneas largas, ver el mensaje del problema al final de la línea y recuperar las pestañas al abrir un proyecto.
 - **Atajos**: pulsa uno y escribe la combinación nueva. Si ya la usa otro, te lo dice. Siempre puedes volver a los de fábrica.
 
 ## Proyectos
@@ -103,7 +107,31 @@ También puedes arrastrar para mover (con Ctrl, copiar), arrastrar archivos desd
 - **Historial:** el botón del reloj compara un archivo con sus versiones anteriores y las recupera.
 - **Cambios recientes:** el botón de la flecha, arriba, enseña los cambios que tocaron varios archivos: reemplazar en todo, crear o renombrar, el asistente, Claude y los complementos. **Deshacer** los devuelve todos de una vez, y **Rehacer** los repite. Si editaste después alguno de esos archivos, ese no se toca y te lo dice. Lo que Claude hace en un mismo encargo sale en una sola línea, con **Deshacer el encargo**.
 - **Cierre de golpe:** lo que no habías guardado se conserva aparte cada pocos segundos. Al volver a abrir el proyecto puedes recuperarlo o descartarlo.
-- Los avisos azules («no se encontró…») son orientativos: el recurso puede venir de otro pack.
+- **Colores de los avisos:**
+  - **Rojo:** está mal escrito y el juego no podrá leerlo.
+  - **Amarillo:** se lee, pero hay algo que el juego no conoce o que falta en tu addon.
+  - **Azul:** es orientativo. El programa no puede saberlo seguro; por ejemplo, el recurso puede venir de otro pack.
+- Sin los datos de Minecraft solo se ven los errores de escritura. El programa lo dice y te deja descargarlos.
+
+## Programar con bloques
+
+Sirve para hacer scripts sin saber programar. Abre un script y pulsa **Bloques**, o crea uno en **Nuevo archivo › Programar con bloques**.
+
+1. Elige una **receta** para empezar, o arrastra un bloque desde la izquierda.
+2. Empieza por un **evento**: «Cuando un jugador aparece», «Cuando muere una entidad»…
+3. Mete dentro lo que quieres que pase.
+4. Pulsa la **flecha** de un valor para ver todo lo que se puede poner ahí: jugadores, objetos de tu addon, números al azar, cuentas…
+5. Guarda. Si sale «El juego todavía no lo usa», pulsa el botón de al lado y el programa lo conecta.
+
+- **Son tu código.** Cada bloque es una parte del script. **Código** lo enseña, y lo que cambies en un lado aparece en el otro. Tus notas y tu forma de escribir se conservan.
+- **Todo el lenguaje:** variables, condiciones, repeticiones, funciones, clases, listas, esperas, tipos de TypeScript y archivos que usan otros. Lo poco frecuente aparece como un trozo de código que se cambia ahí mismo.
+- **Todo Minecraft** busca entre los eventos y funciones de la versión de la API que pide tu manifest. Hacen falta los datos de Minecraft.
+- **Mi addon** reúne tus funciones y las que comparten tus otros scripts.
+- **Con el ratón:** arrastra para mover, con Ctrl para copiar. Entre dos bloques sale un **+**. El clic derecho abre las opciones.
+- **Con el teclado:** flechas para moverte, Ctrl+C, X, V y D, Alt+flecha para subir o bajar, Ctrl+/ para apagar un bloque sin borrarlo, Supr y Ctrl+Z.
+- **A la derecha** están la explicación del bloque elegido, su tipo, sus avisos, una nota y la ayuda oficial, que está en inglés.
+
+Si un cambio dejara el código sin sentido, no se aplica y te dice por qué. Los mensajes de error de escritura de TypeScript están en inglés. El programa nunca ejecuta tu script: para verlo funcionar hay que entrar al juego.
 
 ## Juego: registro y depurador
 
@@ -290,17 +318,33 @@ El panel **Extras** instala complementos `.js` o crea uno de ejemplo para empeza
 
 El panel **Partículas** muestra las de tu addon y las de Minecraft. **Nueva** crea una a partir de un preajuste (fuego, humo, chispas, magia, explosión, nieve, lluvia…) con su propia textura. Las de Minecraft son de solo lectura: **Copiar a mi addon** crea una copia que puedes editar.
 
-Al abrir una partícula se reproduce en 3D junto a un panel para cambiar ritmo, forma, movimiento, tamaño, textura, flipbook, colores, curvas y eventos. Cada cambio se escribe en el JSON sin tocar el resto y se puede deshacer. **Código** muestra el JSON al lado. Pasa el ratón por un campo para ver qué hace y su valor por defecto; al escribir salen sugerencias de Molang y se avisa si algo no existe.
+Al abrir una partícula se reproduce en 3D junto a un panel con pestañas y un buscador. El botón **?** explica cada pestaña. Cada cambio se escribe en el JSON sin tocar el resto y se puede deshacer. **Código** muestra el JSON al lado. Pasa el ratón por un campo para ver qué hace y su valor por defecto; al escribir salen sugerencias de Molang y se avisa si algo no existe.
 
+- **Fácil:** haz el efecto con botones y deslizadores: forma, cuántas salen, cómo pesan y qué dibujo llevan. También puedes empezar de un ejemplo. Después se afina en las otras pestañas.
+- **Textura:** pinta el dibujo ahí mismo y míralo cambiar en la vista. Para capas y más herramientas, ábrelo a pantalla completa.
 - **Emisor:** los botones sobre la vista mueven la salida, giran la dirección y cambian el tamaño de la forma. Si un valor es una fórmula, se cambia en el panel.
 - **Curvas:** arrastra los puntos; doble clic añade uno. En `bezier_chain` también se arrastra la pendiente.
 - **Color:** doble clic en la barra añade un color; arrastrarlo hacia abajo lo quita.
 - **Eventos:** cada uno hace todos sus pasos o uno al azar, según su peso. En la **línea de tiempo**, bajo la vista, se ponen en un segundo concreto, se arrastran y se prueban.
 - **Rendimiento:** cuántas hay a la vez y cuánta pantalla cubren, con avisos para móviles. Los límites son orientativos.
 
+### Entender qué pasa
+
+Debajo de la vista están:
+
+- **Tiempo:** arrastra para ir atrás o adelante en la misma tirada, o avanza un fotograma.
+- **Gráfica:** pulsa un campo con una fórmula y verás cuánto vale de verdad con el tiempo.
+- **Orden de cálculo** y **Variables:** cuándo se calcula cada cosa, quién pone cada variable y quién la lee. Desde ahí se cambia su nombre en todo el efecto.
+- **Una partícula:** pulsa una en la vista para seguir sus valores.
+- **Avisos:** fallos frecuentes, como partículas sin vida o una variable que nadie pone.
+
+**Cómo se lanza** imita el juego: unida a una criatura, el efecto en bucle se repite; con `/particle` o un script, da una vuelta y termina.
+
+El botón de la cámara copia o guarda una foto, y graba un GIF o un vídeo.
+
 ### La textura de la partícula
 
-En **Tamaño y textura**, pulsa **Crear textura** (o **Crear otra textura**). También puedes abrirla con el botón de imagen, junto a **Nueva**.
+En la pestaña **Textura**, pulsa **Crear textura** (o **Crear otra textura**). También puedes abrirla con el botón de imagen, junto a **Nueva**.
 
 - **Dibujar:** 17 formas, dos colores, borde difuminado, irregularidad, giro y acabado suave o de píxeles. **Otra variación** cambia el dibujo sin tocar tus ajustes.
 - **Animación:** crece, se encoge, gira, se desvanece, se deshace, parpadea o se mueve por dentro. Se guarda como una tira de fotogramas y la partícula queda configurada para reproducirla.
@@ -313,7 +357,10 @@ Lo que dejes en blanco toma el color del apartado **Color** de la partícula.
 ### Vista previa
 
 - **Valores de prueba:** variables y consultas que en el juego da un script, una animación o la entidad.
+- **Guías:** bloque y jugador de referencia, recorridos, flechas de velocidad y hacia dónde mira cada partícula. También puedes guardar cámaras y hacer que la cámara se mueva.
 - **Vista:** velocidad, suelo, bloques con los que choca, luz, altura y movimiento del emisor. También se une a una criatura animada, en su localizador, y se añaden otros efectos, cada uno con su momento, su altura y cada cuánto se repite. **Fondo de bloque** enseña si se distingue delante de una pared. No cambian el archivo.
+
+**Brillo y metal**, en la pestaña Textura, es para Vibrant Visuals. Aquí no se ve el resultado.
 
 La vista es una aproximación: la luz se calcula con el nivel que elijas y los materiales propios se muestran como transparentes. La orientación en un localizador no se ha comprobado en el juego. Comprueba el resultado final en el juego.
 

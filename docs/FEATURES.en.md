@@ -94,6 +94,7 @@ You see the list of files before anything is created. Your files are never overw
 
 ## Particles
 
+- Make an effect with buttons and sliders, without formulas. **New**
 - Create fire, smoke, sparks, magic, explosions, snow or rain from a preset.
 - Copy a Minecraft one and change it.
 - Watch the effect move while you change its rate, shape, size and colors.
@@ -102,13 +103,16 @@ You see the list of files before anything is created. Your files are never overw
 - Start other effects and sounds from a timeline. **New**
 - See it attached to a creature, colliding with blocks and in low light. **New**
 - Know whether it will run well on a phone. **New**
+- Paint the texture next to the effect. **New**
+- Move back and forward in time, and see a formula's real value on a graph. **New**
+- Save a picture, a GIF or a video of the effect. **New**
 
 ### Draw a particle's texture
 
 ![Window for creating a particle texture](img/texturas-particulas.png)
 
 1. Open **Particles** and choose yours.
-2. In the size and texture section, press the button to create a texture.
+2. In the **Texture** tab, press the button to create a texture.
 3. Choose one of the 17 shapes and its two colors.
 4. Choose an animation: grow, shrink, spin, fade, dissolve, blink or move inside.
 5. Create it and use it. You can also open it in the texture editor to paint by hand.
@@ -146,12 +150,21 @@ You see the list of files before anything is created. Your files are never overw
 
 ## Code
 
+### Program without writing code
+
+![A script made with blocks](img/bloques.png)
+
+Open a script and click **Blocks**. Each piece reads like a sentence and is dragged into place. Underneath it is normal JavaScript or TypeScript, so you can switch between blocks and code whenever you like. **New**
+
+### Write code
+
 - Suggestions in JSON, Molang, commands, JavaScript and TypeScript, using the names in your add-on.
 - Go to where something is defined, and rename it in every script.
 - Add complete systems: bosses with phases, missions, economy, abilities, weapons, pets, waves and dungeons. **New**
 - Fill in mobs, items, recipes, loot and more with a form, without writing JSON. **New**
 - See what each thing uses, what uses it, and what breaks if you delete it. **New**
 - Upgrade an add-on to another Minecraft version in parts, seeing the changes first. **New**
+- Format on save, with typing errors in red and anything missing or unknown to the game in yellow. **New**
 - Convert TypeScript to JavaScript when you save.
 - Change the script API version without editing the manifest by hand.
 - Read the documentation inside the program.

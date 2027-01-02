@@ -94,6 +94,7 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 
 ## Partículas
 
+- Hacer un efecto con botones y deslizadores, sin fórmulas. **Nuevo**
 - Crear fuego, humo, chispas, magia, explosiones, nieve o lluvia desde un preajuste.
 - Copiar una de Minecraft y cambiarla.
 - Ver el efecto en movimiento mientras cambias ritmo, forma, tamaño y colores.
@@ -102,13 +103,16 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 - Lanzar otros efectos y sonidos desde una línea de tiempo. **Nuevo**
 - Verlo unido a una criatura, chocando con bloques y con poca luz. **Nuevo**
 - Saber si irá bien en un móvil. **Nuevo**
+- Pintar la textura al lado del efecto. **Nuevo**
+- Ir atrás y adelante en el tiempo, y ver en una gráfica cuánto vale una fórmula. **Nuevo**
+- Guardar una foto, un GIF o un vídeo del efecto. **Nuevo**
 
 ### Dibujar la textura de una partícula
 
 ![Ventana para crear la textura de una partícula](img/texturas-particulas.png)
 
 1. Abre **Partículas** y elige la tuya.
-2. En **Tamaño y textura**, pulsa **Crear textura**.
+2. En la pestaña **Textura**, pulsa **Crear textura**.
 3. Elige una de las 17 formas y sus dos colores.
 4. En **Animación** elige si crece, se encoge, gira, se desvanece, se deshace, parpadea o se mueve por dentro.
 5. Pulsa **Crear y usar**. Con **Crear y pintar a mano** se abre además en el editor.
@@ -146,12 +150,21 @@ Antes de crear nada verás la lista de archivos. Nunca se sobrescribe uno tuyo.
 
 ## Código
 
+### Programar sin escribir código
+
+![Un script hecho con bloques](img/bloques.png)
+
+Abre un script y pulsa **Bloques**. Cada pieza se lee como una frase y se arrastra a su sitio. Por debajo es JavaScript o TypeScript normal, así que puedes cambiar entre bloques y código cuando quieras. **Nuevo**
+
+### Escribir código
+
 - Sugerencias en JSON, Molang, comandos, JavaScript y TypeScript, con los nombres de tu addon.
 - Ir a donde se define algo y cambiar un nombre en todos los scripts.
 - Añadir sistemas completos: jefes con fases, misiones, economía, habilidades, armas, mascotas, oleadas y mazmorras. **Nuevo**
 - Rellenar criaturas, objetos, recetas, botín y más con un formulario, sin escribir JSON. **Nuevo**
 - Ver qué usa cada cosa, quién la usa y qué se rompe si la borras. **Nuevo**
 - Actualizar un addon a otra versión de Minecraft por partes, viendo antes los cambios. **Nuevo**
+- Dar formato al guardar y ver en rojo lo mal escrito y en amarillo lo que falta o el juego no conoce. **Nuevo**
 - Convertir TypeScript a JavaScript al guardar.
 - Cambiar la versión de la API de scripts sin tocar el manifest a mano.
 - Consultar la documentación dentro del programa.

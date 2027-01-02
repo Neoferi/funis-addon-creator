@@ -23,6 +23,12 @@ Elige una plantilla, mueve los elementos y di qué hace cada botón. El programa
 
 ![Editor de modelos con un dragón](docs/img/modelos.png)
 
+## Programar con bloques
+
+![Un script hecho con bloques](docs/img/bloques.png)
+
+Haz scripts arrastrando piezas que se leen como frases. Por debajo es [código normal](docs/FUNCIONES.md#código), que puedes ver y cambiar cuando quieras.
+
 ## Partículas en directo
 
 ![Editor de partículas con una fogata](docs/img/particulas.png)

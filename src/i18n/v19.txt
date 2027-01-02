@@ -13248,3 +13248,6793 @@ Sulla texture, «Tutte» mostra le UV di tutto il modello. Ctrl + A le seleziona
 在贴图上，“全部”显示整个模型的 UV。Ctrl + A 全选后可一起移动、旋转或缩放；开启“图案随部件移动”时模型外观不变。
 テクスチャ上の「すべて」はモデル全体の UV を表示します。Ctrl + A で選び、まとめて移動・回転・拡大縮小できます。「絵をパーツと一緒に動かす」なら見た目は変わりません。
 Na textura, «Todas» mostra as UVs do modelo inteiro. Ctrl + A as seleciona e elas se movem, giram ou mudam de tamanho juntas; com «Mover o desenho com a peça», o modelo continua igual.
+
+Mundo y bloques
+World and blocks
+Mondo e blocchi
+世界与方块
+世界とブロック
+Mundo e blocos
+
+Objetos e inventario
+Items and inventory
+Oggetti e inventario
+物品与背包
+アイテムと持ち物
+Itens e inventário
+
+Pantalla y menús
+Screen and menus
+Schermo e menu
+屏幕与菜单
+画面とメニュー
+Ecrã e menus
+
+Control
+Control
+Controllo
+控制
+制御
+Controlo
+
+Variables y datos
+Variables and data
+Variabili e dati
+变量与数据
+変数とデータ
+Variáveis e dados
+
+Números y texto
+Numbers and text
+Numeri e testo
+数字与文本
+数とテキスト
+Números e texto
+
+Listas y grupos
+Lists and groups
+Liste e gruppi
+列表与分组
+リストとまとまり
+Listas e grupos
+
+Funciones
+Functions
+Funzioni
+函数
+関数
+Funções
+
+Archivos y módulos
+Files and modules
+File e moduli
+文件与模块
+ファイルとモジュール
+Ficheiros e módulos
+
+Notas
+Notes
+Note
+备注
+メモ
+Notas
+
+un jugador aparece
+a player spawns
+un giocatore appare
+玩家出现
+プレイヤーが出現
+um jogador aparece
+
+un jugador se conecta
+a player joins
+un giocatore si connette
+玩家加入
+プレイヤーが参加
+um jogador entra
+
+un jugador se va
+a player leaves
+un giocatore esce
+玩家离开
+プレイヤーが退出
+um jogador sai
+
+un jugador rompe un bloque
+a player breaks a block
+un giocatore rompe un blocco
+玩家破坏方块
+プレイヤーがブロックを壊す
+um jogador parte um bloco
+
+un jugador pone un bloque
+a player places a block
+un giocatore piazza un blocco
+玩家放置方块
+プレイヤーがブロックを置く
+um jogador coloca um bloco
+
+un jugador toca un bloque
+a player interacts with a block
+un giocatore tocca un blocco
+玩家与方块交互
+プレイヤーがブロックに触れる
+um jogador toca num bloco
+
+un jugador toca una entidad
+a player interacts with an entity
+un giocatore tocca un'entità
+玩家与实体交互
+プレイヤーがエンティティに触れる
+um jogador toca numa entidade
+
+un jugador empieza a picar un bloque
+a player starts breaking a block
+un giocatore inizia a scavare un blocco
+玩家开始挖方块
+プレイヤーがブロックを掘り始める
+um jogador começa a partir um bloco
+
+un jugador deja de picar un bloque
+a player stops breaking a block
+un giocatore smette di scavare un blocco
+玩家停止挖方块
+プレイヤーがブロックを掘るのをやめる
+um jogador deixa de partir um bloco
+
+un jugador cambia de dimensión
+a player changes dimension
+un giocatore cambia dimensione
+玩家切换维度
+プレイヤーがディメンションを移動
+um jogador muda de dimensão
+
+un jugador cambia de modo de juego
+a player changes game mode
+un giocatore cambia modalità
+玩家切换游戏模式
+プレイヤーがゲームモードを変更
+um jogador muda de modo de jogo
+
+un jugador hace un gesto
+a player uses an emote
+un giocatore fa un'emote
+玩家做表情动作
+プレイヤーがエモートをする
+um jogador faz um gesto
+
+un jugador pulsa saltar o agacharse
+a player presses jump or sneak
+un giocatore preme salto o accovacciati
+玩家按下跳跃或潜行
+プレイヤーがジャンプかスニークを押す
+um jogador carrega em saltar ou agachar
+
+un jugador cambia de ranura
+a player changes slot
+un giocatore cambia slot
+玩家切换物品栏格
+プレイヤーがスロットを変える
+um jogador muda de espaço
+
+cambia el inventario de un jugador
+a player's inventory changes
+cambia l'inventario di un giocatore
+玩家背包变化
+プレイヤーの持ち物が変わる
+o inventário de um jogador muda
+
+un jugador fabrica algo
+a player crafts something
+un giocatore fabbrica qualcosa
+玩家合成物品
+プレイヤーが何かをクラフト
+um jogador fabrica algo
+
+un jugador mueve el brazo
+a player swings their arm
+un giocatore muove il braccio
+玩家挥动手臂
+プレイヤーが腕を振る
+um jogador mexe o braço
+
+un jugador cambia de mando
+a player changes input device
+un giocatore cambia controller
+玩家切换输入方式
+プレイヤーが操作方法を変える
+um jogador muda de comando
+
+cambian los permisos de control de un jugador
+a player's input permissions change
+cambiano i permessi di controllo di un giocatore
+玩家的操作权限变化
+プレイヤーの操作許可が変わる
+mudam as permissões de controlo de um jogador
+
+un jugador coge un objeto con el cursor
+a player picks up an item with the cursor
+un giocatore prende un oggetto col cursore
+玩家用光标拿起物品
+プレイヤーがカーソルでアイテムを持つ
+um jogador apanha um item com o cursor
+
+un jugador suelta un objeto del cursor
+a player releases an item from the cursor
+un giocatore rilascia un oggetto dal cursore
+玩家放下光标物品
+プレイヤーがカーソルのアイテムを放す
+um jogador larga um item do cursor
+
+se usa un objeto
+an item is used
+si usa un oggetto
+使用物品
+アイテムが使われる
+um item é usado
+
+se empieza a usar un objeto
+an item starts being used
+si inizia a usare un oggetto
+开始使用物品
+アイテムを使い始める
+um item começa a ser usado
+
+se deja de usar un objeto
+an item stops being used
+si smette di usare un oggetto
+停止使用物品
+アイテムを使うのをやめる
+um item deixa de ser usado
+
+se suelta un objeto cargado
+a charged item is released
+si rilascia un oggetto carico
+释放蓄力物品
+ためたアイテムを放す
+um item carregado é largado
+
+se termina de usar un objeto
+an item finishes being used
+si finisce di usare un oggetto
+物品使用完成
+アイテムを使い終わる
+um item acaba de ser usado
+
+se empieza a usar un objeto en un bloque
+an item starts being used on a block
+si inizia a usare un oggetto su un blocco
+开始对方块使用物品
+ブロックにアイテムを使い始める
+um item começa a ser usado num bloco
+
+se deja de usar un objeto en un bloque
+an item stops being used on a block
+si smette di usare un oggetto su un blocco
+停止对方块使用物品
+ブロックにアイテムを使うのをやめる
+um item deixa de ser usado num bloco
+
+aparece una entidad
+an entity spawns
+appare un'entità
+实体生成
+エンティティが出現
+aparece uma entidade
+
+muere una entidad
+an entity dies
+muore un'entità
+实体死亡
+エンティティが死ぬ
+morre uma entidade
+
+una entidad recibe daño
+an entity takes damage
+un'entità subisce danni
+实体受伤
+エンティティがダメージを受ける
+uma entidade sofre dano
+
+una entidad se cura
+an entity heals
+un'entità si cura
+实体恢复生命
+エンティティが回復する
+uma entidade cura-se
+
+cambia la vida de una entidad
+an entity's health changes
+cambia la salute di un'entità
+实体生命值变化
+エンティティの体力が変わる
+a vida de uma entidade muda
+
+una entidad golpea a otra
+an entity hits another
+un'entità ne colpisce un'altra
+实体攻击另一实体
+エンティティが別のエンティティを攻撃
+uma entidade bate noutra
+
+una entidad golpea un bloque
+an entity hits a block
+un'entità colpisce un blocco
+实体敲击方块
+エンティティがブロックをたたく
+uma entidade bate num bloco
+
+se carga una entidad
+an entity loads
+si carica un'entità
+实体被加载
+エンティティが読み込まれる
+uma entidade é carregada
+
+desaparece una entidad
+an entity is removed
+scompare un'entità
+实体消失
+エンティティが消える
+desaparece uma entidade
+
+se doma una entidad
+an entity is tamed
+si addomestica un'entità
+实体被驯服
+エンティティが手なずけられる
+uma entidade é domesticada
+
+una entidad recoge un objeto
+an entity picks up an item
+un'entità raccoglie un oggetto
+实体拾取物品
+エンティティがアイテムを拾う
+uma entidade apanha um item
+
+una entidad suelta un objeto
+an entity drops an item
+un'entità lascia cadere un oggetto
+实体丢下物品
+エンティティがアイテムを落とす
+uma entidade larga um item
+
+una entidad se agacha
+an entity starts sneaking
+un'entità si accovaccia
+实体开始潜行
+エンティティがスニークする
+uma entidade agacha-se
+
+una entidad se levanta
+an entity stops sneaking
+un'entità si rialza
+实体停止潜行
+エンティティがスニークをやめる
+uma entidade levanta-se
+
+se abre el inventario de una entidad
+an entity's container opens
+si apre l'inventario di un'entità
+打开实体的容器
+エンティティの入れ物が開く
+o inventário de uma entidade abre
+
+se cierra el inventario de una entidad
+an entity's container closes
+si chiude l'inventario di un'entità
+关闭实体的容器
+エンティティの入れ物が閉じる
+o inventário de uma entidade fecha
+
+una entidad se actualiza
+an entity is upgraded
+un'entità viene aggiornata
+实体升级
+エンティティが更新される
+uma entidade é atualizada
+
+una entidad lanza un evento de su archivo
+an entity fires an event from its file
+un'entità lancia un evento del suo file
+实体触发其文件中的事件
+エンティティがファイルのイベントを出す
+uma entidade lança um evento do seu ficheiro
+
+una entidad recibe un efecto
+an entity gets an effect
+un'entità riceve un effetto
+实体获得效果
+エンティティが効果を受ける
+uma entidade recebe um efeito
+
+un proyectil da a una entidad
+a projectile hits an entity
+un proiettile colpisce un'entità
+弹射物击中实体
+飛び道具がエンティティに当たる
+um projétil acerta numa entidade
+
+un proyectil da a un bloque
+a projectile hits a block
+un proiettile colpisce un blocco
+弹射物击中方块
+飛び道具がブロックに当たる
+um projétil acerta num bloco
+
+un bloque explota
+a block explodes
+un blocco esplode
+方块爆炸
+ブロックが爆発する
+um bloco explode
+
+hay una explosión
+there is an explosion
+c'è un'esplosione
+发生爆炸
+爆発が起きる
+há uma explosão
+
+se abre un cofre u otro contenedor
+a chest or other container opens
+si apre una cassa o altro contenitore
+打开箱子或其他容器
+チェストなどが開く
+um baú ou outro recipiente abre
+
+se cierra un cofre u otro contenedor
+a chest or other container closes
+si chiude una cassa o altro contenitore
+关闭箱子或其他容器
+チェストなどが閉じる
+um baú ou outro recipiente fecha
+
+se pulsa un botón
+a button is pressed
+si preme un pulsante
+按下按钮
+ボタンが押される
+um botão é premido
+
+se mueve una palanca
+a lever is flipped
+si muove una leva
+拉动拉杆
+レバーが動く
+uma alavanca é mexida
+
+se pisa una placa de presión
+a pressure plate is stepped on
+si calpesta una pedana a pressione
+踩下压力板
+感圧板が踏まれる
+uma placa de pressão é pisada
+
+se suelta una placa de presión
+a pressure plate is released
+si rilascia una pedana a pressione
+松开压力板
+感圧板が戻る
+uma placa de pressão é largada
+
+se toca un cable trampa
+a tripwire is triggered
+si tocca un filo trappola
+触发绊线
+トリップワイヤーに触れる
+um fio de armadilha é tocado
+
+se da a una diana
+a target block is hit
+si colpisce un bersaglio
+击中标靶
+的に当たる
+um alvo é atingido
+
+se mueve un pistón
+a piston moves
+si muove un pistone
+活塞移动
+ピストンが動く
+um pistão mexe-se
+
+cambia el tiempo atmosférico
+the weather changes
+cambia il meteo
+天气变化
+天気が変わる
+o tempo atmosférico muda
+
+cambia una regla del juego
+a game rule changes
+cambia una regola del gioco
+游戏规则变化
+ゲームルールが変わる
+uma regra do jogo muda
+
+termina un sonido
+a sound finishes
+finisce un suono
+声音播放结束
+音が終わる
+um som termina
+
+el mundo termina de cargar
+the world finishes loading
+il mondo finisce di caricarsi
+世界加载完成
+ワールドの読み込みが終わる
+o mundo acaba de carregar
+
+llega un mensaje de /scriptevent
+a /scriptevent message arrives
+arriva un messaggio di /scriptevent
+收到 /scriptevent 消息
+/scriptevent のメッセージが届く
+chega uma mensagem de /scriptevent
+
+un jugador rompa un bloque
+a player breaks a block
+un giocatore rompa un blocco
+玩家破坏方块
+プレイヤーがブロックを壊す
+um jogador parta um bloco
+
+un jugador toque un bloque
+a player interacts with a block
+un giocatore tocchi un blocco
+玩家与方块交互
+プレイヤーがブロックに触れる
+um jogador toque num bloco
+
+un jugador toque una entidad
+a player interacts with an entity
+un giocatore tocchi un'entità
+玩家与实体交互
+プレイヤーがエンティティに触れる
+um jogador toque numa entidade
+
+un jugador se vaya
+a player leaves
+un giocatore esca
+玩家离开
+プレイヤーが退出する
+um jogador saia
+
+un jugador cambie de modo de juego
+a player changes game mode
+un giocatore cambi modalità
+玩家切换游戏模式
+プレイヤーがゲームモードを変える
+um jogador mude de modo de jogo
+
+se use un objeto
+an item is used
+si usi un oggetto
+使用物品
+アイテムが使われる
+um item seja usado
+
+una entidad reciba daño
+an entity takes damage
+un'entità subisca danni
+实体受伤
+エンティティがダメージを受ける
+uma entidade sofra dano
+
+una entidad se cure
+an entity heals
+un'entità si curi
+实体恢复生命
+エンティティが回復する
+uma entidade se cure
+
+desaparezca una entidad
+an entity is removed
+scompaia un'entità
+实体消失
+エンティティが消える
+desapareça uma entidade
+
+se dome una entidad
+an entity is tamed
+si addomestichi un'entità
+实体被驯服
+エンティティが手なずけられる
+uma entidade seja domesticada
+
+una entidad recoja un objeto
+an entity picks up an item
+un'entità raccolga un oggetto
+实体拾取物品
+エンティティがアイテムを拾う
+uma entidade apanhe um item
+
+una entidad reciba un efecto
+an entity gets an effect
+un'entità riceva un effetto
+实体获得效果
+エンティティが効果を受ける
+uma entidade receba um efeito
+
+haya una explosión
+there is an explosion
+ci sia un'esplosione
+发生爆炸
+爆発が起きる
+haja uma explosão
+
+cambie el tiempo atmosférico
+the weather changes
+cambi il meteo
+天气变化
+天気が変わる
+o tempo atmosférico mude
+
+empiece el mundo (registrar comandos y componentes)
+the world starts (register commands and components)
+inizi il mondo (registrare comandi e componenti)
+世界启动（注册命令和组件）
+ワールドが始まる（コマンドとコンポーネントの登録）
+o mundo comece (registar comandos e componentes)
+
+se cierre el mundo
+the world shuts down
+si chiuda il mondo
+世界关闭
+ワールドが閉じる
+o mundo feche
+
+decir a todos {0}
+tell everyone {0}
+di' a tutti {0}
+告诉所有人 {0}
+全員に言う {0}
+dizer a todos {0}
+
+todos los jugadores
+all players
+tutti i giocatori
+所有玩家
+すべてのプレイヤー
+todos os jogadores
+
+jugadores que cumplen {0}
+players matching {0}
+giocatori che soddisfano {0}
+符合 {0} 的玩家
+{0} に合うプレイヤー
+jogadores que cumprem {0}
+
+la dimensión {0}
+the dimension {0}
+la dimensione {0}
+维度 {0}
+ディメンション {0}
+a dimensão {0}
+
+la hora del día
+the time of day
+l'ora del giorno
+一天中的时间
+一日の時刻
+a hora do dia
+
+poner la hora del día en {0}
+set the time of day to {0}
+imposta l'ora del giorno a {0}
+将时间设为 {0}
+時刻を {0} にする
+pôr a hora do dia em {0}
+
+el número de día
+the day number
+il numero del giorno
+天数
+日数
+o número do dia
+
+el tiempo total del mundo
+the world's total time
+il tempo totale del mondo
+世界总时间
+ワールドの総時間
+o tempo total do mundo
+
+poner la dificultad en {0}
+set the difficulty to {0}
+imposta la difficoltà a {0}
+将难度设为 {0}
+難易度を {0} にする
+pôr a dificuldade em {0}
+
+la dificultad
+the difficulty
+la difficoltà
+难度
+難易度
+a dificuldade
+
+la entidad con el id {0}
+the entity with id {0}
+l'entità con id {0}
+id 为 {0} 的实体
+id が {0} のエンティティ
+a entidade com o id {0}
+
+poner la música {0}
+play the music {0}
+metti la musica {0}
+播放音乐 {0}
+音楽 {0} を流す
+tocar a música {0}
+
+parar la música
+stop the music
+ferma la musica
+停止音乐
+音楽を止める
+parar a música
+
+dato {0} guardado en el mundo
+value {0} saved in the world
+dato {0} salvato nel mondo
+世界中保存的数据 {0}
+ワールドに保存した {0}
+dado {0} guardado no mundo
+
+guardar en el mundo {0} = {1}
+save in the world {0} = {1}
+salva nel mondo {0} = {1}
+保存到世界 {0} = {1}
+ワールドに保存 {0} = {1}
+guardar no mundo {0} = {1}
+
+en el siguiente instante {0}
+on the next tick {0}
+all'istante successivo {0}
+下一刻 {0}
+次のティックで {0}
+no instante seguinte {0}
+
+después de {1} ticks {0}
+after {1} ticks {0}
+dopo {1} tick {0}
+{1} 刻后 {0}
+{1} ティック後に {0}
+após {1} ticks {0}
+
+cada {1} ticks {0}
+every {1} ticks {0}
+ogni {1} tick {0}
+每 {1} 刻 {0}
+{1} ティックごとに {0}
+a cada {1} ticks {0}
+
+parar la repetición {0}
+stop the repetition {0}
+ferma la ripetizione {0}
+停止重复 {0}
+くり返し {0} を止める
+parar a repetição {0}
+
+pasar {0} ticks
+{0} ticks to pass
+il passare di {0} tick
+经过 {0} 刻
+{0} ティックたつ
+passarem {0} ticks
+
+hacer poco a poco {0}
+do bit by bit {0}
+fai un po' alla volta {0}
+逐步执行 {0}
+少しずつ行う {0}
+fazer aos poucos {0}
+
+mandar el aviso {0} con {1}
+send the signal {0} with {1}
+invia l'avviso {0} con {1}
+发送信号 {0}，内容 {1}
+合図 {0} を {1} と送る
+enviar o aviso {0} com {1}
+
+decir a {9} {0}
+tell {9} {0}
+di' a {9} {0}
+对 {9} 说 {0}
+{9} に言う {0}
+dizer a {9} {0}
+
+que {9} oiga el sonido {0}
+make {9} hear the sound {0}
+fai sentire a {9} il suono {0}
+让 {9} 听到声音 {0}
+{9} に音 {0} を聞かせる
+que {9} ouça o som {0}
+
+que {9} oiga la música {0}
+make {9} hear the music {0}
+fai sentire a {9} la musica {0}
+让 {9} 听到音乐 {0}
+{9} に音楽 {0} を聞かせる
+que {9} ouça a música {0}
+
+poner a {9} en modo {0}
+put {9} in mode {0}
+metti {9} in modalità {0}
+将 {9} 设为模式 {0}
+{9} をモード {0} にする
+pôr {9} no modo {0}
+
+modo de juego de {9}
+game mode of {9}
+modalità di gioco di {9}
+{9} 的游戏模式
+{9} のゲームモード
+modo de jogo de {9}
+
+dar a {9} {0} puntos de experiencia
+give {9} {0} experience points
+dai a {9} {0} punti esperienza
+给 {9} {0} 点经验
+{9} に経験値 {0} を与える
+dar a {9} {0} pontos de experiência
+
+dar a {9} {0} niveles
+give {9} {0} levels
+dai a {9} {0} livelli
+给 {9} {0} 级
+{9} に {0} レベル与える
+dar a {9} {0} níveis
+
+quitar los niveles a {9}
+remove the levels of {9}
+togli i livelli a {9}
+清除 {9} 的等级
+{9} のレベルをなくす
+tirar os níveis a {9}
+
+experiencia total de {9}
+total experience of {9}
+esperienza totale di {9}
+{9} 的总经验
+{9} の総経験値
+experiência total de {9}
+
+punto de aparición de {9} en {0}
+spawn point of {9} at {0}
+punto di rinascita di {9} in {0}
+{9} 的重生点设为 {0}
+{9} のリスポーン地点を {0} に
+ponto de aparecimento de {9} em {0}
+
+espera del objeto {0} de {9}: {1} ticks
+cooldown of item {0} for {9}: {1} ticks
+attesa dell'oggetto {0} di {9}: {1} tick
+{9} 的物品 {0} 冷却：{1} 刻
+{9} のアイテム {0} の待ち時間：{1} ティック
+espera do item {0} de {9}: {1} ticks
+
+espera que le queda a {9} del objeto {0}
+cooldown {9} has left for item {0}
+attesa che resta a {9} per l'oggetto {0}
+{9} 的物品 {0} 剩余冷却
+{9} のアイテム {0} の残り待ち時間
+espera que falta a {9} do item {0}
+
+que {9} vea la partícula {0} en {1}
+make {9} see the particle {0} at {1}
+fai vedere a {9} la particella {0} in {1}
+让 {9} 在 {1} 看到粒子 {0}
+{9} に {1} の粒子 {0} を見せる
+que {9} veja a partícula {0} em {1}
+
+dar a {9} el efecto {0} durante {1} ticks
+give {9} the effect {0} for {1} ticks
+dai a {9} l'effetto {0} per {1} tick
+给 {9} 效果 {0}，持续 {1} 刻
+{9} に効果 {0} を {1} ティック与える
+dar a {9} o efeito {0} durante {1} ticks
+
+quitar a {9} el efecto {0}
+remove from {9} the effect {0}
+togli a {9} l'effetto {0}
+移除 {9} 的效果 {0}
+{9} の効果 {0} を消す
+tirar a {9} o efeito {0}
+
+efecto {0} de {9}
+effect {0} of {9}
+effetto {0} di {9}
+{9} 的效果 {0}
+{9} の効果 {0}
+efeito {0} de {9}
+
+poner a {9} la etiqueta {0}
+give {9} the tag {0}
+metti a {9} l'etichetta {0}
+给 {9} 添加标签 {0}
+{9} にタグ {0} を付ける
+pôr em {9} a etiqueta {0}
+
+quitar a {9} la etiqueta {0}
+remove from {9} the tag {0}
+togli a {9} l'etichetta {0}
+移除 {9} 的标签 {0}
+{9} のタグ {0} を外す
+tirar a {9} a etiqueta {0}
+
+{9} tiene la etiqueta {0}
+{9} has the tag {0}
+{9} ha l'etichetta {0}
+{9} 有标签 {0}
+{9} にタグ {0} がある
+{9} tem a etiqueta {0}
+
+etiquetas de {9}
+tags of {9}
+etichette di {9}
+{9} 的标签
+{9} のタグ
+etiquetas de {9}
+
+hacer {0} de daño a {9}
+deal {0} damage to {9}
+infliggi {0} danni a {9}
+造成 {0} 伤害给 {9}
+{0} ダメージを {9} に与える
+causar {0} de dano a {9}
+
+matar a {9}
+kill {9}
+uccidi {9}
+杀死 {9}
+{9} を倒す
+matar {9}
+
+hacer desaparecer a {9}
+make {9} disappear
+fai sparire {9}
+让 {9} 消失
+{9} を消す
+fazer desaparecer {9}
+
+llevar a {9} a {0}
+move {9} to {0}
+porta {9} a {0}
+将 {9} 传送到 {0}
+{9} を {0} に移動
+levar {9} a {0}
+
+intentar llevar a {9} a {0}
+try to move {9} to {0}
+prova a portare {9} a {0}
+尝试将 {9} 传送到 {0}
+{9} を {0} に移動してみる
+tentar levar {9} a {0}
+
+quemar a {9} durante {0} segundos
+burn {9} for {0} seconds
+brucia {9} per {0} secondi
+让 {9} 燃烧 {0} 秒
+{9} を {0} 秒燃やす
+queimar {9} durante {0} segundos
+
+apagar el fuego de {9}
+put out the fire on {9}
+spegni il fuoco di {9}
+扑灭 {9} 身上的火
+{9} の火を消す
+apagar o fogo de {9}
+
+empujar a {9} con {0}
+push {9} with {0}
+spingi {9} con {0}
+用 {0} 推动 {9}
+{9} を {0} で押す
+empurrar {9} com {0}
+
+hacer retroceder a {9} {0} y hacia arriba {1}
+knock {9} back {0} and up {1}
+respingi {9} di {0} e verso l'alto {1}
+击退 {9} {0}，向上 {1}
+{9} を {0} 後退、上に {1}
+fazer recuar {9} {0} e para cima {1}
+
+parar en seco a {9}
+stop {9} dead
+ferma di colpo {9}
+使 {9} 立刻停下
+{9} をぴたりと止める
+parar {9} de repente
+
+velocidad de {9}
+speed of {9}
+velocità di {9}
+{9} 的速度
+{9} の速度
+velocidade de {9}
+
+hacia dónde mira {9}
+where {9} is looking
+dove guarda {9}
+{9} 的视线方向
+{9} の向き
+para onde olha {9}
+
+posición de la cabeza de {9}
+head position of {9}
+posizione della testa di {9}
+{9} 的头部位置
+{9} の頭の位置
+posição da cabeça de {9}
+
+giro de {9}
+rotation of {9}
+rotazione di {9}
+{9} 的旋转
+{9} の回転
+rotação de {9}
+
+girar a {9} a {0}
+turn {9} to {0}
+gira {9} a {0}
+将 {9} 转到 {0}
+{9} を {0} に回す
+rodar {9} para {0}
+
+que {9} mire a {0}
+make {9} look at {0}
+fai guardare {9} verso {0}
+让 {9} 看向 {0}
+{9} を {0} に向ける
+que {9} olhe para {0}
+
+componente {0} de {9}
+component {0} of {9}
+componente {0} di {9}
+{9} 的组件 {0}
+{9} のコンポーネント {0}
+componente {0} de {9}
+
+{9} tiene el componente {0}
+{9} has the component {0}
+{9} ha il componente {0}
+{9} 有组件 {0}
+{9} にコンポーネント {0} がある
+{9} tem o componente {0}
+
+lanzar en {9} su evento {0}
+trigger on {9} its event {0}
+lancia in {9} il suo evento {0}
+触发 {9} 的事件 {0}
+{9} のイベント {0} を出す
+lançar em {9} o seu evento {0}
+
+que {9} haga la animación {0}
+make {9} play the animation {0}
+fai fare a {9} l'animazione {0}
+让 {9} 播放动画 {0}
+{9} にアニメ {0} をさせる
+que {9} faça a animação {0}
+
+que {9} ejecute el comando {0}
+make {9} run the command {0}
+fai eseguire a {9} il comando {0}
+让 {9} 执行命令 {0}
+{9} にコマンド {0} を実行させる
+que {9} execute o comando {0}
+
+propiedad {0} de {9}
+property {0} of {9}
+proprietà {0} di {9}
+{9} 的属性 {0}
+{9} のプロパティ {0}
+propriedade {0} de {9}
+
+propiedad {0} de {9} = {1}
+property {0} of {9} = {1}
+proprietà {0} di {9} = {1}
+{9} 的属性 {0} = {1}
+{9} のプロパティ {0} = {1}
+propriedade {0} de {9} = {1}
+
+dato {0} guardado en {9}
+value {0} saved in {9}
+dato {0} salvato in {9}
+{9} 中保存的数据 {0}
+{9} に保存した {0}
+dado {0} guardado em {9}
+
+guardar en {9} {0} = {1}
+save in {9} {0} = {1}
+salva in {9} {0} = {1}
+保存到 {9} {0} = {1}
+{9} に保存 {0} = {1}
+guardar em {9} {0} = {1}
+
+bloque que mira {9}
+block {9} is looking at
+blocco che guarda {9}
+{9} 看着的方块
+{9} が見ているブロック
+bloco para onde olha {9}
+
+entidades que mira {9}
+entities {9} is looking at
+entità che guarda {9}
+{9} 看着的实体
+{9} が見ているエンティティ
+entidades para onde olha {9}
+
+bloque de {9} en {0}
+block of {9} at {0}
+blocco di {9} in {0}
+{9} 中 {0} 处的方块
+{9} の {0} のブロック
+bloco de {9} em {0}
+
+poner en {9}, en {0}, el bloque {1}
+place in {9}, at {0}, the block {1}
+metti in {9}, in {0}, il blocco {1}
+在 {9} 的 {0} 放置方块 {1}
+{9} の {0} にブロック {1} を置く
+pôr em {9}, em {0}, o bloco {1}
+
+poner en {9}, en {0}, el bloque con estados {1}
+place in {9}, at {0}, the block with states {1}
+metti in {9}, in {0}, il blocco con stati {1}
+在 {9} 的 {0} 放置带状态的方块 {1}
+{9} の {0} に状態つきブロック {1} を置く
+pôr em {9}, em {0}, o bloco com estados {1}
+
+llenar {0} de {1} en {9}
+fill {0} with {1} in {9}
+riempi {0} di {1} in {9}
+用 {1} 填充 {0}（{9}）
+{0} を {1} で埋める（{9}）
+encher {0} de {1} em {9}
+
+hacer aparecer en {9} la entidad {0} en {1}
+spawn in {9} the entity {0} at {1}
+fai apparire in {9} l'entità {0} in {1}
+在 {9} 生成实体 {0}，位置 {1}
+{9} にエンティティ {0} を {1} に出す
+fazer aparecer em {9} a entidade {0} em {1}
+
+soltar en {9} el objeto {0} en {1}
+drop in {9} the item {0} at {1}
+lascia in {9} l'oggetto {0} in {1}
+在 {9} 掉落物品 {0}，位置 {1}
+{9} にアイテム {0} を {1} に落とす
+largar em {9} o item {0} em {1}
+
+mostrar en {9} la partícula {0} en {1}
+show in {9} the particle {0} at {1}
+mostra in {9} la particella {0} in {1}
+在 {9} 显示粒子 {0}，位置 {1}
+{9} に粒子 {0} を {1} に出す
+mostrar em {9} a partícula {0} em {1}
+
+soltar experiencia en {9}: {0}, {1}
+drop experience in {9}: {0}, {1}
+lascia esperienza in {9}: {0}, {1}
+在 {9} 掉落经验：{0}，{1}
+{9} に経験値を落とす：{0}、{1}
+largar experiência em {9}: {0}, {1}
+
+sonar en {9} {0} en {1}
+play in {9} {0} at {1}
+suona in {9} {0} in {1}
+在 {9} 播放 {0}，位置 {1}
+{9} で {0} を {1} に鳴らす
+tocar em {9} {0} em {1}
+
+explosión en {9}, en {0}, de fuerza {1}
+explosion in {9}, at {0}, strength {1}
+esplosione in {9}, in {0}, di forza {1}
+在 {9} 的 {0} 爆炸，强度 {1}
+{9} の {0} で強さ {1} の爆発
+explosão em {9}, em {0}, de força {1}
+
+entidades de {9}
+entities of {9}
+entità di {9}
+{9} 的实体
+{9} のエンティティ
+entidades de {9}
+
+jugadores de {9}
+players of {9}
+giocatori di {9}
+{9} 的玩家
+{9} のプレイヤー
+jogadores de {9}
+
+poner en {9} el tiempo {0}
+set in {9} the weather {0}
+metti in {9} il meteo {0}
+将 {9} 的天气设为 {0}
+{9} の天気を {0} にする
+pôr em {9} o tempo {0}
+
+ejecutar en {9} el comando {0}
+run in {9} the command {0}
+esegui in {9} il comando {0}
+在 {9} 执行命令 {0}
+{9} でコマンド {0} を実行
+executar em {9} o comando {0}
+
+bloque más alto de {9} en {0}
+highest block of {9} at {0}
+blocco più alto di {9} in {0}
+{9} 中 {0} 处最高的方块
+{9} の {0} の一番上のブロック
+bloco mais alto de {9} em {0}
+
+bioma de {9} en {0}
+biome of {9} at {0}
+bioma di {9} in {0}
+{9} 中 {0} 处的生物群系
+{9} の {0} のバイオーム
+bioma de {9} em {0}
+
+generar en {9} {0} en {1}
+generate in {9} {0} at {1}
+genera in {9} {0} in {1}
+在 {9} 生成 {0}，位置 {1}
+{9} に {0} を {1} に生成
+gerar em {9} {0} em {1}
+
+cambiar {9} por el bloque {0}
+change {9} to the block {0}
+cambia {9} con il blocco {0}
+将 {9} 换成方块 {0}
+{9} をブロック {0} に変える
+trocar {9} pelo bloco {0}
+
+cambiar {9} al estado {0}
+change {9} to the state {0}
+cambia {9} allo stato {0}
+将 {9} 改为状态 {0}
+{9} を状態 {0} に変える
+mudar {9} para o estado {0}
+
+bloque de encima de {9}
+block above {9}
+blocco sopra {9}
+{9} 上方的方块
+{9} の上のブロック
+bloco por cima de {9}
+
+bloque de debajo de {9}
+block below {9}
+blocco sotto {9}
+{9} 下方的方块
+{9} の下のブロック
+bloco por baixo de {9}
+
+bloque al norte de {9}
+block north of {9}
+blocco a nord di {9}
+{9} 北边的方块
+{9} の北のブロック
+bloco a norte de {9}
+
+bloque al sur de {9}
+block south of {9}
+blocco a sud di {9}
+{9} 南边的方块
+{9} の南のブロック
+bloco a sul de {9}
+
+bloque al este de {9}
+block east of {9}
+blocco a est di {9}
+{9} 东边的方块
+{9} の東のブロック
+bloco a este de {9}
+
+bloque al oeste de {9}
+block west of {9}
+blocco a ovest di {9}
+{9} 西边的方块
+{9} の西のブロック
+bloco a oeste de {9}
+
+fuerza de redstone de {9}
+redstone power of {9}
+forza di redstone di {9}
+{9} 的红石强度
+{9} のレッドストーン強度
+força de redstone de {9}
+
+bloque {0} con estados
+block {0} with states
+blocco {0} con stati
+带状态的方块 {0}
+状態つきブロック {0}
+bloco {0} com estados
+
+{9} con el estado {0} = {1}
+{9} with the state {0} = {1}
+{9} con lo stato {0} = {1}
+{9}，状态 {0} = {1}
+{9} の状態 {0} = {1}
+{9} com o estado {0} = {1}
+
+estado {0} de {9}
+state {0} of {9}
+stato {0} di {9}
+{9} 的状态 {0}
+{9} の状態 {0}
+estado {0} de {9}
+
+descripción de {9}
+description of {9}
+descrizione di {9}
+{9} 的描述
+{9} の説明
+descrição de {9}
+
+descripción de {9}: {0}
+description of {9}: {0}
+descrizione di {9}: {0}
+{9} 的描述：{0}
+{9} の説明：{0}
+descrição de {9}: {0}
+
+copia de {9}
+copy of {9}
+copia di {9}
+{9} 的副本
+{9} のコピー
+cópia de {9}
+
+meter en {9} {0}
+put into {9} {0}
+metti in {9} {0}
+放入 {9} {0}
+{9} に入れる {0}
+meter em {9} {0}
+
+objeto de {9} en la ranura {0}
+item of {9} in slot {0}
+oggetto di {9} nello slot {0}
+{9} 第 {0} 格的物品
+{9} のスロット {0} のアイテム
+item de {9} no espaço {0}
+
+ranura {0} de {9} = {1}
+slot {0} of {9} = {1}
+slot {0} di {9} = {1}
+{9} 的第 {0} 格 = {1}
+{9} のスロット {0} = {1}
+espaço {0} de {9} = {1}
+
+vaciar {9}
+empty {9}
+svuota {9}
+清空 {9}
+{9} を空にする
+esvaziar {9}
+
+título en {9}: {0}
+title on {9}: {0}
+titolo su {9}: {0}
+{9} 上的标题：{0}
+{9} のタイトル：{0}
+título em {9}: {0}
+
+aviso encima de la barra en {9}: {0}
+message above the bar on {9}: {0}
+avviso sopra la barra su {9}: {0}
+{9} 物品栏上方提示：{0}
+{9} のバー上の表示：{0}
+aviso por cima da barra em {9}: {0}
+
+subtítulo en {9}: {0}
+subtitle on {9}: {0}
+sottotitolo su {9}: {0}
+{9} 上的副标题：{0}
+{9} のサブタイトル：{0}
+subtítulo em {9}: {0}
+
+fundido en {9}
+fade on {9}
+dissolvenza su {9}
+{9} 淡入淡出
+{9} のフェード
+transição em {9}
+
+poner en {9} la cámara {0}
+set on {9} the camera {0}
+metti su {9} la telecamera {0}
+为 {9} 设置镜头 {0}
+{9} にカメラ {0} を設定
+pôr em {9} a câmara {0}
+
+volver a la cámara normal en {9}
+go back to the normal camera on {9}
+torna alla telecamera normale su {9}
+{9} 恢复正常镜头
+{9} を通常カメラに戻す
+voltar à câmara normal em {9}
+
+{9} con título {0}
+{9} with title {0}
+{9} con titolo {0}
+{9}，标题 {0}
+{9}、タイトル {0}
+{9} com título {0}
+
+{9} con el texto {0}
+{9} with the text {0}
+{9} con il testo {0}
+{9}，文本 {0}
+{9}、テキスト {0}
+{9} com o texto {0}
+
+{9} con el botón {0}
+{9} with the button {0}
+{9} con il pulsante {0}
+{9}，按钮 {0}
+{9}、ボタン {0}
+{9} com o botão {0}
+
+enseñar {9} a {0}
+show {9} to {0}
+mostra {9} a {0}
+向 {0} 显示 {9}
+{9} を {0} に見せる
+mostrar {9} a {0}
+
+{9} con el interruptor {0}
+{9} with the switch {0}
+{9} con l'interruttore {0}
+{9}，开关 {0}
+{9}、スイッチ {0}
+{9} com o interruptor {0}
+
+{9} con el campo de texto {0} ({1})
+{9} with the text field {0} ({1})
+{9} con il campo di testo {0} ({1})
+{9}，文本框 {0}（{1}）
+{9}、入力欄 {0}（{1}）
+{9} com o campo de texto {0} ({1})
+
+{9} con la barra {0} de {1} a {2}
+{9} with the slider {0} from {1} to {2}
+{9} con la barra {0} da {1} a {2}
+{9}，滑块 {0} 从 {1} 到 {2}
+{9}、スライダー {0}（{1}～{2}）
+{9} com a barra {0} de {1} a {2}
+
+{9} con la lista {0} de {1}
+{9} with the list {0} of {1}
+{9} con la lista {0} di {1}
+{9}，列表 {0}，选项 {1}
+{9}、リスト {0}（{1}）
+{9} com a lista {0} de {1}
+
+{9} con el primer botón {0}
+{9} with the first button {0}
+{9} con il primo pulsante {0}
+{9}，第一个按钮 {0}
+{9}、1つ目のボタン {0}
+{9} com o primeiro botão {0}
+
+{9} con el segundo botón {0}
+{9} with the second button {0}
+{9} con il secondo pulsante {0}
+{9}，第二个按钮 {0}
+{9}、2つ目のボタン {0}
+{9} com o segundo botão {0}
+
+marcador {0}
+scoreboard {0}
+punteggio {0}
+记分项 {0}
+スコア {0}
+marcador {0}
+
+crear el marcador {0}
+create the scoreboard {0}
+crea il punteggio {0}
+创建记分项 {0}
+スコア {0} を作る
+criar o marcador {0}
+
+puntos de {0} en {9}
+points of {0} in {9}
+punti di {0} in {9}
+{0} 在 {9} 的分数
+{0} の {9} の点数
+pontos de {0} em {9}
+
+puntos de {0} en {9} = {1}
+points of {0} in {9} = {1}
+punti di {0} in {9} = {1}
+{0} 在 {9} 的分数 = {1}
+{0} の {9} の点数 = {1}
+pontos de {0} em {9} = {1}
+
+sumar a {0} en {9} {1} puntos
+add to {0} in {9} {1} points
+aggiungi a {0} in {9} {1} punti
+给 {0} 在 {9} 加 {1} 分
+{0} の {9} に {1} 点足す
+somar a {0} em {9} {1} pontos
+
+número al azar entre 0 y 1
+random number between 0 and 1
+numero a caso tra 0 e 1
+0 到 1 之间的随机数
+0から1の乱数
+número ao acaso entre 0 e 1
+
+redondear hacia abajo {0}
+round down {0}
+arrotonda per difetto {0}
+向下取整 {0}
+切り捨て {0}
+arredondar para baixo {0}
+
+redondear hacia arriba {0}
+round up {0}
+arrotonda per eccesso {0}
+向上取整 {0}
+切り上げ {0}
+arredondar para cima {0}
+
+redondear {0}
+round {0}
+arrotonda {0}
+四舍五入 {0}
+四捨五入 {0}
+arredondar {0}
+
+{0} sin signo
+{0} without sign
+{0} senza segno
+{0} 的绝对值
+{0} の絶対値
+{0} sem sinal
+
+raíz cuadrada de {0}
+square root of {0}
+radice quadrata di {0}
+{0} 的平方根
+{0} の平方根
+raiz quadrada de {0}
+
+longitud de {0}, {1} y {2}
+length of {0}, {1} and {2}
+lunghezza di {0}, {1} e {2}
+{0}、{1}、{2} 的长度
+{0}、{1}、{2} の長さ
+comprimento de {0}, {1} e {2}
+
+seno de {0}
+sine of {0}
+seno di {0}
+{0} 的正弦
+{0} のサイン
+seno de {0}
+
+coseno de {0}
+cosine of {0}
+coseno di {0}
+{0} 的余弦
+{0} のコサイン
+cosseno de {0}
+
+el menor de {0} y {1}
+the smaller of {0} and {1}
+il minore tra {0} e {1}
+{0} 与 {1} 中较小的
+{0} と {1} の小さい方
+o menor de {0} e {1}
+
+el mayor de {0} y {1}
+the larger of {0} and {1}
+il maggiore tra {0} e {1}
+{0} 与 {1} 中较大的
+{0} と {1} の大きい方
+o maior de {0} e {1}
+
+{0} como número
+{0} as a number
+{0} come numero
+{0} 转为数字
+{0} を数として
+{0} como número
+
+{0} como texto
+{0} as text
+{0} come testo
+{0} 转为文本
+{0} をテキストとして
+{0} como texto
+
+número entero de {0}
+whole number from {0}
+numero intero da {0}
+{0} 的整数
+{0} の整数
+número inteiro de {0}
+
+{0} como sí o no
+{0} as yes or no
+{0} come sì o no
+{0} 转为是或否
+{0} をはい・いいえとして
+{0} como sim ou não
+
+{0} convertido en texto
+{0} turned into text
+{0} convertito in testo
+{0} 转换为文本
+{0} をテキストに変換
+{0} convertido em texto
+
+datos del texto {0}
+data from the text {0}
+dati dal testo {0}
+文本 {0} 中的数据
+テキスト {0} のデータ
+dados do texto {0}
+
+la fecha actual en milisegundos
+the current date in milliseconds
+la data attuale in millisecondi
+当前时间（毫秒）
+現在の日時（ミリ秒）
+a data atual em milissegundos
+
+{9} contiene {0}
+{9} contains {0}
+{9} contiene {0}
+{9} 包含 {0}
+{9} に {0} が含まれる
+{9} contém {0}
+
+{9} empieza por {0}
+{9} starts with {0}
+{9} inizia con {0}
+{9} 以 {0} 开头
+{9} が {0} で始まる
+{9} começa por {0}
+
+{9} acaba en {0}
+{9} ends with {0}
+{9} finisce con {0}
+{9} 以 {0} 结尾
+{9} が {0} で終わる
+{9} acaba em {0}
+
+partir {9} por {0}
+split {9} by {0}
+dividi {9} per {0}
+按 {0} 拆分 {9}
+{9} を {0} で分ける
+partir {9} por {0}
+
+{9} cambiando {0} por {1}
+{9} changing {0} to {1}
+{9} cambiando {0} con {1}
+{9} 中把 {0} 换成 {1}
+{9} の {0} を {1} に変える
+{9} trocando {0} por {1}
+
+{9} cambiando todos los {0} por {1}
+{9} changing every {0} to {1}
+{9} cambiando tutti i {0} con {1}
+{9} 中把所有 {0} 换成 {1}
+{9} のすべての {0} を {1} に変える
+{9} trocando todos os {0} por {1}
+
+{9} en mayúsculas
+{9} in capitals
+{9} in maiuscolo
+{9} 大写
+{9} を大文字に
+{9} em maiúsculas
+
+{9} en minúsculas
+{9} in lowercase
+{9} in minuscolo
+{9} 小写
+{9} を小文字に
+{9} em minúsculas
+
+{9} sin espacios a los lados
+{9} without spaces at the ends
+{9} senza spazi ai lati
+{9} 去除两端空格
+{9} の両端の空白なし
+{9} sem espaços nos lados
+
+trozo de {9} desde {0}
+part of {9} from {0}
+pezzo di {9} da {0}
+{9} 从 {0} 开始的部分
+{9} の {0} からの部分
+parte de {9} desde {0}
+
+{9} con {0} decimales
+{9} with {0} decimals
+{9} con {0} decimali
+{9} 保留 {0} 位小数
+{9} を小数 {0} 桁で
+{9} com {0} decimais
+
+añadir a {9} {0}
+add to {9} {0}
+aggiungi a {9} {0}
+添加到 {9} {0}
+{9} に追加 {0}
+acrescentar a {9} {0}
+
+sacar el último de {9}
+take the last one from {9}
+togli l'ultimo da {9}
+取出 {9} 的最后一个
+{9} の最後を取り出す
+tirar o último de {9}
+
+sacar el primero de {9}
+take the first one from {9}
+togli il primo da {9}
+取出 {9} 的第一个
+{9} の最初を取り出す
+tirar o primeiro de {9}
+
+posición de {0} en {9}
+position of {0} in {9}
+posizione di {0} in {9}
+{0} 在 {9} 中的位置
+{0} の {9} での位置
+posição de {0} em {9}
+
+los de {9} que cumplen {0}
+those in {9} that meet {0}
+quelli di {9} che soddisfano {0}
+{9} 中符合 {0} 的
+{9} のうち {0} に合うもの
+os de {9} que cumprem {0}
+
+el primero de {9} que cumple {0}
+the first in {9} that meets {0}
+il primo di {9} che soddisfa {0}
+{9} 中第一个符合 {0} 的
+{9} のうち {0} に合う最初のもの
+o primeiro de {9} que cumpre {0}
+
+cada uno de {9} convertido con {0}
+each of {9} converted with {0}
+ognuno di {9} convertito con {0}
+{9} 的每一项用 {0} 转换
+{9} のそれぞれを {0} で変換
+cada um de {9} convertido com {0}
+
+con cada uno de {9} {0}
+with each of {9} {0}
+con ognuno di {9} {0}
+对 {9} 的每一项 {0}
+{9} のそれぞれに {0}
+com cada um de {9} {0}
+
+alguno de {9} cumple {0}
+some of {9} meets {0}
+qualcuno di {9} soddisfa {0}
+{9} 中有符合 {0} 的
+{9} のどれかが {0} に合う
+algum de {9} cumpre {0}
+
+todos los de {9} cumplen {0}
+all of {9} meet {0}
+tutti quelli di {9} soddisfano {0}
+{9} 全部符合 {0}
+{9} のすべてが {0} に合う
+todos os de {9} cumprem {0}
+
+unir {9} con {0}
+join {9} with {0}
+unisci {9} con {0}
+用 {0} 连接 {9}
+{9} を {0} でつなぐ
+juntar {9} com {0}
+
+ordenar {9} con {0}
+sort {9} with {0}
+ordina {9} con {0}
+用 {0} 排序 {9}
+{9} を {0} で並べる
+ordenar {9} com {0}
+
+de {9}, lo guardado en {0}
+from {9}, what is saved in {0}
+da {9}, ciò che è salvato in {0}
+{9} 中 {0} 保存的值
+{9} の {0} に保存したもの
+de {9}, o que está guardado em {0}
+
+en {9} guardar {0} = {1}
+in {9} save {0} = {1}
+in {9} salva {0} = {1}
+在 {9} 中保存 {0} = {1}
+{9} に {0} = {1} を保存
+em {9} guardar {0} = {1}
+
+{9} tiene {0}
+{9} has {0}
+{9} ha {0}
+{9} 有 {0}
+{9} に {0} がある
+{9} tem {0}
+
+borrar de {9} {0}
+delete from {9} {0}
+cancella da {9} {0}
+从 {9} 删除 {0}
+{9} から {0} を消す
+apagar de {9} {0}
+
+nombres de los datos de {0}
+names of the data in {0}
+nomi dei dati di {0}
+{0} 的数据名称
+{0} のデータ名
+nomes dos dados de {0}
+
+valores de {0}
+values of {0}
+valori di {0}
+{0} 的值
+{0} の値
+valores de {0}
+
+nombres y valores de {0}
+names and values of {0}
+nomi e valori di {0}
+{0} 的名称和值
+{0} の名前と値
+nomes e valores de {0}
+
+escribir en el registro {0}
+write to the log {0}
+scrivi nel registro {0}
+写入日志 {0}
+ログに書く {0}
+escrever no registo {0}
+
+avisar en el registro {0}
+warn in the log {0}
+avvisa nel registro {0}
+日志警告 {0}
+ログで警告 {0}
+avisar no registo {0}
+
+error en el registro {0}
+error in the log {0}
+errore nel registro {0}
+日志错误 {0}
+ログにエラー {0}
+erro no registo {0}
+
+preparar la clase de la que sale
+prepare the class it comes from
+prepara la classe da cui deriva
+准备父类
+元のクラスを準備
+preparar a classe de onde vem
+
+nombre visible
+visible name
+nome visibile
+显示名称
+表示名
+nome visível
+
+tipo
+type
+tipo
+类型
+種類
+tipo
+
+posición
+position
+posizione
+位置
+位置
+posição
+
+quién lo hace
+who does it
+chi lo fa
+谁执行
+だれがするか
+quem o faz
+
+daño
+damage
+danno
+伤害
+ダメージ
+dano
+
+causa del daño
+cause of the damage
+causa del danno
+伤害原因
+ダメージの原因
+causa do dano
+
+quién hace daño
+who deals the damage
+chi infligge danni
+谁造成伤害
+ダメージを与えた側
+quem causa dano
+
+quién recibe el daño
+who takes the damage
+chi subisce il danno
+谁受到伤害
+ダメージを受けた側
+quem sofre o dano
+
+quién recibe el golpe
+who takes the hit
+chi riceve il colpo
+谁被击中
+攻撃を受けた側
+quem leva o golpe
+
+quién muere
+who dies
+chi muore
+谁死亡
+だれが死んだか
+quem morre
+
+bloque roto
+broken block
+blocco rotto
+被破坏的方块
+壊れたブロック
+bloco partido
+
+es la primera vez
+it is the first time
+è la prima volta
+是第一次
+初めてか
+é a primeira vez
+
+cancelar
+cancel
+annulla
+取消
+キャンセル
+cancelar
+
+cuántos hay
+how many there are
+quanti ce ne sono
+数量
+いくつあるか
+quantos há
+
+sigue existiendo
+still exists
+esiste ancora
+仍然存在
+まだ存在するか
+ainda existe
+
+está agachado
+is sneaking
+è accovacciato
+正在潜行
+スニーク中か
+está agachado
+
+está en el suelo
+is on the ground
+è a terra
+在地面上
+地面にいるか
+está no chão
+
+está en el agua
+is in water
+è in acqua
+在水中
+水中にいるか
+está na água
+
+está corriendo
+is sprinting
+sta correndo
+正在疾跑
+走っているか
+está a correr
+
+está volando
+is flying
+sta volando
+正在飞行
+飛んでいるか
+está a voar
+
+está saltando
+is jumping
+sta saltando
+正在跳跃
+ジャンプ中か
+está a saltar
+
+estado del bloque
+block state
+stato del blocco
+方块状态
+ブロックの状態
+estado do bloco
+
+inventario
+inventory
+inventario
+背包
+持ち物
+inventário
+
+valor actual
+current value
+valore attuale
+当前值
+今の値
+valor atual
+
+ranura elegida
+selected slot
+slot scelto
+选中的格
+選んだスロット
+espaço escolhido
+
+pantalla
+screen
+schermo
+屏幕
+画面
+ecrã
+
+cámara
+camera
+telecamera
+镜头
+カメラ
+câmara
+
+marcadores
+scoreboards
+punteggi
+记分板
+スコアボード
+marcadores
+
+botón elegido
+chosen button
+pulsante scelto
+选择的按钮
+選んだボタン
+botão escolhido
+
+se cerró sin elegir
+closed without choosing
+chiuso senza scegliere
+未选择就关闭
+選ばずに閉じたか
+fechou sem escolher
+
+respuestas
+answers
+risposte
+回答
+回答
+respostas
+
+instante actual
+current tick
+istante attuale
+当前刻
+今のティック
+instante atual
+
+proyectil
+projectile
+proiettile
+弹射物
+飛び道具
+projétil
+
+objetivo
+target
+obiettivo
+目标
+対象
+alvo
+
+causa
+cause
+causa
+原因
+原因
+causa
+
+la dimensión
+the dimension
+la dimensione
+维度
+ディメンション
+a dimensão
+
+el jugador
+the player
+il giocatore
+玩家
+プレイヤー
+o jogador
+
+la entidad
+the entity
+l'entità
+实体
+エンティティ
+a entidade
+
+el objeto
+the item
+l'oggetto
+物品
+アイテム
+o item
+
+la cantidad
+the amount
+la quantità
+数量
+数
+a quantidade
+
+el nivel
+the level
+il livello
+等级
+レベル
+o nível
+
+el mensaje
+the message
+il messaggio
+消息
+メッセージ
+a mensagem
+
+el efecto
+the effect
+l'effetto
+效果
+効果
+o efeito
+
+el radio
+the radius
+il raggio
+半径
+半径
+o raio
+
+valores de la partícula
+particle values
+valori della particella
+粒子的值
+粒子の値
+valores da partícula
+
+duración
+duration
+durata
+持续时间
+長さ
+duração
+
+opciones
+options
+opzioni
+选项
+オプション
+opções
+
+sonido
+sound
+suono
+声音
+音
+som
+
+opciones del sonido
+sound options
+opzioni del suono
+声音选项
+音のオプション
+opções do som
+
+valor
+value
+valore
+值
+値
+valor
+
+qué hacer
+what to do
+cosa fare
+做什么
+すること
+o que fazer
+
+partícula
+particle
+particella
+粒子
+粒子
+partícula
+
+ranura
+slot
+slot
+格
+スロット
+espaço
+
+título
+title
+titolo
+标题
+タイトル
+título
+
+estados
+states
+stati
+状态
+状態
+estados
+
+comando
+command
+comando
+命令
+コマンド
+comando
+
+valor inicial
+starting value
+valore iniziale
+初始值
+最初の値
+valor inicial
+
+distancia
+distance
+distanza
+距离
+距離
+distância
+
+etiqueta
+tag
+etichetta
+标签
+タグ
+etiqueta
+
+puntos
+points
+punti
+分数
+点数
+pontos
+
+quién
+who
+chi
+谁
+だれ
+quem
+
+pista
+hint
+suggerimento
+提示
+ヒント
+dica
+
+icono
+icon
+icona
+图标
+アイコン
+ícone
+
+segundos
+seconds
+secondi
+秒
+秒
+segundos
+
+componente
+component
+componente
+组件
+コンポーネント
+componente
+
+un jugador
+a player
+un giocatore
+玩家
+プレイヤー
+um jogador
+
+una entidad
+an entity
+un'entità
+实体
+エンティティ
+uma entidade
+
+un bloque
+a block
+un blocco
+方块
+ブロック
+um bloco
+
+una dimensión
+a dimension
+una dimensione
+维度
+ディメンション
+uma dimensão
+
+un objeto
+an item
+un oggetto
+物品
+アイテム
+um item
+
+sí o no
+yes or no
+sì o no
+是或否
+はい・いいえ
+sim ou não
+
+tipo de objeto
+item type
+tipo di oggetto
+物品类型
+アイテムの種類
+tipo de item
+
+tipo de entidad
+entity type
+tipo di entità
+实体类型
+エンティティの種類
+tipo de entidade
+
+tipo de bloque
+block type
+tipo di blocco
+方块类型
+ブロックの種類
+tipo de bloco
+
+cualquier cosa
+anything
+qualsiasi cosa
+任意
+何でも
+qualquer coisa
+
+sin resultado
+no result
+senza risultato
+无结果
+結果なし
+sem resultado
+
+sin valor
+no value
+senza valore
+无值
+値なし
+sem valor
+
+lista de {0}
+list of {0}
+lista di {0}
+{0} 列表
+{0} のリスト
+lista de {0}
+
+Cuando pasa algo
+When something happens
+Quando succede qualcosa
+当某事发生
+何かが起きたとき
+Quando acontece algo
+
+Lo de dentro se ejecuta cada vez que pasa esto en el juego. Los datos de lo que pasó están en la palabra entre paréntesis.
+What is inside runs every time this happens in the game. The details of what happened are in the word next to it.
+Ciò che c'è dentro viene eseguito ogni volta che succede nel gioco. I dati di ciò che è successo sono nella parola accanto.
+游戏中每次发生此事时都会执行里面的内容。发生了什么的数据在旁边的词中。
+ゲームでこれが起きるたびに中身が実行されます。起きたことのデータは横の言葉に入っています。
+O que está dentro é executado sempre que isto acontece no jogo. Os dados do que aconteceu estão na palavra ao lado.
+
+Si se cumple algo
+If something is true
+Se qualcosa è vero
+如果条件成立
+条件が合うとき
+Se algo se cumprir
+
+Hace lo de dentro solo si la condición se cumple. Puedes añadir «si no» y más condiciones.
+Does what is inside only if the condition is true. You can add “otherwise” and more conditions.
+Fa ciò che c'è dentro solo se la condizione è vera. Puoi aggiungere «altrimenti» e altre condizioni.
+仅当条件成立时执行里面的内容。可以添加“否则”和更多条件。
+条件が合うときだけ中身を行います。「そうでなければ」や別の条件も足せます。
+Faz o que está dentro só se a condição se cumprir. Podes acrescentar «senão» e mais condições.
+
+Repetir contando
+Repeat counting
+Ripeti contando
+计数重复
+数えながらくり返す
+Repetir contando
+
+Repite lo de dentro llevando una cuenta: dónde empieza, hasta cuándo sigue y cuánto suma cada vez.
+Repeats what is inside keeping a count: where it starts, how long it goes on and how much it adds each time.
+Ripete ciò che c'è dentro tenendo un conto: dove inizia, fino a quando continua e quanto aggiunge ogni volta.
+带计数地重复里面的内容：从哪里开始、到何时为止、每次加多少。
+数を数えながら中身をくり返します。始まり、続く条件、毎回足す数を決めます。
+Repete o que está dentro com uma contagem: onde começa, até quando continua e quanto soma de cada vez.
+
+Con cada uno
+With each one
+Con ognuno
+对每一项
+それぞれに
+Com cada um
+
+Repite lo de dentro una vez por cada elemento de la lista.
+Repeats what is inside once for each item in the list.
+Ripete ciò che c'è dentro una volta per ogni elemento della lista.
+对列表中的每一项执行一次里面的内容。
+リストの要素ごとに中身を1回行います。
+Repete o que está dentro uma vez por cada elemento da lista.
+
+Con cada nombre
+With each name
+Con ogni nome
+对每个名称
+それぞれの名前に
+Com cada nome
+
+Repite lo de dentro una vez por cada nombre de los datos de un objeto.
+Repeats what is inside once for each data name of an object.
+Ripete ciò che c'è dentro una volta per ogni nome dei dati di un oggetto.
+对对象的每个数据名称执行一次里面的内容。
+オブジェクトのデータ名ごとに中身を1回行います。
+Repete o que está dentro uma vez por cada nome dos dados de um objeto.
+
+Repetir mientras
+Repeat while
+Ripeti finché
+当…时重复
+～の間くり返す
+Repetir enquanto
+
+Repite lo de dentro mientras se cumpla la condición. Si nunca deja de cumplirse, el juego se para.
+Repeats what is inside while the condition is true. If it never stops being true, the game freezes.
+Ripete ciò che c'è dentro finché la condizione è vera. Se non smette mai, il gioco si blocca.
+条件成立时重复里面的内容。如果条件永远成立，游戏会卡住。
+条件が合う間、中身をくり返します。ずっと合い続けるとゲームが止まります。
+Repete o que está dentro enquanto a condição se cumprir. Se nunca deixar de se cumprir, o jogo para.
+
+Hacer y repetir mientras
+Do and repeat while
+Fai e ripeti finché
+执行并在…时重复
+行ってから～の間くり返す
+Fazer e repetir enquanto
+
+Hace lo de dentro una vez y lo repite mientras se cumpla la condición.
+Does what is inside once and repeats it while the condition is true.
+Fa ciò che c'è dentro una volta e lo ripete finché la condizione è vera.
+先执行一次里面的内容，条件成立时继续重复。
+中身を1回行い、条件が合う間くり返します。
+Faz o que está dentro uma vez e repete enquanto a condição se cumprir.
+
+Según el valor
+Depending on the value
+In base al valore
+根据值
+値によって
+Conforme o valor
+
+Compara un valor con varios casos y empieza por el que coincide. «Salir» evita que siga con el caso siguiente.
+Compares a value with several cases and starts at the one that matches. “Exit” stops it from going on to the next case.
+Confronta un valore con vari casi e parte da quello che coincide. «Esci» evita di proseguire con il caso successivo.
+把值与多个情况比较，从匹配的开始。“退出”可避免继续到下一个情况。
+値をいくつかの場合と比べ、合うところから始めます。「終了」で次の場合に進むのを防ぎます。
+Compara um valor com vários casos e começa pelo que coincide. «Sair» evita que siga para o caso seguinte.
+
+Caso
+Case
+Caso
+情况
+場合
+Caso
+
+Empieza aquí si el valor coincide.
+Starts here if the value matches.
+Inizia qui se il valore coincide.
+值匹配时从这里开始。
+値が合えばここから始まります。
+Começa aqui se o valor coincidir.
+
+En otro caso
+Otherwise
+In altro caso
+其他情况
+それ以外の場合
+Noutro caso
+
+Empieza aquí si ningún caso coincide.
+Starts here if no case matches.
+Inizia qui se nessun caso coincide.
+没有匹配的情况时从这里开始。
+どの場合にも合わなければここから始まります。
+Começa aqui se nenhum caso coincidir.
+
+Intentar
+Try
+Prova
+尝试
+ためす
+Tentar
+
+Si algo falla dentro, el addon no se para: sigue con «si falla».
+If something fails inside, the addon does not stop: it goes on with “if it fails”.
+Se qualcosa fallisce dentro, l'addon non si ferma: continua con «se fallisce».
+如果里面出错，附加包不会停止，而是继续执行“如果失败”。
+中で失敗してもアドオンは止まらず、「失敗したら」に進みます。
+Se algo falhar dentro, o addon não para: segue com «se falhar».
+
+Terminar y devolver
+End and return
+Termina e restituisci
+结束并返回
+終わって返す
+Terminar e devolver
+
+Acaba la función aquí y, si quieres, da un resultado a quien la llamó.
+Ends the function here and, if you want, gives a result to whoever called it.
+Finisce qui la funzione e, se vuoi, dà un risultato a chi l'ha chiamata.
+在此结束函数，并可把结果交给调用者。
+ここで関数を終え、必要なら呼び出し元に結果を返します。
+Acaba a função aqui e, se quiseres, dá um resultado a quem a chamou.
+
+Lanzar un error
+Throw an error
+Lancia un errore
+抛出错误
+エラーを出す
+Lançar um erro
+
+Para lo que se está haciendo y avisa del problema.
+Stops what is being done and reports the problem.
+Ferma ciò che si sta facendo e avvisa del problema.
+停止正在做的事并报告问题。
+今の処理を止めて問題を知らせます。
+Para o que se está a fazer e avisa do problema.
+
+Sale de la repetición o del caso.
+Leaves the repetition or the case.
+Esce dalla ripetizione o dal caso.
+退出重复或情况。
+くり返しや場合から抜けます。
+Sai da repetição ou do caso.
+
+Pasar al siguiente
+Go to the next one
+Passa al successivo
+跳到下一个
+次へ進む
+Passar ao seguinte
+
+Deja esta vuelta y sigue con la próxima.
+Leaves this round and goes on with the next.
+Lascia questo giro e continua col prossimo.
+放弃本轮，继续下一轮。
+今回をやめて次に進みます。
+Deixa esta volta e segue com a próxima.
+
+Junta varios pasos. Sus variables solo existen dentro.
+Groups several steps. Its variables only exist inside.
+Raggruppa vari passi. Le sue variabili esistono solo dentro.
+把多个步骤组合在一起，变量只在内部存在。
+いくつかの手順をまとめます。変数は中だけで使えます。
+Junta vários passos. As suas variáveis só existem dentro.
+
+Nombre de repetición
+Repetition name
+Nome della ripetizione
+重复的名称
+くり返しの名前
+Nome da repetição
+
+Da nombre a una repetición para poder salir de ella desde dentro de otra.
+Names a repetition so you can leave it from inside another.
+Dà un nome a una ripetizione per poterne uscire da dentro un'altra.
+为重复命名，以便从内层重复中退出它。
+くり返しに名前を付け、別のくり返しの中から抜けられるようにします。
+Dá nome a uma repetição para poder sair dela a partir de outra.
+
+Pausa para depurar
+Debug pause
+Pausa per il debug
+调试暂停
+デバッグ用の一時停止
+Pausa para depurar
+
+Para aquí el programa si hay un depurador conectado.
+Stops the program here if a debugger is connected.
+Ferma qui il programma se c'è un debugger collegato.
+连接调试器时在此暂停程序。
+デバッガーがつながっていればここで止まります。
+Para aqui o programa se houver um depurador ligado.
+
+Variable
+Variable
+Variabile
+变量
+変数
+Variável
+
+Una caja con nombre donde se guarda un valor. «Fija» no se puede cambiar después; «que cambia», sí.
+A named box where a value is kept. “Fixed” cannot be changed later; “changing” can.
+Una scatola con un nome dove si salva un valore. «Fissa» non si può cambiare dopo; «che cambia» sì.
+带名称、用来存值的盒子。“固定”之后不能改，“可变”可以。
+値を入れる名前つきの箱です。「固定」は後で変えられず、「変わる」は変えられます。
+Uma caixa com nome onde se guarda um valor. «Fixa» não se pode mudar depois; «que muda», sim.
+
+Cambiar un valor
+Change a value
+Cambia un valore
+更改值
+値を変える
+Mudar um valor
+
+Pone un valor nuevo en una variable o en un dato de un objeto.
+Puts a new value in a variable or in an object's data.
+Mette un nuovo valore in una variabile o in un dato di un oggetto.
+把新值放入变量或对象的数据中。
+変数やオブジェクトのデータに新しい値を入れます。
+Põe um valor novo numa variável ou num dado de um objeto.
+
+Sumar o restar uno
+Add or subtract one
+Aggiungi o togli uno
+加一或减一
+1足す・引く
+Somar ou subtrair um
+
+Cambia la variable en uno.
+Changes the variable by one.
+Cambia la variabile di uno.
+使变量变化一。
+変数を1だけ変えます。
+Muda a variável em um.
+
+Borrar un dato
+Delete a value
+Cancella un dato
+删除数据
+データを消す
+Apagar um dado
+
+Quita un dato de un objeto.
+Removes a value from an object.
+Toglie un dato da un oggetto.
+从对象中移除一个数据。
+オブジェクトからデータを取り除きます。
+Tira um dado de um objeto.
+
+Un grupo de pasos con nombre. Se escribe una vez y se usa donde haga falta.
+A named group of steps. Written once and used wherever needed.
+Un gruppo di passi con un nome. Si scrive una volta e si usa dove serve.
+一组有名称的步骤。写一次，随处使用。
+名前つきの手順のまとまりです。1回書いて必要な所で使えます。
+Um grupo de passos com nome. Escreve-se uma vez e usa-se onde fizer falta.
+
+Lo que se hará cuando toque, con los datos que recibe.
+What will be done when the time comes, with the data it receives.
+Ciò che si farà al momento giusto, con i dati che riceve.
+到时要做的事，使用收到的数据。
+その時に、受け取ったデータで行うことです。
+O que se fará na altura certa, com os dados que recebe.
+
+Llamar
+Call
+Chiama
+调用
+呼び出す
+Chamar
+
+Usa una función.
+Uses a function.
+Usa una funzione.
+使用函数。
+関数を使います。
+Usa uma função.
+
+Crea un objeto nuevo.
+Creates a new object.
+Crea un nuovo oggetto.
+创建新对象。
+新しいオブジェクトを作ります。
+Cria um objeto novo.
+
+Esperar
+Wait
+Aspetta
+等待
+待つ
+Esperar
+
+Espera a que termine antes de seguir.
+Waits for it to finish before going on.
+Aspetta che finisca prima di continuare.
+等它完成后再继续。
+終わるまで待ってから進みます。
+Espera que termine antes de continuar.
+
+Entregar
+Hand over
+Consegna
+交出
+渡す
+Entregar
+
+Da un valor y se queda en pausa hasta la próxima vez.
+Gives a value and pauses until next time.
+Dà un valore e resta in pausa fino alla prossima volta.
+给出一个值并暂停到下一次。
+値を渡し、次の回まで止まります。
+Dá um valor e fica em pausa até à próxima vez.
+
+Valor suelto
+Loose value
+Valore sciolto
+单独的值
+単独の値
+Valor solto
+
+Calcula un valor sin guardarlo.
+Works out a value without saving it.
+Calcola un valore senza salvarlo.
+计算值但不保存。
+値を計算しますが保存しません。
+Calcula um valor sem o guardar.
+
+Clase
+Class
+Classe
+类
+クラス
+Classe
+
+Un molde para crear objetos con sus propios datos y acciones.
+A mould for creating objects with their own data and actions.
+Uno stampo per creare oggetti con i propri dati e azioni.
+用来创建拥有自己数据和动作的对象的模板。
+独自のデータと動作を持つオブジェクトを作る型です。
+Um molde para criar objetos com os seus próprios dados e ações.
+
+Acción de la clase
+Class action
+Azione della classe
+类的动作
+クラスの動作
+Ação da classe
+
+Una función que tienen los objetos de la clase.
+A function the objects of the class have.
+Una funzione che hanno gli oggetti della classe.
+该类对象拥有的函数。
+クラスのオブジェクトが持つ関数です。
+Uma função que os objetos da classe têm.
+
+Se ejecuta al crear un objeto de la clase.
+Runs when an object of the class is created.
+Viene eseguito quando si crea un oggetto della classe.
+创建该类对象时执行。
+クラスのオブジェクトを作るときに実行されます。
+Executa-se ao criar um objeto da classe.
+
+Dato calculado
+Calculated value
+Dato calcolato
+计算得出的数据
+計算されるデータ
+Dado calculado
+
+Parece un dato, pero se calcula cada vez que se lee.
+Looks like a value, but is worked out each time it is read.
+Sembra un dato, ma si calcola ogni volta che si legge.
+看起来像数据，但每次读取时都会计算。
+データに見えますが、読むたびに計算されます。
+Parece um dado, mas calcula-se sempre que se lê.
+
+Al cambiar el dato
+When the value changes
+Quando cambia il dato
+数据更改时
+データが変わるとき
+Ao mudar o dado
+
+Se ejecuta al poner un valor en ese dato.
+Runs when a value is put in it.
+Viene eseguito quando si mette un valore in quel dato.
+给该数据赋值时执行。
+そのデータに値を入れると実行されます。
+Executa-se ao pôr um valor nesse dado.
+
+Dato de la clase
+Class value
+Dato della classe
+类的数据
+クラスのデータ
+Dado da classe
+
+Un valor que tiene cada objeto de la clase.
+A value each object of the class has.
+Un valore che ha ogni oggetto della classe.
+该类每个对象都有的值。
+クラスの各オブジェクトが持つ値です。
+Um valor que cada objeto da classe tem.
+
+Al cargar la clase
+When the class loads
+Al caricamento della classe
+类加载时
+クラスの読み込み時
+Ao carregar a classe
+
+Se ejecuta una sola vez.
+Runs only once.
+Viene eseguito una sola volta.
+只执行一次。
+1回だけ実行されます。
+Executa-se uma só vez.
+
+Usar de otro archivo
+Use from another file
+Usa da un altro file
+使用其他文件的内容
+別のファイルから使う
+Usar de outro ficheiro
+
+Trae funciones o datos de otro archivo o del juego. Casi siempre se añade solo.
+Brings functions or data from another file or from the game. It is almost always added for you.
+Porta funzioni o dati da un altro file o dal gioco. Quasi sempre si aggiunge da solo.
+从其他文件或游戏引入函数或数据。通常会自动添加。
+別のファイルやゲームから関数やデータを持ってきます。たいてい自動で追加されます。
+Traz funções ou dados de outro ficheiro ou do jogo. Quase sempre é acrescentado sozinho.
+
+Compartir
+Share
+Condividi
+共享
+共有
+Partilhar
+
+Deja que otros archivos usen esto.
+Lets other files use this.
+Permette ad altri file di usarlo.
+允许其他文件使用它。
+ほかのファイルから使えるようにします。
+Deixa que outros ficheiros usem isto.
+
+Compartir lo principal
+Share the main thing
+Condividi la cosa principale
+共享主要内容
+メインのものを共有
+Partilhar o principal
+
+Lo que recibe quien use este archivo.
+What whoever uses this file receives.
+Ciò che riceve chi usa questo file.
+使用此文件者得到的内容。
+このファイルを使う側が受け取るものです。
+O que recebe quem usar este ficheiro.
+
+Forma de un objeto
+Shape of an object
+Forma di un oggetto
+对象的结构
+オブジェクトの形
+Forma de um objeto
+
+Dice qué datos tiene un objeto. Solo ayuda a encontrar errores: no cambia lo que hace el programa.
+Says what data an object has. It only helps find mistakes: it does not change what the program does.
+Dice quali dati ha un oggetto. Aiuta solo a trovare errori: non cambia ciò che fa il programma.
+说明对象有哪些数据。只帮助发现错误，不改变程序行为。
+オブジェクトのデータを示します。まちがいを見つける助けになるだけで、動きは変わりません。
+Diz que dados tem um objeto. Só ajuda a encontrar erros: não muda o que o programa faz.
+
+Tipo propio
+Your own type
+Tipo proprio
+自定义类型
+独自の型
+Tipo próprio
+
+Da nombre a una clase de dato.
+Names a kind of data.
+Dà un nome a un tipo di dato.
+为一种数据命名。
+データの種類に名前を付けます。
+Dá nome a um tipo de dado.
+
+Un grupo de opciones con nombre.
+A group of named options.
+Un gruppo di opzioni con nome.
+一组有名称的选项。
+名前つきの選択肢のまとまりです。
+Um grupo de opções com nome.
+
+Dato
+Value
+Dato
+数据
+データ
+Dado
+
+Un dato y de qué clase es.
+A value and what kind it is.
+Un dato e di che tipo è.
+一个数据及其类型。
+データとその種類です。
+Um dado e de que tipo é.
+
+Opción
+Option
+Opzione
+选项
+選択肢
+Opção
+
+Una de las opciones.
+One of the options.
+Una delle opzioni.
+其中一个选项。
+選択肢の一つです。
+Uma das opções.
+
+Nota
+Note
+Nota
+备注
+メモ
+Nota
+
+Un texto para quien lea el programa. No hace nada en el juego.
+Text for whoever reads the program. It does nothing in the game.
+Un testo per chi legge il programma. Non fa nulla nel gioco.
+给阅读程序的人看的文字，在游戏中没有作用。
+プログラムを読む人のための文章です。ゲームでは何もしません。
+Um texto para quem ler o programa. Não faz nada no jogo.
+
+Una parte escrita a mano. Se puede cambiar aquí mismo.
+A hand-written part. You can change it right here.
+Una parte scritta a mano. Si può cambiare proprio qui.
+手写的部分，可直接在此修改。
+手で書いた部分です。ここで変えられます。
+Uma parte escrita à mão. Pode mudar-se aqui mesmo.
+
+Texto con datos
+Text with data
+Testo con dati
+带数据的文本
+データ入りのテキスト
+Texto com dados
+
+Un texto que lleva valores dentro.
+Text with values inside.
+Un testo con valori dentro.
+内含值的文本。
+中に値が入ったテキストです。
+Um texto com valores dentro.
+
+Indica que no hay valor.
+Means there is no value.
+Indica che non c'è valore.
+表示没有值。
+値がないことを表します。
+Indica que não há valor.
+
+El valor que guarda esa variable.
+The value kept in that variable.
+Il valore salvato in quella variabile.
+该变量保存的值。
+その変数が持つ値です。
+O valor que essa variável guarda.
+
+Dato de un objeto
+Value of an object
+Dato di un oggetto
+对象的数据
+オブジェクトのデータ
+Dado de um objeto
+
+Elemento de una lista
+Item of a list
+Elemento di una lista
+列表中的一项
+リストの要素
+Elemento de uma lista
+
+Las listas empiezan a contar en 0.
+Lists start counting at 0.
+Le liste iniziano a contare da 0.
+列表从 0 开始计数。
+リストは0から数えます。
+As listas começam a contar em 0.
+
+Uno u otro
+One or the other
+Uno o l'altro
+二选一
+どちらか
+Um ou outro
+
+Da un valor si se cumple la condición y otro si no.
+Gives one value if the condition is true and another if not.
+Dà un valore se la condizione è vera e un altro se no.
+条件成立时给一个值，否则给另一个。
+条件が合えば一方、合わなければもう一方の値になります。
+Dá um valor se a condição se cumprir e outro se não.
+
+Varios valores en orden.
+Several values in order.
+Vari valori in ordine.
+按顺序排列的多个值。
+順番に並んだ値です。
+Vários valores por ordem.
+
+Grupo de datos
+Group of data
+Gruppo di dati
+一组数据
+データのまとまり
+Grupo de dados
+
+Varios datos, cada uno con su nombre.
+Several values, each with its name.
+Vari dati, ognuno con il suo nome.
+多个数据，各有名称。
+名前つきのデータがいくつか入っています。
+Vários dados, cada um com o seu nome.
+
+Todo lo de
+Everything in
+Tutto ciò che è in
+全部内容
+すべての中身
+Tudo o que está em
+
+Mete aquí todos los elementos de otra lista o grupo.
+Puts here every item of another list or group.
+Mette qui tutti gli elementi di un'altra lista o gruppo.
+把另一个列表或组的所有项放到这里。
+別のリストやまとまりの要素をすべてここに入れます。
+Mete aqui todos os elementos de outra lista ou grupo.
+
+Tratar como
+Treat as
+Tratta come
+视为
+～として扱う
+Tratar como
+
+Le dice a TypeScript de qué tipo es.
+Tells TypeScript what type it is.
+Dice a TypeScript di che tipo è.
+告诉 TypeScript 它的类型。
+TypeScript に型を教えます。
+Diz ao TypeScript de que tipo é.
+
+Seguro que existe
+It surely exists
+Esiste di sicuro
+一定存在
+必ずある
+Existe de certeza
+
+Le dice a TypeScript que este valor nunca falta.
+Tells TypeScript this value is never missing.
+Dice a TypeScript che questo valore non manca mai.
+告诉 TypeScript 该值不会缺失。
+この値が必ずあると TypeScript に教えます。
+Diz ao TypeScript que este valor nunca falta.
+
+Clase de valor
+Kind of value
+Tipo di valore
+值的类型
+値の種類
+Tipo de valor
+
+Sin resultado
+No result
+Senza risultato
+无结果
+結果なし
+Sem resultado
+
+Patrón de texto
+Text pattern
+Schema di testo
+文本模式
+テキストのパターン
+Padrão de texto
+
+Busca textos que siguen una forma.
+Finds text that follows a shape.
+Cerca testi che seguono una forma.
+查找符合某种形式的文本。
+決まった形のテキストを探します。
+Procura textos que seguem uma forma.
+
+resto de dividir entre
+remainder of dividing by
+resto della divisione per
+除以…的余数
+割った余り
+resto de dividir por
+
+elevado a
+to the power of
+elevato a
+的幂
+の累乗
+elevado a
+
+es distinto de
+is not equal to
+è diverso da
+不等于
+と等しくない
+é diferente de
+
+es parecido a
+is similar to
+è simile a
+近似等于
+とほぼ等しい
+é parecido com
+
+no es parecido a
+is not similar to
+non è simile a
+不近似等于
+とほぼ等しくない
+não é parecido com
+
+es menor que
+is less than
+è minore di
+小于
+より小さい
+é menor que
+
+es mayor que
+is greater than
+è maggiore di
+大于
+より大きい
+é maior que
+
+es menor o igual que
+is at most
+è minore o uguale a
+小于等于
+以下
+é menor ou igual a
+
+es mayor o igual que
+is at least
+è maggiore o uguale a
+大于等于
+以上
+é maior ou igual a
+
+y además
+and also
+e inoltre
+并且
+かつ
+e também
+
+o bien
+or else
+oppure
+或者
+または
+ou então
+
+o, si falta,
+or, if missing,
+o, se manca,
+若缺失则
+なければ
+ou, se faltar,
+
+está en
+is in
+è in
+在其中
+の中にある
+está em
+
+es un
+is a
+è un
+是一种
+の一種
+é um
+
+y (bits)
+and (bits)
+e (bit)
+与（位）
+かつ（ビット）
+e (bits)
+
+o (bits)
+or (bits)
+o (bit)
+或（位）
+または（ビット）
+ou (bits)
+
+uno de los dos (bits)
+one of the two (bits)
+uno dei due (bit)
+异或（位）
+どちらか一方（ビット）
+um dos dois (bits)
+
+mover bits a la izquierda
+shift bits left
+sposta i bit a sinistra
+位左移
+ビットを左へ
+mover bits para a esquerda
+
+mover bits a la derecha
+shift bits right
+sposta i bit a destra
+位右移
+ビットを右へ
+mover bits para a direita
+
+mover bits a la derecha sin signo
+shift bits right without sign
+sposta i bit a destra senza segno
+无符号位右移
+符号なしでビットを右へ
+mover bits para a direita sem sinal
+
+y luego
+and then
+e poi
+然后
+そして
+e depois
+
+sumándole
+adding
+aggiungendo
+加上
+に足す
+somando-lhe
+
+restándole
+subtracting
+togliendo
+减去
+から引く
+subtraindo-lhe
+
+multiplicado por
+multiplied by
+moltiplicato per
+乘以
+に掛ける
+multiplicado por
+
+dividido entre
+divided by
+diviso per
+除以
+を割る
+dividido por
+
+quedándose con el resto de
+keeping the remainder of
+tenendo il resto di
+取余数
+の余りにする
+ficando com o resto de
+
+elevado a la potencia
+raised to the power
+elevato alla potenza
+取幂
+を累乗する
+elevado à potência
+
+si falta, poner
+if missing, set
+se manca, metti
+若缺失则设为
+なければ入れる
+se faltar, pôr
+
+si es falso, poner
+if false, set
+se è falso, metti
+若为假则设为
+偽なら入れる
+se for falso, pôr
+
+si es verdadero, poner
+if true, set
+se è vero, metti
+若为真则设为
+真なら入れる
+se for verdadeiro, pôr
+
+Decir algo a un jugador
+Say something to a player
+Di' qualcosa a un giocatore
+对玩家说话
+プレイヤーに話す
+Dizer algo a um jogador
+
+Decir algo a todos
+Say something to everyone
+Di' qualcosa a tutti
+对所有人说话
+全員に話す
+Dizer algo a todos
+
+Con cada jugador
+With each player
+Con ogni giocatore
+对每个玩家
+プレイヤーごとに
+Com cada jogador
+
+Tocar un sonido a un jugador
+Play a sound to a player
+Riproduci un suono a un giocatore
+对玩家播放声音
+プレイヤーに音を鳴らす
+Tocar um som a um jogador
+
+Dar un objeto
+Give an item
+Dai un oggetto
+给予物品
+アイテムを渡す
+Dar um item
+
+Objeto que lleva en la mano
+Item held in hand
+Oggetto in mano
+手持物品
+手に持つアイテム
+Item que tem na mão
+
+Cambiar el modo de juego
+Change the game mode
+Cambia la modalità di gioco
+更改游戏模式
+ゲームモードを変える
+Mudar o modo de jogo
+
+Dar niveles
+Give levels
+Dai livelli
+给予等级
+レベルを与える
+Dar níveis
+
+Esperar antes de volver a usar un objeto
+Wait before using an item again
+Aspetta prima di riusare un oggetto
+物品使用冷却
+アイテムの再使用まで待つ
+Esperar antes de voltar a usar um item
+
+Hacer aparecer una entidad
+Spawn an entity
+Fai apparire un'entità
+生成实体
+エンティティを出す
+Fazer aparecer uma entidade
+
+Dar un efecto
+Give an effect
+Dai un effetto
+给予效果
+効果を与える
+Dar um efeito
+
+Hacer daño
+Deal damage
+Infliggi danni
+造成伤害
+ダメージを与える
+Causar dano
+
+Curar del todo
+Heal fully
+Cura del tutto
+完全治疗
+全回復する
+Curar totalmente
+
+Vida actual
+Current health
+Salute attuale
+当前生命值
+今の体力
+Vida atual
+
+Llevar a otro sitio
+Move somewhere else
+Porta altrove
+传送到别处
+別の場所へ移動
+Levar para outro sítio
+
+Empujar
+Push
+Spingi
+推动
+押す
+Empurrar
+
+Matar
+Kill
+Uccidi
+杀死
+倒す
+Matar
+
+Hacer desaparecer
+Make disappear
+Fai sparire
+使消失
+消す
+Fazer desaparecer
+
+Poner una etiqueta
+Add a tag
+Metti un'etichetta
+添加标签
+タグを付ける
+Pôr uma etiqueta
+
+Tiene una etiqueta
+Has a tag
+Ha un'etichetta
+有标签
+タグがある
+Tem uma etiqueta
+
+Es de un tipo
+Is of a type
+È di un tipo
+属于某类型
+ある種類である
+É de um tipo
+
+Entidades cercanas
+Nearby entities
+Entità vicine
+附近的实体
+近くのエンティティ
+Entidades próximas
+
+Lanzar un evento de la entidad
+Trigger an entity event
+Lancia un evento dell'entità
+触发实体事件
+エンティティのイベントを出す
+Lançar um evento da entidade
+
+Poner un bloque
+Place a block
+Metti un blocco
+放置方块
+ブロックを置く
+Pôr um bloco
+
+Cambiar este bloque
+Change this block
+Cambia questo blocco
+更改此方块
+このブロックを変える
+Mudar este bloco
+
+Es este bloque
+Is this block
+È questo blocco
+是此方块
+このブロックである
+É este bloco
+
+Mostrar una partícula
+Show a particle
+Mostra una particella
+显示粒子
+粒子を出す
+Mostrar uma partícula
+
+Tocar un sonido en un sitio
+Play a sound somewhere
+Riproduci un suono in un punto
+在某处播放声音
+ある場所で音を鳴らす
+Tocar um som num sítio
+
+Poner la hora
+Set the time
+Imposta l'ora
+设置时间
+時刻を決める
+Pôr a hora
+
+Cambiar el tiempo atmosférico
+Change the weather
+Cambia il meteo
+更改天气
+天気を変える
+Mudar o tempo atmosférico
+
+Una posición
+A position
+Una posizione
+一个位置
+位置
+Uma posição
+
+Una dimensión
+A dimension
+Una dimensione
+一个维度
+ディメンション
+Uma dimensão
+
+Un objeto nuevo
+A new item
+Un nuovo oggetto
+新物品
+新しいアイテム
+Um item novo
+
+Inventario de un jugador
+A player's inventory
+Inventario di un giocatore
+玩家的背包
+プレイヤーの持ち物
+Inventário de um jogador
+
+Soltar un objeto en el suelo
+Drop an item on the ground
+Lascia un oggetto a terra
+把物品丢到地上
+アイテムを地面に落とす
+Largar um item no chão
+
+Es este objeto
+Is this item
+È questo oggetto
+是此物品
+このアイテムである
+É este item
+
+Poner nombre al objeto
+Name the item
+Dai un nome all'oggetto
+为物品命名
+アイテムに名前を付ける
+Dar nome ao item
+
+Poner descripción al objeto
+Give the item a description
+Dai una descrizione all'oggetto
+为物品添加描述
+アイテムに説明を付ける
+Dar descrição ao item
+
+Título grande
+Big title
+Titolo grande
+大标题
+大きなタイトル
+Título grande
+
+Aviso encima de la barra
+Message above the bar
+Avviso sopra la barra
+物品栏上方提示
+バーの上の表示
+Aviso por cima da barra
+
+Pregunta de sí o no
+Yes or no question
+Domanda sì o no
+是否提问
+はい・いいえの質問
+Pergunta de sim ou não
+
+Después de un tiempo
+After a while
+Dopo un po'
+一段时间后
+しばらくしてから
+Depois de um tempo
+
+Cada cierto tiempo
+Every so often
+Ogni tanto tempo
+每隔一段时间
+一定時間ごと
+De tempos a tempos
+
+Esperar aquí
+Wait here
+Aspetta qui
+在此等待
+ここで待つ
+Esperar aqui
+
+En el siguiente instante
+On the next tick
+All'istante successivo
+下一刻
+次のティックで
+No instante seguinte
+
+Parar una repetición
+Stop a repetition
+Ferma una ripetizione
+停止重复
+くり返しを止める
+Parar uma repetição
+
+Instante actual
+Current tick
+Istante attuale
+当前刻
+今のティック
+Instante atual
+
+Si…
+If…
+Se…
+如果…
+もし…
+Se…
+
+Si… y si no…
+If… otherwise…
+Se… altrimenti…
+如果…否则…
+もし…でなければ…
+Se… senão…
+
+Repetir varias veces
+Repeat several times
+Ripeti più volte
+重复多次
+何回かくり返す
+Repetir várias vezes
+
+Con cada uno de una lista
+With each one of a list
+Con ognuno di una lista
+对列表中的每一项
+リストのそれぞれに
+Com cada um de uma lista
+
+Con cada dato de un objeto
+With each value of an object
+Con ogni dato di un oggetto
+对对象的每个数据
+オブジェクトの各データに
+Com cada dado de um objeto
+
+Otro caso
+Another case
+Altro caso
+另一种情况
+別の場合
+Outro caso
+
+Intentar y avisar si falla
+Try and warn if it fails
+Prova e avvisa se fallisce
+尝试并在失败时提示
+ためして失敗したら知らせる
+Tentar e avisar se falhar
+
+Salir de la repetición
+Leave the repetition
+Esci dalla ripetizione
+退出重复
+くり返しから抜ける
+Sair da repetição
+
+Grupo de pasos
+Group of steps
+Gruppo di passi
+一组步骤
+手順のまとまり
+Grupo de passos
+
+Nombre para una repetición
+Name for a repetition
+Nome per una ripetizione
+重复的名称标记
+くり返しに付ける名前
+Nome para uma repetição
+
+Variable fija
+Fixed variable
+Variabile fissa
+固定变量
+固定の変数
+Variável fixa
+
+Variable que cambia
+Changing variable
+Variabile che cambia
+可变变量
+変わる変数
+Variável que muda
+
+Cambiar una variable
+Change a variable
+Cambia una variabile
+更改变量
+変数を変える
+Mudar uma variável
+
+Sumar uno
+Add one
+Aggiungi uno
+加一
+1足す
+Somar um
+
+Sumar una cantidad
+Add an amount
+Aggiungi una quantità
+加上数量
+数を足す
+Somar uma quantidade
+
+Guardar un dato de un jugador
+Save a player's value
+Salva un dato di un giocatore
+保存玩家数据
+プレイヤーのデータを保存
+Guardar um dado de um jogador
+
+Leer un dato de un jugador
+Read a player's value
+Leggi un dato di un giocatore
+读取玩家数据
+プレイヤーのデータを読む
+Ler um dado de um jogador
+
+Guardar un dato del mundo
+Save a world value
+Salva un dato del mondo
+保存世界数据
+ワールドのデータを保存
+Guardar um dado do mundo
+
+Leer un dato del mundo
+Read a world value
+Leggi un dato del mondo
+读取世界数据
+ワールドのデータを読む
+Ler um dado do mundo
+
+Sumar puntos en un marcador
+Add points on a scoreboard
+Aggiungi punti a un punteggio
+记分板加分
+スコアに点を足す
+Somar pontos num marcador
+
+Crear un marcador
+Create a scoreboard
+Crea un punteggio
+创建记分项
+スコアを作る
+Criar um marcador
+
+Sacar varios datos a la vez
+Take out several values at once
+Estrai più dati insieme
+一次取出多个数据
+データをまとめて取り出す
+Tirar vários dados de uma vez
+
+Suma
+Addition
+Somma
+加法
+足し算
+Soma
+
+Resta
+Subtraction
+Sottrazione
+减法
+引き算
+Subtração
+
+Multiplicación
+Multiplication
+Moltiplicazione
+乘法
+掛け算
+Multiplicação
+
+División
+Division
+Divisione
+除法
+割り算
+Divisão
+
+Resto de una división
+Remainder of a division
+Resto di una divisione
+除法余数
+割り算の余り
+Resto de uma divisão
+
+Potencia
+Power
+Potenza
+幂
+累乗
+Potência
+
+Es igual a
+Is equal to
+È uguale a
+等于
+等しい
+É igual a
+
+Es distinto de
+Is not equal to
+È diverso da
+不等于
+等しくない
+É diferente de
+
+Es mayor que
+Is greater than
+È maggiore di
+大于
+より大きい
+É maior que
+
+Es menor que
+Is less than
+È minore di
+小于
+より小さい
+É menor que
+
+Se cumplen las dos
+Both are true
+Sono vere entrambe
+两者都成立
+両方合う
+Cumprem-se as duas
+
+Se cumple alguna
+Either is true
+Almeno una è vera
+任一成立
+どちらか合う
+Cumpre-se alguma
+
+Lo contrario
+The opposite
+Il contrario
+相反
+反対
+O contrário
+
+Número entero al azar
+Random whole number
+Numero intero a caso
+随机整数
+ランダムな整数
+Número inteiro ao acaso
+
+Una de cada varias veces
+One time in several
+Una volta ogni tante
+几次中的一次
+何回かに1回
+Uma em cada várias vezes
+
+Redondear
+Round
+Arrotonda
+四舍五入
+四捨五入
+Arredondar
+
+El mayor de dos
+The larger of two
+Il maggiore di due
+两者中较大的
+大きい方
+O maior de dois
+
+El menor de dos
+The smaller of two
+Il minore di due
+两者中较小的
+小さい方
+O menor de dois
+
+El texto contiene
+The text contains
+Il testo contiene
+文本包含
+テキストに含まれる
+O texto contém
+
+Cambiar parte de un texto
+Change part of a text
+Cambia parte di un testo
+更改部分文本
+テキストの一部を変える
+Mudar parte de um texto
+
+Pasar a número
+Turn into a number
+Converti in numero
+转为数字
+数に変える
+Passar a número
+
+Uno al azar de una lista
+A random one from a list
+Uno a caso di una lista
+列表中随机一项
+リストからランダムに1つ
+Um ao acaso de uma lista
+
+Cuántos hay
+How many there are
+Quanti ce ne sono
+有多少个
+いくつあるか
+Quantos há
+
+Los que cumplen algo
+Those that meet something
+Quelli che soddisfano qualcosa
+符合条件的项
+条件に合うもの
+Os que cumprem algo
+
+Convertir cada uno
+Convert each one
+Converti ognuno
+转换每一项
+それぞれを変換
+Converter cada um
+
+Ordenar
+Sort
+Ordina
+排序
+並べ替え
+Ordenar
+
+Añadir a una lista
+Add to a list
+Aggiungi a una lista
+添加到列表
+リストに追加
+Acrescentar a uma lista
+
+Tabla de nombres y valores
+Table of names and values
+Tabella di nomi e valori
+名称与值的表
+名前と値の表
+Tabela de nomes e valores
+
+Lista sin repetidos
+List without repeats
+Lista senza ripetizioni
+无重复列表
+重複なしのリスト
+Lista sem repetidos
+
+Convertir en texto para guardar
+Turn into text to save
+Converti in testo per salvare
+转为文本以便保存
+保存用にテキスト化
+Converter em texto para guardar
+
+Leer datos de un texto
+Read data from text
+Leggi dati da un testo
+从文本读取数据
+テキストからデータを読む
+Ler dados de um texto
+
+Función que puede esperar
+Function that can wait
+Funzione che può aspettare
+可等待的函数
+待てる関数
+Função que pode esperar
+
+Función que trabaja poco a poco
+Function that works bit by bit
+Funzione che lavora un po' alla volta
+逐步执行的函数
+少しずつ働く関数
+Função que trabalha aos poucos
+
+Devolver un resultado
+Return a result
+Restituisci un risultato
+返回结果
+結果を返す
+Devolver um resultado
+
+Terminar la función
+End the function
+Termina la funzione
+结束函数
+関数を終える
+Terminar a função
+
+Pasos para guardar o pasar
+Steps to save or pass on
+Passi da salvare o passare
+可保存或传递的步骤
+保存・受け渡し用の手順
+Passos para guardar ou passar
+
+Clase que amplía otra
+Class that extends another
+Classe che ne estende un'altra
+扩展另一个类的类
+別のクラスを広げるクラス
+Classe que amplia outra
+
+Crear un objeto de una clase
+Create an object of a class
+Crea un oggetto di una classe
+创建类的对象
+クラスのオブジェクトを作る
+Criar um objeto de uma classe
+
+Este objeto
+This object
+Questo oggetto
+此对象
+このオブジェクト
+Este objeto
+
+Dato privado
+Private value
+Dato privato
+私有数据
+非公開データ
+Dado privado
+
+Dato común a todos
+Value shared by all
+Dato comune a tutti
+共有数据
+共通のデータ
+Dado comum a todos
+
+Usar algo de otro archivo
+Use something from another file
+Usa qualcosa da un altro file
+使用其他文件中的内容
+別のファイルのものを使う
+Usar algo de outro ficheiro
+
+Cargar otro archivo
+Load another file
+Carica un altro file
+加载其他文件
+別のファイルを読み込む
+Carregar outro ficheiro
+
+Compartir una función
+Share a function
+Condividi una funzione
+共享函数
+関数を共有
+Partilhar uma função
+
+Compartir un valor
+Share a value
+Condividi un valore
+共享值
+値を共有
+Partilhar um valor
+
+Cargar un archivo cuando haga falta
+Load a file when needed
+Carica un file quando serve
+需要时加载文件
+必要な時にファイルを読む
+Carregar um ficheiro quando fizer falta
+
+Función con tipos
+Function with types
+Funzione con tipi
+带类型的函数
+型つき関数
+Função com tipos
+
+Función para cualquier tipo
+Function for any type
+Funzione per qualsiasi tipo
+适用任意类型的函数
+どんな型にも使える関数
+Função para qualquer tipo
+
+Tratar un valor como un tipo
+Treat a value as a type
+Tratta un valore come un tipo
+把值视为某类型
+値をある型として扱う
+Tratar um valor como um tipo
+
+Dato que puede faltar
+Value that may be missing
+Dato che può mancare
+可缺失的数据
+なくてもよいデータ
+Dado que pode faltar
+
+Escribir en el registro
+Write to the log
+Scrivi nel registro
+写入日志
+ログに書く
+Escrever no registo
+
+Sumarle algo
+Add something to it
+Aggiungigli qualcosa
+加上一些
+何か足す
+Somar-lhe algo
+
+Restarle algo
+Subtract something from it
+Toglili qualcosa
+减去一些
+何か引く
+Subtrair-lhe algo
+
+Multiplicarlo
+Multiply it
+Moltiplicalo
+相乘
+掛ける
+Multiplicá-lo
+
+Dividirlo
+Divide it
+Dividilo
+相除
+割る
+Dividi-lo
+
+Comparar si es igual
+Compare if equal
+Confronta se è uguale
+比较是否相等
+等しいか比べる
+Comparar se é igual
+
+Comparar si es distinto
+Compare if different
+Confronta se è diverso
+比较是否不等
+違うか比べる
+Comparar se é diferente
+
+Comparar si es mayor
+Compare if greater
+Confronta se è maggiore
+比较是否更大
+大きいか比べる
+Comparar se é maior
+
+Comparar si es menor
+Compare if less
+Confronta se è minore
+比较是否更小
+小さいか比べる
+Comparar se é menor
+
+Que se cumpla también
+This must be true too
+Che sia vero anche
+还要成立
+これも合うこと
+Que se cumpra também
+
+O que se cumpla
+Or this is true
+O che sia vero
+或者成立
+または合うこと
+Ou que se cumpra
+
+Si falta, usar otro
+If missing, use another
+Se manca, usane un altro
+缺失时用另一个
+なければ別の値
+Se faltar, usar outro
+
+Uno u otro según este
+One or the other depending on this
+Uno o l'altro in base a questo
+据此二选一
+これによってどちらか
+Um ou outro conforme este
+
+Meterlo en un texto
+Put it in a text
+Mettilo in un testo
+放入文本
+テキストに入れる
+Metê-lo num texto
+
+Redondearlo
+Round it
+Arrotondalo
+取整
+四捨五入する
+Arredondá-lo
+
+Esperar a que termine
+Wait for it to finish
+Aspetta che finisca
+等待完成
+終わるまで待つ
+Esperar que termine
+
+Meterlo en una lista
+Put it in a list
+Mettilo in una lista
+放入列表
+リストに入れる
+Metê-lo numa lista
+
+Antes de que {0}
+Before {0}
+Prima che {0}
+在{0}之前
+{0}前に
+Antes que {0}
+
+Antes de {0}
+Before {0}
+Prima di {0}
+{0} 之前
+{0} の前
+Antes de {0}
+
+Cuando {0}
+When {0}
+Quando {0}
+当{0}时
+{0}とき
+Quando {0}
+
+Cuando pasa {0}
+When {0} happens
+Quando succede {0}
+当 {0} 发生时
+{0} が起きたとき
+Quando acontece {0}
+
+Añadir un bloque aquí
+Add a block here
+Aggiungi un blocco qui
+在此添加积木
+ここにブロックを追加
+Acrescentar um bloco aqui
+
+Añade el primer bloque
+Add the first block
+Aggiungi il primo blocco
+添加第一个积木
+最初のブロックを追加
+Acrescenta o primeiro bloco
+
+Opciones del bloque
+Block options
+Opzioni del blocco
+积木选项
+ブロックのオプション
+Opções do bloco
+
+Si no, pero
+Otherwise, if
+Altrimenti, se
+否则如果
+でなければ、もし
+Senão, se
+
+Si no
+Otherwise
+Altrimenti
+否则
+でなければ
+Senão
+
+Si falla
+If it fails
+Se fallisce
+如果失败
+失敗したら
+Se falhar
+
+Pase lo que pase
+Whatever happens
+In ogni caso
+无论如何
+どうなっても
+Aconteça o que acontecer
+
+con el error en
+with the error in
+con l'errore in
+错误存于
+エラーの入れ物
+com o erro em
+
+Quitar esta parte
+Remove this part
+Togli questa parte
+移除此部分
+この部分を消す
+Tirar esta parte
+
+Si no, pero…
+Otherwise, if…
+Altrimenti, se…
+否则如果…
+でなければ、もし…
+Senão, se…
+
+compartido
+shared
+condiviso
+已共享
+共有
+partilhado
+
+puede esperar
+can wait
+può aspettare
+可等待
+待てる
+pode esperar
+
+solo si
+only if
+solo se
+仅当
+次の時だけ
+só se
+
+de tipo
+of type
+di tipo
+类型
+型は
+do tipo
+
+darle un valor
+give it a value
+dagli un valore
+赋值
+値を入れる
+dar-lhe um valor
+
+poner
+set
+metti
+设置
+入れる
+pôr
+
+cambiar
+change
+cambia
+更改
+変える
+mudar
+
+sumar 1 a
+add 1 to
+aggiungi 1 a
+加 1：
+1足す：
+somar 1 a
+
+restar 1 a
+subtract 1 from
+togli 1 a
+减 1：
+1引く：
+subtrair 1 a
+
+Si
+If
+Se
+如果
+もし
+Se
+
+Según
+Depending on
+In base a
+根据
+次によって
+Conforme
+
+Si es
+If it is
+Se è
+如果是
+次なら
+Se for
+
+desde
+from
+da
+从
+次から
+desde
+
+mientras
+while
+finché
+当
+次の間
+enquanto
+
+empezando con
+starting with
+iniziando con
+初始
+最初に
+começando com
+
+y cada vez
+and each time
+e ogni volta
+每次
+毎回
+e de cada vez
+
+Con cada
+With each
+Con ogni
+对每个
+それぞれの
+Com cada
+
+de
+of
+di
+的
+の
+de
+
+Devolver
+Return
+Restituisci
+返回
+返す
+Devolver
+
+Terminar aquí
+End here
+Termina qui
+在此结束
+ここで終わる
+Terminar aqui
+
+con un resultado
+with a result
+con un risultato
+带结果
+結果つきで
+com um resultado
+
+Lanzar el error
+Throw the error
+Lancia l'errore
+抛出错误
+エラーを出す
+Lançar o erro
+
+Repetición llamada
+Repetition named
+Ripetizione chiamata
+重复，名称
+くり返しの名前
+Repetição chamada
+
+común a todos
+shared by all
+comune a tutti
+全体共有
+全部に共通
+comum a todos
+
+devuelve
+returns
+restituisce
+返回
+返すもの
+devolve
+
+Al cambiar
+When changing
+Quando cambia
+更改时
+変えるとき
+Ao mudar
+
+que amplía
+extending
+che estende
+扩展自
+次を広げる
+que amplia
+
+con la forma
+with the shape
+con la forma
+符合结构
+次の形の
+com a forma
+
+Usar
+Use
+Usa
+使用
+使う
+Usar
+
+Cargar
+Load
+Carica
+加载
+読み込む
+Carregar
+
+todo
+everything
+tutto
+全部
+すべて
+tudo
+
+Opciones
+Options
+Opzioni
+选项
+選択肢
+Opções
+
+puede faltar
+may be missing
+può mancare
+可缺失
+なくてもよい
+pode faltar
+
+apagado
+off
+spento
+已关闭
+オフ
+desligado
+
+fija
+fixed
+fissa
+固定
+固定
+fixa
+
+que cambia
+changing
+che cambia
+可变
+変わる
+que muda
+
+antigua (var)
+old (var)
+vecchia (var)
+旧式 (var)
+古い形 (var)
+antiga (var)
+
+Clase de variable
+Kind of variable
+Tipo di variabile
+变量种类
+変数の種類
+Tipo de variável
+
+sacados de
+taken from
+presi da
+取自
+次から取り出す
+tirados de
+
+con
+with
+con
+带
+データ
+com
+
+Quitar este dato
+Remove this value
+Togli questo dato
+移除此数据
+このデータを消す
+Tirar este dado
+
+Recibir otro dato
+Receive another value
+Ricevi un altro dato
+接收另一个数据
+データをもう1つ受け取る
+Receber outro dado
+
+Cambiar este valor
+Change this value
+Cambia questo valore
+更改此值
+この値を変える
+Mudar este valor
+
+dato
+value
+dato
+数据
+データ
+dado
+
+Añadir: {0}
+Add: {0}
+Aggiungi: {0}
+添加：{0}
+追加：{0}
+Acrescentar: {0}
+
+Añadir un dato
+Add a value
+Aggiungi un dato
+添加数据
+データを追加
+Acrescentar um dado
+
+esperar a
+wait for
+aspetta
+等待
+待つ
+esperar por
+
+Añadir un dato al texto
+Add a value to the text
+Aggiungi un dato al testo
+向文本添加数据
+テキストにデータを追加
+Acrescentar um dado ao texto
+
+este objeto
+this object
+questo oggetto
+此对象
+このオブジェクト
+este objeto
+
+elemento
+item
+elemento
+第
+要素
+elemento
+
+no se cumple
+not true that
+non è vero che
+不成立
+合わない
+não se cumpre
+
+menos
+minus
+meno
+负
+マイナス
+menos
+
+número de
+number of
+numero di
+数字
+数
+número de
+
+bits al revés de
+flipped bits of
+bit invertiti di
+按位取反
+ビット反転
+bits ao contrário de
+
+si se cumple
+if true
+se è vero
+如果成立
+合えば
+se se cumprir
+
+entonces
+then
+allora
+则
+なら
+então
+
+si no
+otherwise
+altrimenti
+否则
+でなければ
+senão
+
+dar y seguir después
+give and go on later
+dai e continua dopo
+给出后稍后继续
+渡して後で続ける
+dar e continuar depois
+
+todo lo de
+everything in
+tutto ciò che è in
+全部来自
+すべての中身
+tudo o que está em
+
+clase de valor de
+kind of value of
+tipo di valore di
+值类型
+値の種類
+tipo de valor de
+
+borrar
+delete
+cancella
+删除
+消す
+apagar
+
+como
+as
+come
+作为
+として
+como
+
+con la forma de
+with the shape of
+con la forma di
+符合结构
+次の形で
+com a forma de
+
+seguro
+surely
+sicuro
+确定
+必ず
+de certeza
+
+lista vacía
+empty list
+lista vuota
+空列表
+空のリスト
+lista vazia
+
+para
+for
+per
+对
+について
+para
+
+pasos
+steps
+passi
+步骤
+手順
+passos
+
+Convertir en varios pasos
+Turn into several steps
+Converti in più passi
+转换为多个步骤
+複数の手順にする
+Converter em vários passos
+
+hacer…
+do…
+fai…
+执行…
+行う…
+fazer…
+
+hacer
+do
+fai
+执行
+行う
+fazer
+
+Objetos
+Items
+Oggetti
+物品
+アイテム
+Itens
+
+Programa
+Program
+Programma
+程序
+プログラム
+Programa
+
+Bloques para añadir
+Blocks to add
+Blocchi da aggiungere
+可添加的积木
+追加できるブロック
+Blocos para acrescentar
+
+El código tiene un error en la línea {0}: {1}
+The code has an error on line {0}: {1}
+Il codice ha un errore alla riga {0}: {1}
+代码第 {0} 行有错误：{1}
+コードの {0} 行目にエラー：{1}
+O código tem um erro na linha {0}: {1}
+
+Programa sin escribir código
+Program without writing code
+Programma senza scrivere codice
+无需写代码即可编程
+コードを書かずにプログラム
+Programa sem escrever código
+
+Arrastra un bloque desde la izquierda o pulsa en él. Empieza por «Cuando pasa algo» y mete dentro lo que quieres que ocurra.
+Drag a block from the left or click it. Start with “When something happens” and put inside what you want to happen.
+Trascina un blocco da sinistra o cliccalo. Inizia da «Quando succede qualcosa» e metti dentro ciò che vuoi che accada.
+从左侧拖动或点击积木。从“当某事发生”开始，把想发生的事放进去。
+左からブロックをドラッグするかクリックします。「何かが起きたとき」から始めて、起こしたいことを中に入れます。
+Arrasta um bloco da esquerda ou clica nele. Começa por «Quando acontece algo» e mete dentro o que queres que aconteça.
+
+Cerrar todo
+Collapse all
+Chiudi tutto
+全部折叠
+すべて閉じる
+Fechar tudo
+
+Abrir todo
+Expand all
+Apri tutto
+全部展开
+すべて開く
+Abrir tudo
+
+El juego todavía no lo usa
+The game does not use it yet
+Il gioco non lo usa ancora
+游戏尚未使用它
+ゲームはまだ使っていません
+O jogo ainda não o usa
+
+Hacer que «{0}» cargue este archivo
+Make “{0}” load this file
+Fai caricare questo file da «{0}»
+让“{0}”加载此文件
+「{0}」からこのファイルを読み込む
+Fazer com que «{0}» carregue este ficheiro
+
+Ir al siguiente aviso
+Go to the next warning
+Vai al prossimo avviso
+转到下一条提示
+次の警告へ
+Ir para o próximo aviso
+
+Sin errores
+No errors
+Nessun errore
+没有错误
+エラーなし
+Sem erros
+
+Así no se entendería el código, no se ha cambiado: {0}
+The code would not make sense like that, nothing was changed: {0}
+Così il codice non si capirebbe, non è stato cambiato: {0}
+这样代码将无法理解，未作更改：{0}
+それではコードが正しくないため変更していません：{0}
+Assim o código não se entenderia, não foi mudado: {0}
+
+Elige antes un bloque «Según».
+First choose a “Depending on” block.
+Prima scegli un blocco «In base a».
+请先选择“根据”积木。
+先に「次によって」のブロックを選んでください。
+Escolhe antes um bloco «Conforme».
+
+Elige antes una lista de opciones.
+First choose a list of options.
+Prima scegli una lista di opzioni.
+请先选择选项列表。
+先に選択肢のリストを選んでください。
+Escolhe antes uma lista de opções.
+
+Elige antes una forma.
+First choose a shape.
+Prima scegli una forma.
+请先选择结构。
+先に形を選んでください。
+Escolhe antes uma forma.
+
+Elige antes una clase.
+First choose a class.
+Prima scegli una classe.
+请先选择类。
+先にクラスを選んでください。
+Escolhe antes uma classe.
+
+Bloque copiado.
+Block copied.
+Blocco copiato.
+积木已复制。
+ブロックをコピーしました。
+Bloco copiado.
+
+Un nombre empieza por una letra y no lleva espacios ni signos.
+A name starts with a letter and has no spaces or symbols.
+Un nome inizia con una lettera e non ha spazi né simboli.
+名称以字母开头，不含空格或符号。
+名前は文字で始まり、空白や記号は使えません。
+Um nome começa por uma letra e não leva espaços nem sinais.
+
+Otros archivos usan ese nombre. Cámbialo desde el código con F2 y se cambiará en todos.
+Other files use that name. Change it from the code with F2 and it will change in all of them.
+Altri file usano quel nome. Cambialo dal codice con F2 e cambierà in tutti.
+其他文件使用该名称。在代码中用 F2 更改即可全部更新。
+ほかのファイルもその名前を使っています。コードで F2 を押して変えると全部変わります。
+Outros ficheiros usam esse nome. Muda-o no código com F2 e mudará em todos.
+
+Nombre del dato…
+Name of the value…
+Nome del dato…
+数据名称…
+データの名前…
+Nome do dado…
+
+Los que admite
+The ones it accepts
+Quelli che accetta
+可接受的
+使えるもの
+Os que aceita
+
+De este archivo
+From this file
+Di questo file
+来自此文件
+このファイルのもの
+Deste ficheiro
+
+Añadir un bloque
+Add a block
+Aggiungi un blocco
+添加积木
+ブロックを追加
+Acrescentar um bloco
+
+¿Qué quieres que pase?
+What do you want to happen?
+Cosa vuoi che succeda?
+你想让什么发生？
+何を起こしたいですか？
+O que queres que aconteça?
+
+Lo más usado
+Most used
+I più usati
+最常用
+よく使うもの
+O mais usado
+
+Recetas completas
+Complete recipes
+Ricette complete
+完整范例
+完成済みの例
+Receitas completas
+
+Todo Minecraft
+All of Minecraft
+Tutto Minecraft
+全部 Minecraft
+Minecraft のすべて
+Todo o Minecraft
+
+Valor: {0}
+Value: {0}
+Valore: {0}
+值：{0}
+値：{0}
+Valor: {0}
+
+Buscar o escribir…
+Search or type…
+Cerca o scrivi…
+搜索或输入…
+検索または入力…
+Procurar ou escrever…
+
+Encaja aquí
+Fits here
+Va bene qui
+适合这里
+ここに合うもの
+Encaixa aqui
+
+Valor nuevo
+New value
+Nuovo valore
+新值
+新しい値
+Valor novo
+
+Con {0}
+With {0}
+Con {0}
+用 {0}
+{0} を使って
+Com {0}
+
+Sacar algo de {0}
+Get something from {0}
+Prendi qualcosa da {0}
+从 {0} 取出
+{0} から取り出す
+Tirar algo de {0}
+
+Lo que hay a mano
+What is at hand
+Ciò che c'è a portata
+手边可用的
+手元にあるもの
+O que há à mão
+
+Ver su código
+See its code
+Vedi il suo codice
+查看代码
+コードを見る
+Ver o seu código
+
+Pegar debajo
+Paste below
+Incolla sotto
+粘贴到下方
+下に貼り付け
+Colar por baixo
+
+Meter en «Si…»
+Put inside “If…”
+Metti in «Se…»
+放入“如果…”
+「もし…」に入れる
+Meter em «Se…»
+
+Meter en «Repetir»
+Put inside “Repeat”
+Metti in «Ripeti»
+放入“重复”
+「くり返す」に入れる
+Meter em «Repetir»
+
+Meter en «Intentar»
+Put inside “Try”
+Metti in «Prova»
+放入“尝试”
+「ためす」に入れる
+Meter em «Tentar»
+
+Apagar (dejar como nota)
+Turn off (keep as a note)
+Spegni (lascia come nota)
+关闭（保留为备注）
+オフにする（メモとして残す）
+Desligar (deixar como nota)
+
+Buscar un bloque…
+Search for a block…
+Cerca un blocco…
+搜索积木…
+ブロックを検索…
+Procurar um bloco…
+
+Buscar un bloque
+Search for a block
+Cerca un blocco
+搜索积木
+ブロックを検索
+Procurar um bloco
+
+Aquí salen las funciones que crees y las que compartan tus otros scripts.
+The functions you create and the ones your other scripts share appear here.
+Qui appaiono le funzioni che crei e quelle condivise dai tuoi altri script.
+这里显示你创建的函数以及其他脚本共享的函数。
+自分で作った関数と、ほかのスクリプトが共有する関数がここに出ます。
+Aqui aparecem as funções que criares e as que os teus outros scripts partilharem.
+
+Descarga los datos de Minecraft en Ajustes para ver aquí todo lo que se puede usar.
+Download the Minecraft data in Settings to see everything you can use here.
+Scarica i dati di Minecraft in Impostazioni per vedere qui tutto ciò che puoi usare.
+在“设置”中下载 Minecraft 数据，即可在此查看所有可用内容。
+設定で Minecraft のデータをダウンロードすると、使えるものがすべてここに出ます。
+Descarrega os dados do Minecraft em Definições para veres aqui tudo o que se pode usar.
+
+No hay nada con ese nombre.
+There is nothing with that name.
+Non c'è nulla con quel nome.
+没有该名称的内容。
+その名前のものはありません。
+Não há nada com esse nome.
+
+Qué hace este programa
+What this program does
+Cosa fa questo programma
+此程序的作用
+このプログラムの内容
+O que faz este programa
+
+Todavía no hace nada.
+It does nothing yet.
+Non fa ancora nulla.
+还没有任何作用。
+まだ何もしません。
+Ainda não faz nada.
+
+Cómo se usa
+How to use it
+Come si usa
+使用方法
+使い方
+Como se usa
+
+Arrastra bloques desde la izquierda o pulsa en ellos.
+Drag blocks from the left or click them.
+Trascina i blocchi da sinistra o cliccali.
+从左侧拖动或点击积木。
+左からブロックをドラッグするかクリックします。
+Arrasta blocos da esquerda ou clica neles.
+
+La flecha de cada valor enseña todo lo que se puede poner ahí.
+The arrow on each value shows everything that can go there.
+La freccia di ogni valore mostra tutto ciò che si può mettere lì.
+每个值的箭头会显示可放入的所有内容。
+値の矢印で、そこに入れられるものがすべて見られます。
+A seta de cada valor mostra tudo o que se pode pôr ali.
+
+Con el ratón entre dos bloques sale un + para añadir algo en medio.
+With the mouse between two blocks a + appears to add something in between.
+Con il mouse tra due blocchi appare un + per aggiungere qualcosa in mezzo.
+鼠标移到两个积木之间会出现 +，可在中间添加。
+2つのブロックの間にマウスを置くと + が出て、間に追加できます。
+Com o rato entre dois blocos aparece um + para acrescentar algo no meio.
+
+Ctrl+Z deshace cualquier cambio.
+Ctrl+Z undoes any change.
+Ctrl+Z annulla qualsiasi modifica.
+Ctrl+Z 可撤销任何更改。
+Ctrl+Z でどの変更も元に戻せます。
+Ctrl+Z desfaz qualquer mudança.
+
+El botón «Código» enseña lo que se va escribiendo.
+The “Code” button shows what is being written.
+Il pulsante «Codice» mostra ciò che viene scritto.
+“代码”按钮显示正在生成的代码。
+「コード」ボタンで書かれていく内容が見られます。
+O botão «Código» mostra o que se vai escrevendo.
+
+Tipo:\s
+Type:\s
+Tipo:\s
+类型：
+型：
+Tipo:\s
+
+Cambiar…
+Change…
+Cambia…
+更改…
+変える…
+Mudar…
+
+Otros archivos pueden usarlo
+Other files can use it
+Altri file possono usarlo
+其他文件可以使用
+ほかのファイルから使える
+Outros ficheiros podem usá-lo
+
+Puede esperar
+Can wait
+Può aspettare
+可等待
+待てる
+Pode esperar
+
+Común a todos
+Shared by all
+Comune a tutti
+全体共有
+全部に共通
+Comum a todos
+
+Decir qué devuelve
+Say what it returns
+Di' cosa restituisce
+指定返回类型
+返すものを決める
+Dizer o que devolve
+
+Decir el tipo
+Say the type
+Di' il tipo
+指定类型
+型を決める
+Dizer o tipo
+
+Nota de este bloque
+Note for this block
+Nota di questo blocco
+此积木的备注
+このブロックのメモ
+Nota deste bloco
+
+Para qué sirve…
+What it is for…
+A cosa serve…
+用途…
+何のためか…
+Para que serve…
+
+Su código
+Its code
+Il suo codice
+其代码
+コード
+O seu código
+
+Código del bloque
+Block code
+Codice del blocco
+积木的代码
+ブロックのコード
+Código do bloco
+
+Ayuda oficial
+Official help
+Aiuto ufficiale
+官方帮助
+公式ヘルプ
+Ajuda oficial
+
+Escribir código
+Write code
+Scrivi codice
+编写代码
+コードを書く
+Escrever código
+
+Usar tal cual
+Use as is
+Usa così com'è
+原样使用
+そのまま使う
+Usar tal como está
+
+Añadido a «{0}». Guárdalo para que el juego lo use.
+Added to “{0}”. Save it so the game uses it.
+Aggiunto a «{0}». Salvalo perché il gioco lo usi.
+已添加到“{0}”。保存后游戏才会使用。
+「{0}」に追加しました。保存するとゲームで使われます。
+Acrescentado a «{0}». Guarda-o para o jogo o usar.
+
+El juego ya usa este archivo: se carga desde «{0}».
+The game now uses this file: it is loaded from “{0}”.
+Il gioco ora usa questo file: si carica da «{0}».
+游戏现在会使用此文件：由“{0}”加载。
+ゲームがこのファイルを使うようになりました（「{0}」から読み込み）。
+O jogo já usa este ficheiro: é carregado a partir de «{0}».
+
+Programar con bloques, sin escribir código
+Program with blocks, without writing code
+Programma con i blocchi, senza scrivere codice
+用积木编程，无需写代码
+ブロックでプログラム（コード不要）
+Programar com blocos, sem escrever código
+
+Programar con bloques
+Program with blocks
+Programma con i blocchi
+用积木编程
+ブロックでプログラム
+Programar com blocos
+
+Programa arrastrando bloques, sin escribir código. Por debajo es un script normal.
+Program by dragging blocks, without writing code. Underneath it is a normal script.
+Programma trascinando blocchi, senza scrivere codice. Sotto è uno script normale.
+拖动积木编程，无需写代码。底层仍是普通脚本。
+ブロックをドラッグしてプログラムします。中身は普通のスクリプトです。
+Programa arrastando blocos, sem escrever código. Por baixo é um script normal.
+
+Programar con bloques (TypeScript)
+Program with blocks (TypeScript)
+Programma con i blocchi (TypeScript)
+用积木编程（TypeScript）
+ブロックでプログラム（TypeScript）
+Programar com blocos (TypeScript)
+
+Lo mismo en TypeScript, que avisa de más errores antes de entrar en el juego.
+The same in TypeScript, which catches more mistakes before you enter the game.
+Lo stesso in TypeScript, che segnala più errori prima di entrare nel gioco.
+同样的功能，使用 TypeScript，能在进入游戏前发现更多错误。
+TypeScript 版です。ゲームに入る前により多くのまちがいを知らせます。
+O mesmo em TypeScript, que avisa de mais erros antes de entrar no jogo.
+
+«{0}» no existe en este addon.
+“{0}” does not exist in this addon.
+«{0}» non esiste in questo addon.
+“{0}”在此附加包中不存在。
+「{0}」はこのアドオンにありません。
+«{0}» não existe neste addon.
+
+1 error
+1 error
+1 errore
+1 个错误
+エラー 1 件
+1 erro
+
+1 advertencia
+1 warning
+1 avvertenza
+1 个警告
+警告 1 件
+1 advertência
+
+{0} advertencias
+{0} warnings
+{0} avvertenze
+{0} 个警告
+警告 {0} 件
+{0} advertências
+
+1 nota
+1 note
+1 nota
+1 条备注
+メモ 1 件
+1 nota
+
+{0} notas
+{0} notes
+{0} note
+{0} 条备注
+メモ {0} 件
+{0} notas
+
+Bloque de referencia
+Reference block
+Blocco di riferimento
+参考方块
+目安のブロック
+Bloco de referência
+
+Jugador de referencia
+Reference player
+Giocatore di riferimento
+参考玩家
+目安のプレイヤー
+Jogador de referência
+
+Recorridos
+Paths
+Percorsi
+轨迹
+軌跡
+Percursos
+
+Flechas de velocidad
+Speed arrows
+Frecce di velocità
+速度箭头
+速度の矢印
+Setas de velocidade
+
+Hacia dónde mira cada una
+Where each one faces
+Dove guarda ognuna
+每个粒子的朝向
+それぞれの向き
+Para onde olha cada uma
+
+Cámara quieta
+Still camera
+Telecamera ferma
+固定镜头
+カメラ固定
+Câmara parada
+
+Da la vuelta
+Goes around
+Gira intorno
+环绕
+まわりを回る
+Dá a volta
+
+Se acerca
+Moves closer
+Si avvicina
+靠近
+近づく
+Aproxima-se
+
+Se aleja
+Moves away
+Si allontana
+远离
+遠ざかる
+Afasta-se
+
+Sube
+Goes up
+Sale
+上升
+上がる
+Sobe
+
+Sube dando vueltas
+Goes up in circles
+Sale girando
+螺旋上升
+回りながら上がる
+Sobe às voltas
+
+Copiar foto
+Copy picture
+Copia foto
+复制图片
+画像をコピー
+Copiar foto
+
+Foto copiada
+Picture copied
+Foto copiata
+图片已复制
+画像をコピーしました
+Foto copiada
+
+Guardar foto
+Save picture
+Salva foto
+保存图片
+画像を保存
+Guardar foto
+
+Grabar GIF…
+Record GIF…
+Registra GIF…
+录制 GIF…
+GIF を録画…
+Gravar GIF…
+
+Grabar vídeo…
+Record video…
+Registra video…
+录制视频…
+動画を録画…
+Gravar vídeo…
+
+Grabar GIF
+Record GIF
+Registra GIF
+录制 GIF
+GIF を録画
+Gravar GIF
+
+Grabar vídeo
+Record video
+Registra video
+录制视频
+動画を録画
+Gravar vídeo
+
+Desde el principio del efecto
+From the start of the effect
+Dall'inizio dell'effetto
+从效果开头
+エフェクトの最初から
+Desde o início do efeito
+
+Grabar
+Record
+Registra
+录制
+録画
+Gravar
+
+Grabando…
+Recording…
+Registrazione…
+正在录制…
+録画中…
+A gravar…
+
+Grabando… {0} %
+Recording… {0} %
+Registrazione… {0} %
+正在录制… {0} %
+録画中… {0} %
+A gravar… {0} %
+
+Guardando…
+Saving…
+Salvataggio…
+正在保存…
+保存中…
+A guardar…
+
+Este equipo no puede grabar vídeo
+This computer cannot record video
+Questo computer non può registrare video
+此电脑无法录制视频
+このパソコンでは動画を録画できません
+Este computador não consegue gravar vídeo
+
+GIF guardado
+GIF saved
+GIF salvata
+GIF 已保存
+GIF を保存しました
+GIF guardado
+
+Vídeo guardado
+Video saved
+Video salvato
+视频已保存
+動画を保存しました
+Vídeo guardado
+
+De frente
+From the front
+Di fronte
+正面
+正面
+De frente
+
+De lado
+From the side
+Di lato
+侧面
+横
+De lado
+
+Desde arriba
+From above
+Dall'alto
+俯视
+上から
+De cima
+
+Quitar cámara
+Remove camera
+Togli telecamera
+移除镜头
+カメラを消す
+Tirar câmara
+
+Cámaras
+Cameras
+Telecamere
+镜头
+カメラ
+Câmaras
+
+Guardar esta cámara
+Save this camera
+Salva questa telecamera
+保存此镜头
+このカメラを保存
+Guardar esta câmara
+
+Quita alguna cámara antes de guardar otra
+Remove a camera before saving another
+Togli una telecamera prima di salvarne un'altra
+保存新镜头前请先移除一个
+別のカメラを保存する前にどれかを消してください
+Tira alguma câmara antes de guardar outra
+
+Cámara\s
+Camera\s
+Telecamera\s
+镜头\s
+カメラ\s
+Câmara\s
+
+Gráfica
+Graph
+Grafico
+图表
+グラフ
+Gráfico
+
+Orden de cálculo
+Order of calculation
+Ordine di calcolo
+计算顺序
+計算の順番
+Ordem de cálculo
+
+Avisos
+Warnings
+Avvisi
+提示
+警告
+Avisos
+
+Herramientas del efecto
+Effect tools
+Strumenti dell'effetto
+效果工具
+エフェクトの道具
+Ferramentas do efeito
+
+Arrastra para cambiar el alto
+Drag to change the height
+Trascina per cambiare l'altezza
+拖动以更改高度
+ドラッグで高さを変える
+Arrasta para mudar a altura
+
+Avisos ({0})
+Warnings ({0})
+Avvisi ({0})
+提示（{0}）
+警告（{0}）
+Avisos ({0})
+
+Segundo del efecto
+Second of the effect
+Secondo dell'effetto
+效果的秒数
+エフェクトの秒
+Segundo do efeito
+
+Arrastra para ir atrás o adelante en la misma tirada.
+Drag to go back or forward within the same run.
+Trascina per andare avanti o indietro nella stessa esecuzione.
+拖动可在同一次播放中前后移动。
+ドラッグで同じ再生の中を前後に動かせます。
+Arrasta para andar para trás ou para a frente na mesma execução.
+
+{0} s · {1} partículas · máximo {2}
+{0} s · {1} particles · maximum {2}
+{0} s · {1} particelle · massimo {2}
+{0} 秒 · {1} 个粒子 · 最多 {2}
+{0} 秒 · 粒子 {1} · 最大 {2}
+{0} s · {1} partículas · máximo {2}
+
+Pulsa un campo con una fórmula en el panel y aquí verás cuánto vale de verdad con el paso del tiempo.
+Click a field with a formula in the panel and you will see here what it is really worth over time.
+Clicca un campo con una formula nel pannello e qui vedrai quanto vale davvero nel tempo.
+点击面板中带公式的字段，即可在此查看其随时间变化的实际值。
+パネルで式のある欄をクリックすると、時間ごとの実際の値がここに出ます。
+Clica num campo com uma fórmula no painel e aqui verás quanto vale de verdade ao longo do tempo.
+
+En esta simulación no llega a calcularse.
+It is never calculated in this simulation.
+In questa simulazione non viene calcolato.
+本次模拟中没有计算到它。
+このシミュレーションでは計算されません。
+Nesta simulação não chega a calcular-se.
+
+Gráfica del campo elegido
+Graph of the chosen field
+Grafico del campo scelto
+所选字段的图表
+選んだ欄のグラフ
+Gráfico do campo escolhido
+
+Según la edad del emisor
+By emitter age
+In base all'età dell'emettitore
+按发射器年龄
+エミッターの経過時間ごと
+Conforme a idade do emissor
+
+{0} partículas, según su edad
+{0} particles, by age
+{0} particelle, in base all'età
+{0} 个粒子，按年龄
+粒子 {0} 個、経過時間ごと
+{0} partículas, conforme a idade
+
+Pone esta variable
+Sets this variable
+Imposta questa variabile
+设置此变量
+この変数を決める
+Põe esta variável
+
+Este efecto no usa variables propias. Se crean en «Variables y curvas» o escribiendo v.nombre en una fórmula.
+This effect uses no variables of its own. Create them in “Variables and curves” or by writing v.name in a formula.
+Questo effetto non usa variabili proprie. Si creano in «Variabili e curve» o scrivendo v.nome in una formula.
+此效果没有自定义变量。可在“变量与曲线”中创建，或在公式中写 v.名称。
+このエフェクトは独自の変数を使っていません。「変数とカーブ」で作るか、式に v.名前 と書きます。
+Este efeito não usa variáveis próprias. Criam-se em «Variáveis e curvas» ou escrevendo v.nome numa fórmula.
+
+La pone
+Set by
+La imposta
+设置者
+決める所
+Quem a põe
+
+La lee
+Read by
+La legge
+读取者
+読む所
+Quem a lê
+
+\sse lee antes
+\sread too early
+\sletta prima
+\s读取过早
+\s先に読まれる
+\sé lida antes
+
+\sla da el juego
+\sgiven by the game
+\sdata dal gioco
+\s由游戏提供
+\sゲームが決める
+\sdada pelo jogo
+
+Cambiar el nombre en todo el efecto
+Rename it in the whole effect
+Cambia il nome in tutto l'effetto
+在整个效果中重命名
+エフェクト全体で名前を変える
+Mudar o nome em todo o efeito
+
+Usa letras, números y _
+Use letters, numbers and _
+Usa lettere, numeri e _
+请使用字母、数字和 _
+文字、数字、_ を使ってください
+Usa letras, números e _
+
+Elegir otra partícula
+Choose another particle
+Scegli un'altra particella
+选择另一个粒子
+別の粒子を選ぶ
+Escolher outra partícula
+
+Un fotograma
+One frame
+Un fotogramma
+一帧
+1フレーム
+Um fotograma
+
+Lo que ha pasado
+What has happened
+Cosa è successo
+发生的事
+起きたこと
+O que aconteceu
+
+Ningún evento todavía.
+No events yet.
+Ancora nessun evento.
+还没有事件。
+まだイベントはありません。
+Ainda nenhum evento.
+
+Pulsa una partícula en la vista para ver sus valores en cada momento.
+Click a particle in the view to see its values at every moment.
+Clicca una particella nella vista per vedere i suoi valori in ogni momento.
+点击视图中的粒子，查看其每一刻的值。
+ビューの粒子をクリックすると、その時々の値が見られます。
+Clica numa partícula na vista para ver os seus valores em cada momento.
+
+Edad
+Age
+Età
+年龄
+経過時間
+Idade
+
+Al azar
+Random
+A caso
+随机
+ランダム
+Ao acaso
+
+Todo en orden.
+Everything is fine.
+Tutto a posto.
+一切正常。
+問題ありません。
+Tudo em ordem.
+
+Añadir evento al recorrer una distancia
+Add event after travelling a distance
+Aggiungi evento dopo una distanza
+添加移动一定距离时的事件
+一定の距離を進んだ時のイベントを追加
+Acrescentar evento ao percorrer uma distância
+
+Una vez, al recorrer…
+Once, after travelling…
+Una volta, dopo aver percorso…
+移动达到…时触发一次
+進んだら1回…
+Uma vez, ao percorrer…
+
+Lienzo de la textura. Rueda para acercar, botón derecho para mover.
+Texture canvas. Wheel to zoom, right button to move.
+Tela della texture. Rotella per lo zoom, tasto destro per spostare.
+纹理画布。滚轮缩放，右键移动。
+テクスチャのキャンバス。ホイールで拡大、右ボタンで移動。
+Tela da textura. Roda para aproximar, botão direito para mover.
+
+Color del pincel
+Brush colour
+Colore del pennello
+画笔颜色
+ブラシの色
+Cor do pincel
+
+Opacidad del pincel
+Brush opacity
+Opacità del pennello
+画笔不透明度
+ブラシの不透明度
+Opacidade do pincel
+
+Deshacer el último trazo
+Undo the last stroke
+Annulla l'ultimo tratto
+撤销上一笔
+最後の線を元に戻す
+Desfazer o último traço
+
+Rehacer el trazo
+Redo the stroke
+Ripeti il tratto
+重做笔画
+線をやり直す
+Refazer o traço
+
+Herramientas de dibujo
+Drawing tools
+Strumenti di disegno
+绘图工具
+描画の道具
+Ferramentas de desenho
+
+Ver entera
+See it all
+Vedi intera
+查看全部
+全体を見る
+Ver inteira
+
+Abrir a pantalla completa, con capas y más herramientas
+Open full screen, with layers and more tools
+Apri a schermo intero, con livelli e altri strumenti
+全屏打开，含图层和更多工具
+全画面で開く（レイヤーと道具が増えます）
+Abrir em ecrã inteiro, com camadas e mais ferramentas
+
+Elige cómo quieres que sea el efecto y el programa rellena los campos. Después puedes afinar en las otras pestañas.
+Choose how you want the effect to be and the program fills in the fields. Then you can fine-tune it in the other tabs.
+Scegli come vuoi l'effetto e il programma compila i campi. Poi puoi rifinire nelle altre schede.
+选择想要的效果，程序会填写字段。之后可在其他选项卡中微调。
+どんなエフェクトにするか選ぶと、プログラムが欄を埋めます。後でほかのタブで細かく直せます。
+Escolhe como queres o efeito e o programa preenche os campos. Depois podes afinar nos outros separadores.
+
+El nombre del efecto, su textura y cómo se mezcla con el fondo.
+The effect's name, its texture and how it blends with the background.
+Il nome dell'effetto, la sua texture e come si fonde con lo sfondo.
+效果的名称、纹理以及与背景的混合方式。
+エフェクトの名前、テクスチャ、背景との混ざり方。
+O nome do efeito, a sua textura e como se mistura com o fundo.
+
+De dónde salen las partículas, cuántas y durante cuánto tiempo.
+Where the particles come from, how many and for how long.
+Da dove escono le particelle, quante e per quanto tempo.
+粒子从哪里出现、有多少、持续多久。
+粒子がどこから、いくつ、どれだけの間出るか。
+De onde saem as partículas, quantas e durante quanto tempo.
+
+Cuánto vive cada partícula, hacia dónde va y qué hace al chocar.
+How long each particle lives, where it goes and what it does on impact.
+Quanto vive ogni particella, dove va e cosa fa all'urto.
+每个粒子存活多久、去向何处、碰撞时做什么。
+粒子の寿命、進む方向、ぶつかった時の動き。
+Quanto vive cada partícula, para onde vai e o que faz ao chocar.
+
+El tamaño, hacia dónde mira, el color y la luz.
+Size, facing, colour and light.
+Dimensione, orientamento, colore e luce.
+大小、朝向、颜色和光照。
+大きさ、向き、色、光。
+O tamanho, para onde olha, a cor e a luz.
+
+El dibujo de la partícula. Puedes pintarlo aquí mismo y verlo cambiar en la vista.
+The particle's picture. You can paint it right here and watch it change in the view.
+Il disegno della particella. Puoi dipingerlo qui e vederlo cambiare nella vista.
+粒子的图案。可直接在此绘制，并在视图中看到变化。
+粒子の絵です。ここで描くとビューにすぐ反映されます。
+O desenho da partícula. Podes pintá-lo aqui mesmo e vê-lo mudar na vista.
+
+Lanza sonidos, otras partículas o expresiones en momentos concretos.
+Triggers sounds, other particles or expressions at specific moments.
+Lancia suoni, altre particelle o espressioni in momenti precisi.
+在特定时刻触发声音、其他粒子或表达式。
+決めた時に音、別の粒子、式を出します。
+Lança sons, outras partículas ou expressões em momentos concretos.
+
+Curvas y variables para que un valor cambie con el tiempo.
+Curves and variables to make a value change over time.
+Curve e variabili per far cambiare un valore nel tempo.
+用曲线和变量让值随时间变化。
+時間で値を変えるカーブと変数。
+Curvas e variáveis para que um valor mude com o tempo.
+
+Cómo lo ves mientras editas. Nada de aquí cambia el archivo.
+How you see it while editing. Nothing here changes the file.
+Come lo vedi mentre modifichi. Nulla qui cambia il file.
+编辑时的显示方式。此处不会更改文件。
+編集中の見え方です。ここではファイルは変わりません。
+Como o vês enquanto editas. Nada daqui muda o ficheiro.
+
+Partes del efecto
+Parts of the effect
+Parti dell'effetto
+效果的各部分
+エフェクトの各部分
+Partes do efeito
+
+Buscar una opción
+Search for an option
+Cerca un'opzione
+搜索选项
+設定を検索
+Procurar uma opção
+
+Explicar esta parte
+Explain this part
+Spiega questa parte
+解释此部分
+この部分を説明
+Explicar esta parte
+
+Ninguna opción se llama así.
+No option has that name.
+Nessuna opzione si chiama così.
+没有该名称的选项。
+その名前の設定はありません。
+Nenhuma opção tem esse nome.
+
+Esta textura es de Minecraft. Crea otra para poder pintarla.
+This texture belongs to Minecraft. Create another one to paint it.
+Questa texture è di Minecraft. Creane un'altra per poterla dipingere.
+此纹理属于 Minecraft。请另建一个再绘制。
+これは Minecraft のテクスチャです。描くには別のものを作ってください。
+Esta textura é do Minecraft. Cria outra para a poderes pintar.
+
+Es muy grande para pintarla aquí. Ábrela en el editor de texturas.
+It is too big to paint here. Open it in the texture editor.
+È troppo grande per dipingerla qui. Aprila nell'editor di texture.
+太大，无法在此绘制。请在纹理编辑器中打开。
+ここで描くには大きすぎます。テクスチャエディターで開いてください。
+É grande demais para a pintar aqui. Abre-a no editor de texturas.
+
+Guías
+Guides
+Guide
+参考线
+ガイド
+Guias
+
+Tamaño y orientación
+Size and facing
+Dimensione e orientamento
+大小与朝向
+大きさと向き
+Tamanho e orientação
+
+Brillo y metal (Vibrant Visuals)
+Glow and metal (Vibrant Visuals)
+Luminosità e metallo (Vibrant Visuals)
+发光与金属（Vibrant Visuals）
+発光と金属（Vibrant Visuals）
+Brilho e metal (Vibrant Visuals)
+
+Brillo propio
+Own glow
+Luce propria
+自发光
+発光
+Brilho próprio
+
+Rugosidad
+Roughness
+Ruvidità
+粗糙度
+粗さ
+Rugosidade
+
+Luz que atraviesa
+Light passing through
+Luce che attraversa
+透光
+透ける光
+Luz que atravessa
+
+Hace falta una textura propia del addon.
+It needs a texture that belongs to the addon.
+Serve una texture propria dell'addon.
+需要附加包自己的纹理。
+アドオン独自のテクスチャが必要です。
+É preciso uma textura própria do addon.
+
+Guarda antes los cambios de ese archivo
+Save the changes to that file first
+Salva prima le modifiche di quel file
+请先保存该文件的更改
+先にそのファイルの変更を保存してください
+Guarda antes as alterações desse ficheiro
+
+Ese archivo cambió mientras se guardaba
+That file changed while saving
+Quel file è cambiato durante il salvataggio
+保存期间该文件发生了变化
+保存中にそのファイルが変わりました
+Esse ficheiro mudou enquanto se guardava
+
+Con Vibrant Visuals la partícula puede brillar o parecer de metal. Se guarda en un archivo aparte y el juego lo ignora sin Vibrant Visuals. Aquí no se ve el resultado: compruébalo en el juego.
+With Vibrant Visuals the particle can glow or look like metal. It is saved in a separate file and the game ignores it without Vibrant Visuals. The result is not shown here: check it in the game.
+Con Vibrant Visuals la particella può brillare o sembrare di metallo. Si salva in un file a parte e il gioco lo ignora senza Vibrant Visuals. Qui non si vede il risultato: controllalo nel gioco.
+使用 Vibrant Visuals 时粒子可以发光或呈金属质感。内容保存在单独的文件中，没有 Vibrant Visuals 时游戏会忽略它。此处看不到效果，请在游戏中确认。
+Vibrant Visuals では粒子を光らせたり金属のように見せたりできます。別のファイルに保存され、Vibrant Visuals がなければ無視されます。ここでは結果が見えないので、ゲームで確かめてください。
+Com Vibrant Visuals a partícula pode brilhar ou parecer de metal. Guarda-se num ficheiro à parte e o jogo ignora-o sem Vibrant Visuals. Aqui não se vê o resultado: verifica-o no jogo.
+
+Los valores salen de otra imagen. Ábrela para cambiarlos.
+The values come from another image. Open it to change them.
+I valori vengono da un'altra immagine. Aprila per cambiarli.
+这些值来自另一张图片。打开它进行更改。
+値は別の画像から来ています。変えるにはそれを開いてください。
+Os valores vêm de outra imagem. Abre-a para os mudares.
+
+Guardado
+Saved
+Salvato
+已保存
+保存しました
+Guardado
+
+Aquí no se ve el resultado: compruébalo en el juego con Vibrant Visuals.
+The result is not shown here: check it in the game with Vibrant Visuals.
+Qui non si vede il risultato: controllalo nel gioco con Vibrant Visuals.
+此处看不到效果，请在开启 Vibrant Visuals 的游戏中确认。
+ここでは結果が見えません。Vibrant Visuals のゲームで確かめてください。
+Aqui não se vê o resultado: verifica-o no jogo com Vibrant Visuals.
+
+Ahora es una fórmula. Escribe un número para cambiarla.
+It is a formula now. Type a number to change it.
+Ora è una formula. Scrivi un numero per cambiarla.
+当前是公式。输入数字即可更改。
+今は式です。数を書くと変わります。
+Agora é uma fórmula. Escreve um número para a mudar.
+
+: deslizador
+: slider
+: cursore
+：滑块
+：スライダー
+: controlo deslizante
+
+Empezar de un ejemplo
+Start from an example
+Inizia da un esempio
+从示例开始
+例から始める
+Começar por um exemplo
+
+Ejemplo puesto. Con Ctrl+Z vuelves a lo que tenías.
+Example applied. Ctrl+Z takes you back to what you had.
+Esempio applicato. Con Ctrl+Z torni a ciò che avevi.
+已应用示例。按 Ctrl+Z 可恢复原状。
+例を適用しました。Ctrl+Z で元に戻せます。
+Exemplo aplicado. Com Ctrl+Z voltas ao que tinhas.
+
+Elige uno…
+Choose one…
+Scegline uno…
+选择一个…
+1つ選ぶ…
+Escolhe um…
+
+Forma y movimiento
+Shape and movement
+Forma e movimento
+形状与移动
+形と動き
+Forma e movimento
+
+Cuándo salen
+When they come out
+Quando escono
+何时出现
+いつ出るか
+Quando saem
+
+a la vez
+at once
+insieme
+同时
+同時
+de uma vez
+
+por s
+per s
+al s
+每秒
+毎秒
+por s
+
+Duración de cada una
+Duration of each one
+Durata di ognuna
+每个的持续时间
+それぞれの長さ
+Duração de cada uma
+
+Cómo pesan
+How heavy they are
+Quanto pesano
+重量感
+重さ
+Como pesam
+
+Dibujo
+Picture
+Disegno
+图案
+絵
+Desenho
+
+Cada una con un giro al azar
+Each one with a random turn
+Ognuna con una rotazione a caso
+每个随机旋转
+それぞれランダムに回転
+Cada uma com uma rotação ao acaso
+
+Ejemplos
+Examples
+Esempi
+示例
+例
+Exemplos
+
+Cambia el comportamiento y conserva el nombre y la textura.
+Changes the behaviour and keeps the name and texture.
+Cambia il comportamento e mantiene nome e texture.
+更改行为，保留名称和纹理。
+動きを変え、名前とテクスチャは残します。
+Muda o comportamento e mantém o nome e a textura.
+
+Repetir siempre
+Always repeat
+Ripeti sempre
+始终重复
+ずっとくり返す
+Repetir sempre
+
+Vuelve a empezar aunque el efecto dure una sola vez
+Starts again even if the effect plays only once
+Ricomincia anche se l'effetto dura una sola volta
+即使效果只播放一次也会重新开始
+1回だけのエフェクトでも最初からやり直します
+Volta a começar mesmo que o efeito dure uma só vez
+
+Unida a una criatura
+Attached to a creature
+Unita a una creatura
+附着在生物上
+生き物に付ける
+Unida a uma criatura
+
+Como en el juego desde una criatura: si su duración es en bucle, se repite
+As in the game from a creature: if its duration is looping, it repeats
+Come nel gioco da una creatura: se la durata è in ciclo, si ripete
+如同游戏中由生物发出：若持续时间为循环则会重复
+ゲームで生き物から出す時と同じ：長さがループならくり返します
+Como no jogo a partir de uma criatura: se a duração for em ciclo, repete-se
+
+Con /particle o un script
+With /particle or a script
+Con /particle o uno script
+使用 /particle 或脚本
+/particle かスクリプトで
+Com /particle ou um script
+
+Como en el juego al lanzarla suelta: da una vuelta y termina
+As in the game when launched on its own: it runs once and ends
+Come nel gioco quando si lancia da sola: fa un giro e finisce
+如同游戏中单独发出：播放一轮后结束
+ゲームで単独で出す時と同じ：1周して終わります
+Como no jogo ao lançá-la solta: dá uma volta e termina
+
+Cómo se lanza
+How it is launched
+Come si lancia
+发出方式
+出し方
+Como se lança
+
+Avanzar un fotograma
+Go forward one frame
+Avanza di un fotogramma
+前进一帧
+1フレーム進む
+Avançar um fotograma
+
+Foto, GIF o vídeo
+Picture, GIF or video
+Foto, GIF o video
+图片、GIF 或视频
+画像・GIF・動画
+Foto, GIF ou vídeo
+
+\s· partícula
+\s· particle
+\s· particella
+\s· 粒子
+\s· 粒子
+\s· partícula
+
+\s· emisor
+\s· emitter
+\s· emettitore
+\s· 发射器
+\s· エミッター
+\s· emissor
+
+Pulsa un campo del panel para escribir aquí su fórmula con más sitio
+Click a field in the panel to write its formula here with more room
+Clicca un campo del pannello per scrivere qui la sua formula con più spazio
+点击面板中的字段，在此以更大空间编写公式
+パネルの欄をクリックすると、ここで広く式を書けます
+Clica num campo do painel para escrever aqui a sua fórmula com mais espaço
+
+Expresión del campo elegido
+Expression of the chosen field
+Espressione del campo scelto
+所选字段的表达式
+選んだ欄の式
+Expressão do campo escolhido
+
+{0} partículas{1}{2}{3}{4}
+{0} particles{1}{2}{3}{4}
+{0} particelle{1}{2}{3}{4}
+{0} 个粒子{1}{2}{3}{4}
+粒子 {0}{1}{2}{3}{4}
+{0} partículas{1}{2}{3}{4}
+
+A esta partícula no le afecta la luz: brilla igual a oscuras. Se cambia en «Aspecto».
+Light does not affect this particle: it looks just as bright in the dark. Change it in “Appearance”.
+La luce non influisce su questa particella: brilla anche al buio. Si cambia in «Aspetto».
+此粒子不受光照影响：在黑暗中同样明亮。可在“外观”中更改。
+この粒子は光の影響を受けず、暗くても同じ明るさです。「外観」で変えられます。
+A luz não afeta esta partícula: brilha igual às escuras. Muda-se em «Aparência».
+
+Al guardar
+When saving
+Al salvataggio
+保存时
+保存するとき
+Ao guardar
+
+Dar formato al guardar (JSON)
+Format on save (JSON)
+Formatta al salvataggio (JSON)
+保存时格式化 (JSON)
+保存時に整形 (JSON)
+Formatar ao guardar (JSON)
+
+Ordena las llaves, los corchetes y la sangría. Solo cambia espacios y saltos de línea. Con un error de escritura se guarda tal cual.
+Tidies braces, brackets and indentation. It only changes spaces and line breaks. With a typing error the file is saved as it is.
+Ordina graffe, parentesi e rientri. Cambia solo spazi e a capo. Con un errore di scrittura si salva così com'è.
+整理大括号、方括号和缩进。只更改空格和换行。有书写错误时按原样保存。
+波かっこ、角かっこ、字下げを整えます。変わるのは空白と改行だけです。書きまちがいがあればそのまま保存します。
+Arruma as chavetas, os parênteses e o recuo. Só muda espaços e quebras de linha. Com um erro de escrita guarda-se tal como está.
+
+Dar formato al guardar (JavaScript y TypeScript)
+Format on save (JavaScript and TypeScript)
+Formatta al salvataggio (JavaScript e TypeScript)
+保存时格式化 (JavaScript 和 TypeScript)
+保存時に整形 (JavaScript と TypeScript)
+Formatar ao guardar (JavaScript e TypeScript)
+
+Guardar solo
+Save automatically
+Salva da solo
+自动保存
+自動で保存
+Guardar sozinho
+
+Guarda cuando dejas de escribir un momento, sin dar formato.
+Saves when you stop typing for a moment, without formatting.
+Salva quando smetti di scrivere per un momento, senza formattare.
+停止输入片刻后保存，不进行格式化。
+少し入力をやめると保存します。整形はしません。
+Guarda quando paras de escrever um momento, sem formatar.
+
+Tamaño de letra del código
+Code font size
+Dimensione del carattere del codice
+代码字号
+コードの文字の大きさ
+Tamanho de letra do código
+
+Partir las líneas largas para verlas enteras
+Wrap long lines to see them whole
+Manda a capo le righe lunghe per vederle intere
+长行自动换行以完整显示
+長い行を折り返して全部見せる
+Partir as linhas longas para as ver inteiras
+
+Mostrar el mensaje del problema al final de la línea
+Show the problem message at the end of the line
+Mostra il messaggio del problema a fine riga
+在行尾显示问题信息
+行の終わりに問題の説明を出す
+Mostrar a mensagem do problema no fim da linha
+
+Al abrir un proyecto
+When opening a project
+All'apertura di un progetto
+打开项目时
+プロジェクトを開くとき
+Ao abrir um projeto
+
+Recuperar las pestañas que tenías abiertas
+Bring back the tabs you had open
+Recupera le schede che avevi aperte
+恢复之前打开的标签页
+開いていたタブを元に戻す
+Recuperar os separadores que tinhas abertos
+
+Editor
+Editor
+Editor
+编辑器
+エディター
+Editor
+
+Faltan los datos de Minecraft: solo se ven los errores de escritura, no las advertencias.\s
+The Minecraft data is missing: only typing errors are shown, not warnings.\s
+Mancano i dati di Minecraft: si vedono solo gli errori di scrittura, non le avvertenze.\s
+缺少 Minecraft 数据：只显示书写错误，不显示警告。\s
+Minecraft のデータがありません。書きまちがいだけが出て、警告は出ません。\s
+Faltam os dados do Minecraft: só se veem os erros de escrita, não as advertências.\s
+
+Descargarlos
+Download it
+Scaricali
+下载
+ダウンロード
+Descarregá-los
+
+Sin los datos de Minecraft solo se ven los errores de escritura, no las advertencias
+Without the Minecraft data only typing errors are shown, not warnings
+Senza i dati di Minecraft si vedono solo gli errori di scrittura, non le avvertenze
+没有 Minecraft 数据时只显示书写错误，不显示警告
+Minecraft のデータがないと書きまちがいだけが出て、警告は出ません
+Sem os dados do Minecraft só se veem os erros de escrita, não as advertências
+
+Avisos incompletos: faltan los datos de Minecraft
+Incomplete warnings: the Minecraft data is missing
+Avvisi incompleti: mancano i dati di Minecraft
+提示不完整：缺少 Minecraft 数据
+警告は不完全です：Minecraft のデータがありません
+Avisos incompletos: faltam os dados do Minecraft
+
+Al crear el emisor
+When the emitter is created
+Alla creazione dell'emettitore
+创建发射器时
+エミッターを作るとき
+Ao criar o emissor
+
+El emisor, en cada fotograma
+The emitter, every frame
+L'emettitore, a ogni fotogramma
+发射器，每一帧
+エミッター、毎フレーム
+O emissor, em cada fotograma
+
+Al nacer cada partícula
+When each particle is born
+Alla nascita di ogni particella
+每个粒子生成时
+粒子が生まれるとき
+Ao nascer cada partícula
+
+Cada partícula, en cada fotograma
+Each particle, every frame
+Ogni particella, a ogni fotogramma
+每个粒子，每一帧
+それぞれの粒子、毎フレーム
+Cada partícula, em cada fotograma
+
+Al dibujarla
+When drawing it
+Al disegnarla
+绘制时
+描くとき
+Ao desenhá-la
+
+Las partículas no tienen vida: desaparecen al nacer.
+The particles have no lifetime: they vanish as they are born.
+Le particelle non hanno vita: spariscono appena nate.
+粒子没有寿命：一生成就消失。
+粒子に寿命がなく、生まれるとすぐ消えます。
+As partículas não têm vida: desaparecem ao nascer.
+
+Las partículas no tienen aspecto: no se ven.
+The particles have no appearance: they cannot be seen.
+Le particelle non hanno aspetto: non si vedono.
+粒子没有外观：看不见。
+粒子に見た目がなく、見えません。
+As partículas não têm aspeto: não se veem.
+
+No sale ninguna partícula: falta el ritmo.
+No particles come out: the rate is missing.
+Non esce nessuna particella: manca il ritmo.
+没有粒子出现：缺少速率。
+粒子が出ません：出る間隔がありません。
+Não sai nenhuma partícula: falta o ritmo.
+
+En el juego solo se repite si va unida a una criatura. Con /particle o desde un script da una vuelta y termina.
+In the game it only repeats if attached to a creature. With /particle or from a script it runs once and ends.
+Nel gioco si ripete solo se è unita a una creatura. Con /particle o da uno script fa un giro e finisce.
+在游戏中只有附着在生物上才会重复。使用 /particle 或脚本时播放一轮后结束。
+ゲームでは生き物に付いている時だけくり返します。/particle やスクリプトでは1周して終わります。
+No jogo só se repete se estiver unida a uma criatura. Com /particle ou a partir de um script dá uma volta e termina.
+
+La fórmula de posición manda sobre las fuerzas: la aceleración no se nota.
+The position formula overrides the forces: the acceleration has no effect.
+La formula di posizione prevale sulle forze: l'accelerazione non si nota.
+位置公式优先于力：加速度没有效果。
+位置の式が力より優先され、加速は効きません。
+A fórmula de posição manda sobre as forças: a aceleração não se nota.
+
+Seguir la rotación necesita seguir también la posición.
+Following the rotation also requires following the position.
+Seguire la rotazione richiede di seguire anche la posizione.
+跟随旋转时也需要跟随位置。
+回転に付いていくには位置にも付いていく必要があります。
+Seguir a rotação precisa de seguir também a posição.
+
+«{0}» se lee antes de tener valor.
+“{0}” is read before it has a value.
+«{0}» viene letta prima di avere un valore.
+“{0}”在有值之前就被读取。
+「{0}」は値が入る前に読まれています。
+«{0}» é lida antes de ter valor.
+
+«{0}» no se usa en ningún sitio.
+“{0}” is not used anywhere.
+«{0}» non è usata da nessuna parte.
+“{0}”没有在任何地方使用。
+「{0}」はどこでも使われていません。
+«{0}» não é usada em lado nenhum.
+
+«{0}» no se pone en este efecto: tiene que darla un script o una animación.
+“{0}” is not set in this effect: a script or an animation must provide it.
+«{0}» non è impostata in questo effetto: deve darla uno script o un'animazione.
+“{0}”未在此效果中设置：需由脚本或动画提供。
+「{0}」はこのエフェクトで決められていません。スクリプトかアニメが渡す必要があります。
+«{0}» não é posta neste efeito: tem de a dar um script ou uma animação.
+
+Hacia todos lados
+In all directions
+In tutte le direzioni
+向四面八方
+四方へ
+Para todos os lados
+
+Hacia el centro
+Towards the centre
+Verso il centro
+向中心
+中心へ
+Para o centro
+
+Fuente
+Fountain
+Fontana
+喷泉
+噴水
+Fonte
+
+Sin parar
+Non-stop
+Senza sosta
+不停
+止まらず
+Sem parar
+
+Flota
+Floats
+Galleggia
+漂浮
+浮かぶ
+Flutua
+
+Cae
+Falls
+Cade
+下落
+落ちる
+Cai
+
+Humo que sube
+Rising smoke
+Fumo che sale
+上升的烟
+のぼる煙
+Fumo que sobe
+
+Rebota
+Bounces
+Rimbalza
+弹跳
+はねる
+Ressalta
+
+Cae despacio
+Falls slowly
+Cade piano
+缓慢下落
+ゆっくり落ちる
+Cai devagar
+
+Bola
+Ball
+Palla
+球
+玉
+Bola
+
+Tierra
+Dirt
+Terra
+泥土
+土
+Terra
+
+Esa opción no existe
+That option does not exist
+Quell'opzione non esiste
+该选项不存在
+その選択肢はありません
+Essa opção não existe
+
+En rojo, lo que está mal escrito. En amarillo, lo que el juego no conoce o falta en tu addon. En azul, lo que puede venir de otro pack.
+Red: typed wrongly. Yellow: unknown to the game or missing from your addon. Blue: may come from another pack.
+In rosso, ciò che è scritto male. In giallo, ciò che il gioco non conosce o manca nel tuo addon. In blu, ciò che può venire da un altro pacchetto.
+红色：书写错误。黄色：游戏不认识或附加包中缺少。蓝色：可能来自其他包。
+赤は書きまちがい。黄色はゲームが知らないもの、またはアドオンにないもの。青は別のパックにあるかもしれないもの。
+A vermelho, o que está mal escrito. A amarelo, o que o jogo não conhece ou falta no teu addon. A azul, o que pode vir de outro pack.
+
+Abre un script y pulsa «Bloques». Cada pieza se lee como una frase y por debajo es código normal.
+Open a script and click “Blocks”. Each piece reads like a sentence and underneath it is normal code.
+Apri uno script e premi «Blocchi». Ogni pezzo si legge come una frase e sotto è codice normale.
+打开脚本并点击“方块”。每个积木读起来像一句话，底层是普通代码。
+スクリプトを開いて「ブロック」を押します。それぞれが文のように読め、中身は普通のコードです。
+Abre um script e clica em «Blocos». Cada peça lê-se como uma frase e por baixo é código normal.
+
+Empieza por «Cuando pasa algo» y mete dentro lo que quieres que ocurra. La flecha de cada valor enseña lo que cabe ahí.
+Start with “When something happens” and put inside what you want to happen. The arrow on each value shows what fits there.
+Inizia da «Quando succede qualcosa» e metti dentro ciò che vuoi che accada. La freccia di ogni valore mostra cosa ci sta.
+从“当某事发生”开始，把想发生的事放进去。每个值的箭头会显示可放入的内容。
+「何かが起きたとき」から始めて、起こしたいことを中に入れます。値の矢印で、そこに入るものが見られます。
+Começa por «Quando acontece algo» e mete dentro o que queres que aconteça. A seta de cada valor mostra o que cabe ali.
+
+Si sale «El juego todavía no lo usa», pulsa el botón de al lado para conectarlo.
+If “The game does not use it yet” appears, click the button next to it to connect it.
+Se appare «Il gioco non lo usa ancora», premi il pulsante accanto per collegarlo.
+如果出现“游戏尚未使用它”，点击旁边的按钮进行连接。
+「ゲームはまだ使っていません」と出たら、横のボタンを押してつなぎます。
+Se aparecer «O jogo ainda não o usa», clica no botão ao lado para o ligar.
+
+Empieza por un efecto ya hecho, como fuego o lluvia. En «Fácil» cambias con botones cuántas salen, cómo se mueven y qué dibujo llevan.
+Start from a ready-made effect, such as fire or rain. In “Easy” you use buttons to change how many come out, how they move and their picture.
+Inizia da un effetto già fatto, come fuoco o pioggia. In «Facile» cambi con i pulsanti quante escono, come si muovono e che disegno hanno.
+从现成的效果开始，如火或雨。在“简单”中用按钮更改数量、移动方式和图案。
+火や雨などの完成済みエフェクトから始めます。「かんたん」では、出る数、動き、絵をボタンで変えられます。
+Começa por um efeito já feito, como fogo ou chuva. Em «Fácil» mudas com botões quantas saem, como se mexem e que desenho levam.
+
+Con la barra de «Tiempo», bajo la vista, vas atrás y adelante para mirar un momento concreto.
+With the “Time” bar below the view you go back and forward to look at a specific moment.
+Con la barra «Tempo», sotto la vista, vai avanti e indietro per guardare un momento preciso.
+用视图下方的“时间”条前后移动，查看某一时刻。
+ビューの下の「時間」バーで前後に動かし、見たい瞬間を見られます。
+Com a barra «Tempo», por baixo da vista, andas para trás e para a frente para ver um momento concreto.
+
+Fácil
+Easy
+Facile
+简单
+かんたん
+Fácil
+
+Clases y moldes
+Classes
+Classi
+类
+クラス
+Classes
+
+bloques de distancia
+blocks of distance
+blocchi di distanza
+格距离
+ブロックの距離
+blocos de distância
+
+sin criatura
+no creature
+nessuna creatura
+无生物
+生き物なし
+sem criatura
+
+Aura
+Aura
+Aura
+光环
+オーラ
+Aura
+
+bloques
+blocks
+blocchi
+格
+ブロック
+blocos
