@@ -62,7 +62,7 @@ export class Workspace {
     setInterval(() => this.keepDrafts(), 3000); setInterval(() => this.autoSave(), AUTO);
     for (const e of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(e, () => { this.pressed = e === 'pointerdown'; }, true);
     listen('marks', () => this.paintMarks());
-    listen('editorPrefs', () => { for (const x of [this.ed, this.ed2]) if (x) { x.updateOptions(look()); } this.remember(); });
+    listen('editorPrefs', () => { for (const x of [this.ed, this.ed2]) if (x) { x.updateOptions(look()); x.lens(); } this.remember(); });
     listen('open', (d) => this.open(d.id, d.rel, d).catch(fail));
     listen('openTypes', (d) => this.openTypes(d));
     listen('renamed', ({ id, from, to }) => this.renamed(id, from, to));
@@ -71,7 +71,14 @@ export class Workspace {
 
   createEditor(host) {
     const ed = med.create(host, { ...EDITOR, ...look() });
-
+    // Mensaje del peor problema al final de cada línea, si se eligió
+    const notes = ed.createDecorationsCollection(), TAG = { 8: 'bad', 4: 'warn', 2: 'note' };
+    ed.lens = () => {
+      const m = ed.getModel(), by = new Map(); if (!m || !edPrefs.inline) { notes.clear(); return; }
+      for (const x of med.getModelMarkers({ resource: m.uri })) if (TAG[x.severity] && x.startLineNumber <= m.getLineCount() && !(by.get(x.startLineNumber)?.severity >= x.severity)) by.set(x.startLineNumber, x);
+      notes.set([...by].map(([l, x]) => { const c = m.getLineMaxColumn(l), s = x.message.split('\n')[0]; return { range: new monaco.Range(l, c, l, c), options: { showIfCollapsed: true, after: { content: '   ' + (s.length > 160 ? s.slice(0, 159) + '…' : s), inlineClassName: 'inlinemsg ' + TAG[x.severity], cursorStops: 3 } } }; }));
+    };
+    med.onDidChangeMarkers((l) => { const u = ed.getModel()?.uri.toString(); if (u && l.some((x) => x.toString() === u)) ed.lens(); }); ed.onDidChangeModel(() => ed.lens());
     ed.addAction({ id: 'fac.definition', label: 'Ir a la definición', keybindings: [KeyCode.F12], run: async () => { if (!(await goToRef(ed))) ed.trigger('kb', 'editor.action.revealDefinition'); } });
     ed.addAction({ id: 'fac.rename', label: 'Cambiar nombre en todo el addon', keybindings: [KeyCode.F2], precondition: 'editorLangId == javascript || editorLangId == typescript', contextMenuGroupId: '1_modification', run: () => renameSymbol(ed, (id, list) => this.editFiles(id, list)).catch(fail) });
     ed.onMouseDown((e) => { if (e.event.ctrlKey && e.target.position && ed.getModel()?.getLanguageId() === 'json') { ed.setPosition(e.target.position); goToRef(ed); } });

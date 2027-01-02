@@ -342,6 +342,7 @@ body:has(> .coach:not([hidden])) #toasts { bottom: 250px; }
 .uvscope { flex: none; padding: 0 10px 8px; } .uvscope .seg { display: flex; } .uvscope .seg > button { flex: 1; padding: 4px 6px; font: inherit; font-size: 12px; color: #cdd4e0; } html.contrast .uvscope .seg > button { color: #fff; } .uvtools .uvbad { color: #ff8a8a; } .uvtools .uvover span { color: #ffd87a; }
 
 .markn { flex: none; font: 700 11px/15px Consolas, monospace; padding: 0 4px; border-radius: 4px; } .markn.bad { color: #ff8a8a; background: #ff6b6b26; } .markn.warn { color: var(--yellow); background: #ffc80022; } .item .markn { margin-left: auto; } .item .label.hasbad, .tab.hasbad > span:nth-child(2) { color: #ff8a8a; } .item .label.haswarn, .tab.haswarn > span:nth-child(2) { color: #ffd84a; }
+.monaco-editor .inlinemsg { font-style: italic; opacity: .9; } .monaco-editor .inlinemsg.bad { color: #ff8a8a; } .monaco-editor .inlinemsg.warn { color: #e6c34a; } .monaco-editor .inlinemsg.note { color: #7fb4ee; }
 html.contrast .monaco-editor .squiggly-warning { border-bottom: 1px solid #ffc800; } html.contrast .monaco-editor .squiggly-error { border-bottom: 1px solid #ff6b6b; } html.contrast .monaco-editor .squiggly-info { border-bottom: 1px solid #59a4f9; }
 .prefs h3 { margin: 6px 0 0; font-size: 14px; } .prefs .check + .hint { margin: -4px 0 0 24px; }
 #filestatus .link.warn { color: var(--yellow); } #filestatus .link.bad { color: #ff8a8a; }

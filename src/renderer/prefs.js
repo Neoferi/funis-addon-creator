@@ -24,7 +24,7 @@ export function prefsDialog(tab = 'look') {
       mark('auto', 'Guardar solo', 'Guarda cuando dejas de escribir un momento, sin dar formato.'),
       h('h3', {}, 'Texto'),
       h('label.field', {}, h('span', {}, 'Tamaño de letra del código'), h('select', { 'data-pref': 'size', onchange: (e) => setEdPref('size', +e.target.value) }, SIZES.map((z) => h('option', { value: z, selected: z === edPrefs.size }, String(z))))),
-      mark('wrap', 'Partir las líneas largas para verlas enteras'),
+      mark('wrap', 'Partir las líneas largas para verlas enteras'), mark('inline', 'Mostrar el mensaje del problema al final de la línea'),
       h('h3', {}, 'Al abrir un proyecto'), mark('tabs', 'Recuperar las pestañas que tenías abiertas')];
     function record(id) {
       end(); recording = id; pauseKeys(true);
