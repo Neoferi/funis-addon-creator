@@ -14128,7 +14128,7 @@ que {9} vea la partícula {0} en {1}
 make {9} see the particle {0} at {1}
 fai vedere a {9} la particella {0} in {1}
 让 {9} 在 {1} 看到粒子 {0}
-{9} に {1} の粒子 {0} を見せる
+{9} に {1} のパーティクル {0} を見せる
 que {9} veja a partícula {0} em {1}
 
 dar a {9} el efecto {0} durante {1} ticks
@@ -14415,7 +14415,7 @@ mostrar en {9} la partícula {0} en {1}
 show in {9} the particle {0} at {1}
 mostra in {9} la particella {0} in {1}
 在 {9} 显示粒子 {0}，位置 {1}
-{9} に粒子 {0} を {1} に出す
+{9} にパーティクル {0} を {1} に出す
 mostrar em {9} a partícula {0} em {1}
 
 soltar experiencia en {9}: {0}, {1}
@@ -15444,7 +15444,7 @@ valores de la partícula
 particle values
 valori della particella
 粒子的值
-粒子の値
+パーティクルの値
 valores da partícula
 
 duración
@@ -15493,7 +15493,7 @@ partícula
 particle
 particella
 粒子
-粒子
+パーティクル
 partícula
 
 ranura
@@ -16816,7 +16816,7 @@ Mostrar una partícula
 Show a particle
 Mostra una particella
 显示粒子
-粒子を出す
+パーティクルを出す
 Mostrar uma partícula
 
 Tocar un sonido en un sitio
@@ -19035,7 +19035,7 @@ Arrasta para andar para trás ou para a frente na mesma execução.
 {0} s · {1} particles · maximum {2}
 {0} s · {1} particelle · massimo {2}
 {0} 秒 · {1} 个粒子 · 最多 {2}
-{0} 秒 · 粒子 {1} · 最大 {2}
+{0} 秒 · パーティクル {1} · 最大 {2}
 {0} s · {1} partículas · máximo {2}
 
 Pulsa un campo con una fórmula en el panel y aquí verás cuánto vale de verdad con el paso del tiempo.
@@ -19070,7 +19070,7 @@ Conforme a idade do emissor
 {0} particles, by age
 {0} particelle, in base all'età
 {0} 个粒子，按年龄
-粒子 {0} 個、経過時間ごと
+パーティクル {0} 個、経過時間ごと
 {0} partículas, conforme a idade
 
 Pone esta variable
@@ -19133,7 +19133,7 @@ Elegir otra partícula
 Choose another particle
 Scegli un'altra particella
 选择另一个粒子
-別の粒子を選ぶ
+別のパーティクルを選ぶ
 Escolher outra partícula
 
 Un fotograma
@@ -19161,7 +19161,7 @@ Pulsa una partícula en la vista para ver sus valores en cada momento.
 Click a particle in the view to see its values at every moment.
 Clicca una particella nella vista per vedere i suoi valori in ogni momento.
 点击视图中的粒子，查看其每一刻的值。
-ビューの粒子をクリックすると、その時々の値が見られます。
+ビューのパーティクルをクリックすると、その時々の値が見られます。
 Clica numa partícula na vista para ver os seus valores em cada momento.
 
 Edad
@@ -19273,14 +19273,14 @@ De dónde salen las partículas, cuántas y durante cuánto tiempo.
 Where the particles come from, how many and for how long.
 Da dove escono le particelle, quante e per quanto tempo.
 粒子从哪里出现、有多少、持续多久。
-粒子がどこから、いくつ、どれだけの間出るか。
+パーティクルがどこから、いくつ、どれだけの間出るか。
 De onde saem as partículas, quantas e durante quanto tempo.
 
 Cuánto vive cada partícula, hacia dónde va y qué hace al chocar.
 How long each particle lives, where it goes and what it does on impact.
 Quanto vive ogni particella, dove va e cosa fa all'urto.
 每个粒子存活多久、去向何处、碰撞时做什么。
-粒子の寿命、進む方向、ぶつかった時の動き。
+パーティクルの寿命、進む方向、ぶつかった時の動き。
 Quanto vive cada partícula, para onde vai e o que faz ao chocar.
 
 El tamaño, hacia dónde mira, el color y la luz.
@@ -19294,14 +19294,14 @@ El dibujo de la partícula. Puedes pintarlo aquí mismo y verlo cambiar en la vi
 The particle's picture. You can paint it right here and watch it change in the view.
 Il disegno della particella. Puoi dipingerlo qui e vederlo cambiare nella vista.
 粒子的图案。可直接在此绘制，并在视图中看到变化。
-粒子の絵です。ここで描くとビューにすぐ反映されます。
+パーティクルの絵です。ここで描くとビューにすぐ反映されます。
 O desenho da partícula. Podes pintá-lo aqui mesmo e vê-lo mudar na vista.
 
 Lanza sonidos, otras partículas o expresiones en momentos concretos.
 Triggers sounds, other particles or expressions at specific moments.
 Lancia suoni, altre particelle o espressioni in momenti precisi.
 在特定时刻触发声音、其他粒子或表达式。
-決めた時に音、別の粒子、式を出します。
+決めた時に音、別のパーティクル、式を出します。
 Lança sons, outras partículas ou expressões em momentos concretos.
 
 Curvas y variables para que un valor cambie con el tiempo.
@@ -19427,7 +19427,7 @@ Con Vibrant Visuals la partícula puede brillar o parecer de metal. Se guarda en
 With Vibrant Visuals the particle can glow or look like metal. It is saved in a separate file and the game ignores it without Vibrant Visuals. The result is not shown here: check it in the game.
 Con Vibrant Visuals la particella può brillare o sembrare di metallo. Si salva in un file a parte e il gioco lo ignora senza Vibrant Visuals. Qui non si vede il risultato: controllalo nel gioco.
 使用 Vibrant Visuals 时粒子可以发光或呈金属质感。内容保存在单独的文件中，没有 Vibrant Visuals 时游戏会忽略它。此处看不到效果，请在游戏中确认。
-Vibrant Visuals では粒子を光らせたり金属のように見せたりできます。別のファイルに保存され、Vibrant Visuals がなければ無視されます。ここでは結果が見えないので、ゲームで確かめてください。
+Vibrant Visuals ではパーティクルを光らせたり金属のように見せたりできます。別のファイルに保存され、Vibrant Visuals がなければ無視されます。ここでは結果が見えないので、ゲームで確かめてください。
 Com Vibrant Visuals a partícula pode brilhar ou parecer de metal. Guarda-se num ficheiro à parte e o jogo ignora-o sem Vibrant Visuals. Aqui não se vê o resultado: verifica-o no jogo.
 
 Los valores salen de otra imagen. Ábrela para cambiarlos.
@@ -19623,7 +19623,7 @@ Foto, GIF ou vídeo
 \s· particle
 \s· particella
 \s· 粒子
-\s· 粒子
+\s· パーティクル
 \s· partícula
 
 \s· emisor
@@ -19651,14 +19651,14 @@ Expressão do campo escolhido
 {0} particles{1}{2}{3}{4}
 {0} particelle{1}{2}{3}{4}
 {0} 个粒子{1}{2}{3}{4}
-粒子 {0}{1}{2}{3}{4}
+パーティクル {0}{1}{2}{3}{4}
 {0} partículas{1}{2}{3}{4}
 
 A esta partícula no le afecta la luz: brilla igual a oscuras. Se cambia en «Aspecto».
 Light does not affect this particle: it looks just as bright in the dark. Change it in “Appearance”.
 La luce non influisce su questa particella: brilla anche al buio. Si cambia in «Aspetto».
 此粒子不受光照影响：在黑暗中同样明亮。可在“外观”中更改。
-この粒子は光の影響を受けず、暗くても同じ明るさです。「外観」で変えられます。
+このパーティクルは光の影響を受けず、暗くても同じ明るさです。「外観」で変えられます。
 A luz não afeta esta partícula: brilha igual às escuras. Muda-se em «Aparência».
 
 Al guardar
@@ -19791,14 +19791,14 @@ Al nacer cada partícula
 When each particle is born
 Alla nascita di ogni particella
 每个粒子生成时
-粒子が生まれるとき
+パーティクルが生まれるとき
 Ao nascer cada partícula
 
 Cada partícula, en cada fotograma
 Each particle, every frame
 Ogni particella, a ogni fotogramma
 每个粒子，每一帧
-それぞれの粒子、毎フレーム
+それぞれのパーティクル、毎フレーム
 Cada partícula, em cada fotograma
 
 Al dibujarla
@@ -19812,21 +19812,21 @@ Las partículas no tienen vida: desaparecen al nacer.
 The particles have no lifetime: they vanish as they are born.
 Le particelle non hanno vita: spariscono appena nate.
 粒子没有寿命：一生成就消失。
-粒子に寿命がなく、生まれるとすぐ消えます。
+パーティクルに寿命がなく、生まれるとすぐ消えます。
 As partículas não têm vida: desaparecem ao nascer.
 
 Las partículas no tienen aspecto: no se ven.
 The particles have no appearance: they cannot be seen.
 Le particelle non hanno aspetto: non si vedono.
 粒子没有外观：看不见。
-粒子に見た目がなく、見えません。
+パーティクルに見た目がなく、見えません。
 As partículas não têm aspeto: não se veem.
 
 No sale ninguna partícula: falta el ritmo.
 No particles come out: the rate is missing.
 Non esce nessuna particella: manca il ritmo.
 没有粒子出现：缺少速率。
-粒子が出ません：出る間隔がありません。
+パーティクルが出ません：出る間隔がありません。
 Não sai nenhuma partícula: falta o ritmo.
 
 En el juego solo se repite si va unida a una criatura. Con /particle o desde un script da una vuelta y termina.
