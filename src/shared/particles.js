@@ -6,7 +6,7 @@
  * variables compartidas por el emisor, temp.* global, tope de 1000 partículas por emisor y
  * esferas y discos más densos en el centro.
  */
-import { MolangContext, compileMolang, parse } from './molang.js';
+import { MolangContext, compileMolang, parse, withRandom } from './molang.js';
 
 export const MAX_PER_EMITTER = 1000;
 const MAX_EMITTERS = 80;
@@ -266,9 +266,9 @@ class Emitter {
         if (l.end(ctx)) this.stop();
       } else if (this.age >= this.active) {
         emit = false;
-        if (l.type === 'once') this.stop();
+        if (l.type === 'once' || (this.isMain && this.sys.lap)) this.stop();
         else if (!this.asleep) { this.asleep = true; this.fire(fx.emitterEvents.expiration); }
-        if (l.type === 'looping' && this.age >= this.active + this.sleep) { this.startLoop(); this.measure(); this.fire(fx.emitterEvents.creation); this.burst(); emit = true; }
+        if (l.type === 'looping' && !this.stopped && this.age >= this.active + this.sleep) { this.startLoop(); this.measure(); this.fire(fx.emitterEvents.creation); this.burst(); emit = true; }
       }
       if (emit && !this.stopped && fx.rate.type !== 'instant') {
         // «manual»: en el juego decide el propio juego cuándo salen; aquí se simulan 8 por segundo
@@ -396,7 +396,7 @@ export class ParticleSystem {
   /** @param {(id:string)=>object|null} resolve efecto compilado a partir de su identificador */
   constructor(resolve = () => null) {
     this.resolve = resolve; this.temps = new Map(); this.emitters = []; this.seq = 0; this.fx = null; this.depth = 0; this.given = new Map();
-    this.ground = true; this.random = () => Math.random(); this.blocks = []; this.rot = null; this.aabb = [0.3, 0.9, 0.3]; this.block = null; this.repeat = true; this.origin = [0, 0, 0]; this.path = 'still'; this.pathSpeed = 1; this.time = 0; this.pause = 0;
+    this.ground = true; this.random = () => Math.random(); this.blocks = []; this.rot = null; this.aabb = [0.3, 0.9, 0.3]; this.block = null; this.repeat = true; this.lap = false; this.origin = [0, 0, 0]; this.path = 'still'; this.pathSpeed = 1; this.time = 0; this.pause = 0;
     this.queries = { life_time: 0, delta_time: 0, frame_alpha: 1, is_alive: 1, ground_speed: 0 };
   }
   get count() { return this.emitters.reduce((a, e) => a + e.particles.length, 0); }
@@ -411,7 +411,8 @@ export class ParticleSystem {
     for (const e of this.emitters) if (e.fx === old) { e.fx = fx; if (e.isMain && !e.stopped) { e.measure(); e.next = 0; while (e.next < fx.emitterEvents.timeline.length && fx.emitterEvents.timeline[e.next][0] <= e.age) e.next++; } }
     if (!old) this.restart();
   }
-  restart() { this.emitters = []; this.temps.clear(); this.time = 0; this.pause = 0; if (this.fx) this.start(); }
+  restart() { withRandom(this.random, () => this.restartNow()); }
+  restartNow() { this.emitters = []; this.temps.clear(); this.time = 0; this.pause = 0; if (this.fx) this.start(); }
   start() { const e = new Emitter(this, this.fx, { pos: this.at(this.time), rot: this.rot }); e.isMain = true; this.emitters.push(e); }
   at(t) {
     const [x, y, z] = this.origin, s = t * this.pathSpeed;
@@ -430,7 +431,8 @@ export class ParticleSystem {
     const pos = p ? from.world(p) : from.pos, one = e.type === 'particle' || e.type === 'particle_with_velocity';
     try { this.emitters.push(new Emitter(this, fx, { pos, parent: e.type === 'emitter_bound' ? from : null, pre: e.pre_effect_expression, single: one ? { velocity: e.type === 'particle_with_velocity' && p ? p.vel : null } : null })); } finally { this.depth--; }
   }
-  step(dt) {
+  step(dt) { withRandom(this.random, () => this.stepNow(dt)); }
+  stepNow(dt) {
     if (!this.fx || dt <= 0) return;
     this.time += dt;
     const m = this.main;
@@ -443,6 +445,8 @@ export class ParticleSystem {
   /** Avanza t segundos en pasos cortos y constantes. */
   advance(t) { for (const h = 1 / 60; t > 1e-6; t -= h) this.step(Math.min(h, t)); }
   prepare() { for (const e of this.emitters) e.prepare(); }
+  /** Vuelve a empezar y llega al segundo t con la misma tirada. */
+  seek(t, random) { this.random = random; this.restart(); for (let n = Math.round(t * 60); n > 0; n--) this.step(1 / 60); }
 }
 
 // ---------- Orientación ----------

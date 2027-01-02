@@ -9,7 +9,7 @@ model('mesa', 64, [{ name: 'tabla', pivot: [0, 8, 0], cubes: [{ origin: [-4, 8, 
 const big = Array.from({ length: 50 }, (_, b) => ({ name: 'h' + b, pivot: [0, 0, 0], cubes: Array.from({ length: 10 }, (_, i) => { const c = { origin: [(b % 10) * 5, Math.floor(b / 10) * 50 + i * 5, 0], size: [4, 4, 4], uv: [((b * 10 + i) % 28) * 16, Math.floor((b * 10 + i) / 28) * 8] }; G.toFaceUv(c, {}); return c; }) }));
 model('grande', 512, big); ent('grande'); await noise('grande', 512);
 
-let t = await start(NAME, { users: box.users, size: [1700, 1000] }), w = t.w; const wait = (n) => w.waitForTimeout(n); w.setDefaultTimeout(6000);
+let t = await start(NAME, { users: box.users, format: false, size: [1700, 1000] }), w = t.w; const wait = (n) => w.waitForTimeout(n); w.setDefaultTimeout(6000);
 const open = async (n) => { await w.keyboard.press('Control+p'); await wait(300); await w.keyboard.type(n + '.geo'); await wait(500); await w.keyboard.press('Enter'); await wait(1500); await w.click('.modes .tool:has-text("Modelar")'); await wait(400); };
 const M = (f, a) => w.evaluate(([s, a]) => { const c = [...document.querySelectorAll('canvas.uvview')].find((x) => x.offsetParent); return new Function('m', 'a', 'return ' + s)(c.modeler, a); }, [f, a]), cv = () => w.locator('canvas.uvview:visible');
 const P = async (x, y) => { const b = await cv().boundingBox(), i = await M('({ off: m.uv.off, z: m.uv.zoom })'); return [b.x + i.off[0] + x * i.z, b.y + i.off[1] + y * i.z]; };

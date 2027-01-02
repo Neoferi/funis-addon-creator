@@ -1,6 +1,6 @@
 /** Arranque, inicio, proyecto, librerías y conexión con Claude. */
 import { h, $, api, on, emit, listen, button, icon, state, packs, packOf, setIndex, indexing, indexReady, clearLibs, lib, toast, fail, dialog, confirmBox, readText, fillWith, lite } from './core.js';
-import { loadLibData, loadTypes, loadScripts, scriptsChanged, validateText, definedIn, fieldsOf, pickVersion, projectModules } from './lang.js';
+import { loadLibData, startJson, loadTypes, loadScripts, scriptsChanged, validateText, definedIn, fieldsOf, pickVersion, projectModules } from './lang.js';
 import { searchPanel } from './search.js';
 import { problemsPanel } from './problems.js';
 import { gamePanel } from './debug.js';
@@ -172,7 +172,8 @@ async function openProject(p) {
     ws.render(); guide.resume();
     await syncApi();
     state.scriptsReady = loadScripts().catch(() => {});
-    ws.offerDrafts().catch(fail);
+    await ws.restore();
+    if (n === opening) ws.offerDrafts().catch(fail);
   } catch (e) { if (n !== opening) return; if (!state.project) title.textContent = 'Funis Addon Creator'; fail(e); }
 }
 /** En un proyecto sin nada propio manda el prefijo que se eligió al crearlo. */
@@ -181,8 +182,8 @@ async function chosenPrefix(p) {
   return null;
 }
 async function goHome() {
-  if (!(await ws.close([...ws.tabs]))) return;
-  ws.dropAll();
+  ws.remember(); ws.restoring = true; // cerrar el proyecto no es cerrar sus pestañas
+  try { if (!(await ws.close([...ws.tabs]))) return; ws.dropAll(); ws.ready = null; } finally { ws.restoring = false; if (ws.tabs.length) ws.render(); }
   opening++;
   state.project = null; state.files = new Map(); state.active = null;
   setIndex('index', {});
@@ -393,7 +394,8 @@ addEventListener('drop', (e) => e.preventDefault());
 // ---------- Inicio ----------
 claudeBadge();
 document.body.classList.add('ready');
-const noLibs = !(await api('libsInfo').catch(() => true));
+const noLibs = !(await api('libsInfo').catch(() => true)); if (noLibs) startJson();
+listen('needLibs', () => libsDialog().catch(fail)); listen('index', () => ws.status());
 await Promise.all([scan().catch(fail), !noLibs && loadLibData().then((v) => setIndex('vanilla', v)).catch((e) => fail(new Error('No se pudieron cargar las librerías: ' + e.message)))]);
 plugins.boot().catch(fail);
 if (settings.software) toast('La tarjeta gráfica no respondió y los visores 3D van más lentos. Suele arreglarse moviendo el programa a una carpeta con ruta corta, como C:\\Funis.', 'info', 12000);

@@ -6,6 +6,7 @@ import { jsonType, typeById } from '../shared/filetypes.js';
 import { indexFile } from '../shared/indexer.js';
 import { createCommands } from '../shared/commands.js';
 import { SCRIPT, exportsOf } from '../shared/scripts.js';
+import { judgeRef, prefixesOf } from '../shared/refs.js';
 
 export { monaco };
 const { languages, editor, Uri, Range, MarkerSeverity } = monaco;
@@ -28,7 +29,8 @@ export function fileOf(uri) {
 // ---------- Servicio JSON ----------
 let jsonWorker, seq = 0;
 const waiting = new Map();
-function startJson() {
+/** Sin los datos de Minecraft también se usa: los errores de escritura se ven igual. */
+export function startJson() {
   jsonWorker?.terminate();
   for (const w of waiting.values()) w.resolve(null);
   waiting.clear();
@@ -77,7 +79,7 @@ export async function validateText(id, rel, text, also = null) {
   const r = await callJson('validate', { uri, version: 1, type, text });
   callJson('close', { uri });
   if (!r) throw new Error('El validador se está reiniciando; inténtalo de nuevo');
-  const list = [...r.items.map((x) => ({ line: x.range.start.line + 1, severity: x.severity, message: x.message })), ...checkRefs(r.refs, also).map((x) => ({ line: x.startLineNumber, severity: 'info', message: x.message }))];
+  const list = [...r.items.map((x) => ({ line: x.range.start.line + 1, severity: x.severity, message: x.message })), ...checkRefs(r.refs, also).map((x) => ({ line: x.startLineNumber, severity: x.level, message: x.message }))];
   return { type: typeById(type)?.label ?? 'Sin esquema', problems: list };
 }
 
@@ -144,7 +146,11 @@ editor.defineTheme('funis', {
     { token: 'key', foreground: '7cc4ff' }, { token: 'string', foreground: 'c5e1a5' }, { token: 'molang', foreground: 'd6a3ff' }, { token: 'id', foreground: 'ffd166' }, { token: 'number', foreground: 'ffb074' },
     { token: 'keyword', foreground: 'ff8fb1' }, { token: 'comment', foreground: '748091' }, { token: 'escape', foreground: 'ffb074' }, { token: 'delimiter', foreground: '9aa4b2' },
   ],
-  colors: { 'editor.background': '#14171c', 'editorGutter.background': '#14171c', 'editor.lineHighlightBackground': '#1b1f26', 'editorLineNumber.foreground': '#4d5766', 'editorWidget.background': '#1c2027', 'editorSuggestWidget.background': '#1c2027', 'editorSuggestWidget.selectedBackground': '#2b3a5c', 'editorHoverWidget.background': '#1c2027', 'minimap.background': '#14171c', 'editorStickyScroll.background': '#171b21' },
+  colors: { 'editor.background': '#14171c', 'editorGutter.background': '#14171c', 'editor.lineHighlightBackground': '#1b1f26', 'editorLineNumber.foreground': '#4d5766', 'editorWidget.background': '#1c2027', 'editorSuggestWidget.background': '#1c2027', 'editorSuggestWidget.selectedBackground': '#2b3a5c', 'editorHoverWidget.background': '#1c2027', 'minimap.background': '#14171c', 'editorStickyScroll.background': '#171b21',
+    'editorError.foreground': '#ff6b6b', 'editorError.background': '#ff6b6b24', 'editorWarning.foreground': '#ffc800', 'editorWarning.background': '#ffc8001f', 'editorInfo.foreground': '#59a4f9',
+    'editorOverviewRuler.errorForeground': '#ff6b6b', 'editorOverviewRuler.warningForeground': '#ffc800', 'editorOverviewRuler.infoForeground': '#59a4f9', 'minimap.errorHighlight': '#ff6b6b', 'minimap.warningHighlight': '#ffc800', 'minimap.infoHighlight': '#59a4f9',
+    'editorMarkerNavigationError.background': '#ff6b6b', 'editorMarkerNavigationWarning.background': '#ffc800', 'editorMarkerNavigationInfo.background': '#59a4f9', 'editorMarkerNavigation.background': '#1c2027',
+    'problemsErrorIcon.foreground': '#ff6b6b', 'problemsWarningIcon.foreground': '#ffc800', 'problemsInfoIcon.foreground': '#59a4f9' },
 });
 
 export const languageOf = (rel) => {
@@ -303,9 +309,8 @@ languages.registerDocumentSymbolProvider('json', {
   },
 });
 languages.registerDocumentFormattingEditProvider('json', {
-  async provideDocumentFormattingEdits(model, o) {
-    const edits = await askJson('format', model, { options: { tabSize: o.tabSize, insertSpaces: o.insertSpaces } });
-    return (edits ?? []).map((e) => ({ range: toRange(e.range), text: e.newText }));
+  async provideDocumentFormattingEdits(model) {
+    return (await import('./formatsave.js')).jsonEdits(model).map(({ range, text }) => ({ range, text }));
   },
 });
 languages.registerColorProvider('json', {
@@ -328,18 +333,20 @@ languages.registerColorProvider('json', {
 const SEV = { error: MarkerSeverity.Error, warning: MarkerSeverity.Warning, info: MarkerSeverity.Info };
 /** Las librerías solo incluyen texturas de blocks, items y entity; el resto no se puede comprobar. */
 const UNKNOWABLE = /^(minecraft:geometry\.|textures\/(?!(blocks|items|entity)\/))|^$/;
-let lower = new Map();
-listen('index', () => { lower = new Map(); });
+let lower = new Map(), own = null;
+listen('index', () => { lower = new Map(); own = null; });
 const hasId = (list, id) => { if (!lower.has(list)) lower.set(list, new Set(idx(list).map((x) => x.toLowerCase()))); return lower.get(list).has(id); };
 
 function checkRefs(refs, also) {
   if (!state.index.size) return [];
-  const out = [];
+  own ??= prefixesOf(state.index);
+  const out = [], p = state.project, world = { has: (l, id) => hasId(l, id) || !!also?.get(l)?.has(id), own, packs: { BP: !!p?.bp, RP: !!p?.rp }, vanilla: state.vanilla.size > 0 };
   for (const r of refs) {
     const v = r.value.toLowerCase().replace(/\.(png|tga)$/, '').split(':geometry.')[0];
     if (r.lists.some((l) => hasId(l, v) || also?.get(l)?.has(v))) continue;
     if (!r.local && (UNKNOWABLE.test(v) || (r.lists.includes('texture') && v.startsWith('textures/') && !/^textures\/(blocks|items|entity)\//.test(v)))) continue;
-    out.push({ ...rangeObj(r.range), severity: MarkerSeverity.Info, message: r.local ? `«${r.value}» no está definido en este archivo.` : `«${r.value}» no se encontró en este addon ni en vanilla.` });
+    const level = judgeRef(r, world); if (!level) continue;
+    out.push({ ...rangeObj(r.range), level, severity: SEV[level], message: r.local && !r.quiet ? `«${r.value}» no está definido en este archivo.` : level === 'warning' ? `«${r.value}» no existe en este addon.` : `«${r.value}» no se encontró en este addon ni en vanilla.` });
   }
   return out;
 }

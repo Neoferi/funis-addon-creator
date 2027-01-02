@@ -1,5 +1,34 @@
 # Cambios
 
+## 1.9.0 — 01/01/2027
+
+Falta comprobar las partículas y los scripts hechos con bloques dentro del juego.
+
+**Programar con bloques**, sin saber programar
+- El botón **Bloques** enseña cualquier script, JavaScript o TypeScript, como piezas que se leen como frases: «Cuando un jugador aparece», «dar a player 5 niveles», «Si… si no…».
+- No hay un formato aparte: los bloques son el código. Se pasa de uno a otro cuando quieras, y sirve también para scripts que ya tenías.
+- Bloques para todo: eventos, jugadores, criaturas, bloques, objetos, menús, tiempo, condiciones, repeticiones, variables, listas, funciones, clases, archivos y notas. **Todo Minecraft** busca entre todo lo que admite tu versión de la API.
+- La flecha de cada valor enseña solo lo que cabe ahí, con los identificadores de tu addon. Los `import` se añaden solos.
+- Arrastrar, copiar, duplicar, envolver, apagar y deshacer. Avisos sobre cada bloque y recetas completas para empezar.
+- Si el juego todavía no carga el archivo, lo dice y lo arregla con un botón.
+
+**Partículas** renovadas
+- Panel por pestañas con buscador. **Fácil** hace un efecto completo con botones y deslizadores.
+- Pintar la textura al lado de la vista, y ver el cambio al momento.
+- Barra de **Tiempo** para ir atrás y adelante, **Gráfica** del valor real de una fórmula, **Orden de cálculo**, **Variables**, los valores de **Una partícula** y **Avisos** de fallos frecuentes.
+- Guías: bloque y jugador de referencia, recorridos, flechas de velocidad y orientación. Cámaras guardadas y movimientos de cámara.
+- Copiar o guardar una foto y grabar GIF o vídeo.
+- Elegir si se lanza unida a una criatura o suelta, como en el juego. Evento al recorrer una distancia. Brillo y metal para Vibrant Visuals.
+
+**Editor de código**
+- **Dar formato al guardar** en JSON, JavaScript y TypeScript. Se apaga en Ajustes › Editor.
+- Rojo para lo que está mal escrito, **amarillo** para lo que el juego no conoce o falta en tu addon, y azul para lo que puede venir de otro pack. También en la lista de archivos y en Problemas.
+- Si faltan los datos de Minecraft, avisa de que solo se ven los errores de escritura.
+- En Ajustes › Editor: guardar solo, tamaño de letra, partir líneas largas, mensaje del problema en la propia línea y recuperar las pestañas abiertas.
+
+**Corregido**
+- La descarga de los datos de Minecraft fallaba al final si Windows tenía ocupada la carpeta un momento. Ahora se reintenta.
+
 ## 1.8.5 — 29/12/2026
 
 Falta comprobar su aspecto dentro del juego.

@@ -2,13 +2,16 @@
 import { h, $, api, button, icon, state, packOf, lib, listen, emit, toast, fail, dialog, menu, debounce, lite, confirmBox, MAX_TEXT } from './core.js';
 import { breakGutter } from './breaks.js';
 import { emitJs, renameSymbol } from './code.js';
-import { isSource } from '../shared/scripts.js';
+import { isSource, isGenerated, SCRIPT } from '../shared/scripts.js';
 import { monaco, uriOf, fileOf, languageOf, forget, goToRef, scriptOpened, scriptShown, scriptClosed } from './lang.js';
 import { typeById, viewKind, PREVIEW } from '../shared/filetypes.js';
 import { FORM } from '../shared/formschema.js';
 import { fileColor } from './explorer.js';
 import { isOfficial } from '../shared/uiforms.js';
 import { tryJsonc } from '../shared/jsonc.js';
+import { edPrefs } from './editorprefs.js';
+import { markOf, badge, tally } from './marks.js';
+import { formatTab } from './formatsave.js';
 
 const { editor: med, KeyMod, KeyCode, Uri } = monaco;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -19,7 +22,9 @@ state.jsonUiCode = true; // un JSON UI escrito a mano se abre con su código a l
 /** Editor de una interfaz: libre o con los formularios oficiales. */
 const uiEditor = async (text) => (isOfficial(tryJsonc(text.replace(/^\uFEFF/, ''))) ? (await import('./formdesigner.js')).FormDesigner : (await import('./uidesigner.js')).UiDesigner);
 /** ¿Hay algo que enseñar al lado del código? El formulario, si se eligió, o la vista de ese tipo de archivo. */
-const formOn = (t) => FORM.has(t.type) && (t.form ??= localStorage.getItem('form') === '1'), hasView = (t) => formOn(t) || (PREVIEW.has(t.type) && !t.noPreview);
+/** Scripts que se pueden ver y cambiar con bloques. */
+const isScript = (t) => !!t.model && t.packKind === 'BP' && SCRIPT.test(t.rel) && !/\.d\.ts$/i.test(t.rel), blocksOn = (t) => isScript(t) && (t.blocks ??= localStorage.getItem('blocks') === '1');
+const formOn = (t) => FORM.has(t.type) && (t.form ??= localStorage.getItem('form') === '1'), hasView = (t) => formOn(t) || blocksOn(t) || (PREVIEW.has(t.type) && !t.noPreview);
 const VIEW = { rp_ui: ['Diseño', 'window'], rp_ui_design: ['Diseño', 'window'], bp_ui_design: ['Diseño', 'window'] };
 const GRAPH = new Set(['rp_controller', 'bp_controller']);
 /** Texto de un archivo. Los antiguos en windows-1252 se leen bien, pero solo para verlos. */
@@ -31,6 +36,9 @@ const EDITOR = {
   model: null, theme: 'funis', automaticLayout: true, fontSize: 14, fontFamily: 'Consolas, "Cascadia Mono", monospace', minimap: { enabled: true, maxColumn: 80 }, tabSize: 2, insertSpaces: true, detectIndentation: true, glyphMargin: true, lineNumbersMinChars: 4,
   quickSuggestions: { strings: true, other: true, comments: false }, suggest: { preview: true, showWords: false, snippetsPreventQuickSuggestions: false }, wordBasedSuggestions: 'off', bracketPairColorization: { enabled: true }, smoothScrolling: true, stickyScroll: { enabled: true }, fixedOverflowWidgets: true, scrollBeyondLastLine: false, padding: { top: 8 }, linkedEditing: true, 'semanticHighlighting.enabled': true, unicodeHighlight: { ambiguousCharacters: false },
 };
+const look = () => ({ wordWrap: edPrefs.wrap ? 'on' : 'off', fontSize: edPrefs.size });
+/** Cada cuánto se mira si hay que guardar solo. Se guarda cuando pasa una vuelta entera sin cambios. */
+const AUTO = 1500;
 const within = (rel, base) => rel === base || rel.startsWith(base + '/');
 
 export class Workspace {
@@ -53,7 +61,10 @@ export class Workspace {
     this.refreshPreview = debounce(() => this.previewObj?.refresh(), 350);
     state.unsaved = (id, rel) => this.tabs.some((t) => t.dirty && t.id === id && (t.rel === rel || t.rel.startsWith(rel + '/')));
     listen('index', () => this.refreshPreview());
-    setInterval(() => this.keepDrafts(), 3000);
+    setInterval(() => this.keepDrafts(), 3000); setInterval(() => this.autoSave(), AUTO);
+    for (const e of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(e, () => { this.pressed = e === 'pointerdown'; }, true);
+    listen('marks', () => this.paintMarks());
+    listen('editorPrefs', () => { for (const x of [this.ed, this.ed2]) if (x) { x.updateOptions(look()); x.lens(); } this.remember(); });
     listen('open', (d) => this.open(d.id, d.rel, d).catch(fail));
     listen('openTypes', (d) => this.openTypes(d));
     listen('renamed', ({ id, from, to }) => this.renamed(id, from, to));
@@ -61,7 +72,15 @@ export class Workspace {
   }
 
   createEditor(host) {
-    const ed = med.create(host, EDITOR);
+    const ed = med.create(host, { ...EDITOR, ...look() });
+    // Mensaje del peor problema al final de cada línea, si se eligió
+    const notes = ed.createDecorationsCollection(), TAG = { 8: 'bad', 4: 'warn', 2: 'note' };
+    ed.lens = () => {
+      const m = ed.getModel(), by = new Map(); if (!m || !edPrefs.inline) { notes.clear(); return; }
+      for (const x of med.getModelMarkers({ resource: m.uri })) if (TAG[x.severity] && x.startLineNumber <= m.getLineCount() && !(by.get(x.startLineNumber)?.severity >= x.severity)) by.set(x.startLineNumber, x);
+      notes.set([...by].map(([l, x]) => { const c = m.getLineMaxColumn(l), s = x.message.split('\n')[0]; return { range: new monaco.Range(l, c, l, c), options: { showIfCollapsed: true, after: { content: '   ' + (s.length > 160 ? s.slice(0, 159) + '…' : s), inlineClassName: 'inlinemsg ' + TAG[x.severity], cursorStops: 3 } } }; }));
+    };
+    med.onDidChangeMarkers((l) => { const u = ed.getModel()?.uri.toString(); if (u && l.some((x) => x.toString() === u)) ed.lens(); }); ed.onDidChangeModel(() => ed.lens());
     ed.addAction({ id: 'fac.definition', label: 'Ir a la definición', keybindings: [KeyCode.F12], run: async () => { if (!(await goToRef(ed))) ed.trigger('kb', 'editor.action.revealDefinition'); } });
     ed.addAction({ id: 'fac.rename', label: 'Cambiar nombre en todo el addon', keybindings: [KeyCode.F2], precondition: 'editorLangId == javascript || editorLangId == typescript', contextMenuGroupId: '1_modification', run: () => renameSymbol(ed, (id, list) => this.editFiles(id, list)).catch(fail) });
     ed.onMouseDown((e) => { if (e.event.ctrlKey && e.target.position && ed.getModel()?.getLanguageId() === 'json') { ed.setPosition(e.target.position); goToRef(ed); } });
@@ -143,7 +162,7 @@ export class Workspace {
     if (!t) return;
     t.by = null;
     // Las partículas se abren con la vista grande, salvo que se vaya a un punto del código o se prefiera verlo
-    if (find || line) t.noCode = false; else if (VISUAL[t.type]) t.noCode ??= !state[VISUAL[t.type]];
+    if (find || line) t.noCode = false; else if (isScript(t) && blocksOn(t)) t.noCode ??= true; else if (VISUAL[t.type]) t.noCode ??= !state[VISUAL[t.type]];
     this.activate(t);
     if (t.model && find) { const m = t.model.findMatches('"' + find + '"', false, false, true, null, false, 1)[0]; if (m) line = m.range.startLineNumber; }
     if (t.model && line) { this.ed.setPosition({ lineNumber: line, column: 1 }); this.ed.revealLineInCenter(line); }
@@ -182,6 +201,7 @@ export class Workspace {
     const had = med.getModel(uri); // Monaco pudo crearlo antes con un texto que ya no es el actual
     if (had && had.getValue() !== s) had.setValue(s);
     t.model = had ?? med.createModel(s, languageOf(t.rel), uri);
+    if (!had && !s.includes('\n')) t.model.setEOL(0); // una sola línea: sin nada que respetar, LF
     if (t.model.getLanguageId() !== languageOf(t.rel)) med.setModelLanguage(t.model, languageOf(t.rel)); // Monaco lo abrió como TypeScript para enseñar referencias
     scriptShown(t.model);
     t.savedVersion = t.model.getAlternativeVersionId();
@@ -321,14 +341,14 @@ export class Workspace {
     this.preview.hidden = false;
     const note = h('p.note', { hidden: true }), body = h('div.previewbody');
     this.preview.replaceChildren(body, note);
-    const form = formOn(t), visual = !form && VISUAL[t.type];
-    this.preview.classList.toggle('big', !!visual);
+    const form = formOn(t), blocks = blocksOn(t), visual = !form && VISUAL[t.type];
+    this.preview.classList.toggle('big', !!visual || blocks);
     let Preview;
-    try { Preview = form ? (await import('./jsonform.js')).JsonForm : t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : /_ui_design$/.test(t.type) ? await uiEditor(t.model.getValue()) : t.type === 'rp_ui' ? (await import('./jsonuiview.js')).JsonUiView : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
+    try { Preview = blocks ? (await import('./blockeditor.js')).BlockEditor : form ? (await import('./jsonform.js')).JsonForm : t.type === 'rp_particle' ? (await import('./particles.js')).ParticlePreview : GRAPH.has(t.type) ? (await import('./controller.js')).ControllerEditor : /_ui_design$/.test(t.type) ? await uiEditor(t.model.getValue()) : t.type === 'rp_ui' ? (await import('./jsonuiview.js')).JsonUiView : visual ? (await import('./modeler.js')).Modeler : (await import('./preview.js')).Preview; } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; return; }
     if (this.previewJob !== job) return;
     // Cambios hechos desde el panel visual: pasan por el editor, así que se pueden deshacer
-    const apply = t.readOnly ? null : (text) => this.applyText(t, text);
-    try { this.previewObj = new Preview(body, { type: t.type, model: t.model, getText: () => t.model.getValue(), onNote: (m) => { note.textContent = m ?? ''; note.hidden = !m; }, apply, history: { undo: () => t.model.undo(), redo: () => t.model.redo() }, file: { id: t.id, rel: t.rel, eol: t.model.getEOL(), tab: t.model.getOptions().indentSize, spaces: t.model.getOptions().insertSpaces, find: (s) => this.open(t.id, t.rel, { find: s }) }, tab: t, docs: { open: (id, rel) => this.linked(id, rel, t), apply: (x, text) => this.applyText(x, text), saved: () => this.render(), has: (x) => this.tabs.includes(x), tabAt: (id, rel) => this.find(id, rel), tabOf: (o) => this.tabs.find((x) => x.obj === o) ?? null } }); } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; }
+    const apply = t.readOnly || t.vanilla || (blocks && isGenerated(t.model.getValue())) ? null : (text) => this.applyText(t, text);
+    try { this.previewObj = new Preview(body, { type: t.type, model: t.model, getText: () => t.model.getValue(), onNote: (m) => { note.textContent = m ?? ''; note.hidden = !m; }, apply, history: { undo: () => t.model.undo(), redo: () => t.model.redo() }, file: { id: t.id, rel: t.rel, eol: t.model.getEOL(), tab: t.model.getOptions().indentSize, spaces: t.model.getOptions().insertSpaces, find: (s) => this.open(t.id, t.rel, { find: s }), show: (at) => { const p = t.model.getPositionAt(at); t.noCode = false; this.text.hidden = false; this.render(); this.ed.setPosition(p); this.ed.revealPositionInCenter(p); this.ed.focus(); } }, tab: t, docs: { open: (id, rel) => this.linked(id, rel, t), apply: (x, text) => this.applyText(x, text), saved: () => this.render(), has: (x) => this.tabs.includes(x), tabAt: (id, rel) => this.find(id, rel), tabOf: (o) => this.tabs.find((x) => x.obj === o) ?? null } }); } catch (e) { note.hidden = false; note.textContent = 'No se pudo iniciar la vista 3D: ' + e.message; }
   }
   /** Cambia el texto de una pestaña tocando solo lo que es distinto, como un paso que se puede deshacer. */
   applyText(t, text) {
@@ -340,7 +360,7 @@ export class Workspace {
     const from = t.model.getPositionAt(a), to = t.model.getPositionAt(old.length - b);
     t.model.pushStackElement();
     t.model.pushEditOperations([], [{ range: { startLineNumber: from.lineNumber, startColumn: from.column, endLineNumber: to.lineNumber, endColumn: to.column }, text: text.slice(a, text.length - b) }], () => null);
-    t.model.pushStackElement();
+    t.model.pushStackElement(); t.visual = t.model.getAlternativeVersionId();
   }
   /** Archivos que se editan junto al activo (textura y animaciones de un modelo). */
   get companions() { return (this.previewTab === this.active && this.previewObj?.linked?.() || []).filter((t) => this.tabs.includes(t)); }
@@ -355,21 +375,24 @@ export class Workspace {
     this.render();
   }
   tellDirty() { if (!this.batch) api('setDirty', this.dirtyTabs.length > 0).catch(() => {}); }
-  async save(t = this.focused, keep = false) {
-    if (t && t === this.active) for (const x of this.companions) if (x !== t && x.dirty && !(await this.save(x))) return false;
+  /** auto: lo pide el guardado automático; no da formato ni pregunta. */
+  async save(t = this.focused, keep = false, auto = false) {
+    if (t && t === this.active) for (const x of this.companions) if (x !== t && x.dirty && !(await this.save(x, false, auto))) return false;
     if (!t || t.readOnly || t.vanilla) return true;
     // Lo escrito mientras se guardaba se guarda a continuación
     while (t.saving) if (!(await t.saving)) return false;
     if (!t.dirty) return true;
-    t.saving = this.saveNow(t, keep).finally(() => { t.saving = null; });
+    t.saving = this.saveNow(t, keep, auto).finally(() => { t.saving = null; });
     return t.saving;
   }
-  async saveNow(t, keep) {
+  async saveNow(t, keep, auto) {
     try {
       let bytes, version;
+      if (!auto) await formatTab(t, [this.ed, this.ed2]);
       if (t.model) { version = t.model.getAlternativeVersionId(); bytes = new TextEncoder().encode((t.bom ? '\uFEFF' : '') + t.model.getValue()); } else { version = t.obj.undoStack.length; bytes = await t.obj.bytes(); }
       let r = await api('write', t.id, t.rel, bytes, t.mtime, keep);
       if ((r.conflict || r.exists) && this.batch) { this.batch.ask.push(t); return false; }
+      if ((r.conflict || r.exists) && auto) { if (!t.external) { t.external = true; toast(`«${t.name}» cambió en el disco. Al guardar podrás elegir qué versión conservar.`); } return false; }
       if (r.conflict || r.exists) {
         const a = await dialog('El archivo cambió fuera del programa', (close) => [h('p', {}, `«${t.rel}» se modificó en el disco después de abrirlo.`), h('footer', {}, button('Cancelar', () => close()), button('Descartar lo mío y recargar', () => close('reload')), button('Guardar lo mío', () => close('mine'), { cls: 'primary' }))]);
         if (a === 'reload') { await this.reload(t); return true; }
@@ -388,6 +411,12 @@ export class Workspace {
       if (/_ui_design$/.test(t.type)) if (this.batch) this.batch.ui = true; else await this.syncUi();
       return true;
     } catch (e) { if (this.batch) this.batch.bad.push(`«${t.name}»: ${e.message}`); else fail(new Error(`No se pudo guardar «${t.name}»: ${e.message}`)); return false; }
+  }
+  /** Guardado automático: lo que lleva una vuelta sin cambios, sin formato y sin preguntar nada. */
+  async autoSave() {
+    if (!edPrefs.auto || this.pressed || this.batch || this.autoing || document.querySelector('dialog[open]')) return;
+    this.autoing = true;
+    try { for (const t of this.dirtyTabs) { const v = this.versionOf(t); if (v === null || t.readOnly || t.vanilla || t.external || t.mtime == null || t.saving) continue; if (t.autoSeen !== v) { t.autoSeen = v; continue; } if (t.autoBad === v) continue; if (!(await this.save(t, false, true))) t.autoBad = v; } } finally { this.autoing = false; }
   }
   /** Guarda todo. Con muchos archivos lo hace por tandas: un fallo no detiene los demás y las preguntas quedan para el final. */
   async saveAll(list = this.dirtyTabs) {
@@ -485,10 +514,36 @@ export class Workspace {
   }
 
   // ---------- Barra y estado ----------
+  // ---------- Pestañas de la última vez ----------
+  /** Apunta qué pestañas hay abiertas en este proyecto. */
+  remember() {
+    const p = state.project; if (!p || this.restoring || this.ready !== p.id) return; // recién abierto todavía no hay nada que apuntar
+    try {
+      const all = JSON.parse(localStorage.getItem('tabs') ?? '{}'); delete all[p.id];
+      if (edPrefs.tabs) all[p.id] = { l: this.tabs.filter((t) => t.id !== 'types' && !t.by).slice(-30).map((t) => [t.id, t.rel]), a: this.active ? [this.active.id, this.active.rel] : null };
+      localStorage.setItem('tabs', JSON.stringify(Object.fromEntries(Object.entries(all).slice(-40))));
+    } catch { /* sin sitio: no se recuerdan */ }
+  }
+  /** Vuelve a abrir las pestañas que había. Los archivos que ya no están se saltan. */
+  async restore() {
+    const p = state.project, begin = () => { this.ready = p.id; }; let s = null; try { s = JSON.parse(localStorage.getItem('tabs') ?? '{}')[p.id]; } catch { /* nada que abrir */ }
+    if (!edPrefs.tabs || !s?.l?.length || this.tabs.length) { begin(); return; }
+    this.restoring = true;
+    try {
+      const ok = ([id, rel]) => id.startsWith('vanilla-') || state.files.get(id)?.files.includes(rel);
+      for (const x of s.l.filter(ok)) { if (state.project !== p) return; await this.tabFor(...x).catch(() => null); }
+      if (state.project === p && !this.active) { const t = (s.a && this.find(...s.a)) ?? this.tabs.at(-1); if (t) { if (VISUAL[t.type]) t.noCode ??= !state[VISUAL[t.type]]; this.activate(t); } }
+    } finally { this.restoring = false; if (state.project === p) begin(); this.render(); }
+  }
+
+  /** Señal de errores y advertencias en las pestañas, sin volver a crearlas. */
+  paintMarks() { for (const [i, t] of this.tabs.entries()) { const el = this.bar.children[i], m = t.vanilla ? null : markOf(t.id, t.rel); if (!el) continue; el.classList.toggle('hasbad', !!m?.e); el.classList.toggle('haswarn', !!m && !m.e); el.querySelector('.markn')?.remove(); if (m) el.children[1].after(badge(m)); } }
   render() {
     if (this.batch) return;
+    this.remember();
     this.bar.replaceChildren(...this.tabs.map((t) => h('div.tab', { role: 'tab', tabindex: 0, 'aria-selected': String(t === this.active), title: (t.vanilla ? 'Referencia · ' : t.packKind + '/') + t.rel, onclick: () => { t.by = null; this.activate(t); }, onkeydown: (e) => { if (e.key === 'Enter') { t.by = null; this.activate(t); } }, onauxclick: (e) => { if (e.button === 1) this.close([t]); }, oncontextmenu: (e) => { e.preventDefault(); menu(e.clientX, e.clientY, [t.model && { label: 'Abrir al lado', key: 'Ctrl+Shift+D', run: () => this.openBeside(t) }, !t.vanilla && { label: 'Historial de versiones…', run: () => this.history(t) }, (t.model || !t.vanilla) && '-', { label: 'Cerrar', run: () => this.close([t]) }, { label: 'Cerrar los demás', run: () => this.close(this.tabs.filter((x) => x !== t)) }, { label: 'Cerrar todos', run: () => this.close([...this.tabs]) }]); } },
       h('span.dot', { style: { background: fileColor(t.packKind, t.rel) } }), h('span', {}, t.name), t.packKind && this.tabs.some((x) => x !== t && x.name === t.name) && h('small', {}, t.packKind), t.dirty && h('span.mod', { title: 'Sin guardar', 'aria-label': 'Sin guardar' }), button('', (e) => { e.stopPropagation(); this.close([t]); }, { ic: 'close', cls: 'ghost', title: 'Cerrar (Ctrl+W)' }))));
+    this.paintMarks();
     this.bar.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const t = this.active;
     this.beside.hidden = !this.split || !t?.model;
@@ -498,6 +553,7 @@ export class Workspace {
       t?.model && !this.text.hidden && button('', () => (this.split ? this.closeBeside() : this.openBeside(t)), { ic: 'split', cls: 'ghost', title: 'Editor de al lado (Ctrl+Shift+D)', 'aria-pressed': String(!!this.split) }),
       t && !t.vanilla && t.id !== 'types' && t.kind !== 'binary' && button('', () => this.history(t), { ic: 'history', cls: 'ghost', title: 'Historial de versiones' }),
       t?.model && !t.vanilla && FORM.has(t.type) && button('Formulario', () => { t.form = this.previewTab !== t || !formOn(t); localStorage.setItem('form', t.form ? '1' : '0'); t.noCode = false; this.text.hidden = false; this.closePreview(); if (hasView(t)) this.openPreview(t); this.render(); }, { ic: 'list', title: 'Rellenar con un formulario', 'aria-pressed': String(this.previewTab === t && formOn(t)) }),
+      t && isScript(t) && button('Bloques', () => { t.blocks = !(this.previewTab === t && blocksOn(t)); localStorage.setItem('blocks', t.blocks ? '1' : '0'); t.noCode = t.blocks; this.closePreview(); this.text.hidden = t.noCode; if (t.blocks) this.openPreview(t); this.render(); }, { ic: 'blocks', title: 'Programar con bloques, sin escribir código', 'aria-pressed': String(this.previewTab === t && blocksOn(t)) }),
       t?.model && PREVIEW.has(t.type) && button(VIEW[t.type]?.[0] ?? (GRAPH.has(t.type) ? 'Diagrama' : 'Vista 3D'), () => { t.noPreview = this.previewTab === t && !formOn(t); if (FORM.has(t.type)) { t.form = false; localStorage.setItem('form', '0'); } t.noCode = false; this.text.hidden = false; this.closePreview(); if (!t.noPreview) this.openPreview(t); this.render(); }, { ic: VIEW[t.type]?.[1] ?? (GRAPH.has(t.type) ? 'graph' : 'cube'), 'aria-pressed': String(this.previewTab === t && !formOn(t)) }),
       t?.model && this.previewTab === t && button('Código', () => { t.noCode = !t.noCode; if (VISUAL[t.type]) state[VISUAL[t.type]] = !t.noCode; this.text.hidden = t.noCode; this.render(); }, { ic: 'code', 'aria-pressed': String(!t.noCode) }),
       t && !t.readOnly && !t.vanilla && ['text', 'image', 'structure'].includes(t.kind) && button('Guardar', () => this.save(), { ic: 'save', disabled: !t.dirty && !this.companions.some((x) => x.dirty), title: 'Guardar (Ctrl+S)' }),
@@ -512,7 +568,9 @@ export class Workspace {
     const kids = [h('span', {}, label)];
     if (t.model && !t.vanilla) {
       const m = med.getModelMarkers({ resource: t.model.uri }), n = (v) => m.filter((x) => x.severity === v).length, e = n(8), w = n(4), i = n(2), p = this.ed.getPosition();
-      kids.push(h('button.link', { title: 'Ir al siguiente problema (F8)', class: e ? 'bad' : w ? 'warn' : '', onclick: () => { this.ed.focus(); this.ed.trigger('ui', 'editor.action.marker.next'); } }, e || w || i ? `${e} errores · ${w} avisos · ${i} notas` : 'Sin problemas'));
+      kids.push(h('button.link', { title: 'Ir al siguiente problema (F8)', class: e ? 'bad' : w ? 'warn' : '', onclick: () => { this.ed.focus(); this.ed.trigger('ui', 'editor.action.marker.next'); } }, e || w || i ? tally(e, w, i).flatMap((x, k) => (k ? [' · ', h('span', {}, x)] : [h('span', {}, x)])) : 'Sin problemas'));
+      // Sin esquemas no puede haber advertencias: hay que decirlo
+      if (!state.vanilla.size && t.model.getLanguageId() === 'json') kids.push(h('button.link.warn.nolibs', { title: 'Sin los datos de Minecraft solo se ven los errores de escritura, no las advertencias', onclick: () => emit('needLibs') }, 'Avisos incompletos: faltan los datos de Minecraft'));
       if (p) kids.push(h('span', {}, `Lín. ${p.lineNumber}, col. ${p.column}`));
     }
     if (t.readOnly) kids.push(h('span', {}, 'Solo lectura'));

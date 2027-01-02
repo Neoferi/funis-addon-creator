@@ -6,7 +6,7 @@
  */
 import { getLanguageService, TextDocument } from 'vscode-json-languageservice';
 import { TYPES } from './filetypes.js';
-import { refFor, isCommand, looksMolang, allowsMolang } from './refs.js';
+import { refFor, isCommand, looksMolang, allowsMolang, couldOwn } from './refs.js';
 import { clashes } from './particleclash.js';
 import { validate as validateMolang, featureVars, near } from './molang.js';
 import { KIND_NAME } from './calibrate.js';
@@ -210,7 +210,7 @@ export function createJsonService({ load, base }) {
         const v = n.value;
         const path = pathOf(n);
         const ref = refFor(d.type, path, key);
-        if (ref?.check && v && refs.length < MAX_REFS) {
+        if (ref && v && (ref.check || couldOwn(ref, v)) && refs.length < MAX_REFS) {
           const r = { value: v, lists: ref.lists.filter((l) => !l.startsWith('local:')), range: range(d, n.offset, n.offset + n.length) };
           const l = ref.lists.filter((x) => x.startsWith('local:'));
           if (l.length) {
@@ -219,6 +219,7 @@ export function createJsonService({ load, base }) {
             if (l.some((x) => localCache.get(owner)[x.slice(6)].some(([a]) => a === v))) return true;
             r.local = true;
           }
+          if (!ref.check) r.quiet = true;
           refs.push(r);
         }
         if (!key && v && /^\/minecraft:geometry\/\d+\/bones\/\d+\/binding$/.test(path) && !bindsFrom(versionOf(d))) out.push({ message: 'El juego ignora «binding» en este archivo y el modelo no se une a la mano: cambia «format_version» a 1.16.0.', severity: 'warning', range: range(d, n.offset, n.offset + n.length) });
@@ -290,7 +291,6 @@ export function createJsonService({ load, base }) {
 
     context(req) { const d = open(req); return d ? context(d, req.offset) : null; },
     symbols(req) { const d = open(req); return d ? bc.findDocumentSymbols2(d.doc, d.json, { resultLimit: 3000 }) : []; },
-    format(req) { const d = open(req); return d ? bc.format(d.doc, undefined, req.options) : []; },
   };
 }
 

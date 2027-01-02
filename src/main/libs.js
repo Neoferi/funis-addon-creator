@@ -31,6 +31,14 @@ const SAMPLES = 'Mojang/bedrock-samples';
 /** Partes de bedrock-samples que se guardan. */
 const SAMPLE_FILES = /^(metadata\/(molang_modules|command_modules|vanilladata_modules|doc_modules)\/[^/]+\.json|resource_pack\/(blocks|biomes_client|sounds)\.json|resource_pack\/textures\/(terrain_texture|item_texture|flipbook_textures)\.json|resource_pack\/textures\/(blocks|items|entity)\/.+\.(png|tga)|resource_pack\/textures\/((particles?|misc|colormap|environment)\/.+|flame_atlas)\.png|resource_pack\/(models|entity|render_controllers|animations|animation_controllers|attachables|particles|fogs|biomes|lighting|atmospherics|color_grading|shadows|water|point_lights|local_lighting|pbr|cameras)\/.+\.json|resource_pack\/sounds\/(sound_definitions|music_definitions)\.json|behavior_pack\/(entities|items|blocks|biomes|loot_tables|recipes|spawn_rules|trading)\/.+\.json)$/;
 
+/** Cambia el nombre de una carpeta. En Windows el antivirus puede tenerla ocupada un momento tras escribirla: se reintenta. */
+export async function renameHeld(a, b, { tries = 8, wait = 250, rename = fsp.rename } = {}) {
+  for (let i = 1; ; i++) try { return await rename(a, b); } catch (e) {
+    if (i >= tries || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+    await new Promise((r) => setTimeout(r, wait * i));
+  }
+}
+
 export function createLibs({ fetch, dir, bundled }) {
   let busy = false;
 
@@ -225,9 +233,9 @@ export function createLibs({ fetch, dir, bundled }) {
 
       const old = dir + '.old';
       await fsp.rm(old, { recursive: true, force: true });
-      if (fs.existsSync(dir)) await fsp.rename(dir, old);
-      try { await fsp.rename(tmp, dir); } catch (e) {
-        if (fs.existsSync(old)) await fsp.rename(old, dir);
+      if (fs.existsSync(dir)) await renameHeld(dir, old);
+      try { await renameHeld(tmp, dir); } catch (e) {
+        if (fs.existsSync(old)) await renameHeld(old, dir);
         throw e;
       }
       await fsp.rm(old, { recursive: true, force: true }).catch(() => {});

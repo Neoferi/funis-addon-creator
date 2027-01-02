@@ -2,6 +2,10 @@
  * Molang: análisis sintáctico, validación y evaluación.
  * Se interpreta con funciones propias; nunca se usa eval ni new Function.
  */
+let roll = Math.random;
+/** Cambia de dónde sale el azar mientras dura una función, para poder repetir una tirada. */
+export function withRandom(rnd, fn) { const old = roll; roll = rnd; try { return fn(); } finally { roll = old; } }
+
 export class MolangError extends Error {
   constructor(message, start, end) { super(message); this.start = start; this.end = Math.max(end, start + 1); }
 }
@@ -265,9 +269,9 @@ const M = {
   lerp, inverse_lerp: (a, b, x) => (a === b ? 0 : (x - a) / (b - a)), ln: (x) => (x > 0 ? Math.log(x) : 0), max: Math.max, min: Math.min,
   lerprotate: (a, b, t) => { const d = (((b - a) % 360) + 540) % 360 - 180; return a + d * t; },
   min_angle: (x) => (((x % 360) + 540) % 360) - 180, mod: (a, b) => (b ? a % b : 0), pi: () => Math.PI, pow: Math.pow,
-  random: (a = 0, b = 1) => a + Math.random() * (b - a), random_integer: (a = 0, b = 1) => Math.floor(a + Math.random() * (b - a + 1)),
-  die_roll: (n, a, b) => { let s = 0; for (let i = 0; i < Math.min(n, 1000); i++) s += a + Math.random() * (b - a); return s; },
-  die_roll_integer: (n, a, b) => { let s = 0; for (let i = 0; i < Math.min(n, 1000); i++) s += Math.floor(a + Math.random() * (b - a + 1)); return s; },
+  random: (a = 0, b = 1) => a + roll() * (b - a), random_integer: (a = 0, b = 1) => Math.floor(a + roll() * (b - a + 1)),
+  die_roll: (n, a, b) => { let s = 0; for (let i = 0; i < Math.min(n, 1000); i++) s += a + roll() * (b - a); return s; },
+  die_roll_integer: (n, a, b) => { let s = 0; for (let i = 0; i < Math.min(n, 1000); i++) s += Math.floor(a + roll() * (b - a + 1)); return s; },
   round: Math.round, sign: (x) => (x < 0 ? -1 : 1), sqrt: (x) => Math.sqrt(Math.max(0, x)), trunc: Math.trunc,
 };
 const BRK = Symbol('break'), CNT = Symbol('continue'), RET = Symbol('return');

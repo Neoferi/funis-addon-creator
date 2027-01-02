@@ -39,7 +39,7 @@ node.define = { ...common.define, __ESBUILD_SHA__: JSON.stringify(sha) };
 
 const [ui, workers, back] = await Promise.all([
   esbuild.build({ ...common, entryPoints: { app: 'src/renderer/app.js', start: 'src/renderer/start.js' }, outdir: OUT + '/ui', format: 'esm', splitting: true, chunkNames: 'c-[hash]', target: 'chrome140', loader: { '.ttf': 'file' }, assetNames: '[name]', plugins: [slimMonaco, translate], external: ['./app.js'] }),
-  esbuild.build({ ...common, entryPoints: { 'json.worker': 'src/renderer/json.worker.js', 'editor.worker': 'node_modules/monaco-editor/esm/vs/editor/editor.worker.js', 'ts.worker': 'node_modules/monaco-editor/esm/vs/language/typescript/ts.worker.js' }, outdir: OUT + '/ui', format: 'iife', target: 'chrome140' }),
+  esbuild.build({ ...common, entryPoints: { 'json.worker': 'src/renderer/json.worker.js', 'editor.worker': 'node_modules/monaco-editor/esm/vs/editor/editor.worker.js', 'ts.worker': 'src/renderer/ts.worker.js' }, outdir: OUT + '/ui', format: 'iife', target: 'chrome140' }),
   esbuild.build({ ...node, entryPoints: { main: 'src/main/main.js', worker: 'src/main/worker.js', preload: 'src/main/preload.js' }, outdir: OUT, outExtension: { '.js': '.cjs' } }),
 ]);
 for (const [a, b] of [['src/renderer/index.html', 'index.html'], ['src/renderer/style.css', 'style.css'], ['assets/icon.png', 'icon.png']]) fs.copyFileSync(a, path.join(OUT + '/ui', b));

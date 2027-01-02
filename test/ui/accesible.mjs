@@ -8,7 +8,7 @@ mk(box.rp + 'entity/bicho.entity.json', js({ format_version: '1.10.0', 'minecraf
 mk(box.rp + 'animations/bicho.animation.json', js({ format_version: '1.8.0', animations: { 'animation.bicho.andar': { loop: true, animation_length: 1, bones: { body: { rotation: { '0.0': [0, 0, 0], '1.0': [0, 90, 0] } } } } } }));
 mk(box.rp + 'particles/humo.particle.json', js({ format_version: '1.10.0', particle_effect: { description: { identifier: 'demo:humo', basic_render_parameters: { material: 'particles_alpha', texture: 'textures/entity/bicho' } }, components: { 'minecraft:emitter_rate_steady': { spawn_rate: 5, max_particles: 50 }, 'minecraft:emitter_lifetime_looping': { active_time: 1 }, 'minecraft:emitter_shape_point': {}, 'minecraft:particle_lifetime_expression': { max_lifetime: 1 }, 'minecraft:particle_appearance_billboard': { size: [0.2, 0.2], facing_camera_mode: 'rotate_xyz', uv: { texture_width: 32, texture_height: 32, uv: [0, 0], uv_size: [32, 32] } } } } }));
 mk(box.bp + 'entities/bicho.json', js({ format_version: '1.21.40', 'minecraft:entity': { description: { identifier: 'demo:bicho', is_spawnable: true, is_summonable: true }, components: { 'minecraft:health': { value: 20, max: 20 }, 'minecraft:physics': {} } } }));
-const t = await start('accesible', { users: box.users }), { app, w } = t, data = t.data; let bad = 0;
+const t = await start('accesible', { users: box.users, format: false }), { app, w } = t, data = t.data; let bad = 0;
 const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALLO ') + m); if (!c) bad++; }, wait = (n) => w.waitForTimeout(n), seen = new Set();
 /** Recorre lo visible: textos con poco contraste y controles sin nombre. */
 const audit = async (where, min = 4.5) => {

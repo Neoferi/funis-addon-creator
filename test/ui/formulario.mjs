@@ -21,7 +21,7 @@ put(box.bp, 'entities/trol.json', `{
 `);
 put(box.bp, 'recipes/pan.json', { format_version: '1.21.0', 'minecraft:recipe_shaped': { description: { identifier: 'demo:pan' }, tags: ['crafting_table'], pattern: ['###'], key: { '#': { item: 'minecraft:wheat' } }, unlock: [{ item: 'minecraft:wheat' }], result: { item: 'minecraft:bread' } } });
 try {
-  t = await start('formulario', { users: box.users }); const { w } = t;
+  t = await start('formulario', { users: box.users, format: false }); const { w } = t;
   await t.open('Demo');
   const open = async (f) => { await w.keyboard.press('Control+p'); await w.keyboard.type(f); await w.keyboard.press('Enter'); await w.locator('.tab[aria-selected=true]', { hasText: f.split('/').pop() }).waitFor(); }, code = () => w.evaluate(() => window.monacoText?.() ?? ''), disk = (f) => fs.readFileSync(path.join(box.bp, f), 'utf8'), save = async () => { await w.keyboard.press('Control+s'); await w.waitForTimeout(500); await w.waitForFunction(() => !document.querySelector('.tab[aria-selected=true] .mod')); };
   const row = (...p) => w.locator(`[data-at=${JSON.stringify(JSON.stringify(p))}]`), E = 'minecraft:entity', C = [E, 'components'];

@@ -5,6 +5,7 @@ import { perfOf, plain, workOfAll } from './scriptcheck.js';
 import { diagnose, prefs, setPref, emitAll } from './code.js';
 import { legacyNotice } from '../shared/uiforms.js';
 import { tryJsonc } from '../shared/jsonc.js';
+import { setChecked, tally } from './marks.js';
 import { checkVersions, compare, tooNew } from '../shared/apiversion.js';
 import { checkAll, isGenerated, isSource, SCRIPT } from '../shared/scripts.js';
 
@@ -108,8 +109,9 @@ export function problemsPanel(host, { textOf, onCount }) {
   const pref = (k, label, hint) => h('label.check', { title: hint }, h('input', { type: 'checkbox', checked: prefs[k], onchange: (e) => { setPref(k, e.target.checked); if (done && k !== 'compile') run().catch(fail); } }), h('span', {}, label));
   function render() {
     const e = count('error'), w = count('warning'), i = count('info'), ts = state.project?.bp && filesOf(state.project.bp.id).some(isSource);
-    onCount(done ? e : 0);
-    fillWith(head, h('div.row', {}, button(done ? 'Volver a revisar' : 'Revisar todo el addon', () => run(), { ic: 'refresh', cls: done ? '' : 'primary', disabled: !!running }), h('span.grow'), done && h('span.sum', {}, h('b.bad', {}, `${e} errores`), ' · ', h('b.warn', {}, `${w} avisos`))),
+    onCount(done ? e : 0); setChecked(done ? all() : []);
+    fillWith(head, h('div.row', {}, button(done ? 'Volver a revisar' : 'Revisar todo el addon', () => run(), { ic: 'refresh', cls: done ? '' : 'primary', disabled: !!running }), h('span.grow'), done && h('span.sum', {}, e > 0 && h('b.bad', {}, tally(e, 0, 0)), e > 0 && w > 0 && ' · ', w > 0 && h('b.warn', {}, tally(0, w, 0)))),
+      !state.vanilla.size && h('p.hint.nolibs', {}, 'Faltan los datos de Minecraft: solo se ven los errores de escritura, no las advertencias. ', h('button.link', { type: 'button', onclick: () => emit('needLibs') }, 'Descargarlos')),
       running && h('progress', { max: 1, value: progress ?? 0 }),
       h('details.dbgpts', {}, h('summary', {}, 'Opciones de scripts'),
         pref('checkJs', 'Revisar los tipos en los .js', 'Avisa de propiedades que no existen, argumentos de más y otros fallos sin ejecutar el juego'),

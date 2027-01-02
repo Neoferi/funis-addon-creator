@@ -1,27 +1,79 @@
 /** Panel visual de una partícula. Cada control cambia solo su parte del JSON, sin tocar el resto. */
 import { modify, applyEdits } from 'jsonc-parser';
-import { h, button, idx, api, emit, fail, toast, state, debounce } from './core.js';
+import { h, button, icon, idx, api, emit, fail, toast, state, debounce } from './core.js';
 import { texture, textureFile } from './assets.js';
 import { MolangContext } from '../shared/molang.js';
 import { compileColor } from '../shared/particles.js';
 import { ownVars } from '../shared/molanghints.js';
-import { helpFor, unknownParts } from '../shared/particleref.js';
+import { helpFor, unknownParts, REF } from '../shared/particleref.js';
 import { TYPES, points, write, convert, editable, round } from '../shared/partcurve.js';
 import { molField, molError } from './molfield.js';
 import { curveGraph, gradientBar, stops, eight } from './particlecurve.js';
 import { eventsFold } from './particleevents.js';
 import { copyVanilla } from './newparticle.js';
 import { makeParticleTexture } from './particletex.js';
+import { quickTab } from './particlequickui.js';
+import { ParticlePaint } from './particlepaint.js';
+import { AIDS } from './particleaids.js';
+import { viewsBox } from './particlecapture.js';
+import { pbrBox } from './particlepbr.js';
 
 const C = (k) => ['particle_effect', 'components', 'minecraft:' + k];
 const at = (o, path) => path.reduce((a, k) => a?.[k], o);
-const opened = new Set(['efecto', 'ritmo', 'aspecto', 'color']);
+const opened = new Set(), closed = new Set(['expr', 'q-eje', 'pbr']);
+/** Pestañas del panel: [id, nombre, icono, para qué sirve, componentes que explica la ayuda]. */
+const TABS = [
+  ['rapido', 'Fácil', 'bolt', 'Elige cómo quieres que sea el efecto y el programa rellena los campos. Después puedes afinar en las otras pestañas.', null],
+  ['efecto', 'Efecto', 'spark', 'El nombre del efecto, su textura y cómo se mezcla con el fondo.', /^$/],
+  ['emisor', 'Emisor', 'emit', 'De dónde salen las partículas, cuántas y durante cuánto tiempo.', /^emitter_(rate|shape|lifetime_(loop|once|exp)|local|init)/],
+  ['movimiento', 'Movimiento', 'move', 'Cuánto vive cada partícula, hacia dónde va y qué hace al chocar.', /^particle_(motion|initial|lifetime_exp|expire|kill)/],
+  ['aspecto', 'Aspecto', 'drop', 'El tamaño, hacia dónde mira, el color y la luz.', /^particle_appearance_(tint|light|bill)/],
+  ['textura', 'Textura', 'image', 'El dibujo de la partícula. Puedes pintarlo aquí mismo y verlo cambiar en la vista.', /^particle_appearance_bill/],
+  ['eventos', 'Eventos', 'clock', 'Lanza sonidos, otras partículas o expresiones en momentos concretos.', /_lifetime_events$/],
+  ['curvas', 'Variables', 'wave', 'Curvas y variables para que un valor cambie con el tiempo.', /_initialization$/],
+  ['vista', 'Vista', 'eye', 'Cómo lo ves mientras editas. Nada de aquí cambia el archivo.', null],
+];
+let tabNow = 'rapido', helpOpen = false;
 const FACING = [['rotate_xyz', 'Hacia la cámara'], ['rotate_y', 'Hacia la cámara, vertical'], ['lookat_xyz', 'Mira al jugador'], ['lookat_y', 'Mira al jugador, vertical'], ['lookat_direction', 'Estirada en su dirección'], ['direction_x', 'Eje X en su dirección'], ['direction_y', 'Eje Y en su dirección'], ['direction_z', 'Cara en su dirección'], ['emitter_transform_xy', 'Plano XY del emisor'], ['emitter_transform_xz', 'Tumbada en el suelo (XZ)'], ['emitter_transform_yz', 'Plano YZ del emisor']];
 const ctx0 = new MolangContext(), T = { def: 'Por defecto:', when: 'Se calcula:' };
 
 export class ParticlePanel {
-  constructor(host, view) { this.host = host; this.view = view; this.skip = null; this.focusKey = null; this.picks = {}; this.costBox = h('div.foldbody.costbox', { 'aria-live': 'polite' }); this.live = debounce(() => {}, 0); }
-  dispose() { this.dead = true; }
+  constructor(host, view) { this.host = host; this.view = view; this.skip = null; this.focusKey = null; this.picks = {}; this.costBox = h('div.foldbody.costbox', { 'aria-live': 'polite' }); this.live = debounce(() => {}, 0); this.paths = new Map(); this.picked = null; host.addEventListener('focusin', (e) => { const p = e.target.matches?.('input.mol') && this.paths.get(e.target.dataset.k); if (p) this.choose(p); }); host.addEventListener('input', (e) => { if (e.target.matches?.('input.mol') && e.target === this.pickedEl()) view.syncExpr(); });
+    this.rail = h('div.prail', { role: 'tablist', 'aria-label': 'Partes del efecto', 'aria-orientation': 'vertical', onkeydown: (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const i = (TABS.findIndex(([t]) => t === tabNow) + d + TABS.length) % TABS.length; this.tab(TABS[i][0]); this.rail.children[i].focus(); } }, TABS.map(([id, label, ic]) => h('button', { type: 'button', role: 'tab', title: label, data: { ptab: id }, onclick: () => this.tab(id) }, icon(ic, 20), h('span', {}, label))));
+    this.find = h('input', { type: 'search', placeholder: 'Buscar una opción', 'aria-label': 'Buscar una opción', oninput: () => this.search(), onkeydown: (e) => { if (e.key === 'Escape' && this.find.value) { e.stopPropagation(); this.find.value = ''; this.search(); } else if (e.key === 'Enter') this.found.querySelector('button')?.click(); } }); this.found = h('div.pfound', { hidden: true });
+    this.scroll = h('div.pscroll'); this.host.append(this.rail, h('div.pbody', {}, h('div.pfind', {}, this.find), this.found, this.scroll)); }
+  dispose() { this.dead = true; this.paint?.dispose(); this.paint = null; }
+  // ---------- Pestañas ----------
+  tab(id) { tabNow = id; if (this.find.value) { this.find.value = ''; this.search(); } this.place(); this.scroll.scrollTop = 0; this.openPaint(); }
+  place() { for (const b of this.rail.children) { const on = b.dataset.ptab === tabNow; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; } for (const s of this.scroll.querySelectorAll('.ptab')) s.hidden = s.dataset.tab !== tabNow; }
+  page(id, ...kids) {
+    const [, label, , what, comps] = TABS.find(([t]) => t === id), here = Object.keys(at(this.json, ['particle_effect', 'components']) ?? {}).map((k) => k.replace('minecraft:', ''));
+    const more = () => h('div.phelp', {}, h('p', {}, what), comps && REF.filter(([c]) => comps.test(c) && here.includes(c)).map(([, title, text, fields]) => h('details', {}, h('summary', {}, title), h('p.hint', {}, text), fields.map(([n, , d, when, t]) => h('p', {}, n && h('code', {}, n), ' ', h('span', {}, t), d && h('small.dim', {}, ` ${d}`), when && h('small.dim', {}, ' · ', h('span', {}, when)))))));
+    const box = h('div', {}, helpOpen && more()), ask = h('button.pask', { type: 'button', title: 'Explicar esta parte', 'aria-label': 'Explicar esta parte', 'aria-expanded': String(helpOpen), onclick: () => { helpOpen = !helpOpen; ask.setAttribute('aria-expanded', String(helpOpen)); box.replaceChildren(...(helpOpen ? [more()] : [])); } }, '?');
+    return h('section.ptab', { role: 'tabpanel', 'aria-label': label, data: { tab: id } }, h('header', {}, h('h3', {}, label), ask), box, kids);
+  }
+  /** Busca en todas las pestañas por el nombre de la opción. */
+  search() {
+    const plain = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''), q = plain(this.find.value.trim()); this.found.hidden = !q; this.scroll.hidden = !!q; if (!q) { this.found.replaceChildren(); return; }
+    const out = []; for (const el of this.scroll.querySelectorAll('.field, label.check, summary, .qpad, .qslide')) { const t = (el.matches('summary, .qpad') ? el : el.querySelector('span') ?? el.firstChild).textContent.trim(), tip = el.querySelector('span')?.title ?? ''; if (t && (plain(t).includes(q) || (q.length > 3 && plain(tip).includes(q)))) out.push([t, el]); if (out.length > 40) break; }
+    this.found.replaceChildren(...(out.length ? out.map(([t, el]) => { const s = el.closest('.ptab'); return h('button', { type: 'button', onclick: () => this.reveal(el) }, h('span.grow', {}, t), h('small.dim', {}, TABS.find(([id]) => id === s.dataset.tab)?.[1] ?? '')); }) : [h('p.hint', {}, 'Ninguna opción se llama así.')]));
+  }
+  reveal(el) { this.tab(el.closest('.ptab').dataset.tab); for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; el.scrollIntoView({ block: 'center' }); const f = el.matches('input, select, button') ? el : el.querySelector('input, select, button'); f?.focus({ preventScroll: true }); const box = el.closest('.field, .check') ?? el; box.classList.add('lit'); setTimeout(() => box.classList.remove('lit'), 900); }
+  /** Va al control de una ruta del JSON; si no tiene control, al código. */
+  show(path) {
+    const key = path.join('/'), all = [...this.scroll.querySelectorAll('[data-k]')], el = path[1] === 'curves' ? all.find((e) => e.dataset.k === key) ?? all.find((e) => e.dataset.k === 'curve-' + path[2]) : all.find((e) => e.dataset.k === key) ?? all.find((e) => e.dataset.k.startsWith(key + '/')) ?? all.find((e) => e.dataset.k.startsWith(path.slice(0, 3).join('/') + '/'));
+    if (el) this.reveal(el); else if (at(this.json, path.slice(0, 3)) !== undefined) this.view.file.find(path[2]); else this.tab(/emitter/.test(path[2]) ? 'emisor' : /appearance/.test(path[2]) ? 'aspecto' : 'movimiento');
+  }
+  choose(path) { this.picked = path; this.view.syncExpr(); if (this.view.dock.tab === 'grafica') this.view.dock.render(); }
+  pickedEl() { return this.picked && this.scroll.querySelector(`input.mol[data-k="${CSS.escape(this.picked.join('/'))}"]`); }
+  /** Abre el lienzo cuando se ve su pestaña, sobre la misma pestaña de la textura que usa el programa. */
+  async openPaint() {
+    const name = at(this.json, ['particle_effect', 'description', 'basic_render_parameters', 'texture']) ?? '', own = textureFile(name); if (this.paint && (this.paint.path !== name || !this.view.docs?.has(this.paint.tab))) { this.paint.dispose(); this.paint = null; }
+    const box = this.paintBox; if (!box || tabNow !== 'textura') return; if (this.paint) { if (this.paint.el.parentElement !== box) box.replaceChildren(this.paint.el); return; }
+    const can = this.view.apply && own && !own[0].startsWith('vanilla') && /\.(png|tga)$/i.test(own[1]) && this.view.docs; if (!can) { box.replaceChildren(h('p.hint', {}, !own ? 'No se encontró la textura.' : 'Esta textura es de Minecraft. Crea otra para poder pintarla.')); return; }
+    const t = await this.view.docs.open(own[0], own[1]); if (this.dead || this.paint || box !== this.paintBox) { if (!this.dead && !this.paint) this.openPaint(); return; } if (!t?.obj?.img) return; if (t.obj.img.width * t.obj.img.height > 1048576) { box.replaceChildren(h('p.hint', {}, 'Es muy grande para pintarla aquí. Ábrela en el editor de texturas.')); return; }
+    this.paint = new ParticlePaint(this.view, t, name); box.replaceChildren(this.paint.el);
+  }
 
   // ---------- Escritura ----------
   /** @param {[path:any[], value:any][]} list value undefined quita la propiedad */
@@ -37,7 +89,7 @@ export class ParticlePanel {
   set(path, value, keep = true) { this.write([[path, value]], keep); }
 
   // ---------- Controles ----------
-  key(path, el) { el.dataset.k = path.join('/'); return el; }
+  key(path, el) { el.dataset.k = path.join('/'); this.paths.set(el.dataset.k, path); return el; }
   field(label, ...kids) { return h('label.field.inline', {}, h('span', { title: label }, label), kids); }
   /** Explicación de un campo según la referencia oficial. */
   tip(path, label) { const r = helpFor(path); return r ? [label, r.text, r.def && `${T.def} ${r.def}`, r.when && `${T.when} ${r.when}`].filter(Boolean).join('\n') : label; }
@@ -70,18 +122,19 @@ export class ParticlePanel {
     return this.select(label, kinds.map(([k, l]) => [k, l]), cur, (v) => this.write([...kinds.filter(([k]) => k && k !== v).map(([k]) => [C(prefix + k), undefined]), ...(v ? [[C(prefix + v), kinds.find(([k]) => k === v)[2]]] : [])]), 'swap-' + prefix);
   }
   kind(prefix, kinds) { return kinds.map(([k]) => k).find((k) => k && at(this.json, C(prefix + k)) !== undefined) ?? ''; }
-  fold(id, title, ...kids) { return h('details.fold', { open: opened.has(id), ontoggle: (e) => { if (e.target.open) opened.add(id); else opened.delete(id); } }, h('summary', {}, title), h('div.foldbody', {}, kids)); }
+  fold(id, title, ...kids) { return h('details.fold', { open: !closed.has(id), ontoggle: (e) => { if (e.target.open) closed.delete(id); else closed.add(id); } }, h('summary', {}, title), h('div.foldbody', {}, kids)); }
 
   // ---------- Panel ----------
   render(json) {
     if (this.dead) return;
     this.json = json;
-    const focus = this.host.contains(document.activeElement) ? document.activeElement.dataset.k : null, top = this.host.scrollTop;
+    const focus = this.host.contains(document.activeElement) ? document.activeElement.dataset.k : null, top = this.scroll.scrollTop; this.paths.clear();
     const lock = !this.view.apply;
-    const body = h('fieldset.pp', { disabled: lock }, this.effect(), this.rate(), this.life(), this.shape(), this.motion(), this.looks(), this.color(), this.curves(), eventsFold(this), this.vars(), this.other());
-    this.host.replaceChildren(...[lock && state.project?.rp && h('div.card', {}, h('span', {}, 'Es una partícula de Minecraft: solo lectura.'), button('Copiar a mi addon', () => copyVanilla(this.view.getText()).catch(fail), { cls: 'primary small' })), body, this.fold('coste', 'Rendimiento', this.costBox), this.scene(), this.sim()].filter(Boolean));
-    this.host.scrollTop = top;
-    if (focus) this.host.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus();
+    const body = h('fieldset.pp', { disabled: lock }, this.page('rapido', quickTab(this)), this.page('efecto', this.effect(), this.other()), this.page('emisor', this.rate(), this.life(), this.shape()), this.page('movimiento', this.motion()), this.page('aspecto', this.looks(), this.color()), this.page('textura', this.zone()), this.page('eventos', eventsFold(this)), this.page('curvas', this.curves(), this.vars(), this.sim()));
+    if (lock) for (const e of body.querySelectorAll('.qpad, .qsprite')) e.disabled = true;
+    this.scroll.replaceChildren(...[lock && state.project?.rp && h('div.card', {}, h('span', {}, 'Es una partícula de Minecraft: solo lectura.'), button('Copiar a mi addon', () => copyVanilla(this.view.getText()).catch(fail), { cls: 'primary small' })), body, this.page('vista', this.scene(), this.fold('guias', 'Guías', AIDS.map(([k, l]) => h('label.check', {}, h('input', { type: 'checkbox', checked: !!this.view.opt.aids[k], data: { aid: k }, onchange: (e) => { this.view.opt.aids[k] = e.target.checked; this.view.aids.set(this.view.opt.aids); if (e.target.checked && (k === 'block' || k === 'player')) this.view.back(6); this.view.draw(); this.view.view.draw(); } }), h('span', {}, l)))), viewsBox(this), this.fold('coste', 'Rendimiento', this.costBox))].filter(Boolean));
+    this.place(); this.scroll.scrollTop = top; if (this.find.value) this.search(); this.openPaint();
+    if (focus) this.scroll.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus();
   }
 
   /** Crea una textura y la pone en la partícula, con su animación si la tiene. */
@@ -155,19 +208,22 @@ export class ParticlePanel {
   }
 
   looks() {
-    const b = C('particle_appearance_billboard'), uv = at(this.json, [...b, 'uv']), mode = !uv ? 'full' : uv.flipbook ? 'flip' : 'rect', f = [...b, 'uv', 'flipbook'];
+    const b = C('particle_appearance_billboard');
     if (at(this.json, b) === undefined) return this.fold('aspecto', 'Tamaño y textura', button('Hacer visibles las partículas', () => this.write([[b, { size: [0.1, 0.1], facing_camera_mode: 'lookat_xyz' }]]), { cls: 'primary small' }));
-    const canvas = h('canvas.uv', { 'aria-label': 'Textura. Arrastra para elegir la zona.' }), wrap = h('div.uvwrap', {}, canvas, h('p.hint', {}, 'Cargando textura…'));
-    this.uvEditor(canvas, wrap, mode);
-    return this.fold('aspecto', 'Tamaño y textura', this.vec('Tamaño (medio)', [...b, 'size'], [1, 1], ['ancho', 'alto']), this.select('Orientación', FACING, at(this.json, [...b, 'facing_camera_mode']) ?? 'rotate_xyz', (v) => this.set([...b, 'facing_camera_mode'], v), 'facing'),
-      h('label.check', {}, h('input', { type: 'checkbox', checked: at(this.json, C('particle_appearance_lighting')) !== undefined, data: { k: 'lit' }, onchange: (e) => this.set(C('particle_appearance_lighting'), e.target.checked ? {} : undefined) }), h('span', {}, 'Le afecta la luz del mundo')),
-      this.select('Zona de la textura', [['full', 'Entera'], ['rect', 'Un recorte'], ['flip', 'Animada (flipbook)']], mode, (v) => {
+    return this.fold('aspecto', 'Tamaño y orientación', this.vec('Tamaño (medio)', [...b, 'size'], [1, 1], ['ancho', 'alto']), this.select('Orientación', FACING, at(this.json, [...b, 'facing_camera_mode']) ?? 'rotate_xyz', (v) => this.set([...b, 'facing_camera_mode'], v), 'facing'), this.aim(b),
+      h('label.check', {}, h('input', { type: 'checkbox', checked: at(this.json, C('particle_appearance_lighting')) !== undefined, data: { k: 'lit' }, onchange: (e) => this.set(C('particle_appearance_lighting'), e.target.checked ? {} : undefined) }), h('span', {}, 'Le afecta la luz del mundo')));
+  }
+  /** El dibujo y la zona que se ve de él. */
+  zone() {
+    const b = C('particle_appearance_billboard'), uv = at(this.json, [...b, 'uv']), mode = !uv ? 'full' : uv.flipbook ? 'flip' : 'rect', f = [...b, 'uv', 'flipbook'], canvas = h('canvas.uv', { 'aria-label': 'Textura. Arrastra para elegir la zona.' }), wrap = h('div.uvwrap', {}, canvas, h('p.hint', {}, 'Cargando textura…'));
+    this.uvEditor(canvas, wrap, mode); this.paintBox = h('div.paintbox', {}, h('p.hint', {}, 'Cargando textura…'));
+    return [this.fold('pintar', 'Pintar', this.paintBox), at(this.json, b) !== undefined && this.fold('zona', 'Zona de la textura', this.select('Zona de la textura', [['full', 'Entera'], ['rect', 'Un recorte'], ['flip', 'Animada (flipbook)']], mode, (v) => {
         const [w, hh] = this.texSize ?? [16, 16], old = uv?.uv ?? uv?.flipbook?.base_UV ?? [0, 0], size = uv?.uv_size ?? uv?.flipbook?.size_UV ?? (v === 'flip' && hh > w ? [w, w] : [w, hh]), base = { texture_width: uv?.texture_width ?? w, texture_height: uv?.texture_height ?? hh };
         this.write([[[...b, 'uv'], v === 'full' ? undefined : v === 'rect' ? { ...base, uv: old, uv_size: size } : { ...base, flipbook: { base_UV: old, size_UV: size, step_UV: [0, typeof size[1] === 'number' ? size[1] : 8], frames_per_second: 8, max_frame: Math.max(1, Math.floor(base.texture_height / (+size[1] || 8))), stretch_to_lifetime: true } }]]);
-      }, 'uvmode'), this.aim(b), wrap,
+      }, 'uvmode'), wrap,
       mode !== 'full' && this.field('Tamaño de textura', h('div.vec', {}, this.mol([...b, 'uv', 'texture_width'], 1, { label: 'Ancho de textura' }), this.mol([...b, 'uv', 'texture_height'], 1, { label: 'Alto de textura' }))),
       mode === 'rect' && [this.vec('Esquina', [...b, 'uv', 'uv'], [0, 0], 'XY'), this.vec('Recorte', [...b, 'uv', 'uv_size'], [16, 16], ['ancho', 'alto'])],
-      mode === 'flip' && [this.vec('Primer fotograma', [...f, 'base_UV'], [0, 0], 'XY'), this.vec('Tamaño', [...f, 'size_UV'], [16, 16], ['ancho', 'alto']), this.vec('Paso', [...f, 'step_UV'], [0, 0], 'XY'), this.num('Fotogramas', [...f, 'max_frame'], 1), this.num('Por segundo', [...f, 'frames_per_second'], 1), this.check('Repartir en toda su vida', [...f, 'stretch_to_lifetime']), this.check('En bucle', [...f, 'loop'])]);
+      mode === 'flip' && [this.vec('Primer fotograma', [...f, 'base_UV'], [0, 0], 'XY'), this.vec('Tamaño', [...f, 'size_UV'], [16, 16], ['ancho', 'alto']), this.vec('Paso', [...f, 'step_UV'], [0, 0], 'XY'), this.num('Fotogramas', [...f, 'max_frame'], 1), this.num('Por segundo', [...f, 'frames_per_second'], 1), this.check('Repartir en toda su vida', [...f, 'stretch_to_lifetime']), this.check('En bucle', [...f, 'loop'])]), this.fold('pbr', 'Brillo y metal (Vibrant Visuals)', pbrBox(this))];
   }
   /** De dónde sale la dirección en las orientaciones que la usan. */
   aim(b) {
@@ -276,7 +332,7 @@ export class ParticlePanel {
   // ---------- Vista (no cambian el archivo) ----------
   scene() {
     const v = this.view, out = h('small.dim', {}, v.height.toFixed(1) + ' bloques');
-    return this.fold('escena', 'Vista', h('label.field', {}, 'Altura del emisor', h('input', { type: 'range', min: 0, max: 6, step: 0.1, value: v.height, oninput: (e) => { v.opt.height = +e.target.value; out.textContent = v.height.toFixed(1) + ' bloques'; v.sync(); } }), out), v.around.controls(this));
+    return this.fold('escena', 'Escena', this.field('Fondo', v.pick('back', 'Fondo', [['oscuro', 'Fondo oscuro'], ['cielo', 'Fondo cielo'], ['claro', 'Fondo claro'], ['bloque', 'Fondo de bloque']])), this.field('Movimiento', v.pick('path', 'Movimiento del emisor', [['still', 'Emisor quieto'], ['circle', 'En círculo'], ['line', 'De lado a lado'], ['jump', 'Saltando']])), h('label.field', {}, 'Altura del emisor', h('input', { type: 'range', min: 0, max: 6, step: 0.1, value: v.height, oninput: (e) => { v.opt.height = +e.target.value; out.textContent = v.height.toFixed(1) + ' bloques'; v.sync(); } }), out), v.around.controls(this));
   }
   sim() {
     const { vars, queries } = this.view.given ?? { vars: [], queries: [] };

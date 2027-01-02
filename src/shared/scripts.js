@@ -96,7 +96,7 @@ export function checkAll(sources, manifest, has) {
     }
     const cmds = new Map();
     for (const rel of seen) if (sources.has(rel)) for (const c of commandsOf(sources.get(rel))) { const first = cmds.get(c.name); if (!first) cmds.set(c.name, { rel, ...c }); else out.push({ rel, line: c.line, severity: 'warning', message: `El comando «/${c.name}» ya se registra en ${first.rel}:${first.line} y el juego solo acepta uno. Cambia el nombre de uno de los dos.` }); }
-    if (seen.size) for (const [rel, text] of sources) if (CODE.test(rel) && !seen.has(rel) && !isGenerated(text)) out.push({ rel, line: 1, severity: 'info', message: 'Ningún script lo importa: el juego no lo ejecutará.' });
+    if (seen.size) for (const [rel, text] of sources) if (CODE.test(rel) && !seen.has(rel) && !isGenerated(text)) out.push({ rel, line: 1, severity: 'info', unused: true, message: 'Ningún script lo importa: el juego no lo ejecutará.' });
   }
   return out;
 }

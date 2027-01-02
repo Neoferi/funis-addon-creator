@@ -298,3 +298,10 @@ test('librerías: se recupera de una actualización interrumpida', async () => {
   assert.equal((await libs.activeDir()).meta.date, '2026-01-01');
   await assert.rejects(libs.check(), /No hay conexión/);
 });
+
+test('librerías: si Windows tiene ocupada la carpeta nueva, se reintenta; otros fallos salen a la primera', async () => {
+  const { renameHeld } = await import('../src/main/libs.js'), held = (code, times) => { let n = 0; return { rename: async () => { if (n++ < times) throw Object.assign(new Error(code), { code }); return n; }, wait: 1, tries: 4 }; };
+  assert.equal(await renameHeld('a', 'b', held('EPERM', 2)), 3);
+  await assert.rejects(renameHeld('a', 'b', held('EBUSY', 9)), { code: 'EBUSY' });
+  const o = held('ENOENT', 1); await assert.rejects(renameHeld('a', 'b', o), { code: 'ENOENT' }); assert.equal(await o.rename(), 2);
+});
