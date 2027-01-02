@@ -76,7 +76,7 @@ export class Surround {
     const lit = h('small.dim', {}, String(this.light));
     return [sel('Bloques', SCENES.map(([k, l]) => [k, l]), this.scene, (v) => this.set('scene', v)),
       panel.field('Luz', h('div.row.lightrow', {}, h('input', { type: 'range', min: 0, max: 15, step: 1, value: this.light, 'aria-label': 'Nivel de luz', oninput: (e) => { lit.textContent = e.target.value; this.set('light', +e.target.value); } }), lit)),
-      !this.view.fx?.lit && this.light < 15 && h('p.hint', {}, 'A esta partícula no le afecta la luz: brilla igual a oscuras. Se cambia en «Tamaño y textura».'),
+      !this.view.fx?.lit && this.light < 15 && h('p.hint', {}, 'A esta partícula no le afecta la luz: brilla igual a oscuras. Se cambia en «Aspecto».'),
       panel.field('Unida a la criatura', who), h('datalist', { id: 'pp-ent' }, idx('clientEntity').slice(0, 1500).map((v) => h('option', { value: v }))),
       this.model && [sel('En el localizador', [['', 'Centro de la criatura'], ...this.locators.map((l) => [l, l])], this.locator, (v) => { this.locator = v; this.view.restart(); }), sel('Animación', [['', 'Quieta'], ...this.anims.map(([k]) => [k, k])], this.anim, (v) => this.play(v)), this.locators.length ? this.locator && h('p.hint', {}, 'En un localizador el efecto sale girado, como mide Wintersky. Compruébalo en Minecraft.') : h('p.hint', {}, 'Su modelo no tiene localizadores. Se crean en el Taller 3D.')],
       panel.field('Otros efectos a la vez', more), h('datalist', { id: 'pp-fx2' }, idx('particle').slice(0, 2000).map((v) => h('option', { value: v }))),

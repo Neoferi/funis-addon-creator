@@ -23,7 +23,7 @@ test('referencias: lo que no es un fallo no se señala', () => {
   assert.equal(j('textures/x', 'texture', {}, { vanilla: false }), null, 'sin los datos de Minecraft no se adivina'); assert.ok(!prefixesOf(new Map([['entity', new Map([['minecraft:cow', 1]])]])).has('minecraft'));
   assert.equal(couldOwn({ lists: ['family'] }, 'demo:x'), false); assert.equal(couldOwn({ lists: ['entity'] }, 'demo:x<demo:y>'), false);
 });
-test('preferencias: lo que no vale se ignora', () => { assert.deepEqual(cleanEditor({ size: 999, wrap: 'sí', auto: true, otra: 1 }), { ...DEFAULTS, auto: true }); assert.equal(DEFAULTS.formatJson, true); assert.equal(DEFAULTS.formatJs, false); assert.equal(DEFAULTS.auto, false); });
+test('preferencias: lo que no vale se ignora', () => { assert.deepEqual(cleanEditor({ size: 999, wrap: 'sí', auto: true, otra: 1 }), { ...DEFAULTS, auto: true }); assert.equal(DEFAULTS.formatJson, true); assert.equal(DEFAULTS.formatJs, true); assert.equal(DEFAULTS.auto, false); });
 test('rojo solo la sintaxis; amarillo componente, tipo y propiedad; azul los esquemas incompletos', { skip: !libs }, async () => {
   s.setKnown(JSON.parse(fs.readFileSync(here('schemas/known.json'), 'utf8')));
   const ent = (c, d = { identifier: 'a:b' }) => ({ format_version: '1.21.0', 'minecraft:entity': { description: d, components: c } }), sev = (r) => [...new Set(r.items.map((x) => x.severity))];

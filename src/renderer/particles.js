@@ -10,6 +10,12 @@ import { Surround } from './particlescene.js';
 import { Rig } from './particlerig.js';
 import { EventLine } from './particleevents.js';
 import { Effects } from './effects.js';
+import { seeded } from '../shared/particleflow.js';
+import { ParticleDock } from './particledock.js';
+import { Aids } from './particleaids.js';
+import { captureMenu, loadViews, saveViews } from './particlecapture.js';
+import { molField, molError } from './molfield.js';
+import { ownVars } from '../shared/molanghints.js';
 
 const BACK = { oscuro: 0x101318, cielo: 0x78a7ff, claro: 0xe8ebf0 };
 /** Tipo de mezcla según el material. */
@@ -62,10 +68,13 @@ export function givenVars(json) {
   return { vars: [...read].filter((k) => !set.has(k) && !/^(emitter|particle)_(age|lifetime|random_[1-4])$|^entity_scale$/.test(k)).sort(), queries: [...q].sort() };
 }
 
-const memory = { ground: true, repeat: true, path: 'still', back: 'oscuro', speed: 1, guide: true, line: true, sound: false };
+const LOOPS = [['siempre', 'Repetir siempre', 'Vuelve a empezar aunque el efecto dure una sola vez'], ['unida', 'Unida a una criatura', 'Como en el juego desde una criatura: si su duración es en bucle, se repite'], ['suelta', 'Con /particle o un script', 'Como en el juego al lanzarla suelta: da una vuelta y termina']];
+const STEP = 1 / 60, SIDE = (() => { try { return Math.max(300, Math.min(640, +localStorage.getItem('particleSide') || 400)); } catch { return 400; } })();
+const memory = { side: SIDE, aids: {}, loop: 'siempre', ground: true, path: 'still', back: 'oscuro', speed: 1, guide: true, line: true, sound: false };
 
 export class ParticlePreview {
-  constructor(host, { getText, onNote, apply, history, file }) {
+  constructor(host, { getText, onNote, apply, history, file, docs }) {
+    this.docs = docs; this.log = []; this.fired = []; this.acc = 0; this.seed = 1; this.frames = 0; this.fpsAt = performance.now(); this.views = loadViews();
     this.getText = getText; this.onNote = onNote; this.apply = apply; this.file = file;
     this.opt = { ...memory, height: null };
     if (state.particlePath) { this.opt.path = state.particlePath; state.particlePath = null; } // la estela recién creada se ve en movimiento
@@ -76,14 +85,17 @@ export class ParticlePreview {
     const speed = h('select', { 'aria-label': 'Velocidad', title: 'Velocidad', onchange: (e) => { this.opt.speed = memory.speed = +e.target.value; } }, [[0.1, '0,1×'], [0.25, '0,25×'], [0.5, '0,5×'], [1, '1×'], [2, '2×']].map(([v, l]) => h('option', { value: v, selected: v === this.opt.speed }, l)));
     const flag = (k, ic, label) => { const b = button(label, () => { this.opt[k] = memory[k] = !this.opt[k]; b.setAttribute('aria-pressed', String(this.opt[k])); this.sync(); }, { ic, cls: 'small', 'aria-pressed': String(this.opt[k]) }); return b; };
     const pick = (k, label, list) => h('select', { 'aria-label': label, title: label, onchange: (e) => { this.opt[k] = memory[k] = e.target.value; this.sync(); } }, list.map(([v, l]) => h('option', { value: v, selected: v === this.opt[k] }, l)));
-    this.bar = h('div.tools', {}, this.playBtn, button('', () => this.restart(), { ic: 'refresh', title: 'Reiniciar' }), speed, flag('repeat', 'swap', 'Repetir'), flag('ground', 'rect', 'Suelo'), flag('guide', 'eye', 'Guía'), flag('line', 'clock', 'Eventos'), flag('sound', 'sound', 'Sonido'),
-      pick('path', 'Movimiento del emisor', [['still', 'Emisor quieto'], ['circle', 'En círculo'], ['line', 'De lado a lado'], ['jump', 'Saltando']]), pick('back', 'Fondo', [['oscuro', 'Fondo oscuro'], ['cielo', 'Fondo cielo'], ['claro', 'Fondo claro'], ['bloque', 'Fondo de bloque']]), button('', () => this.frame(true), { ic: 'fill', title: 'Centrar la cámara' }),
+    const loop = h('select', { 'aria-label': 'Cómo se lanza', title: 'Cómo se lanza', onchange: () => { this.opt.loop = memory.loop = loop.value; this.sync(); this.restart(); } }, LOOPS.map(([v, l, t]) => h('option', { value: v, title: t, selected: v === this.opt.loop }, l)));
+    this.pick = pick;
+    this.bar = h('div.tools', {}, this.playBtn, button('', () => this.stepOnce(), { ic: 'step', title: 'Avanzar un fotograma' }), button('', () => this.restart(), { ic: 'refresh', title: 'Reiniciar' }), speed, loop, h('span.sep'), flag('ground', 'rect', 'Suelo'), flag('guide', 'eye', 'Guía'), flag('line', 'clock', 'Eventos'), flag('sound', 'sound', 'Sonido'),
+      h('span.sep'), button('', () => this.frame(true), { ic: 'fill', title: 'Centrar la cámara' }), button('', (e) => captureMenu(this, e), { ic: 'camera', title: 'Foto, GIF o vídeo' }),
       h('span.sep'), apply && button('', () => history.undo(), { ic: 'undo', title: 'Deshacer' }), apply && button('', () => history.redo(), { ic: 'redo', title: 'Rehacer' }));
-    this.side = h('div.side.wide');
-    const left = h('div.particleleft', {}, this.stage);
-    const box = h('div.particlebox', {}, this.bar, h('div.particlemain', {}, left, this.side)); box.view = this; host.append(box);
+    this.side = h('div.side.wide.pside', { style: { width: memory.side + 'px' } });
+    const grip = h('div.sidegrip', { title: 'Arrastra para cambiar el ancho', onpointerdown: (e) => { const x = e.clientX, a = memory.side; grip.setPointerCapture(e.pointerId); grip.onpointermove = (q) => { memory.side = Math.max(300, Math.min(640, a + x - q.clientX)); this.side.style.width = memory.side + 'px'; }; grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; try { localStorage.setItem('particleSide', memory.side); } catch { /* solo esta sesión */ } }; } });
+    const left = h('div.particleleft', {}, this.exprBar(), this.stage);
+    const box = h('div.particlebox', {}, this.bar, h('div.particlemain.pnew', {}, left, grip, this.side)); box.view = this; host.append(box);
     // Mientras se arrastra no se rehace el panel: un aviso del disco dejaría el gesto a medias
-    box.addEventListener('pointerdown', (e) => { if (e.target.closest?.('.graph, .gradbar, .evtrack, canvas.uv')) this.held = true; }, true);
+    box.addEventListener('pointerdown', (e) => { if (e.target.closest?.('.graph, .gradbar, .evtrack, canvas.uv, canvas.ppaint')) this.held = true; }, true);
     this.free = () => { if (!this.held) return; this.held = false; if (this.late) setTimeout(() => this.dead || this.held || this.refresh()); };
     addEventListener('pointerup', this.free); addEventListener('pointercancel', this.free);
     this.view = new Scene3D(this.stage);
@@ -94,12 +106,13 @@ export class ParticlePreview {
     this.sys = new ParticleSystem((id) => this.children.get(id) ?? null);
     this.view.before = () => this.draw();
     this.panel = new ParticlePanel(this.side, this);
-    this.line = new EventLine(this); left.append(this.line.el);
+    this.line = new EventLine(this); this.dock = new ParticleDock(this); left.append(this.line.el, this.dock.el); this.aids = new Aids(this); this.aids.set(this.opt.aids);
+    this.sys.random = seeded(this.seed); this.picker();
     this.audio = new Effects(this.view); this.around = new Surround(this);
     if (apply) { this.rig = new Rig(this); this.bar.append(h('span.sep'), ...this.rig.buttons); }
-    this.sys.onEvent = (name, e, p) => { if (e.fx === this.fx) this.line.flash(name, !!p); };
-    this.sys.onSound = (id) => { this.say('♪ ' + id); if (this.opt.sound) this.audio.play(id); };
-    this.sys.onLog = (text) => this.say(text);
+    this.sys.onEvent = (name, e, p) => { this.noteEvent(name + (p ? ' · partícula' : ' · emisor')); if (this.quiet) return; if (e.fx === this.fx) this.line.flash(name, !!p); };
+    this.sys.onSound = (id) => { this.noteEvent('♪ ' + id); if (this.quiet) return; this.say('♪ ' + id); if (this.opt.sound) this.audio.play(id); };
+    this.sys.onLog = (text) => { this.noteEvent(text); if (!this.quiet) this.say(text); };
     this.count = debounce(() => this.cost(), 350);
     this.sync();
     this.refresh(true).then(() => this.dead || this.around.load());
@@ -151,6 +164,8 @@ export class ParticlePreview {
     this.given = givenVars(json);
     if (!this.around.model) this.sys.origin = [0, this.height, 0];
     this.sys.setEffect(fx);
+    // Lo que se calcula al crear el emisor solo se nota si vuelve a nacer
+    const born = JSON.stringify(json.particle_effect.components?.['minecraft:emitter_initialization']?.creation_expression ?? ''); if (this.born !== undefined && this.born !== born) this.restart(); this.born = born;
     this.life = this.guess();
     missing.push(...(await Promise.all([...kids.values()].map((f) => this.image(f)))).flat());
     if (gen !== this.gen || this.dead) return;
@@ -164,14 +179,14 @@ export class ParticlePreview {
     this.panel.skip = null;
     this.drawGuide();
     this.sync();
-    this.rig?.sync(); this.count();
+    this.rig?.sync(); this.count(); this.dock.refresh(); this.syncExpr();
     if (first || !this.framed) this.frame();
   }
 
   /** Altura del emisor: automática salvo que se elija una. */
   get height() { return this.opt.height ?? (this.fx?.collision || this.fx?.inBlocks || this.fx?.notInBlocks ? 1 : 0); }
   sync() {
-    Object.assign(this.sys, { ground: this.opt.ground, repeat: this.opt.repeat, path: this.around.model ? 'still' : this.opt.path });
+    Object.assign(this.sys, { ground: this.opt.ground, repeat: this.opt.loop === 'siempre', lap: this.opt.loop === 'suelta', path: this.around.model ? 'still' : this.opt.path });
     if (!this.around.model) this.sys.origin = [0, this.height, 0]; else this.around.step(0, this.sys);
     this.around.apply(this.sys); this.audio.mute(!this.opt.sound);
     if (this.json) this.line.render();
@@ -188,10 +203,54 @@ export class ParticlePreview {
   }
   /** Lo que suele vivir una partícula, para la escala de la línea de tiempo. */
   guess() { const s = new ParticleSystem(); s.given = this.sys.given; s.queries = { ...this.sys.queries }; s.setEffect({ ...this.fx, events: {} }); let m = 0; for (let i = 0; i < 20; i++) { s.step(0.1); for (const e of s.emitters) for (const p of e.particles) if (Number.isFinite(p.life)) m = Math.max(m, p.life); } return m; }
-  tick(dt) { const t = Math.min(0.1, dt) * this.opt.speed; this.around.step(t, this.sys); this.sys.advance(t); this.around.advance(t, this.sys); this.line.tick(); if (this.rig?.mode && (this.around.model || this.opt.path !== 'still')) this.rig.place(); }
+  tick(dt) { const t = Math.min(0.1, dt) * this.opt.speed; this.around.step(t, this.sys); this.move(t); this.around.advance(t, this.sys); this.line.tick(); this.dock.tick(); if (this.rig?.mode && (this.around.model || this.opt.path !== 'still')) this.rig.place(); }
   run() { if (this.playing) this.view.play((dt) => this.tick(dt)); else { this.view.frame = null; this.view.draw(); } }
-  toggle() { this.playing = !this.playing; this.playBtn.replaceChildren(icon(this.playing ? 'pause' : 'play')); this.playBtn.title = this.playing ? 'Pausar' : 'Reproducir'; this.run(); }
-  restart() { this.sys.restart(); this.around.restart(); this.view.draw(); }
+  // ---------- Tiempo ----------
+  /** Avanza en pasos iguales, para que volver a un segundo dé lo mismo. A cámara lenta se parten, para que se vea suave. */
+  move(t) { if (this.opt.speed < 0.5) { this.sys.step(t); this.mark(); return; } for (this.acc += t; this.acc >= STEP; this.acc -= STEP) { this.sys.step(STEP); this.mark(); } }
+  /** Un trozo fijo de tiempo, para grabar. */
+  tickFor(dt) { this.around.step(dt, this.sys); this.move(dt * this.opt.speed); this.around.advance(dt, this.sys); }
+  mark() { const t = this.sys.time, l = this.log; this.aids.note(this.sys); if (t <= (l.at(-1)?.[0] ?? -1) + 0.045) return; l.push([t, this.sys.count]); if (l.length > 1600) l.splice(0, 400); }
+  noteEvent(text) { const t = this.sys.time; if (this.quiet && t <= (this.fired.at(-1)?.[0] ?? -1)) return; this.fired.push([t, text]); if (this.fired.length > 300) this.fired.shift(); }
+  /** Va a un segundo de la misma tirada, hacia atrás o hacia delante. */
+  seek(t) { if (this.playing) this.toggle(); this.quiet = true; this.aids.clear(); this.acc = 0; try { this.sys.random = seeded(this.seed); this.sys.restart(); for (let n = Math.min(3600, Math.round(t * 60)); n > 0; n--) { this.sys.step(STEP); this.mark(); } } finally { this.quiet = false; } this.after(); }
+  stepOnce() { if (this.playing) this.toggle(); this.around.step(1 / 20, this.sys); for (let i = 0; i < 3; i++) { this.sys.step(STEP); this.mark(); } this.around.advance(1 / 20, this.sys); this.after(); }
+  after() { this.line.tick(); this.dock.last = 0; this.dock.tick(); this.view.draw(); }
+  // ---------- Una partícula ----------
+  /** Partícula elegida, o la primera viva. */
+  watched() { let first = null; for (const e of this.sys.emitters) for (const p of e.particles) { if (p.seq === this.seq) return { e, p }; first ??= { e, p }; } if (first) this.seq = first.p.seq; return first; }
+  next() { const l = this.sys.emitters.flatMap((e) => e.particles); if (!l.length) return; const i = l.findIndex((p) => p.seq === this.seq); this.seq = l[(i + 1) % l.length].seq; this.after(); }
+  /** Pulsar una partícula en la vista la elige, si está abierta su ficha. */
+  picker() {
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.35, 28), new THREE.MeshBasicMaterial({ color: 0xffc800, depthTest: false, transparent: true })); this.ring.renderOrder = 9; this.ring.visible = false; this.view.scene.add(this.ring);
+    const c = this.view.canvas; let from = null; c.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; });
+    c.addEventListener('pointerup', (e) => { if (this.dock.tab !== 'mirar' || !from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 4) return; const r = c.getBoundingClientRect(); let best = 40, hit = null; for (const em of this.sys.emitters) for (const p of em.particles) { const v = new THREE.Vector3(...em.world(p)).project(this.view.camera); if (v.z > 1) continue; const d = Math.hypot(r.left + ((v.x + 1) / 2) * r.width - e.clientX, r.top + ((1 - v.y) / 2) * r.height - e.clientY); if (d < best) { best = d; hit = p; } } if (hit) { this.seq = hit.seq; this.after(); } });
+  }
+  // ---------- Barra de expresión ----------
+  /** Campo grande para la expresión elegida: se ve entera y se corrige con sitio. */
+  exprBar() {
+    this.exprName = h('span.exprname', {}, 'Expresión'); this.expr = h('textarea.mol', { rows: 1, spellcheck: false, disabled: true, placeholder: 'Pulsa un campo del panel para escribir aquí su fórmula con más sitio', 'aria-label': 'Expresión del campo elegido' }); this.exprNote = h('small.exprnote');
+    const grow = () => { const e = this.expr; e.style.height = '0'; e.style.height = Math.min(140, Math.max(30, e.scrollHeight + 2)) + 'px'; }; this.growExpr = grow;
+    const say = () => { const b = molError(this.expr.value); this.expr.setAttribute('aria-invalid', String(!!b)); this.exprNote.textContent = b?.message ?? ''; };
+    this.expr.oninput = () => { grow(); say(); const el = this.panel.pickedEl(); if (el) { el.value = this.expr.value.replace(/\s*\n\s*/g, ' '); el.oninput?.(); } };
+    this.expr.onchange = () => this.panel.pickedEl()?.onchange?.();
+    molField(this.expr, () => ownVars(this.getText())); this.expr.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.defaultPrevented) { e.preventDefault(); this.expr.onchange(); } });
+    return h('div.exprbar', {}, this.exprName, h('div.grow', {}, this.expr, this.exprNote));
+  }
+  syncExpr() {
+    const el = this.panel.pickedEl(); this.expr.disabled = !el || !this.apply; this.exprName.textContent = el ? this.dock.label(this.panel.picked) : 'Expresión'; this.exprName.title = this.exprName.textContent; if (document.activeElement === this.expr) return;
+    this.expr.value = el?.value ?? ''; const b = molError(this.expr.value); this.expr.setAttribute('aria-invalid', String(!!b)); this.exprNote.textContent = b?.message ?? ''; this.growExpr();
+  }
+  /** Cambia la imagen de una textura sin volver a leerla: es lo que se está pintando. */
+  swapImage(path, img) { this.textures.set(path, img); for (const [fx, b] of this.batches) if (fx.texture === path) { b.mesh.material.map?.dispose(); b.mesh.material.map = makeTexture(img); b.mesh.material.needsUpdate = true; } this.view.draw(); }
+  /** La textura que se pinta aquí se guarda junto con la partícula. */
+  linked() { const t = this.panel.paint?.tab; return t?.obj && this.docs?.has(t) ? [t] : []; }
+  /** Aleja la cámara hasta esa distancia, para que quepan las guías. */
+  back(d) { const c = this.view.camera.position, t = this.view.controls.target, v = c.clone().sub(t); if (v.length() < d) { c.copy(t).add(v.setLength(d)); this.view.controls.update(); } }
+  keepViews() { saveViews(this.views); }
+
+  toggle() { if (!this.playing && !this.sys.emitters.length && this.opt.loop !== 'siempre') this.restart(); this.playing = !this.playing; this.playBtn.replaceChildren(icon(this.playing ? 'pause' : 'play')); this.playBtn.title = this.playing ? 'Pausar' : 'Reproducir'; this.run(); }
+  restart() { this.seed = (this.seed * 31 + 7) % 99991; this.sys.random = seeded(this.seed); this.log = []; this.fired = []; this.acc = 0; this.aids.clear(); this.sys.restart(); this.around.restart(); this.view.draw(); }
 
   resetBatches() {
     for (const b of this.batches.values()) { this.view.scene.remove(b.mesh); b.dispose(); }
@@ -215,11 +274,13 @@ export class ParticlePreview {
     for (const s of [this.sys, ...this.around.more.map((x) => x.sys)]) { s.prepare(); for (const e of s.emitters) { if (!e.fx.billboard) continue; let l = lists.get(e.fx); if (!l) lists.set(e.fx, l = []); for (const p of e.particles) l.push({ p, e, pos: e.world(p) }); } }
     for (const fx of lists.keys()) this.batch(fx);
     for (const [fx, b] of this.batches) b.update(lists.get(fx) ?? [], cam, light);
+    this.aids.draw(this.sys, cam); const w = this.dock.tab === 'mirar' ? this.watched() : null; this.ring.visible = !!w; if (w) { this.ring.position.set(...w.e.world(w.p)); this.ring.quaternion.copy(this.view.camera.quaternion); this.ring.scale.setScalar(Math.max(0.05, ...w.p.size.map(Math.abs))); }
+    this.frames++; const at = performance.now(); if (at - this.fpsAt > 1000) { this.fps = Math.round((this.frames * 1000) / (at - this.fpsAt)); this.frames = 0; this.fpsAt = at; }
     const main = this.sys.main, n = this.sys.count;
     this.guide.position.set(...(main?.pos ?? this.sys.origin));
     const R = this.sys.rot; if (R) this.guide.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...R.map((a) => new THREE.Vector3(...a)))); else this.guide.quaternion.identity();
     if (this.rig?.gizmo.dragging) return;
-    this.stat.textContent = `${n} partículas${n >= MAX_PER_EMITTER ? ' (tope del juego)' : ''}${this.sys.emitters.length > 1 ? ` · ${this.sys.emitters.length} emisores` : ''}${main ? ` · ${main.age.toFixed(1)} s` : ''}`;
+    this.stat.textContent = `${n} partículas${n >= MAX_PER_EMITTER ? ' (tope del juego)' : ''}${this.sys.emitters.length > 1 ? ` · ${this.sys.emitters.length} emisores` : ''}${main ? ` · ${main.age.toFixed(1)} s` : ''}${this.playing && this.fps ? ` · ${this.fps} FPS` : ''}`;
   }
 
   /** Dibuja la forma desde la que salen las partículas. */

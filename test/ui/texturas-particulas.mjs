@@ -11,7 +11,7 @@ const lit = (sel) => w.locator(sel).evaluate((c) => { const d = c.getContext('2d
 try {
   await t.open('Demo');
   await w.click('.rail [data-p=particles]'); await w.click('.panel:not([hidden]) button:has-text("Nueva")');
-  await w.click('.preset:has-text("Fuego")'); await w.click('dialog button[type=submit]'); await w.waitForSelector('.particlebox .uvwrap');
+  await w.click('.preset:has-text("Fuego")'); await w.click('dialog button[type=submit]'); await w.click('.prail [data-ptab=textura]'); await w.waitForSelector('.particlebox .uvwrap');
   // 1. Dibujada y animada
   await w.click('.uvwrap button:has-text("Crear otra textura")'); await w.click('.ptshape[data-shape=llama]');
   await set('size', '32'); await set('inner', '#ffee88'); await set('outer', '#ff4400'); await set('anim', 'ondular'); await set('frames', '6'); await w.waitForTimeout(300);
