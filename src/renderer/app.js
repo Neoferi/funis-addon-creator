@@ -172,7 +172,8 @@ async function openProject(p) {
     ws.render(); guide.resume();
     await syncApi();
     state.scriptsReady = loadScripts().catch(() => {});
-    ws.offerDrafts().catch(fail);
+    await ws.restore();
+    if (n === opening) ws.offerDrafts().catch(fail);
   } catch (e) { if (n !== opening) return; if (!state.project) title.textContent = 'Funis Addon Creator'; fail(e); }
 }
 /** En un proyecto sin nada propio manda el prefijo que se eligió al crearlo. */
@@ -181,8 +182,8 @@ async function chosenPrefix(p) {
   return null;
 }
 async function goHome() {
-  if (!(await ws.close([...ws.tabs]))) return;
-  ws.dropAll();
+  ws.remember(); ws.restoring = true; // cerrar el proyecto no es cerrar sus pestañas
+  try { if (!(await ws.close([...ws.tabs]))) return; ws.dropAll(); ws.ready = null; } finally { ws.restoring = false; if (ws.tabs.length) ws.render(); }
   opening++;
   state.project = null; state.files = new Map(); state.active = null;
   setIndex('index', {});

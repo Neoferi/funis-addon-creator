@@ -62,7 +62,7 @@ export class Workspace {
     setInterval(() => this.keepDrafts(), 3000); setInterval(() => this.autoSave(), AUTO);
     for (const e of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(e, () => { this.pressed = e === 'pointerdown'; }, true);
     listen('marks', () => this.paintMarks());
-    listen('editorPrefs', () => { for (const x of [this.ed, this.ed2]) if (x) { x.updateOptions(look()); } });
+    listen('editorPrefs', () => { for (const x of [this.ed, this.ed2]) if (x) { x.updateOptions(look()); } this.remember(); });
     listen('open', (d) => this.open(d.id, d.rel, d).catch(fail));
     listen('openTypes', (d) => this.openTypes(d));
     listen('renamed', ({ id, from, to }) => this.renamed(id, from, to));
@@ -505,11 +505,33 @@ export class Workspace {
   }
 
   // ---------- Barra y estado ----------
+  // ---------- Pestañas de la última vez ----------
+  /** Apunta qué pestañas hay abiertas en este proyecto. */
+  remember() {
+    const p = state.project; if (!p || this.restoring || this.ready !== p.id) return; // recién abierto todavía no hay nada que apuntar
+    try {
+      const all = JSON.parse(localStorage.getItem('tabs') ?? '{}'); delete all[p.id];
+      if (edPrefs.tabs) all[p.id] = { l: this.tabs.filter((t) => t.id !== 'types' && !t.by).slice(-30).map((t) => [t.id, t.rel]), a: this.active ? [this.active.id, this.active.rel] : null };
+      localStorage.setItem('tabs', JSON.stringify(Object.fromEntries(Object.entries(all).slice(-40))));
+    } catch { /* sin sitio: no se recuerdan */ }
+  }
+  /** Vuelve a abrir las pestañas que había. Los archivos que ya no están se saltan. */
+  async restore() {
+    const p = state.project, begin = () => { this.ready = p.id; }; let s = null; try { s = JSON.parse(localStorage.getItem('tabs') ?? '{}')[p.id]; } catch { /* nada que abrir */ }
+    if (!edPrefs.tabs || !s?.l?.length || this.tabs.length) { begin(); return; }
+    this.restoring = true;
+    try {
+      const ok = ([id, rel]) => id.startsWith('vanilla-') || state.files.get(id)?.files.includes(rel);
+      for (const x of s.l.filter(ok)) { if (state.project !== p) return; await this.tabFor(...x).catch(() => null); }
+      if (state.project === p && !this.active) { const t = (s.a && this.find(...s.a)) ?? this.tabs.at(-1); if (t) { if (VISUAL[t.type]) t.noCode ??= !state[VISUAL[t.type]]; this.activate(t); } }
+    } finally { this.restoring = false; if (state.project === p) begin(); this.render(); }
+  }
+
   /** Señal de errores y advertencias en las pestañas, sin volver a crearlas. */
   paintMarks() { for (const [i, t] of this.tabs.entries()) { const el = this.bar.children[i], m = t.vanilla ? null : markOf(t.id, t.rel); if (!el) continue; el.classList.toggle('hasbad', !!m?.e); el.classList.toggle('haswarn', !!m && !m.e); el.querySelector('.markn')?.remove(); if (m) el.children[1].after(badge(m)); } }
   render() {
     if (this.batch) return;
-
+    this.remember();
     this.bar.replaceChildren(...this.tabs.map((t) => h('div.tab', { role: 'tab', tabindex: 0, 'aria-selected': String(t === this.active), title: (t.vanilla ? 'Referencia · ' : t.packKind + '/') + t.rel, onclick: () => { t.by = null; this.activate(t); }, onkeydown: (e) => { if (e.key === 'Enter') { t.by = null; this.activate(t); } }, onauxclick: (e) => { if (e.button === 1) this.close([t]); }, oncontextmenu: (e) => { e.preventDefault(); menu(e.clientX, e.clientY, [t.model && { label: 'Abrir al lado', key: 'Ctrl+Shift+D', run: () => this.openBeside(t) }, !t.vanilla && { label: 'Historial de versiones…', run: () => this.history(t) }, (t.model || !t.vanilla) && '-', { label: 'Cerrar', run: () => this.close([t]) }, { label: 'Cerrar los demás', run: () => this.close(this.tabs.filter((x) => x !== t)) }, { label: 'Cerrar todos', run: () => this.close([...this.tabs]) }]); } },
       h('span.dot', { style: { background: fileColor(t.packKind, t.rel) } }), h('span', {}, t.name), t.packKind && this.tabs.some((x) => x !== t && x.name === t.name) && h('small', {}, t.packKind), t.dirty && h('span.mod', { title: 'Sin guardar', 'aria-label': 'Sin guardar' }), button('', (e) => { e.stopPropagation(); this.close([t]); }, { ic: 'close', cls: 'ghost', title: 'Cerrar (Ctrl+W)' }))));
     this.paintMarks();
