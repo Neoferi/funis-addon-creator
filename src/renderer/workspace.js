@@ -35,6 +35,8 @@ const EDITOR = {
   quickSuggestions: { strings: true, other: true, comments: false }, suggest: { preview: true, showWords: false, snippetsPreventQuickSuggestions: false }, wordBasedSuggestions: 'off', bracketPairColorization: { enabled: true }, smoothScrolling: true, stickyScroll: { enabled: true }, fixedOverflowWidgets: true, scrollBeyondLastLine: false, padding: { top: 8 }, linkedEditing: true, 'semanticHighlighting.enabled': true, unicodeHighlight: { ambiguousCharacters: false },
 };
 const look = () => ({ wordWrap: edPrefs.wrap ? 'on' : 'off', fontSize: edPrefs.size });
+/** Cada cuánto se mira si hay que guardar solo. Se guarda cuando pasa una vuelta entera sin cambios. */
+const AUTO = 1500;
 const within = (rel, base) => rel === base || rel.startsWith(base + '/');
 
 export class Workspace {
@@ -57,7 +59,8 @@ export class Workspace {
     this.refreshPreview = debounce(() => this.previewObj?.refresh(), 350);
     state.unsaved = (id, rel) => this.tabs.some((t) => t.dirty && t.id === id && (t.rel === rel || t.rel.startsWith(rel + '/')));
     listen('index', () => this.refreshPreview());
-    setInterval(() => this.keepDrafts(), 3000);
+    setInterval(() => this.keepDrafts(), 3000); setInterval(() => this.autoSave(), AUTO);
+    for (const e of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(e, () => { this.pressed = e === 'pointerdown'; }, true);
     listen('marks', () => this.paintMarks());
     listen('editorPrefs', () => { for (const x of [this.ed, this.ed2]) if (x) { x.updateOptions(look()); } });
     listen('open', (d) => this.open(d.id, d.rel, d).catch(fail));
@@ -380,6 +383,7 @@ export class Workspace {
       if (t.model) { version = t.model.getAlternativeVersionId(); bytes = new TextEncoder().encode((t.bom ? '\uFEFF' : '') + t.model.getValue()); } else { version = t.obj.undoStack.length; bytes = await t.obj.bytes(); }
       let r = await api('write', t.id, t.rel, bytes, t.mtime, keep);
       if ((r.conflict || r.exists) && this.batch) { this.batch.ask.push(t); return false; }
+      if ((r.conflict || r.exists) && auto) { if (!t.external) { t.external = true; toast(`«${t.name}» cambió en el disco. Al guardar podrás elegir qué versión conservar.`); } return false; }
       if (r.conflict || r.exists) {
         const a = await dialog('El archivo cambió fuera del programa', (close) => [h('p', {}, `«${t.rel}» se modificó en el disco después de abrirlo.`), h('footer', {}, button('Cancelar', () => close()), button('Descartar lo mío y recargar', () => close('reload')), button('Guardar lo mío', () => close('mine'), { cls: 'primary' }))]);
         if (a === 'reload') { await this.reload(t); return true; }
@@ -398,6 +402,12 @@ export class Workspace {
       if (/_ui_design$/.test(t.type)) if (this.batch) this.batch.ui = true; else await this.syncUi();
       return true;
     } catch (e) { if (this.batch) this.batch.bad.push(`«${t.name}»: ${e.message}`); else fail(new Error(`No se pudo guardar «${t.name}»: ${e.message}`)); return false; }
+  }
+  /** Guardado automático: lo que lleva una vuelta sin cambios, sin formato y sin preguntar nada. */
+  async autoSave() {
+    if (!edPrefs.auto || this.pressed || this.batch || this.autoing || document.querySelector('dialog[open]')) return;
+    this.autoing = true;
+    try { for (const t of this.dirtyTabs) { const v = this.versionOf(t); if (v === null || t.readOnly || t.vanilla || t.external || t.mtime == null || t.saving) continue; if (t.autoSeen !== v) { t.autoSeen = v; continue; } if (t.autoBad === v) continue; if (!(await this.save(t, false, true))) t.autoBad = v; } } finally { this.autoing = false; }
   }
   /** Guarda todo. Con muchos archivos lo hace por tandas: un fallo no detiene los demás y las preguntas quedan para el final. */
   async saveAll(list = this.dirtyTabs) {

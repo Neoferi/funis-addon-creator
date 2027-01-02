@@ -21,6 +21,7 @@ export function prefsDialog(tab = 'look') {
     const code = () => [h('h3', {}, 'Al guardar'),
       mark('formatJson', 'Dar formato al guardar (JSON)', 'Ordena las llaves, los corchetes y la sangría. Solo cambia espacios y saltos de línea. Con un error de escritura se guarda tal cual.'),
       mark('formatJs', 'Dar formato al guardar (JavaScript y TypeScript)'),
+      mark('auto', 'Guardar solo', 'Guarda cuando dejas de escribir un momento, sin dar formato.'),
       h('h3', {}, 'Texto'),
       h('label.field', {}, h('span', {}, 'Tamaño de letra del código'), h('select', { 'data-pref': 'size', onchange: (e) => setEdPref('size', +e.target.value) }, SIZES.map((z) => h('option', { value: z, selected: z === edPrefs.size }, String(z))))),
       mark('wrap', 'Partir las líneas largas para verlas enteras'),
