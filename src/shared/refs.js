@@ -78,6 +78,28 @@ export function refFor(type, path, key) {
   return REFS.find((r) => r.types.includes(type) && !!r.key === key && r.re.test(path) && (!r.only || r.only.test(path))) ?? null;
 }
 
+/** Listas que salen del pack de recursos. Las demás son del de comportamiento. */
+const FROM_RP = new Set(['geometry', 'texture', 'particle', 'animation', 'animationController', 'renderController', 'sound', 'soundFile', 'fog', 'itemTexture', 'terrainTexture', 'material']);
+const ID = /^[\w.-]+:[\w./-]+$/, WHOLE = new Set(['entity', 'item', 'block', 'feature', 'particle', 'fog', 'event']);
+/** ¿Merece la pena mirar una referencia que no siempre se puede comprobar? Solo si es un identificador con prefijo. */
+export const couldOwn = (ref, v) => ID.test(v) && ref.lists.some((l) => WHOLE.has(l));
+/** Prefijos que usa el addon en lo que define. index: lista → Map de identificadores. */
+export function prefixesOf(index) { const out = new Set(); for (const l of WHOLE) for (const k of index.get(l)?.keys() ?? []) { const i = k.indexOf(':'); if (i > 0) out.add(k.slice(0, i).toLowerCase()); } out.delete('minecraft'); return out; }
+/**
+ * Gravedad de una referencia que no aparece. 'warning': seguro que falta. 'info': puede venir de otro pack. null: no hay nada que decir.
+ * r: { value, lists, local, quiet }. has(lista, id), own: prefijos del addon, packs: { BP, RP } abiertos, vanilla: ¿están los datos de Minecraft?
+ */
+export function judgeRef(r, { has, own, packs, vanilla }) {
+  const v = r.value.toLowerCase(), i = v.indexOf(':'), mine = i > 0 && ID.test(v) && own.has(v.slice(0, i));
+  if (mine && r.lists.length) {
+    // Un bloque también es un objeto, y cada criatura trae su huevo
+    if (r.lists.includes('item') && (has('block', v) || (v.endsWith('_spawn_egg') && has('entity', v.slice(0, -10))))) return null;
+    if (r.lists.every((l) => WHOLE.has(l) && packs[FROM_RP.has(l) ? 'RP' : 'BP'])) return 'warning';
+  }
+  if (r.quiet) return null;
+  return r.local ? 'warning' : vanilla ? 'info' : null;
+}
+
 const COMMAND = {
   bp_controller: /\/on_(entry|exit)\/\d+$/, bp_animation: /\/timeline\/[^/]+(\/\d+)?$/,
   bp_entity: /\/(queue_command|run_command)\/command(\/\d+)?$/, bp_dialogue: /\/(commands|on_open_commands|on_close_commands)\/\d+$/,

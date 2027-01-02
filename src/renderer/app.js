@@ -1,6 +1,6 @@
 /** Arranque, inicio, proyecto, librerías y conexión con Claude. */
 import { h, $, api, on, emit, listen, button, icon, state, packs, packOf, setIndex, indexing, indexReady, clearLibs, lib, toast, fail, dialog, confirmBox, readText, fillWith, lite } from './core.js';
-import { loadLibData, loadTypes, loadScripts, scriptsChanged, validateText, definedIn, fieldsOf, pickVersion, projectModules } from './lang.js';
+import { loadLibData, startJson, loadTypes, loadScripts, scriptsChanged, validateText, definedIn, fieldsOf, pickVersion, projectModules } from './lang.js';
 import { searchPanel } from './search.js';
 import { problemsPanel } from './problems.js';
 import { gamePanel } from './debug.js';
@@ -393,7 +393,8 @@ addEventListener('drop', (e) => e.preventDefault());
 // ---------- Inicio ----------
 claudeBadge();
 document.body.classList.add('ready');
-const noLibs = !(await api('libsInfo').catch(() => true));
+const noLibs = !(await api('libsInfo').catch(() => true)); if (noLibs) startJson();
+listen('needLibs', () => libsDialog().catch(fail)); listen('index', () => ws.status());
 await Promise.all([scan().catch(fail), !noLibs && loadLibData().then((v) => setIndex('vanilla', v)).catch((e) => fail(new Error('No se pudieron cargar las librerías: ' + e.message)))]);
 plugins.boot().catch(fail);
 if (settings.software) toast('La tarjeta gráfica no respondió y los visores 3D van más lentos. Suele arreglarse moviendo el programa a una carpeta con ruta corta, como C:\\Funis.', 'info', 12000);

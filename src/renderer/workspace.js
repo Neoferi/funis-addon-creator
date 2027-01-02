@@ -9,6 +9,9 @@ import { FORM } from '../shared/formschema.js';
 import { fileColor } from './explorer.js';
 import { isOfficial } from '../shared/uiforms.js';
 import { tryJsonc } from '../shared/jsonc.js';
+import { edPrefs } from './editorprefs.js';
+import { markOf, badge, tally } from './marks.js';
+import { formatTab } from './formatsave.js';
 
 const { editor: med, KeyMod, KeyCode, Uri } = monaco;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -54,6 +57,8 @@ export class Workspace {
     state.unsaved = (id, rel) => this.tabs.some((t) => t.dirty && t.id === id && (t.rel === rel || t.rel.startsWith(rel + '/')));
     listen('index', () => this.refreshPreview());
     setInterval(() => this.keepDrafts(), 3000);
+    listen('marks', () => this.paintMarks());
+
     listen('open', (d) => this.open(d.id, d.rel, d).catch(fail));
     listen('openTypes', (d) => this.openTypes(d));
     listen('renamed', ({ id, from, to }) => this.renamed(id, from, to));
@@ -62,6 +67,7 @@ export class Workspace {
 
   createEditor(host) {
     const ed = med.create(host, EDITOR);
+
     ed.addAction({ id: 'fac.definition', label: 'Ir a la definición', keybindings: [KeyCode.F12], run: async () => { if (!(await goToRef(ed))) ed.trigger('kb', 'editor.action.revealDefinition'); } });
     ed.addAction({ id: 'fac.rename', label: 'Cambiar nombre en todo el addon', keybindings: [KeyCode.F2], precondition: 'editorLangId == javascript || editorLangId == typescript', contextMenuGroupId: '1_modification', run: () => renameSymbol(ed, (id, list) => this.editFiles(id, list)).catch(fail) });
     ed.onMouseDown((e) => { if (e.event.ctrlKey && e.target.position && ed.getModel()?.getLanguageId() === 'json') { ed.setPosition(e.target.position); goToRef(ed); } });
@@ -182,6 +188,7 @@ export class Workspace {
     const had = med.getModel(uri); // Monaco pudo crearlo antes con un texto que ya no es el actual
     if (had && had.getValue() !== s) had.setValue(s);
     t.model = had ?? med.createModel(s, languageOf(t.rel), uri);
+    if (!had && !s.includes('\n')) t.model.setEOL(0); // una sola línea: sin nada que respetar, LF
     if (t.model.getLanguageId() !== languageOf(t.rel)) med.setModelLanguage(t.model, languageOf(t.rel)); // Monaco lo abrió como TypeScript para enseñar referencias
     scriptShown(t.model);
     t.savedVersion = t.model.getAlternativeVersionId();
@@ -355,18 +362,20 @@ export class Workspace {
     this.render();
   }
   tellDirty() { if (!this.batch) api('setDirty', this.dirtyTabs.length > 0).catch(() => {}); }
-  async save(t = this.focused, keep = false) {
-    if (t && t === this.active) for (const x of this.companions) if (x !== t && x.dirty && !(await this.save(x))) return false;
+  /** auto: lo pide el guardado automático; no da formato ni pregunta. */
+  async save(t = this.focused, keep = false, auto = false) {
+    if (t && t === this.active) for (const x of this.companions) if (x !== t && x.dirty && !(await this.save(x, false, auto))) return false;
     if (!t || t.readOnly || t.vanilla) return true;
     // Lo escrito mientras se guardaba se guarda a continuación
     while (t.saving) if (!(await t.saving)) return false;
     if (!t.dirty) return true;
-    t.saving = this.saveNow(t, keep).finally(() => { t.saving = null; });
+    t.saving = this.saveNow(t, keep, auto).finally(() => { t.saving = null; });
     return t.saving;
   }
-  async saveNow(t, keep) {
+  async saveNow(t, keep, auto) {
     try {
       let bytes, version;
+      if (!auto) await formatTab(t, [this.ed, this.ed2]);
       if (t.model) { version = t.model.getAlternativeVersionId(); bytes = new TextEncoder().encode((t.bom ? '\uFEFF' : '') + t.model.getValue()); } else { version = t.obj.undoStack.length; bytes = await t.obj.bytes(); }
       let r = await api('write', t.id, t.rel, bytes, t.mtime, keep);
       if ((r.conflict || r.exists) && this.batch) { this.batch.ask.push(t); return false; }
@@ -485,10 +494,14 @@ export class Workspace {
   }
 
   // ---------- Barra y estado ----------
+  /** Señal de errores y advertencias en las pestañas, sin volver a crearlas. */
+  paintMarks() { for (const [i, t] of this.tabs.entries()) { const el = this.bar.children[i], m = t.vanilla ? null : markOf(t.id, t.rel); if (!el) continue; el.classList.toggle('hasbad', !!m?.e); el.classList.toggle('haswarn', !!m && !m.e); el.querySelector('.markn')?.remove(); if (m) el.children[1].after(badge(m)); } }
   render() {
     if (this.batch) return;
+
     this.bar.replaceChildren(...this.tabs.map((t) => h('div.tab', { role: 'tab', tabindex: 0, 'aria-selected': String(t === this.active), title: (t.vanilla ? 'Referencia · ' : t.packKind + '/') + t.rel, onclick: () => { t.by = null; this.activate(t); }, onkeydown: (e) => { if (e.key === 'Enter') { t.by = null; this.activate(t); } }, onauxclick: (e) => { if (e.button === 1) this.close([t]); }, oncontextmenu: (e) => { e.preventDefault(); menu(e.clientX, e.clientY, [t.model && { label: 'Abrir al lado', key: 'Ctrl+Shift+D', run: () => this.openBeside(t) }, !t.vanilla && { label: 'Historial de versiones…', run: () => this.history(t) }, (t.model || !t.vanilla) && '-', { label: 'Cerrar', run: () => this.close([t]) }, { label: 'Cerrar los demás', run: () => this.close(this.tabs.filter((x) => x !== t)) }, { label: 'Cerrar todos', run: () => this.close([...this.tabs]) }]); } },
       h('span.dot', { style: { background: fileColor(t.packKind, t.rel) } }), h('span', {}, t.name), t.packKind && this.tabs.some((x) => x !== t && x.name === t.name) && h('small', {}, t.packKind), t.dirty && h('span.mod', { title: 'Sin guardar', 'aria-label': 'Sin guardar' }), button('', (e) => { e.stopPropagation(); this.close([t]); }, { ic: 'close', cls: 'ghost', title: 'Cerrar (Ctrl+W)' }))));
+    this.paintMarks();
     this.bar.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const t = this.active;
     this.beside.hidden = !this.split || !t?.model;
@@ -512,7 +525,9 @@ export class Workspace {
     const kids = [h('span', {}, label)];
     if (t.model && !t.vanilla) {
       const m = med.getModelMarkers({ resource: t.model.uri }), n = (v) => m.filter((x) => x.severity === v).length, e = n(8), w = n(4), i = n(2), p = this.ed.getPosition();
-      kids.push(h('button.link', { title: 'Ir al siguiente problema (F8)', class: e ? 'bad' : w ? 'warn' : '', onclick: () => { this.ed.focus(); this.ed.trigger('ui', 'editor.action.marker.next'); } }, e || w || i ? `${e} errores · ${w} avisos · ${i} notas` : 'Sin problemas'));
+      kids.push(h('button.link', { title: 'Ir al siguiente problema (F8)', class: e ? 'bad' : w ? 'warn' : '', onclick: () => { this.ed.focus(); this.ed.trigger('ui', 'editor.action.marker.next'); } }, e || w || i ? tally(e, w, i).flatMap((x, k) => (k ? [' · ', h('span', {}, x)] : [h('span', {}, x)])) : 'Sin problemas'));
+      // Sin esquemas no puede haber advertencias: hay que decirlo
+      if (!state.vanilla.size && t.model.getLanguageId() === 'json') kids.push(h('button.link.warn.nolibs', { title: 'Sin los datos de Minecraft solo se ven los errores de escritura, no las advertencias', onclick: () => emit('needLibs') }, 'Avisos incompletos: faltan los datos de Minecraft'));
       if (p) kids.push(h('span', {}, `Lín. ${p.lineNumber}, col. ${p.column}`));
     }
     if (t.readOnly) kids.push(h('span', {}, 'Solo lectura'));

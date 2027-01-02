@@ -41,6 +41,14 @@ export async function diagnose(id, rel) {
   return list.filter((d) => !IGNORE.has(d.code)).map((d) => ({ line: lineAt(text, d.start ?? 0), at: d.start ?? 0, severity: d.category === 1 ? 'error' : d.category === 0 ? 'warning' : 'info', code: d.code, message: flat(d.messageText) }));
 }
 
+/** Cambios de formato de un script, con el formateador de TypeScript. Uno con errores de sintaxis o generado no se toca. */
+export async function formatScript(model) {
+  const f = fileOf(model.uri); if (!f || isGenerated(model.getValue())) return [];
+  const s = await service(f.rel), u = model.uri.toString(); if ((await s.getSyntacticDiagnostics(u)).length) return [];
+  const o = model.getOptions(), l = await s.getFormattingEditsForRange(u, 0, model.getValueLength(), { IndentSize: o.indentSize, TabSize: o.tabSize, ConvertTabsToSpaces: o.insertSpaces, NewLineCharacter: model.getEOL(), IndentStyle: 2, InsertSpaceAfterCommaDelimiter: true, InsertSpaceAfterSemicolonInForStatements: true, InsertSpaceBeforeAndAfterBinaryOperators: true, InsertSpaceAfterKeywordsInControlFlowStatements: true, InsertSpaceAfterFunctionKeywordForAnonymousFunctions: true, InsertSpaceAfterOpeningAndBeforeClosingNonemptyBraces: true, InsertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets: false, InsertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis: false, InsertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces: false, PlaceOpenBraceOnNewLineForControlBlocks: false, PlaceOpenBraceOnNewLineForFunctions: false });
+  const at = (n) => model.getPositionAt(n); return model.isDisposed() ? [] : l.map((e) => ({ offset: e.span.start, length: e.span.length, text: e.newText, range: Range.fromPositions(at(e.span.start), at(e.span.start + e.span.length)) })).sort((a, b) => a.offset - b.offset);
+}
+
 const SEV = { error: MarkerSeverity.Error, warning: MarkerSeverity.Warning, info: MarkerSeverity.Info };
 /** Avisos propios (manifest, archivos que faltan) en los scripts abiertos. */
 function lintScript(m) {

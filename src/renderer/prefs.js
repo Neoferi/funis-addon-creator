@@ -1,5 +1,6 @@
 /** Ajustes: tamaño del texto, contraste y atajos de teclado. */
 import { h, api, button, dialog, fillWith, fail, toast } from './core.js';
+import { edPrefs, setEdPref } from './editorprefs.js';
 import { prefs, setPrefs, pauseKeys, nextZoom } from './keys.js';
 import { SHORTCUTS, SCOPES, ZOOMS, comboOf, comboFor, refuse, showCombo } from '../shared/shortcuts.js';
 
@@ -15,6 +16,12 @@ export function prefsDialog(tab = 'look') {
       return [h('label.field', {}, h('span', {}, 'Tamaño del texto y de los botones'), h('select', { 'data-pref': 'zoom', onchange: (e) => set({ look: { ...l, zoom: +e.target.value } }) }, ZOOMS.map((z) => h('option', { value: z, selected: z === l.zoom }, `${z} %`)))), h('p.hint', {}, `También con ${showCombo(comboFor('bigger', prefs.keys))} y ${showCombo(comboFor('smaller', prefs.keys))}.`),
         h('label.field', {}, h('span', {}, 'Más contraste'), h('select', { 'data-pref': 'contrast', onchange: (e) => set({ look: { ...l, contrast: e.target.value } }) }, [['auto', 'Como en Windows'], ['on', 'Sí'], ['off', 'No']].map(([v, t]) => h('option', { value: v, selected: v === l.contrast }, t)))), h('p.hint', {}, 'Fondos más oscuros, texto más claro y bordes marcados.'), sample];
     }
+    const mark = (k, label, hint) => [h('label.check', {}, h('input', { type: 'checkbox', 'data-pref': k, checked: edPrefs[k], onchange: (e) => setEdPref(k, e.target.checked) }), h('span', {}, label)), hint && h('p.hint', {}, hint)];
+    const code = () => [h('h3', {}, 'Al guardar'),
+      mark('formatJson', 'Dar formato al guardar (JSON)', 'Ordena las llaves, los corchetes y la sangría. Solo cambia espacios y saltos de línea. Con un error de escritura se guarda tal cual.'),
+      mark('formatJs', 'Dar formato al guardar (JavaScript y TypeScript)'),
+      ,
+      ];
     function record(id) {
       end(); recording = id; pauseKeys(true);
       const on = (e) => {
@@ -32,7 +39,7 @@ export function prefsDialog(tab = 'look') {
     }
     const list = h('div.keylist');
     function keys() { fillWith(list, rows()); return [h('p.hint', {}, 'Pulsa una combinación para cambiarla. Esc cancela. Los atajos del editor de código no se cambian aquí.'), h('div.row', {}, h('input.grow', { type: 'search', placeholder: 'Buscar atajo', 'aria-label': 'Buscar atajo', value: filter, oninput: (e) => { filter = e.target.value; end(); err.textContent = ''; fillWith(list, rows()); } }), button('Volver a los originales', () => { end(); set({ keys: {} }); }, { ic: 'undo', disabled: !Object.keys(prefs.keys).length })), err, list]; }
-    function draw() { err.textContent = ''; const at = list.scrollTop, act = document.activeElement, back = box.contains(act) ? act.dataset.pref ?? act.closest('[data-id]')?.dataset.id : null; fillWith(box, h('div.seg', { role: 'tablist' }, [['look', 'Aspecto'], ['keys', 'Atajos']].map(([k, t]) => h('button.tool', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), 'aria-pressed': String(k === tab), onclick: () => { end(); tab = k; draw(); } }, t))), tab === 'look' ? look() : keys()); list.scrollTop = at; if (back) box.querySelector(`[data-pref="${back}"], [data-id="${back}"] button`)?.focus(); }
+    function draw() { err.textContent = ''; const at = list.scrollTop, act = document.activeElement, back = box.contains(act) ? act.dataset.pref ?? act.closest('[data-id]')?.dataset.id : null; fillWith(box, h('div.seg', { role: 'tablist' }, [['look', 'Aspecto'], ['code', 'Editor'], ['keys', 'Atajos']].map(([k, t]) => h('button.tool', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), 'aria-pressed': String(k === tab), onclick: () => { end(); tab = k; draw(); } }, t))), tab === 'look' ? look() : tab === 'code' ? code() : keys()); list.scrollTop = at; if (back) box.querySelector(`[data-pref="${back}"], [data-id="${back}"] button`)?.focus(); }
     draw(); setTimeout(() => box.closest('dialog')?.addEventListener('close', end));
     return box;
   }, { wide: true });

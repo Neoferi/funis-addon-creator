@@ -1,7 +1,8 @@
 /** Árbol de archivos virtualizado: solo existen en la página las filas visibles. */
-import { h, icon, button, api, state, packs, packOf, packLabel, emit, menu, prompt, confirmBox, dialog, toast, fail, debounce, strictText } from './core.js';
+import { h, icon, button, api, state, packs, packOf, packLabel, emit, listen, menu, prompt, confirmBox, dialog, toast, fail, debounce, strictText } from './core.js';
 import { grouped } from './recent.js';
 import { jsonType, viewKind } from '../shared/filetypes.js';
+import { markOf, badge } from './marks.js';
 
 
 const ROW = 24;
@@ -9,6 +10,8 @@ const COLOR = { image: '#f48fb1', structure: '#ffca55', audio: '#80cbc4' };
 export const fileColor = (kind, rel) => COLOR[viewKind(rel)] ?? (/\.(js|ts)$/i.test(rel) ? '#ffe066' : /\.mcfunction$/i.test(rel) ? '#ff8fb1' : /\.json$/i.test(rel) ? jsonType(kind, rel)?.color ?? '#7a8494' : '#7a8494');
 const BAD = /[<>:"|?*\\\0-\x1f]|(^|\/)\.{1,2}(\/|$)|[. ](\/|$)|\/\/|^\/|\/$/;
 export const checkPath = (v) => (BAD.test(v) ? 'La ruta contiene caracteres no permitidos' : null);
+
+const markClass = (r) => { const m = markOf(r.id, r.rel); return m ? (m.e ? 'hasbad' : 'haswarn') : ''; };
 
 export class Explorer {
   constructor(host) {
@@ -21,6 +24,7 @@ export class Explorer {
     host.append(h('div.panelhead', {}, this.input, button('', () => newFile(), { ic: 'plus', title: 'Nuevo archivo (Ctrl+N)' }), button('', () => { const r = this.rows[this.focus] ?? this.rows[0]; if (r) newFolder(r.id, folderOf(r)); }, { ic: 'folder', title: 'Nueva carpeta' })), this.box);
     new ResizeObserver(() => this.render()).observe(this.box);
     this.rows = [];
+    listen('marks', () => this.render());
     this.sel = new Map(); // clave -> fila seleccionada
     this.clip = null; // { cut, items } de copiar o cortar
   }
@@ -75,7 +79,7 @@ export class Explorer {
       style: { top: (a + i) * ROW + 'px', paddingLeft: 8 + r.depth * 14 + 'px' }, onclick: (e) => this.click(e, a + i, r), oncontextmenu: (e) => { e.preventDefault(); this.focus = a + i; if (!this.sel.has(keyOf(r))) this.pick(r); this.render(); this.context(e, r); },
       ondragstart: (e) => { if (!this.sel.has(keyOf(r))) this.pick(r); this.drag = this.targets(r); e.dataTransfer.effectAllowed = 'copyMove'; e.dataTransfer.setData('text/plain', this.drag.map((x) => x.rel).join('\n')); }, ondragend: () => { this.drag = null; },
       ondragover: (e) => { if (!this.drag && !e.dataTransfer.types.includes('Files')) return; e.preventDefault(); e.dataTransfer.dropEffect = !this.drag || e.ctrlKey ? 'copy' : 'move'; e.currentTarget.classList.add('drop'); }, ondragleave: (e) => e.currentTarget.classList.remove('drop'), ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('drop'); this.drop(e, r); },
-    }, r.dir ? h('span.chev', { class: r.open ? 'open' : '' }, icon('chevron', 12)) : h('span.dot', { style: { background: fileColor(r.kind, r.rel) } }), h('span.label', {}, r.name), r.hint && h('small', {}, r.hint))));
+    }, r.dir ? h('span.chev', { class: r.open ? 'open' : '' }, icon('chevron', 12)) : h('span.dot', { style: { background: fileColor(r.kind, r.rel) } }), h('span.label', { class: r.dir ? '' : markClass(r) }, r.name), r.hint && h('small', {}, r.hint), !r.dir && badge(markOf(r.id, r.rel)))));
   }
   exists(id, rel) { const l = state.files.get(id), x = rel.toLowerCase(); return !!l && (l.files.some((f) => f.toLowerCase() === x) || l.dirs.some((d) => d.toLowerCase() === x)); }
   pick(r) { this.sel = new Map([[keyOf(r), r]]); }
